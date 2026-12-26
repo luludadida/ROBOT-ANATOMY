@@ -296,6 +296,7 @@ async function verify(){
       await page.waitForSelector('#app > #stage');
       await click('#t-lab');await click('#squat');await scrub(500);
       await shot('mobile-lab'+width);
+      assert(await page.evaluate(()=>document.querySelector('#stage').getBoundingClientRect().bottom<=document.querySelector('#lab').getBoundingClientRect().top+1));
       await click('#exit-lab');
     }
     await click('#guide');

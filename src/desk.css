@@ -123,3 +123,7 @@ body:not(.has-lab) #anatomy,#sections #t-lab[aria-pressed=true]{color:var(--acce
  #locator span,#locator:after{display:none}
  #locator:before{inset:-11px}
 }
+@media(max-width:760px) and (min-height:521px){
+ body.has-lab #app{height:calc(61% - var(--roof))}
+ #app #lab{height:calc(39% - var(--foot));max-height:none}
+}

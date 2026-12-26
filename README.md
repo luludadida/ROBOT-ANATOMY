@@ -4,7 +4,7 @@
 
 观察宇树 G1 的机械结构、传感器和内部线路。暂停一次深蹲，拖动时间轴，看左髋、膝、踝如何协同运动。
 
-本项目改编自 Muhammad Haseeb 的 [Unitree G1 Anatomy Explorer](https://github.com/haseeb-engr/unitree-g1-anatomy-explorer)。双语版新增中文教材、问题导览、动作时间轴、关节曲线和整机质心标记。项目独立维护，与宇树及上游作者无官方隶属关系。
+本项目改编自 Muhammad Haseeb 的 [Unitree G1 Anatomy Explorer](https://github.com/haseeb-engr/unitree-g1-anatomy-explorer)。双语版新增中文教材、问题导览、动作时间轴、质心标记、膝关节传动实验和四条系统路径。项目独立维护，与宇树及上游作者无官方隶属关系。
 
 ![左膝执行器与内部布线 / Actuator cutaway](docs/anatomy.png)
 
@@ -19,6 +19,22 @@
 
 ![深蹲时的左腿角度曲线与整机质心 / Motion Lab](docs/motion.png)
 
+## 拆开膝关节
+
+打开「结构实验」或在膝关节详情中选择「拆开膝关节」。点击零件或编号，辨认驱动板、定子、转子、太阳轮、行星轮、内齿圈和输出行星架。拖动拆解滑块，观察转子如何嵌入定子。
+
+![传动拆解 / Drive components](docs/drive.png)
+
+点击「合拢看啮合」并播放。固定内齿圈，太阳轮输入，行星架输出。将输入角拖到 1440°，输出为 360°。点击「显示全部」，观察行星架怎样连接三颗行星轮。齿数、比例和单级结构仅用于讲解传动原理，不能据此推断 G1 的减速比或制造尺寸。
+
+![齿轮啮合 / Planetary stage](docs/mesh.png)
+
+## 追踪左腿的四条路径
+
+在「结构实验」中打开「四条路径」，逐站播放或自行选择节点。能量从电池传到关节驱动器，反馈从编码器回到控制器，指令沿反方向传到关节，地面支撑力经左脚传向骨盆。这里采用固定站姿，标记和虚线只说明传递关系。退出后返回原来的整机姿态。
+
+![承载路径 / Ground to pelvis](docs/paths.png)
+
 ## 一个两分钟实验
 
 打开「动作实验」，在深蹲时间轴的 2 秒处停下，将下蹲幅度从 100% 调到 50%。左膝应从约 114.6° 变为 65.9°。起始站姿膝角约 17.2°，幅度控制的是从站姿到下蹲姿态的变化量。观察粉色质心标记随之升高，再切到骨架模式看各转轴的位置。
@@ -32,8 +48,11 @@ Explore the 29-DOF Unitree G1 in a self-contained bilingual 3D viewer. This inde
 Download and extract the repository. Open **docs/index.html** in a modern browser with WebGL and DecompressionStream. Select **EN** in the top bar. No server or runtime download is required.
 
 1. Select Real, 3D, Skeleton or Blueprint with keys 1–4. Use the lower-left controls to separate links and toggle layers.
-2. Click **G1 LAB** on desktop or **Guide** on mobile for three guided questions. Select a joint, board or wire to inspect it.
+2. Click **G1 LAB** on desktop or **Guide** on mobile for guided questions and experiments. Select a joint, board or wire to inspect it.
 3. In **Motion Lab**, scrub the squat to 2 seconds and reduce depth from 100% to 50%. The knee angle changes from about 114.6° to 65.9° because the starting pose already has 17.2° of flexion. Observe the pink center-of-mass marker. Select a numbered joint to inspect it.
+
+4. Open **Systems → Knee drive**. Select the seven groups, use **Mesh gears** and scrub the input to 1440°. Select **Show all** to see the output carrier turn. The 12-tooth sun, three 12-tooth planets and fixed 36-tooth ring demonstrate a 4:1 ratio. These values and the single stage are teaching assumptions, not measured G1 internals.
+5. Open **Systems → System paths**. Follow power, feedback, commands and load transfer on a standing reference. Markers show functional order only. **Back to G1** returns to the main pose.
 
 The trajectories illustrate kinematics. The center of mass is computed from URDF link masses and local centers, with approximate foot grounding. The viewer does not simulate contact dynamics or verify balance. Internal layouts and cable routes are illustrative. See [sources and assumptions](SOURCES.md).
 

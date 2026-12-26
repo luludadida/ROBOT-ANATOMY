@@ -4,5 +4,8 @@ parent: ../CLAUDE.md
 members:
   index.html: 离线单文件和 GitHub Pages 入口
   anatomy.png: 透视视图和左膝执行器卡片
+  drive.png: 膝关节传动的七组零件
+  mesh.png: 单级行星齿轮端面视图
+  paths.png: 从左脚到骨盆的承载路径
   motion.png: 深蹲角度曲线与质心示意
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md

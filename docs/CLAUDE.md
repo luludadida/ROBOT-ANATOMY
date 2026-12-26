@@ -16,6 +16,7 @@ members:
   anatomy.png: 外观视图与左膝执行器档案
   drive.png: 膝关节传动的七组零件
   mesh.png: 单级行星齿轮端面视图
+  loop.png: 膝关节闭环与角度误差算例
   paths.png: 从左脚到骨盆的承载路径
   motion.png: 深蹲俯仰角曲线、当前读数与质心示意
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md

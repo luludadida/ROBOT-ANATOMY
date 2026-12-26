@@ -4,7 +4,7 @@
 
 观察宇树 G1 的机械结构、传感器和内部线路。暂停一次深蹲，拖动时间轴，看左髋、膝、踝如何协同运动。
 
-本项目改编自 Muhammad Haseeb 的 [Unitree G1 Anatomy Explorer](https://github.com/haseeb-engr/unitree-g1-anatomy-explorer)。双语版新增中文教材、问题导览、动作时间轴、质心标记、膝关节传动实验和四条系统路径。项目独立维护，与宇树及上游作者无官方隶属关系。
+本项目改编自 Muhammad Haseeb 的 [Unitree G1 Anatomy Explorer](https://github.com/haseeb-engr/unitree-g1-anatomy-explorer)。双语版新增中文教材、问题导览、动作时间轴、质心标记、膝关节传动实验和五条系统路径。项目独立维护，与宇树及上游作者无官方隶属关系。
 
 ![整机与部件导览 / G1 overview](docs/home.png)
 
@@ -100,9 +100,21 @@
 
 ![齿轮啮合 / Planetary stage](docs/mesh.png)
 
-## 追踪左腿的四条路径
+## 追踪左腿的五条路径
 
-在「系统原理」中打开「四条路径」，逐站播放或自行选择节点。能量从电池传到关节驱动器，反馈从编码器回到控制器，指令沿反方向传到关节，地面支撑力经左脚传向骨盆。这里采用固定站姿，标记和虚线只说明传递关系。退出后返回原来的整机姿态。
+从整机概览选择「追踪左腿路径」，也可打开「系统原理 → 系统路径」。点击模型标注或站点列表，查看这一站传递的物理量。播放时可以暂停、拖动进度或切换 0.5×、1×、2×。虚线显示路径，实线标出已走过的部分。播放时间只用于讲解顺序。
+
+| 路径 | 观察重点 |
+| --- | --- |
+| 能量流 | 电池组供电，驱动器调节绕组电流，电机产生转矩。 |
+| 信息流 | 膝部编码器将角度反馈给控制器。 |
+| 控制流 | 控制器把目标转矩指令发往膝部驱动板。 |
+| 力传递 | 站立时，从左脚接触区域追踪载荷到骨盆。 |
+| 闭环控制 | 读角度、算误差、驱动电机、再读角度。 |
+
+**试一试**　选择「闭环控制」，拖动模拟读数。目标为 40°，将读数从 30° 调到 40°、55°，误差依次为 +10°、0°、−15°。这是独立的教学算例，站姿保持不变。仅凭角度误差无法推断实际电流或关节力矩。
+
+![膝角误差算例 / Knee feedback loop](docs/loop.png)
 
 ![承载路径 / Ground to pelvis](docs/paths.png)
 
@@ -133,7 +145,7 @@ Start with **Guided tour · From squat to gears**. On mobile, open **Guide** fir
 3. In **Motion**, scrub the squat to 2 seconds and reduce depth from 100% to 50%. The knee angle changes from about 114.6° to 65.9° because the starting pose already has 17.2° of flexion. Observe the orange center-of-mass marker. Select a numbered joint to inspect it.
 
 4. Open **Systems → Knee drive**. Select **Stator → Isolate**. Drag the input to 360°. The coils stay fixed. Switch to **Planets** to see a 90° orbit and a −180° spin relative to the housing. Return to **Assembly**, use **Mesh gears** and scrub the input to 1440°. Select **Show all** to see the output carrier turn. The 12-tooth sun, three 12-tooth planets and fixed 36-tooth ring demonstrate a 4:1 ratio. These values and the single stage are teaching assumptions, not measured G1 internals.
-5. Open **Systems → System paths**. Follow power, feedback, commands and load transfer on a standing reference. Markers show functional order only. **Back to G1** returns to the main pose.
+5. Open **Systems → System paths**. Follow power, feedback, commands, load transfer or a closed control loop across 19 stops. Play, pause, scrub or select a station. The standing reference shows functional order only. In **Closed loop**, move the sample angle from 30° to 55° with a fixed 40° target. The signed error changes from +10° to −15°. This arithmetic example is independent of the standing pose. **Back to G1** returns to the main pose.
 
 6. Select **Compare four drives → One turn**. A shared input turns the carrier +90°, flexspline −18° and cycloidal output flange −36°, while the guided ball nut travels +5 mm. Select a drawing and then a part to explore production methods, geometry, manufacturing risks and inspection. On mobile, scroll down for details. The 2D profiles and ball return are schematic. These examples do not identify the hardware installed on the G1.
 

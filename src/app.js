@@ -134,6 +134,7 @@ function frame(now) {
   if(bench.open){paintBench(now);return;}
   if(lab.active) stepLab(now); else stepAnim(now);
   stepCam(now);
+  if(bench.open)return;
   if (controls.autoRotate) renderer.shadowMap.needsUpdate = true;
   controls.update();
   if(!needsFrame && !O.dirty) return;

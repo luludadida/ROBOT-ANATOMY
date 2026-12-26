@@ -1,5 +1,5 @@
 // [INPUT]: Playwright、Chromium、传动模型与 docs/index.html
-// [OUTPUT]: 三栏工作台、折叠与专注还原、检索、产业链、离线、双语、四种传动与制造、深蹲任务、部件导览、单件查看与传动路径回归检查
+// [OUTPUT]: 三栏工作台、折叠与专注还原、近景与连续拆解、检索、产业链、离线、双语、四种传动与制造、深蹲任务、部件导览、单件查看与传动路径回归检查
 // [POS]: 浏览器验收入口
 // [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
 const { chromium } = require('playwright');
@@ -64,6 +64,34 @@ async function verify(){
     await page.waitForSelector('#angle-now');
     await page.waitForSelector('#locator span');
     await shot('desk');
+    const orbitState=()=>page.evaluate(()=>{
+      const g=window.__g1;
+      return [...g.cam().position.toArray(),...g.controls.target.toArray(),g.cam().zoom];
+    });
+    const before=await orbitState();
+    await click('#inspect-drive');
+    await page.waitForSelector('#bench[open]');
+    assert.equal(await page.inputValue('#separation'),'100');
+    await click('#bench-close');
+    await page.waitForSelector('#app > #stage');
+    await shot('closeup');
+    await click('#inspect-near');
+    await page.waitForFunction(()=>window.__g1.cam().position.distanceTo(window.__g1.controls.target)>2.8);
+    const after=await orbitState();
+    assert(before.every((value,i)=>Math.abs(value-after[i])<1e-5));
+    assert.equal(await page.evaluate(()=>window.__g1.state.sel.id),'left_knee_joint');
+    await page.emulateMedia({reducedMotion:'no-preference'});
+    await click('#inspect-drive');
+    await page.waitForFunction(()=>{
+      const scale=document.querySelector('#separation');
+      return scale && +scale.value>0 && +scale.value<100;
+    });
+    await page.waitForFunction(()=>document.querySelector('#spread-val').value==='100%');
+    await page.emulateMedia({reducedMotion:'reduce'});
+    await click('#bench-close');
+    await page.waitForSelector('#app > #stage');
+    await click('#inspect-near');
+    await page.waitForFunction(()=>window.__g1.cam().position.distanceTo(window.__g1.controls.target)>2.8);
     await click('#density');
     await click('#fold-left');
     await shot('brief');

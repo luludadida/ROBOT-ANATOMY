@@ -8,7 +8,7 @@ members:
   catalog.js: 双语零部件目录、搜索及三维选取
   chain.js: 工艺与下游用途的产业链导航
   chain.css: 产业链视图的布局
-  desk.js: 工作台布局状态、侧栏、模型定位与快捷键
+  desk.js: 侧栏、选中部件近景、模型定位与快捷键
   desk.css: 工作台分栏、专注视图、拆解刻度和手机抽屉
   comparison.js: 四种传动同步输入、运动读数和零件选择
   comparison.css: 对比实验的绘图区和工艺侧栏
@@ -17,7 +17,7 @@ members:
   drive.js: 电机与行星传动的实例几何、材质和减速比
   routes.js: 站姿快照及左腿的四条功能路径
   workbench.css: 传动窗口布局与投影标注
-  workbench.js: 装配与单件视图、运动读数和路径切换
+  workbench.js: 膝部锚点转场、传动装配、读数与路径
   app.js: 启动渲染，绑定操作和资料弹窗
   body.html: 画布、观察模式和面板挂载点
   head.html: 基础排版、主题变量与响应式布局
@@ -29,7 +29,7 @@ members:
   locale.js: 切换语言并重建当前视图的文本
   mission.js: 深蹲幅度对照、传动问答和真机证据判断
   motion.js: 预设姿态、步态函数、关节滑杆和标尺同步
-  studio.js: 棚拍反射、工业白背景与整机投影标注
-  scene.js: 解包模型，构建关节树、相机与图层
+  studio.js: 棚拍反射、足底接触阴影与整机投影标注
+  scene.js: 构建关节树、图层与可还原的相机运动
   strings.js: 中文界面词条与动态字段的替换规则
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md

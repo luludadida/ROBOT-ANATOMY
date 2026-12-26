@@ -1,5 +1,5 @@
 /* [INPUT]: 主画布、drive.js 的传动模型、routes.js 的站姿路径
-[OUTPUT]: 双语拆解、单件查看、传动角度、整机路径导航和传动对比入口
+[OUTPUT]: 膝部锚点拆解、单件查看、传动角度、整机路径导航和传动对比入口
 [POS]: 复用主渲染器的独立教学场景
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
 const partLessons=[
@@ -33,6 +33,7 @@ function initBench(){
   orbit.addEventListener('change',()=>benchState.dirty=true);
   new ResizeObserver(()=>{if(bench.open)sizeBench();}).observe(field);
   bench.onclose=()=>{
+    finishUnfold();
     if(mission)mission.inDrive=false;
     benchState.playing=false;
     orbit.enabled=false;
@@ -42,6 +43,9 @@ function initBench(){
     needsFrame=true;
   };
   $('#bench-close').onclick=()=>bench.close();
+  bench.addEventListener('pointerdown',finishUnfold,true);
+  bench.addEventListener('keydown',finishUnfold,true);
+  bench.addEventListener('wheel',finishUnfold,{passive:true});
   $('#bench-language').onclick=()=>{switchLanguage(); populateBench();};
   $('#bench-reset').onclick=()=>resetBench(false);
   $('#bench-drive').onclick=()=>showBench('drive');
@@ -72,6 +76,7 @@ function showBench(mode){
     field.prepend(canvas);
     bench.showModal();
   }
+  finishUnfold();
   benchState.oneTurn=false;
   benchState.solo=false;
   benchState.mode=mode;
@@ -313,6 +318,7 @@ function projectRoute(){
   for(const line of art.querySelectorAll('polyline'))line.setAttribute('points',points.join(' '));
 }
 function paintBench(now){
+  if(unfold)stepUnfold(now);
   const s=benchState;
   if(s.playing && s.mode==='drive'){
     s.turns+=Math.max(0,now-s.last)/3000;
@@ -338,4 +344,51 @@ function paintBench(now){
   renderer.render(lessonScene,lessonCam);
   renderer.toneMappingExposure=exposure;
   if(s.mode==='flow')projectRoute();else projectParts();
+}
+
+// The knee is a model anchor. The drive is a separate, illustrative assembly.
+let unfold=null;
+function openKnee(){
+  if(!state.sel?.id.includes('knee'))return;
+  if(!selectedAnchor(state.sel))return showBench('drive');
+  if(!nearView)return approachPart(openKnee);
+  const point=selectedAnchor(state.sel).getWorldPosition(new T.Vector3()).project(camera);
+  const rect=canvas.getBoundingClientRect();
+  const x=rect.left+(1+point.x)*rect.width/2;
+  const y=rect.top+(1-point.y)*rect.height/2;
+  Object.assign(benchState,{gearsOnly:false,spread:1,part:4,turns:0});
+  showBench('drive');
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const area=field.getBoundingClientRect();
+  unfold={last:performance.now(),elapsed:0,x:clamp((x-area.left)/area.width,.12,.88),y:clamp((y-area.top)/area.height,.12,.88)};
+  stepUnfold(unfold.last);
+}
+function finishUnfold(){
+  if(!unfold)return;
+  unfold=null;
+  benchState.spread=1;
+  lessonCam.zoom=1;
+  $('#separation').value=100;
+  sizeBench();
+  updateDriveReadout();
+}
+function stepUnfold(now){
+  // Shader compilation can stall the first frame. Keep intermediate positions visible.
+  unfold.elapsed+=clamp(now-unfold.last,0,120);
+  unfold.last=now;
+  const t=Math.min(1,unfold.elapsed/1150);
+  if(t>=1)return finishUnfold();
+  const smooth=v=>v*v*(3-2*v);
+  const opening=smooth(Math.min(1,t/.38));
+  benchState.spread=smooth(Math.max(0,(t-.2)/.8));
+  lessonCam.zoom=.34+.66*opening;
+  sizeBench();
+  const dx=(.5-unfold.x)*(lessonCam.right-lessonCam.left)*(1-opening)/lessonCam.zoom;
+  const dy=(unfold.y-.5)*(lessonCam.top-lessonCam.bottom)*(1-opening)/lessonCam.zoom;
+  lessonCam.left+=dx; lessonCam.right+=dx;
+  lessonCam.top+=dy; lessonCam.bottom+=dy;
+  lessonCam.updateProjectionMatrix();
+  const percent=Math.round(100*benchState.spread);
+  $('#separation').value=percent;
+  $('#spread-val').value=percent+'%';
 }

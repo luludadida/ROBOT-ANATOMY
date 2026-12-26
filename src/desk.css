@@ -288,3 +288,13 @@ body.focused.has-inspector #app,body.focused #app{height:calc(100% - var(--roof)
  #inspector:not([hidden]) .ins-body,.actuator-sheet{animation:detail-in .18s ease-out}
  @keyframes detail-in{from{opacity:.45;transform:translateY(4px)}}
 }
+#part-tools{position:absolute;bottom:31px;left:50%;transform:translateX(-50%);display:flex;gap:4px;padding:4px;border:var(--rule);border-radius:11px;background:var(--paper);box-shadow:0 3px 10px #1b314414;z-index:4}
+#part-tools button{background:var(--wash);border:0;border-radius:7px;font:550 13px var(--body);color:var(--fg);padding:9px 13px;white-space:nowrap;cursor:pointer}
+#part-tools button:hover{background:var(--select);color:var(--accent)}
+#part-tools #inspect-drive{background:var(--accent);color:white}
+body:is(.has-lab,.has-pose) #part-tools{display:none}
+#app:has(#part-tools:not([hidden])) #hint{display:none}
+@media(max-width:960px),(max-height:520px){
+ #part-tools{bottom:7px}
+ #part-tools button{font-size:11px;padding:7px 9px}
+}

@@ -1,5 +1,5 @@
 /* [INPUT]: 部件目录、视图控制、动作实验、传动对比与产业链
-[OUTPUT]: 工作台布局切换、导航绑定、双语文案与部件定位
+[OUTPUT]: 工作台布局切换、导航绑定、双语文案与部件近景
 [POS]: 研究工作台的导航、快捷键与跨面板操作
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
 function closeCatalog(){
@@ -17,6 +17,8 @@ function labelDesk(){
 }
 function bindDesk(){
   bindLayout();
+  $('#inspect-near').onclick=()=>nearView?leaveNear():approachPart();
+  $('#inspect-drive').onclick=openKnee;
   $('#catalog-toggle').onclick=()=>{
     if(document.body.classList.contains('catalog-open'))return closeCatalog();
     document.body.classList.add('catalog-open');
@@ -65,6 +67,10 @@ function deskShortcut(event){
     closeCatalog();
     return true;
   }
+  if(event.key==='Escape' && nearView && $('#about').hidden){
+    leaveNear();
+    return true;
+  }
   if(event.key==='Escape' && document.body.classList.contains('focused') && $('#about').hidden && !bench.open){
     setFocusMode(false);
     return true;
@@ -77,8 +83,7 @@ function locatePart(){
   const pin=$('#locator'),sel=state.sel;
   pin.hidden=true;
   if(!sel||ins.hidden||lab.active||sel.kind==='path')return;
-  const joint=jointByName[sel.id];
-  const part=joint?.frame||linkObj[sel.id]||O.boards.find(o=>o.userData.id===sel.id);
+  const part=selectedAnchor(sel);
   if(!part)return;
   const p=part.getWorldPosition(_v).project(camera);
   if(Math.max(Math.abs(p.x),Math.abs(p.y),Math.abs(p.z))>1)return;
@@ -205,3 +210,42 @@ function installDensityControl(){
   ins.prepend(b);
   labelLayout();
 }
+
+// Keep the original orbit separate from the temporary inspection camera.
+let nearView=null;
+function selectedAnchor(sel){
+  if(!sel||sel.kind==='path')return null;
+  return jointByName[sel.id]?.frame||linkObj[sel.id]||O.boards.find(o=>o.userData.id===sel.id);
+}
+function updatePartTools(){
+  const sel=state.sel;
+  $('#part-tools').hidden=!selectedAnchor(sel);
+  $('#inspect-near').textContent=nearView?tr('← 返回原视角','← Previous view'):tr('近看部件','Zoom to part');
+  $('#inspect-drive').hidden=!sel?.id.includes('knee');
+}
+function approachPart(done){
+  const anchor=selectedAnchor(state.sel);
+  if(!anchor)return;
+  if(controls.autoRotate)toggleSpin();
+  if(lab.active)pauseLab();
+  anim.loop=anim.tween=anim.sweep=null;
+  nearView={end:camera.position.clone(),tgt:controls.target.clone(),zoom:camera.zoom};
+  const tgt=anchor.getWorldPosition(new T.Vector3());
+  const dir=camera.position.clone().sub(controls.target).normalize();
+  // A lateral view keeps the far leg from covering the selected knee.
+  const knee=state.sel.id.includes('knee');
+  if(knee)dir.set(.55,.12,state.sel.id.startsWith('left')?-1:1).normalize();
+  const halfHeight=(knee ? .21 : .28)*Math.max(1,canvas.clientHeight/canvas.clientWidth);
+  const distance=camera.isOrthographicCamera?5:halfHeight/Math.tan(camera.fov/(2*DEG));
+  moveCamera(tgt.clone().addScaledVector(dir,distance),tgt,ortho.top/halfHeight,done);
+  updatePartTools();
+}
+function leaveNear(immediate=false){
+  const previous=nearView;
+  if(!previous)return;
+  nearView=null;
+  moveCamera(previous.end,previous.tgt,previous.zoom);
+  if(immediate){stepCam(Infinity);controls.update();}
+  updatePartTools();
+}
+controls.addEventListener('start',()=>{camTween=null;});

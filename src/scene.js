@@ -1,5 +1,5 @@
 /* [INPUT]: Three.js、棚拍展示层、模型与双语资料
-[OUTPUT]: 三维场景、关节树和视角切换
+[OUTPUT]: 三维场景、关节树、足底投影同步和视角切换
 [POS]: 场景与装配层
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
 const T = THREE, D = window.G1_DATA;
@@ -73,13 +73,13 @@ controls.minDistance = 0.25; controls.maxDistance = 8;
 controls.autoRotateSpeed = 1.4;
 
 const hemi = new T.HemisphereLight(0xe4ecf5, 0x1d2329, 0.55);
-const key = new T.DirectionalLight(0xfff4e9, 1.95);
-key.position.set(3.1, 4.3, -2.1); key.castShadow = true;
+const key = new T.DirectionalLight(0xfff6ed, 2.05);
+key.position.set(2.5, 5.4, -1.75); key.castShadow = true;
 key.shadow.mapSize.set(1024, 1024);
-Object.assign(key.shadow.camera, { left: -1, right: 1, top: 1.6, bottom: -0.3, near: 0.5, far: 10 });
-key.shadow.bias = -0.0004; key.shadow.normalBias = 0.02;
-const rim = new T.DirectionalLight(0x98dfff, 1.78); rim.position.set(-3, 2.4, 2.6);
-const fill = new T.DirectionalLight(0xd3e7ff, 0.51); fill.position.set(-1, 1, 3);
+Object.assign(key.shadow.camera, { left: -1, right: 1, top: 1.6, bottom: -0.8, near: 0.5, far: 10 });
+key.shadow.bias = -0.00035; key.shadow.normalBias = 0.006;
+const rim = new T.DirectionalLight(0xb5d9ff, 1.92); rim.position.set(-3, 2.4, 2.6);
+const fill = new T.DirectionalLight(0xe0edff, 0.59); fill.position.set(1, 1, 3);
 [hemi, key, rim, fill].forEach((l) => { l.layers.enable(OVER); scene.add(l); });
 
 // backgrounds
@@ -99,6 +99,7 @@ const BG = {
 // floor pieces
 const shadowFloor = new T.Mesh(new T.PlaneGeometry(8, 8), new T.ShadowMaterial({ opacity: 0.38 }));
 shadowFloor.rotation.x = -Math.PI / 2; shadowFloor.receiveShadow = true; scene.add(shadowFloor);
+const soleShadows=createSoleShadows(shadowFloor);
 function grid(size, div, c1, c2, op) {
   const g = new T.GridHelper(size, div, c1, c2);
   g.material.transparent = true; g.material.opacity = op; g.material.toneMapped = false; g.material.depthWrite = false;
@@ -117,8 +118,8 @@ const bpGrids = new T.Group(); scene.add(bpGrids);
 /* ---------------- materials ---------------- */
 const MAT = {
   real: {
-    dark: new T.MeshPhysicalMaterial({ color: lin(0x1d2530), metalness: 0.38, roughness: 0.33, clearcoat: 0.55, clearcoatRoughness: 0.18, envMapIntensity: 0.9 }),
-    white: new T.MeshStandardMaterial({ color: lin(0xa4acb4), metalness: 0.86, roughness: 0.32, envMapIntensity: 0.75 })
+    dark: new T.MeshPhysicalMaterial({ color: lin(0x19212c), metalness: 0.46, roughness: 0.38, clearcoat: 0.42, clearcoatRoughness: 0.21, envMapIntensity: 0.83 }),
+    white: new T.MeshStandardMaterial({ color: lin(0xb2b8c0), metalness: 0.89, roughness: 0.275, envMapIntensity: 0.8 })
   },
   realSel: new T.MeshStandardMaterial({ color: lin(0x1268bf), metalness: 0.55, roughness: 0.32, emissive: lin(0x101010) }),
   solid: {},
@@ -197,6 +198,7 @@ const solePts = [];
 function initGround() {
   ['left_ankle_roll_link', 'right_ankle_roll_link'].forEach((n) => {
     const b = meshesByLink[n][0].geometry.boundingBox;
+    soleShadows.addSole(linkObj[n],b);
     [[b.min.x, b.min.y], [b.min.x, b.max.y], [b.max.x, b.min.y], [b.max.x, b.max.y]].forEach(([x, y]) => solePts.push([n, new T.Vector3(x, y, b.min.z)]));
   });
 }
@@ -206,6 +208,7 @@ function ground() {
   let lo = Infinity;
   solePts.forEach(([n, p]) => { _v.copy(p); linkObj[n].localToWorld(_v); lo = Math.min(lo, _v.y); });
   world.position.y = -lo; world.updateMatrixWorld(true); O.dirty = true;
+  soleShadows.update();
   renderer.shadowMap.needsUpdate = true;
 }
 
@@ -616,7 +619,7 @@ async function setMode(mode) {
   scene.background = BG[mode];
   scene.environment = mode === 'real' || mode === 'solid' ? envTex : null;
   shadowFloor.visible = mode === 'real' || mode === 'solid';
-  shadowFloor.material.opacity = mode === 'real' ? .06 : .12;
+  shadowFloor.material.opacity = mode === 'real' ? .04 : .12;
   document.documentElement.dataset.mode=mode;
   solidGrid.visible = mode === 'solid';
   skelGrid.visible = mode === 'skeleton';
@@ -650,11 +653,12 @@ function resize() {
 
   // phone rotated or window resized into another size class: reframe the robot
   const cls = JSON.stringify(fit());
-  if (state.fitCls && state.fitCls !== cls && RJ.length) goView(state.view || 'persp');
+  if (!nearView && state.fitCls && state.fitCls !== cls && RJ.length) goView(state.view || 'persp');
   state.fitCls = cls;
 
 }
 function setOrtho(on, auto = true) {
+  if(nearView)leaveNear(true);
   needsFrame = true;
   state.ortho = on; state.autoOrtho = auto;
   const from = camera, to = on ? ortho : persp;
@@ -681,17 +685,21 @@ function fit(){
   return {k:Math.max(1.12,.62/aspect),ty:.68,hh:Math.max(.91,.5/aspect)};
 }
 function goView(name) {
+  if(nearView)leaveNear(true);
   const F = fit(), tgt = new T.Vector3(0, F.ty, 0);
   let end;
   if (name === 'persp') end = new T.Vector3(VIEWS.persp[0] * F.k, 0.68 + (VIEWS.persp[1] - 0.68) * F.k, VIEWS.persp[2] * F.k).add(new T.Vector3(0, F.ty - 0.68, 0));
   else end = new T.Vector3(...VIEWS[name]).normalize().multiplyScalar(camera.isOrthographicCamera ? 5 : 2.9 * F.k).add(tgt);
   if (name === 'top') end.y = tgt.y + (camera.isOrthographicCamera ? 5 : 2.9 * F.k);
+  moveCamera(end,tgt,1);
+  state.view = name;
+  document.querySelectorAll('#views [data-view]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === name)));
+}
+function moveCamera(end,tgt,zoom,done){
   const start = camera.position.clone(), st = controls.target.clone();
   const z0 = camera.zoom || 1;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  camTween = { t0: performance.now(), dur: reduce ? 1 : 650, start, end, st, tgt, z0 };
-  state.view = name;
-  document.querySelectorAll('#views [data-view]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === name)));
+  camTween = { t0: performance.now(), dur: reduce ? 1 : 650, start, end, st, tgt, z0, zoom, done };
 }
 function stepCam(now) {
   if(camTween) needsFrame = true;
@@ -699,6 +707,13 @@ function stepCam(now) {
   const k = clamp((now - camTween.t0) / camTween.dur, 0, 1), e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
   camera.position.lerpVectors(camTween.start, camTween.end, e);
   controls.target.lerpVectors(camTween.st, camTween.tgt, e);
-  if (camera.isOrthographicCamera) { camera.zoom = camTween.z0 + (1 - camTween.z0) * e; camera.updateProjectionMatrix(); }
-  if (k >= 1) camTween = null;
+  if (camera.isOrthographicCamera) { camera.zoom = camTween.z0 + (camTween.zoom - camTween.z0) * e; camera.updateProjectionMatrix(); }
+  if (k >= 1) {
+    camera.position.copy(camTween.end);
+    controls.target.copy(camTween.tgt);
+    if(camera.isOrthographicCamera){camera.zoom=camTween.zoom;camera.updateProjectionMatrix();}
+    const done=camTween.done;
+    camTween=null;
+    if(done){controls.update(); camera.updateMatrixWorld(); done();}
+  }
 }

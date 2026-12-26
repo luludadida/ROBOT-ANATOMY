@@ -196,7 +196,9 @@ function select(sel) {
   if(sel && !$('#pose').hidden && compact()) togglePose();
   if(sel && lab.active && compact()) closeLab();
   if(sel && lab.active && state.sel!==sel) pauseLab();
+  if(nearView && sel?.id!==state.sel?.id)leaveNear();
   state.sel = sel;
+  updatePartTools();
   syncCatalog(sel);
   $('#locator span').textContent=partCatalog.querySelector('[aria-current=true]')?.textContent||translate(labelFor(sel));
   if (!sel) { refreshMaterials(); if (state.introClosed) closeInspector(); else renderIntro(); return; }
@@ -220,7 +222,7 @@ function select(sel) {
     const action=document.createElement('button');
     action.className='btn primary';
     action.textContent=isKnee?'Inside the knee':'Trace the leg';
-    action.onclick=()=>showBench(isKnee?'drive':'flow');
+    action.onclick=isKnee?openKnee:()=>showBench('flow');
     ins.querySelector('.ins-body').prepend(action);
   }
   if(sel.kind==='module'||sel.kind==='joint'){

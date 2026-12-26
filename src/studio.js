@@ -1,18 +1,18 @@
-/* [INPUT]: Three.js、主渲染器与关节世界坐标
-[OUTPUT]: 棚拍反射、工业白背景与部件导览
+/* [INPUT]: Three.js、主渲染器、足底边界与关节世界坐标
+[OUTPUT]: 棚拍反射、动态足底接触阴影、工业白背景与部件导览
 [POS]: 整机和拆解视图共用的展示层
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
 function studioLightMap(){
   const room=new T.RoomEnvironment();
   room.traverse(obj=>{
     if(obj.isMesh && obj.material.isMeshStandardMaterial){
-      obj.material.color.setRGB(.38,.44,.52);
+      obj.material.color.setRGB(.36,.39,.44);
     }
   });
   // Long narrow reflections make the curvature of machined edges visible.
   for(const [x,y,z,width,height,intensity,tint] of [
-    [6,2,-5,1.2,10,7,0xfafcff],[-5,1,4,.72,9,8,0x9ecfff],
-    [4,6,3,7,1.5,5,0xffeed7],[1,0,-8,.42,8,6,0xe0fff8]
+    [6,2,-5,1.6,10,8,0xfafcff],[-5,1,4,.62,9,10,0xbcdcff],
+    [4,6,3,7,1.8,5,0xfff3e4],[1,0,-8,.45,8,7,0xe2eeff]
   ]){
     const light=new T.Mesh(new T.PlaneGeometry(width,height),new T.MeshBasicMaterial({
       color:lin(tint).multiplyScalar(intensity),side:T.DoubleSide
@@ -31,6 +31,48 @@ function studioLightMap(){
 function studioBackdrop(){
   // A solid clear colour bypasses the exposure curve used for metallic surfaces.
   return new T.Color(0xf0f2f5);
+}
+
+// Three samples per sole let heel and forefoot lift independently during a step.
+function createSoleShadows(floor){
+  const canvas=document.createElement('canvas');
+  canvas.width=canvas.height=128;
+  const ctx=canvas.getContext('2d');
+  const gradient=ctx.createRadialGradient(64,64,0,64,64,64);
+  gradient.addColorStop(0,'#fff');
+  gradient.addColorStop(.45,'rgba(255,255,255,.55)');
+  gradient.addColorStop(1,'rgba(255,255,255,0)');
+  ctx.fillStyle=gradient;
+  ctx.fillRect(0,0,128,128);
+  const map=new T.CanvasTexture(canvas);
+  const plane=new T.PlaneGeometry(1,1);
+  const patches=[];
+  const position=new T.Vector3();
+  return {
+    addSole(link,box){
+      const width=box.max.y-box.min.y;
+      for(const fraction of [1/6,.5,5/6]){
+        const local=new T.Vector3(box.min.x+(box.max.x-box.min.x)*fraction,(box.min.y+box.max.y)/2,box.min.z);
+        const patch=new T.Mesh(plane,new T.MeshBasicMaterial({
+          color:lin(0x192840),map,transparent:true,depthWrite:false,toneMapped:false
+        }));
+        patch.renderOrder=1;
+        floor.add(patch);
+        patches.push({link,local,width,patch});
+      }
+    },
+    update(){
+      for(const {link,local,width,patch} of patches){
+        position.copy(local).applyMatrix4(link.matrixWorld);
+        const height=Math.max(0,position.y);
+        // The floor rotates by -90° about X. Its local Y axis points along world -Z.
+        patch.position.set(position.x,-position.z,.0005);
+        patch.visible=height<width*2;
+        patch.scale.setScalar(width*2.5+height);
+        patch.material.opacity=.25*Math.exp(-3*height/width);
+      }
+    }
+  };
 }
 
 const tourPoints=[

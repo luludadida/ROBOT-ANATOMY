@@ -858,6 +858,16 @@ body.focused.has-inspector #app,body.focused #app{height:calc(100% - var(--roof)
  #inspector:not([hidden]) .ins-body,.actuator-sheet{animation:detail-in .18s ease-out}
  @keyframes detail-in{from{opacity:.45;transform:translateY(4px)}}
 }
+#part-tools{position:absolute;bottom:31px;left:50%;transform:translateX(-50%);display:flex;gap:4px;padding:4px;border:var(--rule);border-radius:11px;background:var(--paper);box-shadow:0 3px 10px #1b314414;z-index:4}
+#part-tools button{background:var(--wash);border:0;border-radius:7px;font:550 13px var(--body);color:var(--fg);padding:9px 13px;white-space:nowrap;cursor:pointer}
+#part-tools button:hover{background:var(--select);color:var(--accent)}
+#part-tools #inspect-drive{background:var(--accent);color:white}
+body:is(.has-lab,.has-pose) #part-tools{display:none}
+#app:has(#part-tools:not([hidden])) #hint{display:none}
+@media(max-width:960px),(max-height:520px){
+ #part-tools{bottom:7px}
+ #part-tools button{font-size:11px;padding:7px 9px}
+}
 
 /* [INPUT]: 工作台主题变量和 sheet.js 的执行器知识面板
 [OUTPUT]: 资料页标题、页签、读数、传动示意与操作入口
@@ -963,6 +973,10 @@ body.focused.has-inspector #app,body.focused #app{height:calc(100% - var(--roof)
   <canvas id="stage" aria-label="3D model of the Unitree G1 humanoid robot"></canvas>
   <div id="labels"></div>
   <div id="locator" hidden aria-hidden="true"><span></span></div>
+  <div id="part-tools" hidden>
+    <button id="inspect-near"></button>
+    <button id="inspect-drive" data-zh="拆开膝关节 →" data-en="Inside the knee →"></button>
+  </div>
   <div id="tour" hidden></div>
 
   <header id="top">
@@ -4231,21 +4245,21 @@ function jointLabel(J){
   return translate((J.side ? J.side[0]+' ' : '')+INFO.joints[J.key].title.toLowerCase());
 }
 
-/* [INPUT]: Three.js、主渲染器与关节世界坐标
-[OUTPUT]: 棚拍反射、工业白背景与部件导览
+/* [INPUT]: Three.js、主渲染器、足底边界与关节世界坐标
+[OUTPUT]: 棚拍反射、动态足底接触阴影、工业白背景与部件导览
 [POS]: 整机和拆解视图共用的展示层
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
 function studioLightMap(){
   const room=new T.RoomEnvironment();
   room.traverse(obj=>{
     if(obj.isMesh && obj.material.isMeshStandardMaterial){
-      obj.material.color.setRGB(.38,.44,.52);
+      obj.material.color.setRGB(.36,.39,.44);
     }
   });
   // Long narrow reflections make the curvature of machined edges visible.
   for(const [x,y,z,width,height,intensity,tint] of [
-    [6,2,-5,1.2,10,7,0xfafcff],[-5,1,4,.72,9,8,0x9ecfff],
-    [4,6,3,7,1.5,5,0xffeed7],[1,0,-8,.42,8,6,0xe0fff8]
+    [6,2,-5,1.6,10,8,0xfafcff],[-5,1,4,.62,9,10,0xbcdcff],
+    [4,6,3,7,1.8,5,0xfff3e4],[1,0,-8,.45,8,7,0xe2eeff]
   ]){
     const light=new T.Mesh(new T.PlaneGeometry(width,height),new T.MeshBasicMaterial({
       color:lin(tint).multiplyScalar(intensity),side:T.DoubleSide
@@ -4264,6 +4278,48 @@ function studioLightMap(){
 function studioBackdrop(){
   // A solid clear colour bypasses the exposure curve used for metallic surfaces.
   return new T.Color(0xf0f2f5);
+}
+
+// Three samples per sole let heel and forefoot lift independently during a step.
+function createSoleShadows(floor){
+  const canvas=document.createElement('canvas');
+  canvas.width=canvas.height=128;
+  const ctx=canvas.getContext('2d');
+  const gradient=ctx.createRadialGradient(64,64,0,64,64,64);
+  gradient.addColorStop(0,'#fff');
+  gradient.addColorStop(.45,'rgba(255,255,255,.55)');
+  gradient.addColorStop(1,'rgba(255,255,255,0)');
+  ctx.fillStyle=gradient;
+  ctx.fillRect(0,0,128,128);
+  const map=new T.CanvasTexture(canvas);
+  const plane=new T.PlaneGeometry(1,1);
+  const patches=[];
+  const position=new T.Vector3();
+  return {
+    addSole(link,box){
+      const width=box.max.y-box.min.y;
+      for(const fraction of [1/6,.5,5/6]){
+        const local=new T.Vector3(box.min.x+(box.max.x-box.min.x)*fraction,(box.min.y+box.max.y)/2,box.min.z);
+        const patch=new T.Mesh(plane,new T.MeshBasicMaterial({
+          color:lin(0x192840),map,transparent:true,depthWrite:false,toneMapped:false
+        }));
+        patch.renderOrder=1;
+        floor.add(patch);
+        patches.push({link,local,width,patch});
+      }
+    },
+    update(){
+      for(const {link,local,width,patch} of patches){
+        position.copy(local).applyMatrix4(link.matrixWorld);
+        const height=Math.max(0,position.y);
+        // The floor rotates by -90° about X. Its local Y axis points along world -Z.
+        patch.position.set(position.x,-position.z,.0005);
+        patch.visible=height<width*2;
+        patch.scale.setScalar(width*2.5+height);
+        patch.material.opacity=.25*Math.exp(-3*height/width);
+      }
+    }
+  };
 }
 
 const tourPoints=[
@@ -4316,7 +4372,7 @@ function drawTour(){
 }
 
 /* [INPUT]: Three.js、棚拍展示层、模型与双语资料
-[OUTPUT]: 三维场景、关节树和视角切换
+[OUTPUT]: 三维场景、关节树、足底投影同步和视角切换
 [POS]: 场景与装配层
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
 const T = THREE, D = window.G1_DATA;
@@ -4390,13 +4446,13 @@ controls.minDistance = 0.25; controls.maxDistance = 8;
 controls.autoRotateSpeed = 1.4;
 
 const hemi = new T.HemisphereLight(0xe4ecf5, 0x1d2329, 0.55);
-const key = new T.DirectionalLight(0xfff4e9, 1.95);
-key.position.set(3.1, 4.3, -2.1); key.castShadow = true;
+const key = new T.DirectionalLight(0xfff6ed, 2.05);
+key.position.set(2.5, 5.4, -1.75); key.castShadow = true;
 key.shadow.mapSize.set(1024, 1024);
-Object.assign(key.shadow.camera, { left: -1, right: 1, top: 1.6, bottom: -0.3, near: 0.5, far: 10 });
-key.shadow.bias = -0.0004; key.shadow.normalBias = 0.02;
-const rim = new T.DirectionalLight(0x98dfff, 1.78); rim.position.set(-3, 2.4, 2.6);
-const fill = new T.DirectionalLight(0xd3e7ff, 0.51); fill.position.set(-1, 1, 3);
+Object.assign(key.shadow.camera, { left: -1, right: 1, top: 1.6, bottom: -0.8, near: 0.5, far: 10 });
+key.shadow.bias = -0.00035; key.shadow.normalBias = 0.006;
+const rim = new T.DirectionalLight(0xb5d9ff, 1.92); rim.position.set(-3, 2.4, 2.6);
+const fill = new T.DirectionalLight(0xe0edff, 0.59); fill.position.set(1, 1, 3);
 [hemi, key, rim, fill].forEach((l) => { l.layers.enable(OVER); scene.add(l); });
 
 // backgrounds
@@ -4416,6 +4472,7 @@ const BG = {
 // floor pieces
 const shadowFloor = new T.Mesh(new T.PlaneGeometry(8, 8), new T.ShadowMaterial({ opacity: 0.38 }));
 shadowFloor.rotation.x = -Math.PI / 2; shadowFloor.receiveShadow = true; scene.add(shadowFloor);
+const soleShadows=createSoleShadows(shadowFloor);
 function grid(size, div, c1, c2, op) {
   const g = new T.GridHelper(size, div, c1, c2);
   g.material.transparent = true; g.material.opacity = op; g.material.toneMapped = false; g.material.depthWrite = false;
@@ -4434,8 +4491,8 @@ const bpGrids = new T.Group(); scene.add(bpGrids);
 /* ---------------- materials ---------------- */
 const MAT = {
   real: {
-    dark: new T.MeshPhysicalMaterial({ color: lin(0x1d2530), metalness: 0.38, roughness: 0.33, clearcoat: 0.55, clearcoatRoughness: 0.18, envMapIntensity: 0.9 }),
-    white: new T.MeshStandardMaterial({ color: lin(0xa4acb4), metalness: 0.86, roughness: 0.32, envMapIntensity: 0.75 })
+    dark: new T.MeshPhysicalMaterial({ color: lin(0x19212c), metalness: 0.46, roughness: 0.38, clearcoat: 0.42, clearcoatRoughness: 0.21, envMapIntensity: 0.83 }),
+    white: new T.MeshStandardMaterial({ color: lin(0xb2b8c0), metalness: 0.89, roughness: 0.275, envMapIntensity: 0.8 })
   },
   realSel: new T.MeshStandardMaterial({ color: lin(0x1268bf), metalness: 0.55, roughness: 0.32, emissive: lin(0x101010) }),
   solid: {},
@@ -4514,6 +4571,7 @@ const solePts = [];
 function initGround() {
   ['left_ankle_roll_link', 'right_ankle_roll_link'].forEach((n) => {
     const b = meshesByLink[n][0].geometry.boundingBox;
+    soleShadows.addSole(linkObj[n],b);
     [[b.min.x, b.min.y], [b.min.x, b.max.y], [b.max.x, b.min.y], [b.max.x, b.max.y]].forEach(([x, y]) => solePts.push([n, new T.Vector3(x, y, b.min.z)]));
   });
 }
@@ -4523,6 +4581,7 @@ function ground() {
   let lo = Infinity;
   solePts.forEach(([n, p]) => { _v.copy(p); linkObj[n].localToWorld(_v); lo = Math.min(lo, _v.y); });
   world.position.y = -lo; world.updateMatrixWorld(true); O.dirty = true;
+  soleShadows.update();
   renderer.shadowMap.needsUpdate = true;
 }
 
@@ -4933,7 +4992,7 @@ async function setMode(mode) {
   scene.background = BG[mode];
   scene.environment = mode === 'real' || mode === 'solid' ? envTex : null;
   shadowFloor.visible = mode === 'real' || mode === 'solid';
-  shadowFloor.material.opacity = mode === 'real' ? .06 : .12;
+  shadowFloor.material.opacity = mode === 'real' ? .04 : .12;
   document.documentElement.dataset.mode=mode;
   solidGrid.visible = mode === 'solid';
   skelGrid.visible = mode === 'skeleton';
@@ -4967,11 +5026,12 @@ function resize() {
 
   // phone rotated or window resized into another size class: reframe the robot
   const cls = JSON.stringify(fit());
-  if (state.fitCls && state.fitCls !== cls && RJ.length) goView(state.view || 'persp');
+  if (!nearView && state.fitCls && state.fitCls !== cls && RJ.length) goView(state.view || 'persp');
   state.fitCls = cls;
 
 }
 function setOrtho(on, auto = true) {
+  if(nearView)leaveNear(true);
   needsFrame = true;
   state.ortho = on; state.autoOrtho = auto;
   const from = camera, to = on ? ortho : persp;
@@ -4998,17 +5058,21 @@ function fit(){
   return {k:Math.max(1.12,.62/aspect),ty:.68,hh:Math.max(.91,.5/aspect)};
 }
 function goView(name) {
+  if(nearView)leaveNear(true);
   const F = fit(), tgt = new T.Vector3(0, F.ty, 0);
   let end;
   if (name === 'persp') end = new T.Vector3(VIEWS.persp[0] * F.k, 0.68 + (VIEWS.persp[1] - 0.68) * F.k, VIEWS.persp[2] * F.k).add(new T.Vector3(0, F.ty - 0.68, 0));
   else end = new T.Vector3(...VIEWS[name]).normalize().multiplyScalar(camera.isOrthographicCamera ? 5 : 2.9 * F.k).add(tgt);
   if (name === 'top') end.y = tgt.y + (camera.isOrthographicCamera ? 5 : 2.9 * F.k);
+  moveCamera(end,tgt,1);
+  state.view = name;
+  document.querySelectorAll('#views [data-view]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === name)));
+}
+function moveCamera(end,tgt,zoom,done){
   const start = camera.position.clone(), st = controls.target.clone();
   const z0 = camera.zoom || 1;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  camTween = { t0: performance.now(), dur: reduce ? 1 : 650, start, end, st, tgt, z0 };
-  state.view = name;
-  document.querySelectorAll('#views [data-view]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === name)));
+  camTween = { t0: performance.now(), dur: reduce ? 1 : 650, start, end, st, tgt, z0, zoom, done };
 }
 function stepCam(now) {
   if(camTween) needsFrame = true;
@@ -5016,8 +5080,15 @@ function stepCam(now) {
   const k = clamp((now - camTween.t0) / camTween.dur, 0, 1), e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
   camera.position.lerpVectors(camTween.start, camTween.end, e);
   controls.target.lerpVectors(camTween.st, camTween.tgt, e);
-  if (camera.isOrthographicCamera) { camera.zoom = camTween.z0 + (1 - camTween.z0) * e; camera.updateProjectionMatrix(); }
-  if (k >= 1) camTween = null;
+  if (camera.isOrthographicCamera) { camera.zoom = camTween.z0 + (camTween.zoom - camTween.z0) * e; camera.updateProjectionMatrix(); }
+  if (k >= 1) {
+    camera.position.copy(camTween.end);
+    controls.target.copy(camTween.tgt);
+    if(camera.isOrthographicCamera){camera.zoom=camTween.zoom;camera.updateProjectionMatrix();}
+    const done=camTween.done;
+    camTween=null;
+    if(done){controls.update(); camera.updateMatrixWorld(); done();}
+  }
 }
 
 /* [INPUT]: 执行器角度标尺、关节树和限位
@@ -5348,7 +5419,9 @@ function select(sel) {
   if(sel && !$('#pose').hidden && compact()) togglePose();
   if(sel && lab.active && compact()) closeLab();
   if(sel && lab.active && state.sel!==sel) pauseLab();
+  if(nearView && sel?.id!==state.sel?.id)leaveNear();
   state.sel = sel;
+  updatePartTools();
   syncCatalog(sel);
   $('#locator span').textContent=partCatalog.querySelector('[aria-current=true]')?.textContent||translate(labelFor(sel));
   if (!sel) { refreshMaterials(); if (state.introClosed) closeInspector(); else renderIntro(); return; }
@@ -5372,7 +5445,7 @@ function select(sel) {
     const action=document.createElement('button');
     action.className='btn primary';
     action.textContent=isKnee?'Inside the knee':'Trace the leg';
-    action.onclick=()=>showBench(isKnee?'drive':'flow');
+    action.onclick=isKnee?openKnee:()=>showBench('flow');
     ins.querySelector('.ins-body').prepend(action);
   }
   if(sel.kind==='module'||sel.kind==='joint'){
@@ -6064,7 +6137,7 @@ function captureRoutes(){
 }
 
 /* [INPUT]: 主画布、drive.js 的传动模型、routes.js 的站姿路径
-[OUTPUT]: 双语拆解、单件查看、传动角度、整机路径导航和传动对比入口
+[OUTPUT]: 膝部锚点拆解、单件查看、传动角度、整机路径导航和传动对比入口
 [POS]: 复用主渲染器的独立教学场景
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
 const partLessons=[
@@ -6098,6 +6171,7 @@ function initBench(){
   orbit.addEventListener('change',()=>benchState.dirty=true);
   new ResizeObserver(()=>{if(bench.open)sizeBench();}).observe(field);
   bench.onclose=()=>{
+    finishUnfold();
     if(mission)mission.inDrive=false;
     benchState.playing=false;
     orbit.enabled=false;
@@ -6107,6 +6181,9 @@ function initBench(){
     needsFrame=true;
   };
   $('#bench-close').onclick=()=>bench.close();
+  bench.addEventListener('pointerdown',finishUnfold,true);
+  bench.addEventListener('keydown',finishUnfold,true);
+  bench.addEventListener('wheel',finishUnfold,{passive:true});
   $('#bench-language').onclick=()=>{switchLanguage(); populateBench();};
   $('#bench-reset').onclick=()=>resetBench(false);
   $('#bench-drive').onclick=()=>showBench('drive');
@@ -6137,6 +6214,7 @@ function showBench(mode){
     field.prepend(canvas);
     bench.showModal();
   }
+  finishUnfold();
   benchState.oneTurn=false;
   benchState.solo=false;
   benchState.mode=mode;
@@ -6378,6 +6456,7 @@ function projectRoute(){
   for(const line of art.querySelectorAll('polyline'))line.setAttribute('points',points.join(' '));
 }
 function paintBench(now){
+  if(unfold)stepUnfold(now);
   const s=benchState;
   if(s.playing && s.mode==='drive'){
     s.turns+=Math.max(0,now-s.last)/3000;
@@ -6403,6 +6482,53 @@ function paintBench(now){
   renderer.render(lessonScene,lessonCam);
   renderer.toneMappingExposure=exposure;
   if(s.mode==='flow')projectRoute();else projectParts();
+}
+
+// The knee is a model anchor. The drive is a separate, illustrative assembly.
+let unfold=null;
+function openKnee(){
+  if(!state.sel?.id.includes('knee'))return;
+  if(!selectedAnchor(state.sel))return showBench('drive');
+  if(!nearView)return approachPart(openKnee);
+  const point=selectedAnchor(state.sel).getWorldPosition(new T.Vector3()).project(camera);
+  const rect=canvas.getBoundingClientRect();
+  const x=rect.left+(1+point.x)*rect.width/2;
+  const y=rect.top+(1-point.y)*rect.height/2;
+  Object.assign(benchState,{gearsOnly:false,spread:1,part:4,turns:0});
+  showBench('drive');
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const area=field.getBoundingClientRect();
+  unfold={last:performance.now(),elapsed:0,x:clamp((x-area.left)/area.width,.12,.88),y:clamp((y-area.top)/area.height,.12,.88)};
+  stepUnfold(unfold.last);
+}
+function finishUnfold(){
+  if(!unfold)return;
+  unfold=null;
+  benchState.spread=1;
+  lessonCam.zoom=1;
+  $('#separation').value=100;
+  sizeBench();
+  updateDriveReadout();
+}
+function stepUnfold(now){
+  // Shader compilation can stall the first frame. Keep intermediate positions visible.
+  unfold.elapsed+=clamp(now-unfold.last,0,120);
+  unfold.last=now;
+  const t=Math.min(1,unfold.elapsed/1150);
+  if(t>=1)return finishUnfold();
+  const smooth=v=>v*v*(3-2*v);
+  const opening=smooth(Math.min(1,t/.38));
+  benchState.spread=smooth(Math.max(0,(t-.2)/.8));
+  lessonCam.zoom=.34+.66*opening;
+  sizeBench();
+  const dx=(.5-unfold.x)*(lessonCam.right-lessonCam.left)*(1-opening)/lessonCam.zoom;
+  const dy=(unfold.y-.5)*(lessonCam.top-lessonCam.bottom)*(1-opening)/lessonCam.zoom;
+  lessonCam.left+=dx; lessonCam.right+=dx;
+  lessonCam.top+=dy; lessonCam.bottom+=dy;
+  lessonCam.updateProjectionMatrix();
+  const percent=Math.round(100*benchState.spread);
+  $('#separation').value=percent;
+  $('#spread-val').value=percent+'%';
 }
 
 /* [INPUT]: lab.js 的深蹲采样和限位角度、workbench.js 的传动视图与双语词条
@@ -7200,7 +7326,7 @@ function renderChain(){
 }
 
 /* [INPUT]: 部件目录、视图控制、动作实验、传动对比与产业链
-[OUTPUT]: 工作台布局切换、导航绑定、双语文案与部件定位
+[OUTPUT]: 工作台布局切换、导航绑定、双语文案与部件近景
 [POS]: 研究工作台的导航、快捷键与跨面板操作
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
 function closeCatalog(){
@@ -7218,6 +7344,8 @@ function labelDesk(){
 }
 function bindDesk(){
   bindLayout();
+  $('#inspect-near').onclick=()=>nearView?leaveNear():approachPart();
+  $('#inspect-drive').onclick=openKnee;
   $('#catalog-toggle').onclick=()=>{
     if(document.body.classList.contains('catalog-open'))return closeCatalog();
     document.body.classList.add('catalog-open');
@@ -7266,6 +7394,10 @@ function deskShortcut(event){
     closeCatalog();
     return true;
   }
+  if(event.key==='Escape' && nearView && $('#about').hidden){
+    leaveNear();
+    return true;
+  }
   if(event.key==='Escape' && document.body.classList.contains('focused') && $('#about').hidden && !bench.open){
     setFocusMode(false);
     return true;
@@ -7278,8 +7410,7 @@ function locatePart(){
   const pin=$('#locator'),sel=state.sel;
   pin.hidden=true;
   if(!sel||ins.hidden||lab.active||sel.kind==='path')return;
-  const joint=jointByName[sel.id];
-  const part=joint?.frame||linkObj[sel.id]||O.boards.find(o=>o.userData.id===sel.id);
+  const part=selectedAnchor(sel);
   if(!part)return;
   const p=part.getWorldPosition(_v).project(camera);
   if(Math.max(Math.abs(p.x),Math.abs(p.y),Math.abs(p.z))>1)return;
@@ -7406,6 +7537,45 @@ function installDensityControl(){
   ins.prepend(b);
   labelLayout();
 }
+
+// Keep the original orbit separate from the temporary inspection camera.
+let nearView=null;
+function selectedAnchor(sel){
+  if(!sel||sel.kind==='path')return null;
+  return jointByName[sel.id]?.frame||linkObj[sel.id]||O.boards.find(o=>o.userData.id===sel.id);
+}
+function updatePartTools(){
+  const sel=state.sel;
+  $('#part-tools').hidden=!selectedAnchor(sel);
+  $('#inspect-near').textContent=nearView?tr('← 返回原视角','← Previous view'):tr('近看部件','Zoom to part');
+  $('#inspect-drive').hidden=!sel?.id.includes('knee');
+}
+function approachPart(done){
+  const anchor=selectedAnchor(state.sel);
+  if(!anchor)return;
+  if(controls.autoRotate)toggleSpin();
+  if(lab.active)pauseLab();
+  anim.loop=anim.tween=anim.sweep=null;
+  nearView={end:camera.position.clone(),tgt:controls.target.clone(),zoom:camera.zoom};
+  const tgt=anchor.getWorldPosition(new T.Vector3());
+  const dir=camera.position.clone().sub(controls.target).normalize();
+  // A lateral view keeps the far leg from covering the selected knee.
+  const knee=state.sel.id.includes('knee');
+  if(knee)dir.set(.55,.12,state.sel.id.startsWith('left')?-1:1).normalize();
+  const halfHeight=(knee ? .21 : .28)*Math.max(1,canvas.clientHeight/canvas.clientWidth);
+  const distance=camera.isOrthographicCamera?5:halfHeight/Math.tan(camera.fov/(2*DEG));
+  moveCamera(tgt.clone().addScaledVector(dir,distance),tgt,ortho.top/halfHeight,done);
+  updatePartTools();
+}
+function leaveNear(immediate=false){
+  const previous=nearView;
+  if(!previous)return;
+  nearView=null;
+  moveCamera(previous.end,previous.tgt,previous.zoom);
+  if(immediate){stepCam(Infinity);controls.update();}
+  updatePartTools();
+}
+controls.addEventListener('start',()=>{camTween=null;});
 
 /* [INPUT]: inspector.js 的执行器详情、已绑定的操作、双语教材与关节模型
 [OUTPUT]: 执行器档案及随姿态更新的角度标尺
@@ -7668,6 +7838,7 @@ function frame(now) {
   if(bench.open){paintBench(now);return;}
   if(lab.active) stepLab(now); else stepAnim(now);
   stepCam(now);
+  if(bench.open)return;
   if (controls.autoRotate) renderer.shadowMap.needsUpdate = true;
   controls.update();
   if(!needsFrame && !O.dirty) return;

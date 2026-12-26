@@ -34,7 +34,7 @@ function renderComparisonPage(){
   examples=transmissionExamples();
   comparison.innerHTML=`
     <div class="compare-head">
-      <div><div class="eyebrow">G1 LAB　 /　 TRANSMISSION</div>
+      <div><div class="eyebrow">ROBOT ANATOMY　 /　 TRANSMISSION</div>
       <h2 id="compare-title">${tr('三种机构减速旋转，丝杠将旋转转为直线运动','Three drives reduce speed. The screw converts rotation to linear travel.')}</h2></div>
       <button class="btn" id="cmp-language">${lineIcon('language')}${tr('EN','简中')}</button>
       <button class="btn" id="cmp-exit">${lineIcon('back')}${tr('返回','Back')}</button>

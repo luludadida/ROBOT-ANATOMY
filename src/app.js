@@ -97,7 +97,7 @@ function openAbout(on) {
   const a = $('#about');
   if (on) {
     pauseLab();
-    $('#aboutBody').innerHTML = `<div class="ins-head"><h2 id="about-h">G1 Anatomy Lab</h2><button class="close" id="about-close" aria-label="${tr('关闭','Close')}">${lineIcon('close')}</button></div>
+    $('#aboutBody').innerHTML = `<div class="ins-head"><h2 id="about-h">ROBOT ANATOMY</h2><button class="close" id="about-close" aria-label="${tr('关闭','Close')}">${lineIcon('close')}</button></div>
     <p>${tr('独立双语教学项目，基于宇树 G1 的 29 自由度模型。以骨盆为原点，X 向前、Y 向左、Z 向上。','An independent bilingual explorer for the 29-DOF Unitree G1. Coordinates start at the pelvis. X points forward, Y left and Z up.')} <code>g1_29dof_mode_15</code></p>
     <h3>${tr('如何读图','Reading the model')}</h3>
     <p>${tr('外形、关节轴线、限位和连杆质量来自 URDF，电机型号来自 motor_info.md。电路和执行器结构参考公开拆机资料，内部位置、尺寸和线束走向为示意。动作实验使用预设运动学轨迹，不包含实测数据或动力学求解。','Meshes, axes, limits and link masses come from URDF and motor families from motor_info.md. Electronics and actuators draw on teardown reports. Placement, dimensions and wiring are illustrative. Motion Lab uses authored kinematics without measurements or dynamics.')}</p>

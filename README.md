@@ -1,12 +1,12 @@
 <div align="center">
 
-# G1 Anatomy Lab
+# ROBOT ANATOMY
 
 **Open a robot. Follow a movement. Ask a better engineering question.**
 
 A bilingual 3D workbench for robotics product managers, engineers and students.
 
-[**Download the lab ↓**](https://github.com/luludadida/g1-anatomy-lab/archive/refs/heads/main.zip) · [**简体中文**](README.zh-CN.md) · [Field guide](GUIDE.md#english) · [Sources](SOURCES.md)
+[**Download the workbench ↓**](https://github.com/luludadida/g1-anatomy-lab/archive/refs/heads/main.zip) · [**简体中文**](README.zh-CN.md) · [Field guide](GUIDE.md#english) · [Sources](SOURCES.md)
 
 </div>
 
@@ -16,7 +16,7 @@ A bilingual 3D workbench for robotics product managers, engineers and students.
 
 A 3D model can show you how far the knee bends. A product review needs to go further. How fast must the robot rise? Where is the load? What happens on the tenth repetition?
 
-**G1 Anatomy Lab** puts the model, the measurements you still need and the review notes in one place. Explore the **29-DOF Unitree G1**, inspect working cutaways and export a Markdown checklist for the next conversation with your hardware and controls teams.
+**ROBOT ANATOMY** puts the model, the measurements you still need and the review notes in one place. Explore the **29-DOF Unitree G1**, inspect working cutaways and export a Markdown checklist for the next conversation with your hardware and controls teams.
 
 > **Run it offline** — [Download the ZIP](https://github.com/luludadida/g1-anatomy-lab/archive/refs/heads/main.zip), extract it and open **`docs/index.html`** in a modern browser with WebGL and DecompressionStream. Choose **EN** in the top bar. The viewer, models and lessons live in that single HTML file. No server, account or installation required.
 

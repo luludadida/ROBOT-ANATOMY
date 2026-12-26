@@ -1,4 +1,4 @@
-project: G1 Anatomy Lab - 双语离线机器人研究工作台
+project: ROBOT ANATOMY - 双语离线机器人研究工作台
 stack: Three.js r147 + JavaScript ES modules + Python 3
 directory:
   src/: 目录、模型、教学实验、制造与产业链视图

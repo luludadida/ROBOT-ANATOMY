@@ -4,7 +4,7 @@
 [OUTPUT]: 图鉴主题与响应式布局
 [POS]: 基础样式
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md -->
-<title>G1 Anatomy Lab · 宇树 G1 解剖实验室</title>
+<title>ROBOT ANATOMY · 宇树 G1</title>
 <style>
 /* Shared typography and viewer controls. The workspace layout lives in desk.css. */
 :root {
@@ -1244,7 +1244,7 @@ body:is(.has-lab,.has-pose) #part-tools{display:none}
 
   <header id="top">
     <button id="catalog-toggle" aria-controls="catalog" aria-expanded="false"></button>
-    <button class="brand" id="home" aria-label="Robot Anatomy"><b>ROBOT <em>ANATOMY</em></b></button>
+    <button class="brand" id="home" aria-label="ROBOT ANATOMY"><b>ROBOT <em>ANATOMY</em></b></button>
     <button id="spec-menu" aria-haspopup="dialog">Unitree G1</button>
     <button id="search-trigger"><span data-zh="搜索零件" data-en="Search parts"></span><kbd>⌘ K</kbd></button>
     <div id="layout-tools">
@@ -1303,7 +1303,7 @@ body:is(.has-lab,.has-pose) #part-tools{display:none}
   <aside id="inspector" class="panel" aria-live="polite"></aside>
 
   <div id="legend" hidden class="panel"></div>
-  <div id="credit">G1 Anatomy Lab · <b>29 DOF</b><br>Based on Muhammad Haseeb’s Explorer</div>
+  <div id="credit">ROBOT ANATOMY · <b>29 DOF</b><br>Based on Muhammad Haseeb’s Explorer</div>
   <div id="hint">Drag to rotate · scroll to zoom · right-drag to pan · click any part</div>
   <div id="titleblock" hidden>
     <div class="tb-name">UNITREE G1 · 29-DOF MODE 15</div>
@@ -1321,7 +1321,7 @@ body:is(.has-lab,.has-pose) #part-tools{display:none}
     <div class="panel" id="aboutBody"></div>
   </div>
 
-  <div id="loading"><div class="box"><b>G1 Anatomy Lab</b><span id="loadmsg">正在加载模型 · Loading G1…</span><div class="credit">宇树 G1 · 29 DOF</div></div></div>
+  <div id="loading"><div class="box"><b>ROBOT ANATOMY</b><span id="loadmsg">正在加载模型 · Loading G1…</span><div class="credit">宇树 G1 · 29 DOF</div></div></div>
 </div>
 <dialog id="bench" aria-label="G1 · 传动与路径 / Drive and system paths">
   <div class="bench-top">
@@ -4481,7 +4481,7 @@ function localize(root) {
 }
 function localizeShell(){
   document.documentElement.lang = tr('zh-CN','en');
-  document.title = tr('宇树 G1 解剖实验室 · G1 Anatomy Lab','G1 Anatomy Lab · Unitree G1');
+  document.title = tr('ROBOT ANATOMY · 宇树 G1','ROBOT ANATOMY · Unitree G1');
   for(const id of ['top','modes','views','credit','hint','titleblock','busy']) localize($('#'+id));
   $('#stage').setAttribute('aria-label',translate('3D model of the Unitree G1 humanoid robot'));
   $('#language').textContent=tr('EN','简中');
@@ -8718,7 +8718,7 @@ function renderComparisonPage(){
   examples=transmissionExamples();
   comparison.innerHTML=`
     <div class="compare-head">
-      <div><div class="eyebrow">G1 LAB　 /　 TRANSMISSION</div>
+      <div><div class="eyebrow">ROBOT ANATOMY　 /　 TRANSMISSION</div>
       <h2 id="compare-title">${tr('三种机构减速旋转，丝杠将旋转转为直线运动','Three drives reduce speed. The screw converts rotation to linear travel.')}</h2></div>
       <button class="btn" id="cmp-language">${lineIcon('language')}${tr('EN','简中')}</button>
       <button class="btn" id="cmp-exit">${lineIcon('back')}${tr('返回','Back')}</button>
@@ -9517,7 +9517,7 @@ function openAbout(on) {
   const a = $('#about');
   if (on) {
     pauseLab();
-    $('#aboutBody').innerHTML = `<div class="ins-head"><h2 id="about-h">G1 Anatomy Lab</h2><button class="close" id="about-close" aria-label="${tr('关闭','Close')}">${lineIcon('close')}</button></div>
+    $('#aboutBody').innerHTML = `<div class="ins-head"><h2 id="about-h">ROBOT ANATOMY</h2><button class="close" id="about-close" aria-label="${tr('关闭','Close')}">${lineIcon('close')}</button></div>
     <p>${tr('独立双语教学项目，基于宇树 G1 的 29 自由度模型。以骨盆为原点，X 向前、Y 向左、Z 向上。','An independent bilingual explorer for the 29-DOF Unitree G1. Coordinates start at the pelvis. X points forward, Y left and Z up.')} <code>g1_29dof_mode_15</code></p>
     <h3>${tr('如何读图','Reading the model')}</h3>
     <p>${tr('外形、关节轴线、限位和连杆质量来自 URDF，电机型号来自 motor_info.md。电路和执行器结构参考公开拆机资料，内部位置、尺寸和线束走向为示意。动作实验使用预设运动学轨迹，不包含实测数据或动力学求解。','Meshes, axes, limits and link masses come from URDF and motor families from motor_info.md. Electronics and actuators draw on teardown reports. Placement, dimensions and wiring are illustrative. Motion Lab uses authored kinematics without measurements or dynamics.')}</p>

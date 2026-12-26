@@ -1,4 +1,4 @@
-# G1 Anatomy Lab · 使用手册 / Field guide
+# ROBOT ANATOMY · 使用手册 / Field guide
 
 [项目首页](README.zh-CN.md) · [Project home](README.md) · [English guide](#english)　|　29 自由度　|　单文件离线运行
 

@@ -28,9 +28,9 @@ $('#app').append(pins);
 const standPose = sym(STAND);
 const squatPose = PRESETS[3][2]();
 const duration = () => lab.action==='walk' ? 1/STEP_HZ : 4;
-function sampleLab(phase) {
+function sampleLab(phase,depth=lab.depth) {
   if(lab.action==='walk') return walkAt(phase / STEP_HZ);
-  const mix = (1 - Math.cos(phase * 2 * Math.PI)) * lab.depth / 2;
+  const mix = (1 - Math.cos(phase * 2 * Math.PI)) * depth / 2;
   const q = {};
   for(const J of RJ){
     const a = standPose[J.name] ?? 0;
@@ -54,6 +54,7 @@ function openLab(action) {
   renderLab();
 }
 function closeLab(){
+  mission=null;
   pauseLab();
   lab.active=false;
   labPanel.hidden=true;
@@ -92,7 +93,7 @@ function renderLab(){
   $('#exit-lab').onclick=closeLab;
   for (const b of document.querySelectorAll('[data-index]')) b.onclick=()=>select({kind:'joint',id:traces[b.dataset.index][0]});
   for(const action of ['walk','squat']) $('#'+action).onclick=()=>{
-    pauseLab(); lab.action=action; lab.phase=0; renderLab();
+    mission=null; pauseLab(); lab.action=action; lab.phase=0; renderLab();
   };
   $('#timeline').oninput=e=>{pauseLab(); lab.phase=+e.target.value/1000; applyLab();};
   if(squat) $('#depth').oninput=e=>{
@@ -109,6 +110,7 @@ function renderLab(){
     lab.rate=+b.dataset.rate;
     for(const item of document.querySelectorAll('.speed')) item.setAttribute('aria-pressed',String(item===b));
   };
+  if(mission && squat)renderComparison();
   plotLab(); applyLab();
 }
 function plotLab(){
@@ -123,6 +125,9 @@ function plotLab(){
   $('#plot').innerHTML=grid.join('')+paths.join('')+'<path id="cursor" d="M0 0V108" stroke="white" stroke-dasharray="3 2"/>';
 }
 function applyLab(){
+  if(mission)for(const b of labPanel.querySelectorAll('[data-depth]')){
+    b.setAttribute('aria-pressed',String(lab.phase===.5 && lab.depth===Number(b.dataset.depth)/100));
+  }
   const q=sampleLab(lab.phase);
   RJ.forEach(j=>setQ(j,q[j.name]??0));
   ground(); syncSliders(); updateCenter();

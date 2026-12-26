@@ -1,5 +1,5 @@
 // [INPUT]: Playwright、Chromium、传动模型与 docs/index.html
-// [OUTPUT]: 离线、双语、部件导览、单件查看与传动路径回归检查
+// [OUTPUT]: 离线、双语、深蹲任务、部件导览、单件查看与传动路径回归检查
 // [POS]: 浏览器验收入口
 // [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
 const { chromium } = require('playwright');
@@ -52,6 +52,30 @@ async function verify(){
     await page.goto(pathToFileURL(path.resolve('docs/index.html')).href);
     await page.waitForFunction(()=>window.__g1);
     await shot('home');
+    await click('#start-mission');
+    await click('#next-drive');
+    assert.match(await page.innerText('.mission table'),/65.9°.*114.6°/s);
+    await shot('compare');
+    await click('#next-drive');
+    await click('[data-answer="0"]');
+    await page.waitForFunction(()=>document.querySelector('#turns').value==='360' && document.querySelector('#gear-play').textContent==='播放');
+    assert.match(await page.innerText('#transmission'),/90.0°/);
+    await click('[data-answer="0"]');
+    assert.match(await page.innerText('.mission [role=status]'),/再试一次/);
+    await click('[data-answer="1"]');
+    await click('#bench-language');
+    assert.match(await page.innerText('#bench-card .mission'),/G1 spec/);
+    await click('[data-answer="1"]');
+    await click('#bench-language');
+    await shot('evidence');
+    await click('[data-answer="0"]');
+    assert.match(await page.innerText('#bench-card .mission'),/完成/);
+    await click('[data-answer="0"]');
+    await page.waitForSelector('#app > #stage');
+    assert.equal(await page.inputValue('#depth'),'50');
+    await click('#home');
+    await page.reload();
+    await page.waitForFunction(()=>window.__g1);
     await page.locator('#tour button').last().click();
     assert.match(await page.innerText('#inspector'),/右膝/);
     await click('#home');
@@ -192,6 +216,14 @@ async function verify(){
       await shot('mobile-lab'+width);
       await click('#exit-lab');
     }
+    await click('#guide');
+    await click('#start-mission');
+    await click('[data-depth="50"]');
+    await shot('compare320');
+    await click('#next-drive');
+    await shot('lesson320');
+    await click('#bench-close');
+    await page.waitForSelector('#app > #stage');
     await click('#guide');
     await click('[data-lesson=board]');
     await page.waitForSelector('#inspector [data-path]');

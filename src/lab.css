@@ -118,3 +118,13 @@ body.has-lab #legend,body.has-lab #hint,body.has-lab #titleblock,body.has-pose #
 .links button{display:flex;background:none;padding:10px 0;border:none;border-bottom:1px solid var(--line);border-radius:0;color:#c4d1dd}
 .links button:last-child{border:0}
 .links button:hover{color:var(--accent)}
+.mission{margin:12px 0;padding:12px;background:#122d34;border-left:3px solid var(--accent);border-radius:6px;color:#d6e7ee;font-size:13px;line-height:1.55}
+.mission strong{display:block;color:var(--accent);margin-bottom:6px}
+.mission table{width:100%;font:12px var(--mono);text-align:center;border-spacing:0 4px}
+.mission th:first-child{text-align:left}
+.mission td{padding:2px}
+.mission .answers{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.mission [role=status]:not(:empty){color:#ffcb78;margin-top:8px}
+#next-drive{margin-top:8px;width:100%}
+#inspector #start-mission{width:100%;padding:12px;margin-top:14px;white-space:normal}
+@media(max-width:760px){.mission{margin:6px 0;padding:8px;font-size:12px}}

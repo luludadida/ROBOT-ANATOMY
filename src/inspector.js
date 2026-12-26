@@ -23,6 +23,7 @@ function renderIntro() {
       <span>${tr('模型质量','URDF mass')}<b>${totalMass.toFixed(1)} <small>kg</small></b></span>
       <span>${tr('驱动关节','Joints')}<b>${RJ.length}</b></span>
     </div>
+    <button class="btn primary" id="start-mission">${tr('跟着一次深蹲，拆懂膝关节 →','Guided tour · From squat to gears →')}</button>
     <h3>${tr('动手实验','Experiments')}</h3>
     <div class="lessons experiments">
       <button id="into-drive"><i>01</i><div><b>${tr('拆开膝关节','Inside the knee')}</b><small>${tr('分离七组零件，观察齿轮啮合','Separate seven groups and mesh the gears')}</small></div></button>
@@ -47,6 +48,7 @@ function renderIntro() {
     await setMode(mode);
     if(state.mode===mode)select({kind,id:kind==='board'?'battery':'left_knee_joint'});
   });
+  $('#start-mission').onclick=startMission;
   $('#into-drive').onclick=()=>showBench('drive');
   $('#into-flow').onclick=()=>showBench('flow');
   $('#try-lab').onclick = () => openLab('squat');

@@ -33,6 +33,7 @@ function initBench(){
   orbit.addEventListener('change',()=>benchState.dirty=true);
   new ResizeObserver(()=>{if(bench.open)sizeBench();}).observe(field);
   bench.onclose=()=>{
+    if(mission)mission.inDrive=false;
     benchState.playing=false;
     orbit.enabled=false;
     controls.enabled=true;
@@ -71,6 +72,7 @@ function showBench(mode){
     field.prepend(canvas);
     bench.showModal();
   }
+  benchState.oneTurn=false;
   benchState.solo=false;
   benchState.mode=mode;
   benchState.playing=false;
@@ -136,6 +138,7 @@ function populateBench(){
   $('#solo-part').hidden=!inDrive;
   $('#bench-card').scrollTop=0;
   if(inDrive)renderDrivePanel();else renderPathPanel();
+  if(inDrive && mission?.inDrive)renderCheckpoint();
   s.dirty=true;
 }
 function renderDrivePanel(){
@@ -191,6 +194,7 @@ function renderDrivePanel(){
   };
   $('#turns').oninput=e=>{
     s.playing=false;
+    s.oneTurn=false;
     s.turns=+e.target.value/360;
     updateDriveReadout();
   };
@@ -308,7 +312,11 @@ function projectRoute(){
 function paintBench(now){
   const s=benchState;
   if(s.playing && s.mode==='drive'){
-    s.turns=(s.turns+Math.max(0,now-s.last)/3000)%4;
+    s.turns+=Math.max(0,now-s.last)/3000;
+    if(s.oneTurn && s.turns>=1){
+      s.turns=1;
+      s.playing=s.oneTurn=false;
+    }else s.turns%=4;
     s.last=now;
     updateDriveReadout();
   }else if(s.playing && now-s.last>=3200){

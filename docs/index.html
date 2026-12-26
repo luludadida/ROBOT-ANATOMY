@@ -350,6 +350,16 @@ body.has-lab #legend,body.has-lab #hint,body.has-lab #titleblock,body.has-pose #
 .links button{display:flex;background:none;padding:10px 0;border:none;border-bottom:1px solid var(--line);border-radius:0;color:#c4d1dd}
 .links button:last-child{border:0}
 .links button:hover{color:var(--accent)}
+.mission{margin:12px 0;padding:12px;background:#122d34;border-left:3px solid var(--accent);border-radius:6px;color:#d6e7ee;font-size:13px;line-height:1.55}
+.mission strong{display:block;color:var(--accent);margin-bottom:6px}
+.mission table{width:100%;font:12px var(--mono);text-align:center;border-spacing:0 4px}
+.mission th:first-child{text-align:left}
+.mission td{padding:2px}
+.mission .answers{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.mission [role=status]:not(:empty){color:#ffcb78;margin-top:8px}
+#next-drive{margin-top:8px;width:100%}
+#inspector #start-mission{width:100%;padding:12px;margin-top:14px;white-space:normal}
+@media(max-width:760px){.mission{margin:6px 0;padding:8px;font-size:12px}}
 
 /* [INPUT]: 基础主题、传动与系统路径视图
 [OUTPUT]: 桌面和手机教学面板、三维投影测点
@@ -4705,6 +4715,7 @@ function renderIntro() {
       <span>${tr('模型质量','URDF mass')}<b>${totalMass.toFixed(1)} <small>kg</small></b></span>
       <span>${tr('驱动关节','Joints')}<b>${RJ.length}</b></span>
     </div>
+    <button class="btn primary" id="start-mission">${tr('跟着一次深蹲，拆懂膝关节 →','Guided tour · From squat to gears →')}</button>
     <h3>${tr('动手实验','Experiments')}</h3>
     <div class="lessons experiments">
       <button id="into-drive"><i>01</i><div><b>${tr('拆开膝关节','Inside the knee')}</b><small>${tr('分离七组零件，观察齿轮啮合','Separate seven groups and mesh the gears')}</small></div></button>
@@ -4729,6 +4740,7 @@ function renderIntro() {
     await setMode(mode);
     if(state.mode===mode)select({kind,id:kind==='board'?'battery':'left_knee_joint'});
   });
+  $('#start-mission').onclick=startMission;
   $('#into-drive').onclick=()=>showBench('drive');
   $('#into-flow').onclick=()=>showBench('flow');
   $('#try-lab').onclick = () => openLab('squat');
@@ -5007,9 +5019,9 @@ $('#app').append(pins);
 const standPose = sym(STAND);
 const squatPose = PRESETS[3][2]();
 const duration = () => lab.action==='walk' ? 1/STEP_HZ : 4;
-function sampleLab(phase) {
+function sampleLab(phase,depth=lab.depth) {
   if(lab.action==='walk') return walkAt(phase / STEP_HZ);
-  const mix = (1 - Math.cos(phase * 2 * Math.PI)) * lab.depth / 2;
+  const mix = (1 - Math.cos(phase * 2 * Math.PI)) * depth / 2;
   const q = {};
   for(const J of RJ){
     const a = standPose[J.name] ?? 0;
@@ -5033,6 +5045,7 @@ function openLab(action) {
   renderLab();
 }
 function closeLab(){
+  mission=null;
   pauseLab();
   lab.active=false;
   labPanel.hidden=true;
@@ -5071,7 +5084,7 @@ function renderLab(){
   $('#exit-lab').onclick=closeLab;
   for (const b of document.querySelectorAll('[data-index]')) b.onclick=()=>select({kind:'joint',id:traces[b.dataset.index][0]});
   for(const action of ['walk','squat']) $('#'+action).onclick=()=>{
-    pauseLab(); lab.action=action; lab.phase=0; renderLab();
+    mission=null; pauseLab(); lab.action=action; lab.phase=0; renderLab();
   };
   $('#timeline').oninput=e=>{pauseLab(); lab.phase=+e.target.value/1000; applyLab();};
   if(squat) $('#depth').oninput=e=>{
@@ -5088,6 +5101,7 @@ function renderLab(){
     lab.rate=+b.dataset.rate;
     for(const item of document.querySelectorAll('.speed')) item.setAttribute('aria-pressed',String(item===b));
   };
+  if(mission && squat)renderComparison();
   plotLab(); applyLab();
 }
 function plotLab(){
@@ -5102,6 +5116,9 @@ function plotLab(){
   $('#plot').innerHTML=grid.join('')+paths.join('')+'<path id="cursor" d="M0 0V108" stroke="white" stroke-dasharray="3 2"/>';
 }
 function applyLab(){
+  if(mission)for(const b of labPanel.querySelectorAll('[data-depth]')){
+    b.setAttribute('aria-pressed',String(lab.phase===.5 && lab.depth===Number(b.dataset.depth)/100));
+  }
   const q=sampleLab(lab.phase);
   RJ.forEach(j=>setQ(j,q[j.name]??0));
   ground(); syncSliders(); updateCenter();
@@ -5547,6 +5564,7 @@ function initBench(){
   orbit.addEventListener('change',()=>benchState.dirty=true);
   new ResizeObserver(()=>{if(bench.open)sizeBench();}).observe(field);
   bench.onclose=()=>{
+    if(mission)mission.inDrive=false;
     benchState.playing=false;
     orbit.enabled=false;
     controls.enabled=true;
@@ -5585,6 +5603,7 @@ function showBench(mode){
     field.prepend(canvas);
     bench.showModal();
   }
+  benchState.oneTurn=false;
   benchState.solo=false;
   benchState.mode=mode;
   benchState.playing=false;
@@ -5650,6 +5669,7 @@ function populateBench(){
   $('#solo-part').hidden=!inDrive;
   $('#bench-card').scrollTop=0;
   if(inDrive)renderDrivePanel();else renderPathPanel();
+  if(inDrive && mission?.inDrive)renderCheckpoint();
   s.dirty=true;
 }
 function renderDrivePanel(){
@@ -5705,6 +5725,7 @@ function renderDrivePanel(){
   };
   $('#turns').oninput=e=>{
     s.playing=false;
+    s.oneTurn=false;
     s.turns=+e.target.value/360;
     updateDriveReadout();
   };
@@ -5822,7 +5843,11 @@ function projectRoute(){
 function paintBench(now){
   const s=benchState;
   if(s.playing && s.mode==='drive'){
-    s.turns=(s.turns+Math.max(0,now-s.last)/3000)%4;
+    s.turns+=Math.max(0,now-s.last)/3000;
+    if(s.oneTurn && s.turns>=1){
+      s.turns=1;
+      s.playing=s.oneTurn=false;
+    }else s.turns%=4;
     s.last=now;
     updateDriveReadout();
   }else if(s.playing && now-s.last>=3200){
@@ -5841,6 +5866,102 @@ function paintBench(now){
   renderer.render(lessonScene,lessonCam);
   renderer.toneMappingExposure=exposure;
   if(s.mode==='flow')projectRoute();else projectParts();
+}
+
+/* [INPUT]: lab.js 的深蹲采样、workbench.js 的传动视图与双语词条
+[OUTPUT]: startMission、renderComparison、renderCheckpoint 和任务状态
+[POS]: 串联姿态对照、传动实验与证据判断
+[PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
+let mission=null;
+function startMission(){
+  mission={compared:false,stage:0,retry:false,inDrive:false};
+  lab.depth=1;
+  lab.phase=.5;
+  openLab('squat');
+  labPanel.scrollTop=0;
+}
+function renderComparison(){
+  const lesson=document.createElement('section');
+  lesson.className='mission';
+  labPanel.querySelector('.ins-head').after(lesson);
+  const angles=depth=>sampleLab(.5,depth);
+  const half=angles(.5), full=angles(1);
+  const rows=traces.map(([id,color,cn,en])=>{
+    const joint=jointByName[id];
+    const angle=pose=>(clamp(pose[id],joint.lower,joint.upper)*DEG).toFixed(1)+'°';
+    return `<tr><th style="color:${color}">${tr(cn,en)}</th><td>${angle(half)}</td><td>${angle(full)}</td></tr>`;
+  });
+  lesson.innerHTML=`<strong>01 / 03　${tr('蹲得更深，哪个关节变化最大？','Which joint changes most?')}</strong>
+    <table><thead><tr><th>${tr('幅度 · 2 秒','Depth · 2 s')}</th>
+    ${[50,100].map(n=>`<th><button class="btn" data-depth="${n}">${n}%</button></th>`).join('')}</tr></thead>
+    <tbody>${rows.join('')}</tbody></table>
+    <div id="comparison-note"></div>
+    <button class="btn primary" id="next-drive"></button>`;
+  for(const button of lesson.querySelectorAll('[data-depth]')){
+    button.onclick=()=>{
+      pauseLab();
+      lab.phase=.5;
+      lab.depth=Number(button.dataset.depth)/100;
+      if(lab.depth===.5)mission.compared=true;
+      renderLab();
+    };
+  }
+  const next=$('#next-drive');
+  $('#comparison-note').textContent=mission.compared?
+    tr('这组三个俯仰角里，左膝变化最大。关节怎样把电机的转动传给小腿？','Knee pitch changes most. How does the motor drive the lower leg?'):
+    tr('切到 50%，比较两次下蹲的最低点。','Select 50% to compare the two lowest poses.');
+  next.textContent=mission.compared?tr('拆开膝关节 →','Inspect the knee →'):tr('对比半蹲 · 50%','Compare at 50%');
+  next.onclick=()=>{
+    if(!mission.compared)return lesson.querySelector('[data-depth="50"]').click();
+    mission.inDrive=true;
+    mission.stage=0;
+    mission.retry=false;
+    Object.assign(benchState,{gearsOnly:false,spread:1,turns:0,part:2});
+    showBench('drive');
+  };
+}
+function renderCheckpoint(){
+  const card=$('#bench-card');
+  let section=card.querySelector('.mission');
+  if(!section){
+    section=document.createElement('section');
+    section.className='mission';
+    card.prepend(section);
+  }
+  const {stage,retry}=mission;
+  const questions=[
+    [tr('先找出动力怎么传递','Follow the rotation'),
+     tr('沿轴线看永磁转子、太阳轮和行星架。合拢后，让输入轴转一圈。','Find the rotor, sun and carrier. Mesh them and turn the input once.'),
+     [tr('合拢并转一圈 →','Mesh and turn once →')]],
+    [tr('哪一端转得更慢？','Which turns more slowly?'),
+     tr('比较刚才的输入角和输出角。','Compare the input and output angles.'),
+     [tr('太阳轮','Sun'),tr('行星架','Carrier')]],
+    [tr('能写进 G1 的规格表吗？','Can we cite this as a G1 spec?'),
+     tr('教学模型中，太阳轮转 360°，行星架转 90°。能据此认定真机速比是 4∶1 吗？','The model converts 360° to 90°. Does that establish a 4:1 ratio for the real G1?'),
+     [tr('不能，还需实物证据','No, we need hardware evidence'),tr('可以','Yes')]],
+    [tr('完成 · 从动作到零件','Complete · Motion to parts'),
+     tr('这次深蹲中，左膝俯仰角变化最大。教学模型里，转子驱动太阳轮，行星架减速输出。要确认真机速比，还需对应版本的规格书或实测记录。','Knee pitch changed most in this squat. In the example the rotor drives the sun and the carrier turns more slowly. Confirm the actual ratio with variant-specific data or measurements.'),
+     [tr('回到深蹲对照','Return to squat')]]
+  ];
+  const [title,note,choices]=questions[stage];
+  section.innerHTML=`<strong>${stage<2?'02':'03'} / 03　${title}</strong>
+    <div>${note}</div>
+    <div class="answers">${choices.map((label,i)=>`<button class="btn ${choices.length===1?'primary':''}" data-answer="${i}">${label}</button>`).join('')}</div>
+    <div role="status">${!retry?'':stage===1?tr('再试一次。太阳轮是输入端，转一圈时输出端只转了四分之一圈。','Try again. One sun turn produces a quarter turn at the output.'):tr('再想想。12 齿和 36 齿是为了演示而选的。','Try again. The tooth counts were chosen for this demonstration.')}</div>`;
+  card.scrollTop=0;
+  for(const button of section.querySelectorAll('button'))button.onclick=()=>{
+    if(stage===3)return bench.close();
+    if(stage===0){
+      Object.assign(benchState,{solo:false,playing:true,last:performance.now(),spread:0,gearsOnly:false,turns:0,part:6,oneTurn:true});
+      mission.stage=1;
+      populateBench();
+      resetBench(false);
+      return;
+    }
+    mission.retry=Number(button.dataset.answer)!==(stage===1?1:0);
+    if(!mission.retry)mission.stage++;
+    renderCheckpoint();
+  };
 }
 
 /* [INPUT]: 场景、教材、动作实验与传动窗口

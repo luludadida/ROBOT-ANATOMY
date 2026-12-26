@@ -16,6 +16,23 @@
 
 [产品取舍与学习效果验证方案](PRODUCT.md)
 
+## 同样转一圈，为什么输出不同？
+
+在整机导览中选「04 对比四种传动」，或从膝关节实验的零件说明下方进入。按「转一圈」从零同步播放。琥珀色标输入，薄荷绿标输出，灰色标固定件。拖动滑块可对照 0 至 4 圈内任意时刻。
+
+![四种传动同步对照 / Synchronized drive comparison](docs/transmissions.png)
+
+| 教学机构 | 输入和约束 | 输入一圈的输出 |
+| --- | --- | --- |
+| 行星减速器 | 太阳轮 12 齿，固定内齿圈 36 齿 | 行星架同向 90° |
+| 谐波减速器 | 波发生器输入，柔轮 40 齿，固定刚轮 42 齿 | 柔轮反向 18° |
+| 单盘摆线针轮减速器 | 偏心轴输入，10 瓣摆线盘，11 根固定针齿 | 输出销盘反向 36° |
+| 滚珠丝杠 | 导程 5 mm，导轨限制螺母转动 | 螺母向右 5 mm |
+
+点任一图，再切换两个部件，查看加工路线、关键精度、量产难点及检验示例。窄屏向下滚动查看详情。展开「参考资料」可联网查看原文。四图是通用二维原理示意，采用简化齿形与滚珠回流路径。丝杠示例为滚珠丝杠。以上参数不代表 G1 真机配置。
+
+![零件制造与检验 / Manufacturing and inspection](docs/manufacturing.png)
+
 ## 打开图鉴
 
 下载仓库并解压，用支持 WebGL 和 DecompressionStream 的现代浏览器直接打开 [docs/index.html](docs/index.html)。全部模型和脚本均在文件内。首次打开默认为简体中文，点击顶部 EN 切换英文。浏览器允许本地存储时会记住语言。
@@ -69,6 +86,8 @@ Start with **Guided tour · From squat to gears**. On mobile, open **Guide** fir
 
 4. Open **Systems → Knee drive**. Select **Stator → Isolate**. Drag the input to 360°. The coils stay fixed. Switch to **Planets** to see a 90° orbit and a −180° spin relative to the housing. Return to **Assembly**, use **Mesh gears** and scrub the input to 1440°. Select **Show all** to see the output carrier turn. The 12-tooth sun, three 12-tooth planets and fixed 36-tooth ring demonstrate a 4:1 ratio. These values and the single stage are teaching assumptions, not measured G1 internals.
 5. Open **Systems → System paths**. Follow power, feedback, commands and load transfer on a standing reference. Markers show functional order only. **Back to G1** returns to the main pose.
+
+6. Select **Compare four drives → One turn**. A shared input turns the carrier +90°, flexspline −18° and cycloidal output flange −36°, while the guided ball nut travels +5 mm. Select a drawing and then a part to explore production methods, geometry, manufacturing risks and inspection. On mobile, scroll down for details. The 2D profiles and ball return are schematic. These examples do not identify the hardware installed on the G1.
 
 The trajectories illustrate kinematics. The center of mass is computed from URDF link masses and local centers, with approximate foot grounding. The viewer does not simulate contact dynamics or verify balance. Internal layouts and cable routes are illustrative. See [sources and assumptions](SOURCES.md).
 

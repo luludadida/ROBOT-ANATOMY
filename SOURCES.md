@@ -39,3 +39,14 @@ The four routes reuse the viewer's standing joint locations and illustrative boa
 
 ## Visual interpretation
 Surface finishes, studio lighting, winding layout, PCB details and fasteners illustrate functional groups. The studio floor markings are decorative. Planet spin is measured relative to the housing from the initial pose, excluding the tooth alignment offset.
+
+## Synchronized transmission examples
+
+The viewer uses four independent, ideal input–output laws. Input θ is measured in degrees. All examples use chosen parameters for visibility. The tooth outlines, rolling elements and return paths are illustrative. The diagrams do not model stress, clearance, losses, fatigue or manufacturing tolerances.
+
+- [Planetary gear train](https://www.tec-science.com/mechanical-power-transmission/planetary-gear/epicyclic-planetary-gear/). With the ring fixed, the carrier angle is θ × 12 / (12 + 36).
+- [Harmonic Drive operating principle](https://www.harmonicdrive.net/_hd/content/documents/FB_Component.pdf#page=3). With the circular spline fixed, the flexspline angle is −θ × (42 − 40) / 40.
+- [Cycloidal reduction and output pins](https://www.tec-science.com/mechanical-power-transmission/planetary-gear/how-does-a-cycloidal-gear-drive-work/). One disc with ten lobes inside eleven fixed pins gives −θ / 10 at the output.
+- [THK ball screw lead and accuracy](https://tech.thk.com/en/products/pdf/en_b15_069.pdf#page=2). With the nut restrained against rotation, the example gives 5 mm × θ / 360° of travel. Positive travel points right.
+
+The bilingual component records in [manufacturing.js](src/manufacturing.js) link to the manufacturer material and engineering papers for each family. Inspection examples illustrate how to investigate the stated risk. They are not factory acceptance plans or evidence of a particular supplier, yield, cost or machining route on the G1.

@@ -6,6 +6,8 @@ members:
   closeup.png: 左膝关节侧面近景与原视角入口
   brief.png: 五系统图标栏与左膝关节摘要
   focus.png: 专注模式下的整机和左膝定位
+  strain-wave.png: 谐波减速器三件拆解与柔轮转角
+  roller-screw.png: 行星滚柱丝杠剖视与螺母行程
   transmissions.png: 同一输入下的四种传动输出
   manufacturing.png: 波发生器凸轮的制造和检验示例
   home.png: 工业白三栏工作台与自由度分布图

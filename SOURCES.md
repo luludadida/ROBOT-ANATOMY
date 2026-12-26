@@ -55,6 +55,16 @@ The viewer uses four independent, ideal input–output laws. Input θ is measure
 
 The bilingual component records in [manufacturing.js](src/manufacturing.js) link to the manufacturer material and engineering papers for each family. Inspection examples illustrate how to investigate the stated risk. They are not factory acceptance plans or evidence of a particular supplier, yield, cost or machining route on the G1.
 
+## Component lab · 通用部件原理
+
+- [Kollmorgen · Frameless motors](https://www.kollmorgen.com/en-us/products/motors/technologies-explained/what-is-a-frameless-motor) — stator and rotor integration. The shaft illustrates integration.
+- [Harmonic Drive · FB component set](https://www.harmonicdrive.net/_hd/content/documents/FB_Component.pdf#page=3) — wave generator, flexspline and circular spline. The example uses 40 and 42 teeth, giving (40 − 42) / 40 = −1/20.
+- [Ewellix · Roller screws](https://medialibrary.ewellix.com/asset/16174#page=86) — roller screw architecture. The cutaway, 5 mm lead and roller motion are illustrative.
+- [Dynapar · Quadrature encoders](https://www.dynapar.com/knowledge/encoder-basics/encoder-output/quadrature-encoders/) — A/B phase and direction. The example counts four edges per cycle across 24 slots.
+- [ATI · Force and torque sensing](https://www.ati-ia.com/products/ft/ft_productDesc.aspx) — six load components. The illustrated deformation uses normalized sinusoidal inputs with no calibrated stiffness.
+
+All five geometries are procedural teaching examples. These references explain mechanisms and do not identify G1 suppliers or installed parts.
+
 ## Visualization references
 
 - [McKinsey’s year in charts](https://www.mckinsey.com/featured-insights/year-in-review/year-in-charts) informed the use of finding-led chart headings and direct comparisons.

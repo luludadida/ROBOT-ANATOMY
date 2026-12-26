@@ -4,7 +4,7 @@
 
 观察宇树 G1 的机械结构、传感器和内部线路。暂停一次深蹲，拖动时间轴，看左髋、膝、踝如何协同运动。
 
-本项目改编自 Muhammad Haseeb 的 [Unitree G1 Anatomy Explorer](https://github.com/haseeb-engr/unitree-g1-anatomy-explorer)。双语版新增中文教材、问题导览、动作时间轴、质心标记、膝关节传动实验和五条系统路径。项目独立维护，与宇树及上游作者无官方隶属关系。
+本项目改编自 Muhammad Haseeb 的 [Unitree G1 Anatomy Explorer](https://github.com/haseeb-engr/unitree-g1-anatomy-explorer)。双语版新增中文教材、问题导览、动作时间轴、质心标记、五个独立部件模型、膝关节传动实验和五条系统路径。项目独立维护，与宇树及上游作者无官方隶属关系。
 
 ![整机与部件导览 / G1 overview](docs/home.png)
 
@@ -56,9 +56,27 @@
 
 [产品取舍与学习效果验证方案](PRODUCT.md)
 
+## 拆开五个核心部件
+
+从「整机导览 → 动手实验 → 01 核心部件拆解」进入。右侧下拉菜单切换模型。拖动模型旋转，点编号查看零件，选「单件查看」观察细节。点「合拢」再播放，比较输入与输出。
+
+![谐波减速器拆解 / Strain wave reducer](docs/strain-wave.png)
+
+| 模型 | 动手观察 |
+| --- | --- |
+| 无框力矩电机 | 找到静止的铜绕组与随轴旋转的永磁体。 |
+| 谐波减速器 | 输入 360°，观察 40 齿柔轮相对 42 齿刚轮反转 18°。 |
+| 行星滚柱丝杠 | 透过螺母剖面观察滚柱。输入一圈，螺母前进 5 mm。 |
+| 增量式编码器 | 慢拖输入角，观察 A、B 交替切换。24 槽码盘每圈计数 96 次。 |
+| 六维力传感器 | 拖到 0.25 周期，比较 Fx 和 Mx 的形变，再切换其他四个方向。 |
+
+![行星滚柱丝杠 / Planetary roller screw](docs/roller-screw.png)
+
+以上为通用教学模型，参数和尺寸不代表 G1 实装配置。滚柱运动为近似示意，传感器形变已放大。二维对照实验中的滚珠丝杠采用滚珠，三维模型采用螺纹滚柱。
+
 ## 同样转一圈，为什么输出不同？
 
-在整机导览中选「04 对比四种传动」，或从膝关节实验的零件说明下方进入。按「转一圈」从零同步播放。琥珀色标输入，薄荷绿标输出，灰色标固定件。拖动滑块可对照 0 至 4 圈内任意时刻。
+在整机导览中选「05 对比四种传动」，或从膝关节实验的零件说明下方进入。按「转一圈」从零同步播放。琥珀色标输入，薄荷绿标输出，灰色标固定件。拖动滑块可对照 0 至 4 圈内任意时刻。
 
 ![四种传动同步对照 / Synchronized drive comparison](docs/transmissions.png)
 
@@ -139,6 +157,9 @@
 **适用范围**　外形和运动学来自 G1 的 `g1_29dof_mode_15` 描述。拆机资料、推测接线和示意几何在界面中分别标注。动作由预设轨迹驱动，角度由模型计算，质心按连杆质量加权，地面高度由脚部包围盒近似。没有真实遥测、接触力求解或平衡验证。数值仅用于教学。详见 [资料与计算方法](SOURCES.md)。
 
 ## English
+
+Open **Guide → Experiments → Component lab**. Choose a frameless motor, strain wave reducer, planetary roller screw, incremental encoder or six-axis force/torque sensor. Rotate the model, select a numbered group, then **Isolate** or **Assemble**. Scrub one turn to see −18° at the flexspline, 5 mm of nut travel or 96 counts. Compare force and moment at a quarter cycle. These generic models use illustrative dimensions, approximate roller motion and exaggerated flexure. They do not establish the installed G1 hardware.
+
 
 The workspace uses the two buttons flanking **Focus** to fold the catalog and hide the inspector. Select the left knee and choose **Summary**. Double-click the canvas or press **Focus** for a wider view. Escape restores the layout. On mobile use the target icon. Arrow keys move the separation slider by 1% per step.
 

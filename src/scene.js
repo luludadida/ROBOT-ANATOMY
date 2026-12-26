@@ -1,4 +1,4 @@
-/* [INPUT]: Three.js、模型、双语资料
+/* [INPUT]: Three.js、棚拍展示层、模型与双语资料
 [OUTPUT]: 三维场景、关节树和视角切换
 [POS]: 场景与装配层
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
@@ -58,8 +58,7 @@ renderer.shadowMap.autoUpdate = false;
 renderer.autoClear = false;
 
 const scene = new T.Scene();
-const pmrem = new T.PMREMGenerator(renderer);
-const envTex = pmrem.fromScene(new T.RoomEnvironment(), 0.04).texture;
+const envTex = studioLightMap();
 
 const baseFov = 32;
 const persp = new T.PerspectiveCamera(baseFov, 1, 0.01, 60);
@@ -74,13 +73,13 @@ controls.minDistance = 0.25; controls.maxDistance = 8;
 controls.autoRotateSpeed = 1.4;
 
 const hemi = new T.HemisphereLight(0xe4ecf5, 0x1d2329, 0.55);
-const key = new T.DirectionalLight(0xffffff, 2.3);
-key.position.set(2.2, 4.2, 2.4); key.castShadow = true;
+const key = new T.DirectionalLight(0xfff4e9, 1.95);
+key.position.set(3.1, 4.3, -2.1); key.castShadow = true;
 key.shadow.mapSize.set(1024, 1024);
 Object.assign(key.shadow.camera, { left: -1, right: 1, top: 1.6, bottom: -0.3, near: 0.5, far: 10 });
 key.shadow.bias = -0.0004; key.shadow.normalBias = 0.02;
-const rim = new T.DirectionalLight(0xa9c8ff, 1.1); rim.position.set(-3, 2.4, -2.6);
-const fill = new T.DirectionalLight(0xffffff, 0.35); fill.position.set(-1, 1, 3);
+const rim = new T.DirectionalLight(0x98dfff, 1.78); rim.position.set(-3, 2.4, 2.6);
+const fill = new T.DirectionalLight(0xd3e7ff, 0.51); fill.position.set(-1, 1, 3);
 [hemi, key, rim, fill].forEach((l) => { l.layers.enable(OVER); scene.add(l); });
 
 // backgrounds
@@ -91,13 +90,15 @@ function gradientTex(top, bottom) {
   const t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; return t;
 }
 const BG = {
-  real: gradientTex('#2a3139', '#0a0c0f'),
+  real: studioBackdrop(),
   solid: gradientTex('#f3f5f7', '#d5dce3'),
   skeleton: gradientTex('#121c27', '#070b10'),
   blueprint: new T.Color(COL.bp)
 };
 
 // floor pieces
+const dial=referenceDial();
+scene.add(dial);
 const shadowFloor = new T.Mesh(new T.PlaneGeometry(8, 8), new T.ShadowMaterial({ opacity: 0.38 }));
 shadowFloor.rotation.x = -Math.PI / 2; shadowFloor.receiveShadow = true; scene.add(shadowFloor);
 const glow = (() => {
@@ -127,8 +128,8 @@ const bpGrids = new T.Group(); scene.add(bpGrids);
 /* ---------------- materials ---------------- */
 const MAT = {
   real: {
-    dark: new T.MeshPhysicalMaterial({ color: lin(0x1c1f23), metalness: 0.2, roughness: 0.4, clearcoat: 0.6, clearcoatRoughness: 0.3, envMapIntensity: 0.9 }),
-    white: new T.MeshStandardMaterial({ color: lin(0x878d94), metalness: 0.85, roughness: 0.42, envMapIntensity: 0.85 })
+    dark: new T.MeshPhysicalMaterial({ color: lin(0x1d2530), metalness: 0.38, roughness: 0.33, clearcoat: 0.55, clearcoatRoughness: 0.18, envMapIntensity: 0.9 }),
+    white: new T.MeshStandardMaterial({ color: lin(0xa4acb4), metalness: 0.86, roughness: 0.32, envMapIntensity: 0.75 })
   },
   realSel: new T.MeshStandardMaterial({ color: lin(0xf0a63a), metalness: 0.55, roughness: 0.32, emissive: lin(0x3a2200) }),
   solid: {},
@@ -626,8 +627,8 @@ async function setMode(mode) {
   scene.background = BG[mode];
   scene.environment = mode === 'real' || mode === 'solid' ? envTex : null;
   shadowFloor.visible = mode === 'real' || mode === 'solid';
-  shadowFloor.material.opacity = mode === 'real' ? 0.45 : 0.2;
-  glow.visible = mode === 'real';
+  shadowFloor.material.opacity = mode === 'real' ? 0.26 : 0.2;
+  glow.visible = dial.visible = mode === 'real';
   solidGrid.visible = mode === 'solid';
   skelGrid.visible = mode === 'skeleton';
   bpGrids.visible = mode === 'blueprint';
@@ -676,7 +677,7 @@ function setOrtho(on, auto = true) {
   camera = to; controls.object = to; controls.update();
   $('#v-ortho').setAttribute('aria-pressed', String(on));
 }
-const VIEWS = { persp: [2.0, 1.05, 1.6], front: [1, 0, 0], side: [0, 0, -1], back: [-1, 0, 0], top: [0, 1, 0.0001] };
+const VIEWS = { persp: [2.28, 1.18, 1.24], front: [1, 0, 0], side: [0, 0, -1], back: [-1, 0, 0], top: [0, 1, 0.0001] };
 const compact = () => window.innerWidth <= 760 || window.innerHeight <= 520;
 // phones: panels cover the top and bottom of the screen, so pull the camera back and aim a bit lower
 function fit(){
@@ -687,7 +688,7 @@ function fit(){
     return {k,ty:lab.active ? .29 : .57,hh:Math.max(lab.active?1.47:1.14,.67/aspect)};
   }
   if(window.innerHeight<=520) return {k:1.25,ty:.64,hh:1};
-  return {k:1,ty:.68,hh:.88};
+  return {k:1.12,ty:.68,hh:.91};
 }
 function goView(name) {
   const F = fit(), tgt = new T.Vector3(0, F.ty, 0);

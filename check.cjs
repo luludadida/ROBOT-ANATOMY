@@ -1,5 +1,5 @@
 // [INPUT]: Playwright、Chromium、传动模型与 docs/index.html
-// [OUTPUT]: 离线、双语、传动和路径回归检查
+// [OUTPUT]: 离线、双语、部件导览、单件查看与传动路径回归检查
 // [POS]: 浏览器验收入口
 // [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
 const { chromium } = require('playwright');
@@ -41,6 +41,7 @@ async function verify(){
     page.setDefaultTimeout(12000);
     const click=s=>page.locator(s).click();
     const shot=async name=>{
+      if(process.env.G1_SHOTS)await page.mouse.move(1,1);
       if(process.env.G1_SHOTS) await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r()))));
       if(process.env.G1_SHOTS)await page.screenshot({path:path.join(process.env.G1_SHOTS,name+'.png')});
     };
@@ -51,9 +52,24 @@ async function verify(){
     await page.goto(pathToFileURL(path.resolve('docs/index.html')).href);
     await page.waitForFunction(()=>window.__g1);
     await shot('home');
+    await page.locator('#tour button').last().click();
+    assert.match(await page.innerText('#inspector'),/右膝/);
+    await click('#home');
     await click('#into-drive');
     await shot('drive');
-    for(let i=0;i<7;i++)await click('#bench-card [data-part="'+i+'"]');
+    await click('#solo-part');
+    assert(await page.isHidden('#separation'));
+    await page.locator('#turns').evaluate(el=>{el.value=360;el.dispatchEvent(new Event('input'));});
+    for(let i=0;i<7;i++){
+      await click('#bench-card [data-part="'+i+'"]');
+      assert.equal(await page.getAttribute('#solo-part','aria-pressed'),'true');
+      const motion=await page.innerText('#spread-val');
+      if(i===4)assert.match(motion,/公转 90.0° · 自转 -180.0°/);
+      if([0,1,5].includes(i))assert.match(motion,/固定件/);
+      if([0,1,4,6].includes(i))await shot('solo'+i);
+    }
+    await click('#solo-part');
+    assert(await page.isEnabled('#separation'));
     await click('#assemble');
     await shot('mesh');
     await click('#gear-focus');
@@ -165,6 +181,9 @@ async function verify(){
       assert(await page.evaluate(()=>document.querySelector('#bench-close').getBoundingClientRect().right<=innerWidth));
       assert(await page.evaluate(()=>document.querySelector('#transmission').getBoundingClientRect().right<=innerWidth));
       await shot('drive'+width);
+      await click('#solo-part');
+      await shot('single'+width);
+      await click('#solo-part');
       await click('#bench-flow');
       await shot('flow'+width);
       await click('#bench-close');

@@ -1,6 +1,6 @@
 /* [INPUT]: scene.js 的 Three.js、线性色彩和外部输入轴角度
-[OUTPUT]: createDrive 返回可拾取的七组零件和拆解、传动、高亮控制
-[POS]: 膝关节教学场景的单级行星传动几何与运动学
+[OUTPUT]: createDrive 返回七组可拾取的传动零件、减速比和同步运动控制
+[POS]: 结构实验的单级行星传动几何、材质与实例批次
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
 function createDrive() {
   const tau = 2 * Math.PI;
@@ -13,11 +13,35 @@ function createDrive() {
     return p;
   });
   const [board, stator, rotor, sun, planets, ring, carrier] = parts;
-  const steel=0xadc1d2, bright=0xe6eff6, gunmetal=0x49627a, black=0x162436;
-  const amber=0xffb347, mint=0x5dedd1, copper=0xda702d, pcb=0x126855;
+  const steel=0xa0afbe, bright=0xe7eff7, gunmetal=0x42536b, black=0x111b28;
+  const amber=0xfab047, mint=0x5dedd1, copper=0xce5725, pcb=0x06554a;
+  const brass=0xe09b48, enamel=0xf18c46, north=0x38749c, south=0xb94233;
+  // Metalness and roughness are visual presets, not measured G1 finishes.
+  const finishes=new Map([
+    [steel,[.76,.39]], [bright,[.83,.23]], [gunmetal,[.68,.34]],
+    [black,[.15,.47]], [pcb,[.11,.36]], [mint,[.08,.30]],
+    [copper,[.66,.23]], [enamel,[.60,.26]], [brass,[.75,.26]],
+    [amber,[.60,.29]], [north,[.45,.34]], [south,[.45,.34]]
+  ]);
+  // Planar extrusion caps receive fine, concentric tool marks. Mipmaps suppress
+  // shimmer when zooming out. The texture only modulates surface roughness.
+  const resolution=256;
+  const pixels=new Uint8Array(resolution*resolution*4);
+  for(let i=0;i<pixels.length;i+=4){
+    const x=i/4%resolution, y=Math.floor(i/4/resolution);
+    const r=Math.hypot(x+.5-resolution/2,y+.5-resolution/2);
+    pixels[i+1]=209+25*Math.sin(2.38*r)+16*Math.sin(.67*r)+4*Math.sin(5*x+7*y);
+    pixels[i+3]=255;
+  }
+  const finishMap=new T.DataTexture(pixels,resolution,resolution,T.RGBAFormat);
+  finishMap.generateMipmaps=true;
+  finishMap.minFilter=T.LinearMipmapLinearFilter;
+  finishMap.magFilter=T.LinearFilter;
+  finishMap.needsUpdate=true;
   const materials = parts.map(()=>new Map());
   const boxes = new Map();
   const cylinders = new Map();
+  const sleeves = new Map();
   const each = (count, fn) => {
     for(let i=0; i<count; i++) fn(i*tau/count,i);
   };
@@ -27,7 +51,12 @@ function createDrive() {
       depth:depth-2*bevel, curveSegments:40,
       bevelEnabled:bevel>0, bevelSegments:2, bevelSize:bevel, bevelThickness:bevel
     });
-    return geo.translate(0,0,bevel-depth/2).rotateY(Math.PI/2).rotateX(Math.PI/2);
+    geo.translate(0,0,bevel-depth/2).rotateY(Math.PI/2).rotateX(Math.PI/2);
+    const {position,uv}=geo.attributes;
+    for(let i=0;i<position.count;i++){
+      uv.setXY(i,.5+position.getY(i)/3.4,.5+position.getZ(i)/3.4);
+    }
+    return geo;
   }
   function circle(r, y=0, z=0){
     const shape = new T.Shape();
@@ -38,9 +67,10 @@ function createDrive() {
     const index = group.userData.index;
     const palette = materials[index];
     if(!palette.has(color)){
-      const metal = color!==pcb && color!==black && color!==mint;
+      const [metalness,roughness]=finishes.get(color) || [.48,.35];
       palette.set(color,new T.MeshStandardMaterial({
-        color:lin(color), metalness:metal ? .55 : .15, roughness:metal ? .32 : .48
+        color:lin(color), metalness, roughness,
+        roughnessMap:metalness>.67?finishMap:null
       }));
     }
     const m = new T.Mesh(geometry, palette.get(color));
@@ -60,15 +90,20 @@ function createDrive() {
     if(!cylinders.has(key)) cylinders.set(key,new T.CylinderGeometry(r,r,depth,sides).rotateZ(Math.PI/2));
     return mount(group,cylinders.get(key),color,x,y,z);
   }
-  function sleeve(group,color,x,outer,inner,depth,bevel=.005){
-    const profile=circle(outer);
-    profile.holes.push(circle(inner));
-    return mount(group,shapeGeometry(profile,depth,bevel),color,x);
+  function sleeve(group,color,x,outer,inner,depth,bevel=.005,y=0,z=0){
+    const key=[outer,inner,depth,bevel].join();
+    if(!sleeves.has(key)){
+      const profile=circle(outer);
+      profile.holes.push(circle(inner));
+      sleeves.set(key,shapeGeometry(profile,depth,bevel));
+    }
+    return mount(group,sleeves.get(key),color,x,y,z);
   }
   function bolts(group,x,r,count,radius){
     each(count,a=>{
       const y=r*Math.cos(a), z=r*Math.sin(a);
-      cylinder(group,steel,x,radius,.038,y,z,20);
+      cylinder(group,black,x-.012,radius*1.16,.014,y,z,24);
+      cylinder(group,bright,x,radius,.038,y,z,24);
       cylinder(group,black,x+.020,radius*.56,.006,y,z,6);
     });
   }
@@ -80,13 +115,25 @@ function createDrive() {
   mount(board,shapeGeometry(boardShape,.084),pcb,0);
   sleeve(board,amber,.046,.389,.356,.008,0);
   sleeve(board,mint,.046,1.16,1.15,.007,0);
+  each(36,a=>box(board,brass,.046,.433,a,.006,.05,.017));
   each(6,a=>{
     const b=a+tau/12;
+    sleeve(board,brass,.046,.098,.061,.008,0,1.245*Math.cos(a),1.245*Math.sin(a));
     box(board,black,.115,.87,b,.14,.36,.285);
     for(const offset of [-.13, .13]) box(board,steel,.187,.87+offset,b,.012,.034,.225);
     box(board,amber,.048,.555,b,.008,.31,.035);
     box(board,black,.108,.62,a,.128,.22,.22);
     box(board,bright,.073,1.01,a,.062,.13,.19);
+    for(const side of [-1,1]){
+      for(const offset of [-.066,-.022,.022,.066]){
+        const pin=box(board,steel,.072,.62+offset,a,.048,.023,.064);
+        pin.position.y-=side*.135*Math.sin(a);
+        pin.position.z+=side*.135*Math.cos(a);
+      }
+      box(board,brass,.046,.85,a+side*.12,.006,.17,.019);
+    }
+    box(board,gunmetal,.109,1.01,a,.013,.08,.192);
+    box(board,mint,.187,.87,b,.009,.017,.098);
   });
   for(const a of [0,Math.PI]){
     box(board,amber,.135,1.23,a+.28,.205,.21,.34);
@@ -98,7 +145,9 @@ function createDrive() {
   // Tooth windings loop around radial iron cores. The rotor fits inside the stator.
   sleeve(stator,gunmetal,0,1.48,1.26,1.15);
   for(const x of [-.54,.54]) sleeve(stator,steel,x,1.51,1.27,.082);
-  for(const x of [-.29,-.12,.05,.22]) sleeve(stator,black,x,1.49,1.471,.037);
+  for(let i=-5;i<=5;i++) sleeve(stator,black,i*.083,1.483,1.475,.014,.001);
+  sleeve(stator,bright,.585,1.485,1.455,.01,.002);
+  bolts(stator,.598,1.365,12,.044);
   const turnPath = new T.CurvePath();
   const corners = [[-.465,-.177],[.465,-.177],[.555,-.085],[.555,.085],
     [.465,.177],[-.465,.177],[-.555,.085],[-.555,-.085]].map(([x,z])=>new T.Vector3(x,0,z));
@@ -109,16 +158,18 @@ function createDrive() {
     box(stator,gunmetal,0,.832,a,1.044,.073,.384);
     for(let i=0;i<6;i++){
       const r=.905+i*.061;
-      mount(stator,turn,i%2?copper:0xf39449,0,r*Math.cos(a),r*Math.sin(a),a);
+      mount(stator,turn,i%2?copper:enamel,0,r*Math.cos(a),r*Math.sin(a),a);
     }
   });
   sleeve(rotor,gunmetal,0,.64,.195,1.005);
   sleeve(rotor,steel,.48,.578,.196,.084);
   sleeve(rotor,bright,.43,.19,.105,2.12);
   sleeve(rotor,black,.53,.449,.218,.022);
+  sleeve(rotor,bright,.546,.284,.256,.012,.002);
   each(14,(a,i)=>{
-    box(rotor,i%2?0x357eba:0xcc5446,0,.688,a,.983,.104,.276);
+    box(rotor,i%2?north:south,0,.688,a,.983,.104,.276);
   });
+  for(const x of [-.465,.465]) sleeve(rotor,steel,x,.762,.755,.052,.002);
   bolts(rotor,.556,.34,6,.049);
   box(rotor,mint,.529,.53,0,.02,.07,.135);
 
@@ -151,15 +202,21 @@ function createDrive() {
     profile.closePath();
     return profile;
   }
-  function pinion(hole){
+  function pinion(hole,relieved=false){
     const shape=gearProfile(teeth,false);
     shape.holes.push(circle(hole));
+    if(relieved) each(3,a=>{
+      const phase=a+Math.PI/3;
+      shape.holes.push(circle(.036,.255*Math.cos(phase),.255*Math.sin(phase)));
+    });
     return shapeGeometry(shape,.48,0);
   }
   mount(sun,pinion(.194),amber,0);
-  sleeve(sun,gunmetal,.25,.271,.194,.025);
+  sleeve(sun,gunmetal,.25,.271,.197,.025,.002);
+  sleeve(sun,bright,.263,.225,.197,.008,.001);
+  sleeve(sun,brass,.244,.313,.298,.01,.001);
   box(sun,mint,.265,.236,0,.009,.059,.048);
-  const planetGeometry=pinion(.129);
+  const planetGeometry=pinion(.129,true);
   const wheels=[];
   each(3,a=>{
     const wheel=new T.Group();
@@ -168,33 +225,72 @@ function createDrive() {
     planets.add(wheel);
     wheels.push(wheel);
     mount(wheel,planetGeometry,steel,0);
-    sleeve(wheel,gunmetal,.246,.198,.127,.022);
-    box(wheel,0x195b86,.246,.259,0,.014,.114,.057);
-    each(3,b=>cylinder(wheel,gunmetal,.242,.037,.01,.255*Math.cos(b+Math.PI/3),.255*Math.sin(b+Math.PI/3),16));
+    sleeve(wheel,gunmetal,.246,.198,.127,.022,.002);
+    sleeve(wheel,bright,.259,.193,.177,.009,.001);
+    sleeve(wheel,brass,.259,.147,.125,.009,.001);
+    sleeve(wheel,gunmetal,.243,.319,.309,.008,.001);
+    box(wheel,0x195b86,.246,.259,0,.014,.093,.035);
   });
   const internal=circle(1.627);
   internal.holes.push(gearProfile(ringTeeth,true));
   each(12,a=>internal.holes.push(circle(.055,1.494*Math.cos(a),1.494*Math.sin(a))));
-  mount(ring,shapeGeometry(internal,.575,0),gunmetal,0);
+  mount(ring,shapeGeometry(internal,.575,0),steel,0);
   for(const x of [-.263,.263])sleeve(ring,steel,x,1.66,1.59,.059);
+  for(const x of [-.15,0,.15])sleeve(ring,black,x,1.631,1.624,.029,.001);
+  each(12,a=>{
+    sleeve(ring,bright,.292,.075,.056,.012,.001,1.494*Math.cos(a),1.494*Math.sin(a));
+  });
+  each(72,(a,i)=>{
+    if(i%6!==0)box(ring,steel,.291,1.548,a,.008,i%3===0?.065:.026,.011);
+  });
   sleeve(ring,black,.295,1.418,1.383,.018);
-  box(ring,mint,.292,1.505,Math.PI/12,.014,.135,.042);
+  box(ring,mint,.299,1.505,Math.PI/12,.014,.135,.042);
 
   // A narrow, open spider leaves the tooth engagement visible in axial view.
   sleeve(carrier,steel,0,.46,.19,.18);
   sleeve(carrier,bright,.145,.39,.19,.136);
   sleeve(carrier,gunmetal,.224,.34,.194,.026);
+  sleeve(carrier,bright,.237,.213,.195,.014,.002);
+  sleeve(carrier,black,.098,.444,.417,.016,.002);
+  sleeve(carrier,steel,.205,.38,.354,.019,.002);
   bolts(carrier,.247,.271,6,.042);
   each(3,a=>{
     const y=orbit*Math.cos(a),z=orbit*Math.sin(a);
     box(carrier,steel,0,.608,a,.176,.502,.21);
     box(carrier,gunmetal,.092,.621,a,.008,.29,.059);
     cylinder(carrier,steel,0,.169,.18,y,z);
+    sleeve(carrier,bright,.097,.163,.123,.019,.002,y,z);
     cylinder(carrier,gunmetal,-.28,.118,.79,y,z);
     cylinder(carrier,bright,.122,.092,.032,y,z);
     cylinder(carrier,black,.142,.051,.015,y,z,6);
   });
   box(carrier,mint,.102,.595,0,.014,.20,.055);
+
+  // Each rigid body owns its batches. The three planets keep their independent
+  // frames, and every picked instance still resolves to its teaching group.
+  function batchRepeatedMeshes(group){
+    const batches=new Map();
+    for(const mesh of group.children){
+      if(!mesh.isMesh)continue;
+      const key=mesh.geometry.id+':'+mesh.material.id;
+      if(!batches.has(key))batches.set(key,[]);
+      batches.get(key).push(mesh);
+    }
+    for(const items of batches.values()){
+      if(items.length<2)continue;
+      const first=items[0];
+      const batch=new T.InstancedMesh(first.geometry,first.material,items.length);
+      batch.userData.index=group.userData.index;
+      items.forEach((item,i)=>{
+        item.updateMatrix();
+        batch.setMatrixAt(i,item.matrix);
+        group.remove(item);
+      });
+      batch.instanceMatrix.needsUpdate=true;
+      group.add(batch);
+    }
+  }
+  [...parts,...wheels].forEach(batchRepeatedMeshes);
 
   const assembled=[-1.39,-.534,-.534,.7,.7,.7,1.123];
   const exploded=[-5.25,-3.48,-1.48,.27,1.66,3.3,5.08];
@@ -214,5 +310,5 @@ function createDrive() {
     for(const wheel of wheels)wheel.rotation.x=Math.PI/teeth-(angle-output);
   }
   update(0,0);
-  return {root,parts,update};
+  return {root,parts,update,reduction};
 }

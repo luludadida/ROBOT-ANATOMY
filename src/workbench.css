@@ -36,6 +36,7 @@
 #bench-controls{width:100%;max-width:680px;justify-self:center;padding:12px}
 #bench-controls>div,#bench-controls label{display:flex;align-items:center;gap:12px;font-size:13px;white-space:nowrap}
 #bench-controls>div+div{margin-top:8px}
+#bench-controls label[hidden]{display:none}
 #bench-controls label,#bench-controls input{min-width:0;flex:1;accent-color:var(--accent);cursor:pointer}
 #bench-controls output{font:12px var(--mono);color:var(--accent);margin-left:auto}
 #bench-controls .btn{min-width:104px}
@@ -79,4 +80,19 @@
   #bench .bench-top .btn{font-size:10px;padding:7px 5px}
   #bench-controls>div{gap:4px}
   #bench-controls input{width:40px}
+}
+#solo-part{position:absolute;top:10px;left:50%;transform:translateX(-50%);background:var(--panel)}
+#bench-field{border:1px solid var(--line)}
+#bench button:disabled{opacity:.48;cursor:default}
+#bench .btn:not([aria-pressed=true]):not(.primary):not(:disabled):hover{border-color:var(--accent);color:var(--accent)}
+#bench-card .lesson-text b{display:block;color:var(--accent);font-size:16px;margin-bottom:5px}
+#bench-controls{max-width:850px;padding:15px 22px}
+#bench-card .bench-grid button{min-height:44px}
+#bench-card .lesson-note{border-left:2px solid #4ebfac}
+#bench-art .part-tag{box-shadow:0 4px 12px #08131d80}
+@media(max-width:760px){
+ #solo-part{top:2px}
+ #bench-controls{padding:7px}
+ #bench-card .bench-grid button{min-height:32px}
+ #bench-card .lesson-text b{display:inline;font-size:13px}
 }

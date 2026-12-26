@@ -10,7 +10,7 @@ import sys
 ROOT = Path(__file__).resolve().parent
 VENDOR = ('three.min', 'OrbitControls', 'RoomEnvironment', 'LineSegmentsGeometry',
           'LineGeometry', 'LineMaterial', 'LineSegments2', 'Line2')
-CODE = ('locale', 'scene', 'motion', 'inspector', 'lab', 'drive', 'routes', 'workbench', 'app')
+CODE = ('locale', 'studio', 'scene', 'motion', 'inspector', 'lab', 'drive', 'routes', 'workbench', 'app')
 
 
 def read(name):

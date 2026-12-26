@@ -328,6 +328,28 @@ body.has-lab #legend,body.has-lab #hint,body.has-lab #titleblock,body.has-pose #
 #guide{display:none}
 @media(max-width:760px){.brand{display:none}#guide{display:block}.tools{width:100%;justify-content:space-between}}
 @media(max-width:365px){.tool{padding:9px 4px;font-size:10.5px}}
+#tour{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#tour path{stroke:#aac9d7;stroke-width:1;stroke-opacity:.62;fill:none}
+#tour circle{fill:var(--accent);stroke:#123338;stroke-width:1.5}
+#tour button{position:absolute;top:0;left:0;pointer-events:auto;border:1px solid #476274;background:#0c1b28e6;cursor:pointer;border-radius:6px;display:flex;align-items:center;font-size:13px;gap:12px;min-width:116px;padding:8px 14px}
+#tour small{color:var(--accent);font:11px var(--mono)}
+#tour button:hover{border-color:var(--accent);color:var(--accent)}
+#tour button[hidden]{display:none}
+.panel{box-shadow:0 10px 32px #02091040,inset 0 1px #ffffff08}
+#intro-hide{position:absolute;right:14px;top:14px}
+.specs{display:grid;grid-template-columns:1.15fr 1.1fr 1fr;gap:8px;padding:14px 0;margin-top:15px;border-block:1px solid var(--line)}
+.specs span{font-size:11px;color:var(--muted)}
+.specs b{display:block;font:600 19px var(--body);font-variant-numeric:tabular-nums;color:var(--fg)}
+.specs small{color:var(--muted);font-size:12px;font-weight:400}
+.experiments button{display:flex;align-items:center;gap:12px;padding:12px;background:linear-gradient(112deg,#1c3640,#14232f);border-color:#2b4756}
+.experiments button:after,.links button:after{content:"↗";color:var(--accent);margin-left:auto}
+.experiments b{font-size:14px;font-weight:600}
+.experiments small{display:block;margin-top:3px;font-size:12px;color:#a4bfce}
+.experiments i{font:12px var(--mono);color:var(--accent)}
+.links{gap:0;margin-bottom:0}
+.links button{display:flex;background:none;padding:10px 0;border:none;border-bottom:1px solid var(--line);border-radius:0;color:#c4d1dd}
+.links button:last-child{border:0}
+.links button:hover{color:var(--accent)}
 
 /* [INPUT]: 基础主题、传动与系统路径视图
 [OUTPUT]: 桌面和手机教学面板、三维投影测点
@@ -367,6 +389,7 @@ body.has-lab #legend,body.has-lab #hint,body.has-lab #titleblock,body.has-pose #
 #bench-controls{width:100%;max-width:680px;justify-self:center;padding:12px}
 #bench-controls>div,#bench-controls label{display:flex;align-items:center;gap:12px;font-size:13px;white-space:nowrap}
 #bench-controls>div+div{margin-top:8px}
+#bench-controls label[hidden]{display:none}
 #bench-controls label,#bench-controls input{min-width:0;flex:1;accent-color:var(--accent);cursor:pointer}
 #bench-controls output{font:12px var(--mono);color:var(--accent);margin-left:auto}
 #bench-controls .btn{min-width:104px}
@@ -411,6 +434,21 @@ body.has-lab #legend,body.has-lab #hint,body.has-lab #titleblock,body.has-pose #
   #bench-controls>div{gap:4px}
   #bench-controls input{width:40px}
 }
+#solo-part{position:absolute;top:10px;left:50%;transform:translateX(-50%);background:var(--panel)}
+#bench-field{border:1px solid var(--line)}
+#bench button:disabled{opacity:.48;cursor:default}
+#bench .btn:not([aria-pressed=true]):not(.primary):not(:disabled):hover{border-color:var(--accent);color:var(--accent)}
+#bench-card .lesson-text b{display:block;color:var(--accent);font-size:16px;margin-bottom:5px}
+#bench-controls{max-width:850px;padding:15px 22px}
+#bench-card .bench-grid button{min-height:44px}
+#bench-card .lesson-note{border-left:2px solid #4ebfac}
+#bench-art .part-tag{box-shadow:0 4px 12px #08131d80}
+@media(max-width:760px){
+ #solo-part{top:2px}
+ #bench-controls{padding:7px}
+ #bench-card .bench-grid button{min-height:32px}
+ #bench-card .lesson-text b{display:inline;font-size:13px}
+}
 
 </style></head><body>
 <!-- [INPUT]: 界面控制器
@@ -420,6 +458,7 @@ body.has-lab #legend,body.has-lab #hint,body.has-lab #titleblock,body.has-pose #
 <div id="app">
   <canvas id="stage" aria-label="3D model of the Unitree G1 humanoid robot"></canvas>
   <div id="labels"></div>
+  <div id="tour" hidden></div>
 
   <header id="top">
     <button class="brand panel" id="home" aria-label="Learning guide"><b>G1 <em>LAB</em></b><span>UNITREE · 29 DOF</span></button>
@@ -491,6 +530,7 @@ body.has-lab #legend,body.has-lab #hint,body.has-lab #titleblock,body.has-pose #
   </div>
   <div id="bench-field">
     <div id="bench-art"></div>
+    <button class="btn" id="solo-part"></button>
     <button class="btn" id="gear-focus"></button>
     <button id="bench-reset" class="btn"></button>
   </div>
@@ -3594,7 +3634,7 @@ window.G1_PATTERNS = [
   [/^([\d.]+) shank$/, '小腿长 $1'], [/^([\d.]+) upper arm$/, '上臂长 $1']
 ]
 </script>
-<script type="module">/* [INPUT]: 双语教材和界面词表
+<script type="module">/* [INPUT]: 双语教材、界面词表和部件导览
 [OUTPUT]: 文本翻译及无刷新语言切换
 [POS]: 单页模块的本地化入口
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
@@ -3645,7 +3685,7 @@ function switchLanguage(){
   zh = !zh;
   try { localStorage.setItem(languageKey,tr('zh-CN','en')); } catch {}
   INFO = zh ? window.G1_INFO_ZH : window.G1_INFO;
-  localizeShell();
+  localizeShell(); buildTour();
   const openGroups = [...document.querySelectorAll('.grp')].map(el=>el.open);
   $('#presets').replaceChildren(); $('#jointGroups').replaceChildren();
   buildPosePanel(); syncSliders();
@@ -3661,7 +3701,142 @@ function jointLabel(J){
   return translate((J.side ? J.side[0]+' ' : '')+INFO.joints[J.key].title.toLowerCase());
 }
 
-/* [INPUT]: Three.js、模型、双语资料
+/* [INPUT]: Three.js、主渲染器与关节世界坐标
+[OUTPUT]: 棚拍反射、渐变背景、地面参考环与部件导览
+[POS]: 整机和拆解视图共用的展示层
+[PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
+function studioLightMap(){
+  const room=new T.RoomEnvironment();
+  room.traverse(obj=>{
+    if(obj.isMesh && obj.material.isMeshStandardMaterial){
+      obj.material.color.setRGB(.38,.44,.52);
+    }
+  });
+  // Long narrow reflections make the curvature of machined edges visible.
+  for(const [x,y,z,width,height,intensity,tint] of [
+    [6,2,-5,1.2,10,7,0xfafcff],[-5,1,4,.72,9,8,0x9ecfff],
+    [4,6,3,7,1.5,5,0xffeed7],[1,0,-8,.42,8,6,0xe0fff8]
+  ]){
+    const light=new T.Mesh(new T.PlaneGeometry(width,height),new T.MeshBasicMaterial({
+      color:lin(tint).multiplyScalar(intensity),side:T.DoubleSide
+    }));
+    light.position.set(x,y,z);
+    light.lookAt(0,0,0);
+    room.add(light);
+  }
+  const generator=new T.PMREMGenerator(renderer);
+  const map=generator.fromScene(room,.025).texture;
+  generator.dispose();
+  room.dispose();
+  return map;
+}
+
+function studioBackdrop(){
+  const c=document.createElement('canvas');
+  c.width=1536; c.height=1024;
+  const ctx=c.getContext('2d');
+  const wash=ctx.createRadialGradient(768,436,15,768,435,862);
+  wash.addColorStop(0,'#344d60');
+  wash.addColorStop(.46,'#1a2c3d');
+  wash.addColorStop(1,'#09121c');
+  ctx.fillStyle=wash;
+  ctx.fillRect(0,0,c.width,c.height);
+  const floor=ctx.createLinearGradient(0,625,0,1024);
+  floor.addColorStop(0,'rgba(60,87,108,0)');
+  floor.addColorStop(.58,'rgba(91,127,147,.2)');
+  floor.addColorStop(1,'rgba(4,11,17,.65)');
+  ctx.fillStyle=floor;
+  ctx.fillRect(0,625,c.width,399);
+  const texture=new T.CanvasTexture(c);
+  texture.encoding=T.sRGBEncoding;
+  return texture;
+}
+
+function referenceDial(){
+  const c=document.createElement('canvas');
+  c.width=c.height=1024;
+  const ctx=c.getContext('2d');
+  ctx.translate(512,512);
+  const circle=Math.PI*2;
+  const fade=ctx.createRadialGradient(0,0,45,0,0,500);
+  fade.addColorStop(0,'rgba(28,54,66,.25)');
+  fade.addColorStop(.72,'rgba(85,153,171,.2)');
+  fade.addColorStop(1,'rgba(50,90,115,0)');
+  ctx.fillStyle=fade;
+  ctx.fillRect(-512,-512,1024,1024);
+  for(const radius of [298,378,446]){
+    ctx.beginPath();
+    ctx.arc(0,0,radius,0,circle);
+    ctx.lineWidth=radius===378?2:1;
+    ctx.strokeStyle=radius===378?'#97d1de99':'#89abba70';
+    ctx.stroke();
+  }
+  for(let i=0;i<120;i++){
+    ctx.fillStyle=i%10?'#d1e9ef80':'#68ebce';
+    ctx.fillRect(384,-1,i%10?8:22,i%10?2:4);
+    ctx.rotate(circle/120);
+  }
+  const texture=new T.CanvasTexture(c);
+  texture.encoding=T.sRGBEncoding;
+  texture.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
+  const dial=new T.Mesh(new T.PlaneGeometry(1.48,1.48),new T.MeshBasicMaterial({
+    map:texture,transparent:true,toneMapped:false,depthWrite:false
+  }));
+  dial.rotation.x=-Math.PI/2;
+  dial.position.y=.002;
+  return dial;
+}
+
+const tourPoints=[
+  ['sensor','d435_link','深度相机','Depth camera'],
+  ['joint','right_shoulder_pitch_joint','肩关节','Shoulder'],
+  ['joint','right_elbow_joint','肘关节','Elbow'],
+  ['joint','right_hip_pitch_joint','髋关节','Hip'],
+  ['joint','right_knee_joint','膝关节','Knee']
+];
+function buildTour(){
+  const host=$('#tour');
+  host.innerHTML='<svg width="100%" height="100%">'+tourPoints.map(()=>'<g><path/><circle r="3.5"/></g>').join('')+'</svg>';
+  tourPoints.forEach(([kind,id,cn,en],i)=>{
+    const button=document.createElement('button');
+    button.innerHTML=`<small>0${i+1}</small>${tr(cn,en)}`;
+    button.onclick=async()=>{
+      if(kind==='sensor') {
+        state.layers.skeleton.sensors=true;
+        await setMode('skeleton');
+      }
+      select({kind,id});
+    };
+    host.appendChild(button);
+  });
+  needsFrame=true;
+}
+function drawTour(){
+  const host=$('#tour');
+  const w=canvas.clientWidth,h=canvas.clientHeight;
+  host.hidden=state.mode!=='real'||!!state.sel||ins.hidden||lab.active||state.labels||
+    !$('#pose').hidden||w<1050||h<660||controls.autoRotate||explode>0;
+  if(host.hidden)return;
+  const x0=Math.max(165,w*.23);
+  const buttons=host.querySelectorAll('button');
+  const marks=host.querySelectorAll('g');
+  tourPoints.forEach(([kind,id],i)=>{
+    const obj=kind==='sensor'?linkObj[id]:jointByName[id].frame;
+    const v=obj.getWorldPosition(_v).project(camera);
+    const x=w*(1+v.x)/2,y=h*(1-v.y)/2;
+    const row=h*(.19+.125*i);
+    const hide=x<x0+30||x>w-100||y<75||y>h-50||Math.abs(v.z)>1;
+    buttons[i].hidden=hide;
+    marks[i].style.display=hide?'none':'';
+    if(hide)return;
+    buttons[i].style.transform=`translate(${x0}px,${row}px) translate(-100%,-50%)`;
+    const [line,dot]=marks[i].children;
+    line.setAttribute('d',`M${x0+9} ${row}H${x0+(x-x0)*.56} L${x} ${y}`);
+    dot.setAttribute('cx',x);dot.setAttribute('cy',y);
+  });
+}
+
+/* [INPUT]: Three.js、棚拍展示层、模型与双语资料
 [OUTPUT]: 三维场景、关节树和视角切换
 [POS]: 场景与装配层
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
@@ -3721,8 +3896,7 @@ renderer.shadowMap.autoUpdate = false;
 renderer.autoClear = false;
 
 const scene = new T.Scene();
-const pmrem = new T.PMREMGenerator(renderer);
-const envTex = pmrem.fromScene(new T.RoomEnvironment(), 0.04).texture;
+const envTex = studioLightMap();
 
 const baseFov = 32;
 const persp = new T.PerspectiveCamera(baseFov, 1, 0.01, 60);
@@ -3737,13 +3911,13 @@ controls.minDistance = 0.25; controls.maxDistance = 8;
 controls.autoRotateSpeed = 1.4;
 
 const hemi = new T.HemisphereLight(0xe4ecf5, 0x1d2329, 0.55);
-const key = new T.DirectionalLight(0xffffff, 2.3);
-key.position.set(2.2, 4.2, 2.4); key.castShadow = true;
+const key = new T.DirectionalLight(0xfff4e9, 1.95);
+key.position.set(3.1, 4.3, -2.1); key.castShadow = true;
 key.shadow.mapSize.set(1024, 1024);
 Object.assign(key.shadow.camera, { left: -1, right: 1, top: 1.6, bottom: -0.3, near: 0.5, far: 10 });
 key.shadow.bias = -0.0004; key.shadow.normalBias = 0.02;
-const rim = new T.DirectionalLight(0xa9c8ff, 1.1); rim.position.set(-3, 2.4, -2.6);
-const fill = new T.DirectionalLight(0xffffff, 0.35); fill.position.set(-1, 1, 3);
+const rim = new T.DirectionalLight(0x98dfff, 1.78); rim.position.set(-3, 2.4, 2.6);
+const fill = new T.DirectionalLight(0xd3e7ff, 0.51); fill.position.set(-1, 1, 3);
 [hemi, key, rim, fill].forEach((l) => { l.layers.enable(OVER); scene.add(l); });
 
 // backgrounds
@@ -3754,13 +3928,15 @@ function gradientTex(top, bottom) {
   const t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; return t;
 }
 const BG = {
-  real: gradientTex('#2a3139', '#0a0c0f'),
+  real: studioBackdrop(),
   solid: gradientTex('#f3f5f7', '#d5dce3'),
   skeleton: gradientTex('#121c27', '#070b10'),
   blueprint: new T.Color(COL.bp)
 };
 
 // floor pieces
+const dial=referenceDial();
+scene.add(dial);
 const shadowFloor = new T.Mesh(new T.PlaneGeometry(8, 8), new T.ShadowMaterial({ opacity: 0.38 }));
 shadowFloor.rotation.x = -Math.PI / 2; shadowFloor.receiveShadow = true; scene.add(shadowFloor);
 const glow = (() => {
@@ -3790,8 +3966,8 @@ const bpGrids = new T.Group(); scene.add(bpGrids);
 /* ---------------- materials ---------------- */
 const MAT = {
   real: {
-    dark: new T.MeshPhysicalMaterial({ color: lin(0x1c1f23), metalness: 0.2, roughness: 0.4, clearcoat: 0.6, clearcoatRoughness: 0.3, envMapIntensity: 0.9 }),
-    white: new T.MeshStandardMaterial({ color: lin(0x878d94), metalness: 0.85, roughness: 0.42, envMapIntensity: 0.85 })
+    dark: new T.MeshPhysicalMaterial({ color: lin(0x1d2530), metalness: 0.38, roughness: 0.33, clearcoat: 0.55, clearcoatRoughness: 0.18, envMapIntensity: 0.9 }),
+    white: new T.MeshStandardMaterial({ color: lin(0xa4acb4), metalness: 0.86, roughness: 0.32, envMapIntensity: 0.75 })
   },
   realSel: new T.MeshStandardMaterial({ color: lin(0xf0a63a), metalness: 0.55, roughness: 0.32, emissive: lin(0x3a2200) }),
   solid: {},
@@ -4289,8 +4465,8 @@ async function setMode(mode) {
   scene.background = BG[mode];
   scene.environment = mode === 'real' || mode === 'solid' ? envTex : null;
   shadowFloor.visible = mode === 'real' || mode === 'solid';
-  shadowFloor.material.opacity = mode === 'real' ? 0.45 : 0.2;
-  glow.visible = mode === 'real';
+  shadowFloor.material.opacity = mode === 'real' ? 0.26 : 0.2;
+  glow.visible = dial.visible = mode === 'real';
   solidGrid.visible = mode === 'solid';
   skelGrid.visible = mode === 'skeleton';
   bpGrids.visible = mode === 'blueprint';
@@ -4339,7 +4515,7 @@ function setOrtho(on, auto = true) {
   camera = to; controls.object = to; controls.update();
   $('#v-ortho').setAttribute('aria-pressed', String(on));
 }
-const VIEWS = { persp: [2.0, 1.05, 1.6], front: [1, 0, 0], side: [0, 0, -1], back: [-1, 0, 0], top: [0, 1, 0.0001] };
+const VIEWS = { persp: [2.28, 1.18, 1.24], front: [1, 0, 0], side: [0, 0, -1], back: [-1, 0, 0], top: [0, 1, 0.0001] };
 const compact = () => window.innerWidth <= 760 || window.innerHeight <= 520;
 // phones: panels cover the top and bottom of the screen, so pull the camera back and aim a bit lower
 function fit(){
@@ -4350,7 +4526,7 @@ function fit(){
     return {k,ty:lab.active ? .29 : .57,hh:Math.max(lab.active?1.47:1.14,.67/aspect)};
   }
   if(window.innerHeight<=520) return {k:1.25,ty:.64,hh:1};
-  return {k:1,ty:.68,hh:.88};
+  return {k:1.12,ty:.68,hh:.91};
 }
 function goView(name) {
   const F = fit(), tgt = new T.Vector3(0, F.ty, 0);
@@ -4522,23 +4698,26 @@ const MODE_TEXT = {
 };
 function renderIntro() {
   document.body.classList.add('has-inspector'); ins.hidden = false;
-  ins.innerHTML = head('Explore the robot', 'Click any joint or part', false) + `<div class="ins-body">
+  ins.innerHTML = head(tr('整机导览 · 29 自由度','ANATOMY · 29 DOF'),tr('认识宇树 G1','Explore Unitree G1'),false) + `<div class="ins-body overview">
     <p>${MODE_TEXT[state.mode]}</p>
-    <dl class="kv">
-      <dt>Height</dt><dd>${Math.round(ZERO.height)} mm</dd>
-      <dt>Mass (URDF)</dt><dd>${totalMass.toFixed(1)} kg</dd>
-      <dt>Motorised joints</dt><dd>29: legs 2×6, waist 3, arms 2×7</dd>
-      <dt>Actuators</dt><dd>PMSM motors + planetary gears</dd>
-    </dl>
-    <h3>Try this</h3>
-    <div class="lessons">
-      <button id="into-drive">Inside the knee</button>
-      <button id="into-flow">Trace the leg</button>
-      <button data-lesson="joint">${tr('膝关节能弯多大？','How far can the knee bend?')} ↗</button>
-      <button data-lesson="module">${tr('关节里面是什么？','What’s inside an actuator?')} ↗</button>
-      <button data-lesson="board">${tr('电池如何给全身供电？','How does power reach the limbs?')} ↗</button>
+    <div class="specs">
+      <span>${tr('零位身高','Zero pose')}<b>${Math.round(ZERO.height)} <small>mm</small></b></span>
+      <span>${tr('模型质量','URDF mass')}<b>${totalMass.toFixed(1)} <small>kg</small></b></span>
+      <span>${tr('驱动关节','Joints')}<b>${RJ.length}</b></span>
     </div>
-    <div class="btns"><button class="btn primary" id="try-lab">Explore a squat</button><button class="btn" id="intro-hide">Hide panel</button></div>
+    <h3>${tr('动手实验','Experiments')}</h3>
+    <div class="lessons experiments">
+      <button id="into-drive"><i>01</i><div><b>${tr('拆开膝关节','Inside the knee')}</b><small>${tr('分离七组零件，观察齿轮啮合','Separate seven groups and mesh the gears')}</small></div></button>
+      <button id="into-flow"><i>02</i><div><b>${tr('追踪左腿路径','Trace the leg')}</b><small>${tr('供电、反馈、指令与承载','Power, feedback, commands and load')}</small></div></button>
+      <button id="try-lab"><i>03</i><div><b>${tr('观察一次深蹲','Explore a squat')}</b><small>${tr('看关节角度和质心怎样变化','Compare joint angles and mass center')}</small></div></button>
+    </div>
+    <h3>${tr('快速定位','Jump to a part')}</h3>
+    <div class="lessons links">
+      <button data-lesson="joint">${tr('膝关节能弯多大？','How far can the knee bend?')}</button>
+      <button data-lesson="module">${tr('关节里面是什么？','What’s inside an actuator?')}</button>
+      <button data-lesson="board">${tr('电池如何给全身供电？','How does power reach the limbs?')}</button>
+    </div>
+    <button class="close" id="intro-hide" aria-label="${tr('隐藏面板','Hide panel')}">✕</button>
   </div>`;
   localize(ins);
   $('#intro-hide').addEventListener('click', closeInspector);
@@ -4554,7 +4733,7 @@ function renderIntro() {
   $('#into-flow').onclick=()=>showBench('flow');
   $('#try-lab').onclick = () => openLab('squat');
 }
-function closeInspector() { state.introClosed = true; ins.hidden = true; document.body.classList.remove('has-inspector'); }
+function closeInspector() { needsFrame=true; state.introClosed = true; ins.hidden = true; document.body.classList.remove('has-inspector'); }
 
 function jointHTML(J) {
   const I = INFO.joints[J.key], fam = INFO.motorOf[J.key], F = INFO.motorFamilies[fam];
@@ -4953,8 +5132,8 @@ function placePins(){
 }
 
 /* [INPUT]: scene.js 的 Three.js、线性色彩和外部输入轴角度
-[OUTPUT]: createDrive 返回可拾取的七组零件和拆解、传动、高亮控制
-[POS]: 膝关节教学场景的单级行星传动几何与运动学
+[OUTPUT]: createDrive 返回七组可拾取的传动零件、减速比和同步运动控制
+[POS]: 结构实验的单级行星传动几何、材质与实例批次
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
 function createDrive() {
   const tau = 2 * Math.PI;
@@ -4967,11 +5146,35 @@ function createDrive() {
     return p;
   });
   const [board, stator, rotor, sun, planets, ring, carrier] = parts;
-  const steel=0xadc1d2, bright=0xe6eff6, gunmetal=0x49627a, black=0x162436;
-  const amber=0xffb347, mint=0x5dedd1, copper=0xda702d, pcb=0x126855;
+  const steel=0xa0afbe, bright=0xe7eff7, gunmetal=0x42536b, black=0x111b28;
+  const amber=0xfab047, mint=0x5dedd1, copper=0xce5725, pcb=0x06554a;
+  const brass=0xe09b48, enamel=0xf18c46, north=0x38749c, south=0xb94233;
+  // Metalness and roughness are visual presets, not measured G1 finishes.
+  const finishes=new Map([
+    [steel,[.76,.39]], [bright,[.83,.23]], [gunmetal,[.68,.34]],
+    [black,[.15,.47]], [pcb,[.11,.36]], [mint,[.08,.30]],
+    [copper,[.66,.23]], [enamel,[.60,.26]], [brass,[.75,.26]],
+    [amber,[.60,.29]], [north,[.45,.34]], [south,[.45,.34]]
+  ]);
+  // Planar extrusion caps receive fine, concentric tool marks. Mipmaps suppress
+  // shimmer when zooming out. The texture only modulates surface roughness.
+  const resolution=256;
+  const pixels=new Uint8Array(resolution*resolution*4);
+  for(let i=0;i<pixels.length;i+=4){
+    const x=i/4%resolution, y=Math.floor(i/4/resolution);
+    const r=Math.hypot(x+.5-resolution/2,y+.5-resolution/2);
+    pixels[i+1]=209+25*Math.sin(2.38*r)+16*Math.sin(.67*r)+4*Math.sin(5*x+7*y);
+    pixels[i+3]=255;
+  }
+  const finishMap=new T.DataTexture(pixels,resolution,resolution,T.RGBAFormat);
+  finishMap.generateMipmaps=true;
+  finishMap.minFilter=T.LinearMipmapLinearFilter;
+  finishMap.magFilter=T.LinearFilter;
+  finishMap.needsUpdate=true;
   const materials = parts.map(()=>new Map());
   const boxes = new Map();
   const cylinders = new Map();
+  const sleeves = new Map();
   const each = (count, fn) => {
     for(let i=0; i<count; i++) fn(i*tau/count,i);
   };
@@ -4981,7 +5184,12 @@ function createDrive() {
       depth:depth-2*bevel, curveSegments:40,
       bevelEnabled:bevel>0, bevelSegments:2, bevelSize:bevel, bevelThickness:bevel
     });
-    return geo.translate(0,0,bevel-depth/2).rotateY(Math.PI/2).rotateX(Math.PI/2);
+    geo.translate(0,0,bevel-depth/2).rotateY(Math.PI/2).rotateX(Math.PI/2);
+    const {position,uv}=geo.attributes;
+    for(let i=0;i<position.count;i++){
+      uv.setXY(i,.5+position.getY(i)/3.4,.5+position.getZ(i)/3.4);
+    }
+    return geo;
   }
   function circle(r, y=0, z=0){
     const shape = new T.Shape();
@@ -4992,9 +5200,10 @@ function createDrive() {
     const index = group.userData.index;
     const palette = materials[index];
     if(!palette.has(color)){
-      const metal = color!==pcb && color!==black && color!==mint;
+      const [metalness,roughness]=finishes.get(color) || [.48,.35];
       palette.set(color,new T.MeshStandardMaterial({
-        color:lin(color), metalness:metal ? .55 : .15, roughness:metal ? .32 : .48
+        color:lin(color), metalness, roughness,
+        roughnessMap:metalness>.67?finishMap:null
       }));
     }
     const m = new T.Mesh(geometry, palette.get(color));
@@ -5014,15 +5223,20 @@ function createDrive() {
     if(!cylinders.has(key)) cylinders.set(key,new T.CylinderGeometry(r,r,depth,sides).rotateZ(Math.PI/2));
     return mount(group,cylinders.get(key),color,x,y,z);
   }
-  function sleeve(group,color,x,outer,inner,depth,bevel=.005){
-    const profile=circle(outer);
-    profile.holes.push(circle(inner));
-    return mount(group,shapeGeometry(profile,depth,bevel),color,x);
+  function sleeve(group,color,x,outer,inner,depth,bevel=.005,y=0,z=0){
+    const key=[outer,inner,depth,bevel].join();
+    if(!sleeves.has(key)){
+      const profile=circle(outer);
+      profile.holes.push(circle(inner));
+      sleeves.set(key,shapeGeometry(profile,depth,bevel));
+    }
+    return mount(group,sleeves.get(key),color,x,y,z);
   }
   function bolts(group,x,r,count,radius){
     each(count,a=>{
       const y=r*Math.cos(a), z=r*Math.sin(a);
-      cylinder(group,steel,x,radius,.038,y,z,20);
+      cylinder(group,black,x-.012,radius*1.16,.014,y,z,24);
+      cylinder(group,bright,x,radius,.038,y,z,24);
       cylinder(group,black,x+.020,radius*.56,.006,y,z,6);
     });
   }
@@ -5034,13 +5248,25 @@ function createDrive() {
   mount(board,shapeGeometry(boardShape,.084),pcb,0);
   sleeve(board,amber,.046,.389,.356,.008,0);
   sleeve(board,mint,.046,1.16,1.15,.007,0);
+  each(36,a=>box(board,brass,.046,.433,a,.006,.05,.017));
   each(6,a=>{
     const b=a+tau/12;
+    sleeve(board,brass,.046,.098,.061,.008,0,1.245*Math.cos(a),1.245*Math.sin(a));
     box(board,black,.115,.87,b,.14,.36,.285);
     for(const offset of [-.13, .13]) box(board,steel,.187,.87+offset,b,.012,.034,.225);
     box(board,amber,.048,.555,b,.008,.31,.035);
     box(board,black,.108,.62,a,.128,.22,.22);
     box(board,bright,.073,1.01,a,.062,.13,.19);
+    for(const side of [-1,1]){
+      for(const offset of [-.066,-.022,.022,.066]){
+        const pin=box(board,steel,.072,.62+offset,a,.048,.023,.064);
+        pin.position.y-=side*.135*Math.sin(a);
+        pin.position.z+=side*.135*Math.cos(a);
+      }
+      box(board,brass,.046,.85,a+side*.12,.006,.17,.019);
+    }
+    box(board,gunmetal,.109,1.01,a,.013,.08,.192);
+    box(board,mint,.187,.87,b,.009,.017,.098);
   });
   for(const a of [0,Math.PI]){
     box(board,amber,.135,1.23,a+.28,.205,.21,.34);
@@ -5052,7 +5278,9 @@ function createDrive() {
   // Tooth windings loop around radial iron cores. The rotor fits inside the stator.
   sleeve(stator,gunmetal,0,1.48,1.26,1.15);
   for(const x of [-.54,.54]) sleeve(stator,steel,x,1.51,1.27,.082);
-  for(const x of [-.29,-.12,.05,.22]) sleeve(stator,black,x,1.49,1.471,.037);
+  for(let i=-5;i<=5;i++) sleeve(stator,black,i*.083,1.483,1.475,.014,.001);
+  sleeve(stator,bright,.585,1.485,1.455,.01,.002);
+  bolts(stator,.598,1.365,12,.044);
   const turnPath = new T.CurvePath();
   const corners = [[-.465,-.177],[.465,-.177],[.555,-.085],[.555,.085],
     [.465,.177],[-.465,.177],[-.555,.085],[-.555,-.085]].map(([x,z])=>new T.Vector3(x,0,z));
@@ -5063,16 +5291,18 @@ function createDrive() {
     box(stator,gunmetal,0,.832,a,1.044,.073,.384);
     for(let i=0;i<6;i++){
       const r=.905+i*.061;
-      mount(stator,turn,i%2?copper:0xf39449,0,r*Math.cos(a),r*Math.sin(a),a);
+      mount(stator,turn,i%2?copper:enamel,0,r*Math.cos(a),r*Math.sin(a),a);
     }
   });
   sleeve(rotor,gunmetal,0,.64,.195,1.005);
   sleeve(rotor,steel,.48,.578,.196,.084);
   sleeve(rotor,bright,.43,.19,.105,2.12);
   sleeve(rotor,black,.53,.449,.218,.022);
+  sleeve(rotor,bright,.546,.284,.256,.012,.002);
   each(14,(a,i)=>{
-    box(rotor,i%2?0x357eba:0xcc5446,0,.688,a,.983,.104,.276);
+    box(rotor,i%2?north:south,0,.688,a,.983,.104,.276);
   });
+  for(const x of [-.465,.465]) sleeve(rotor,steel,x,.762,.755,.052,.002);
   bolts(rotor,.556,.34,6,.049);
   box(rotor,mint,.529,.53,0,.02,.07,.135);
 
@@ -5105,15 +5335,21 @@ function createDrive() {
     profile.closePath();
     return profile;
   }
-  function pinion(hole){
+  function pinion(hole,relieved=false){
     const shape=gearProfile(teeth,false);
     shape.holes.push(circle(hole));
+    if(relieved) each(3,a=>{
+      const phase=a+Math.PI/3;
+      shape.holes.push(circle(.036,.255*Math.cos(phase),.255*Math.sin(phase)));
+    });
     return shapeGeometry(shape,.48,0);
   }
   mount(sun,pinion(.194),amber,0);
-  sleeve(sun,gunmetal,.25,.271,.194,.025);
+  sleeve(sun,gunmetal,.25,.271,.197,.025,.002);
+  sleeve(sun,bright,.263,.225,.197,.008,.001);
+  sleeve(sun,brass,.244,.313,.298,.01,.001);
   box(sun,mint,.265,.236,0,.009,.059,.048);
-  const planetGeometry=pinion(.129);
+  const planetGeometry=pinion(.129,true);
   const wheels=[];
   each(3,a=>{
     const wheel=new T.Group();
@@ -5122,33 +5358,72 @@ function createDrive() {
     planets.add(wheel);
     wheels.push(wheel);
     mount(wheel,planetGeometry,steel,0);
-    sleeve(wheel,gunmetal,.246,.198,.127,.022);
-    box(wheel,0x195b86,.246,.259,0,.014,.114,.057);
-    each(3,b=>cylinder(wheel,gunmetal,.242,.037,.01,.255*Math.cos(b+Math.PI/3),.255*Math.sin(b+Math.PI/3),16));
+    sleeve(wheel,gunmetal,.246,.198,.127,.022,.002);
+    sleeve(wheel,bright,.259,.193,.177,.009,.001);
+    sleeve(wheel,brass,.259,.147,.125,.009,.001);
+    sleeve(wheel,gunmetal,.243,.319,.309,.008,.001);
+    box(wheel,0x195b86,.246,.259,0,.014,.093,.035);
   });
   const internal=circle(1.627);
   internal.holes.push(gearProfile(ringTeeth,true));
   each(12,a=>internal.holes.push(circle(.055,1.494*Math.cos(a),1.494*Math.sin(a))));
-  mount(ring,shapeGeometry(internal,.575,0),gunmetal,0);
+  mount(ring,shapeGeometry(internal,.575,0),steel,0);
   for(const x of [-.263,.263])sleeve(ring,steel,x,1.66,1.59,.059);
+  for(const x of [-.15,0,.15])sleeve(ring,black,x,1.631,1.624,.029,.001);
+  each(12,a=>{
+    sleeve(ring,bright,.292,.075,.056,.012,.001,1.494*Math.cos(a),1.494*Math.sin(a));
+  });
+  each(72,(a,i)=>{
+    if(i%6!==0)box(ring,steel,.291,1.548,a,.008,i%3===0?.065:.026,.011);
+  });
   sleeve(ring,black,.295,1.418,1.383,.018);
-  box(ring,mint,.292,1.505,Math.PI/12,.014,.135,.042);
+  box(ring,mint,.299,1.505,Math.PI/12,.014,.135,.042);
 
   // A narrow, open spider leaves the tooth engagement visible in axial view.
   sleeve(carrier,steel,0,.46,.19,.18);
   sleeve(carrier,bright,.145,.39,.19,.136);
   sleeve(carrier,gunmetal,.224,.34,.194,.026);
+  sleeve(carrier,bright,.237,.213,.195,.014,.002);
+  sleeve(carrier,black,.098,.444,.417,.016,.002);
+  sleeve(carrier,steel,.205,.38,.354,.019,.002);
   bolts(carrier,.247,.271,6,.042);
   each(3,a=>{
     const y=orbit*Math.cos(a),z=orbit*Math.sin(a);
     box(carrier,steel,0,.608,a,.176,.502,.21);
     box(carrier,gunmetal,.092,.621,a,.008,.29,.059);
     cylinder(carrier,steel,0,.169,.18,y,z);
+    sleeve(carrier,bright,.097,.163,.123,.019,.002,y,z);
     cylinder(carrier,gunmetal,-.28,.118,.79,y,z);
     cylinder(carrier,bright,.122,.092,.032,y,z);
     cylinder(carrier,black,.142,.051,.015,y,z,6);
   });
   box(carrier,mint,.102,.595,0,.014,.20,.055);
+
+  // Each rigid body owns its batches. The three planets keep their independent
+  // frames, and every picked instance still resolves to its teaching group.
+  function batchRepeatedMeshes(group){
+    const batches=new Map();
+    for(const mesh of group.children){
+      if(!mesh.isMesh)continue;
+      const key=mesh.geometry.id+':'+mesh.material.id;
+      if(!batches.has(key))batches.set(key,[]);
+      batches.get(key).push(mesh);
+    }
+    for(const items of batches.values()){
+      if(items.length<2)continue;
+      const first=items[0];
+      const batch=new T.InstancedMesh(first.geometry,first.material,items.length);
+      batch.userData.index=group.userData.index;
+      items.forEach((item,i)=>{
+        item.updateMatrix();
+        batch.setMatrixAt(i,item.matrix);
+        group.remove(item);
+      });
+      batch.instanceMatrix.needsUpdate=true;
+      group.add(batch);
+    }
+  }
+  [...parts,...wheels].forEach(batchRepeatedMeshes);
 
   const assembled=[-1.39,-.534,-.534,.7,.7,.7,1.123];
   const exploded=[-5.25,-3.48,-1.48,.27,1.66,3.3,5.08];
@@ -5168,7 +5443,7 @@ function createDrive() {
     for(const wheel of wheels)wheel.rotation.x=Math.PI/teeth-(angle-output);
   }
   update(0,0);
-  return {root,parts,update};
+  return {root,parts,update,reduction};
 }
 
 /* [INPUT]: 站立姿态下的 G1 网格、关节树、板卡与足底参考点
@@ -5238,7 +5513,7 @@ function captureRoutes(){
 }
 
 /* [INPUT]: 主画布、drive.js 的传动模型、routes.js 的站姿路径
-[OUTPUT]: 双语拆解实验、传动角度和整机路径导航
+[OUTPUT]: 双语拆解、单件查看、传动角度和整机路径导航
 [POS]: 复用主渲染器的独立教学场景
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
 const partLessons=[
@@ -5251,17 +5526,17 @@ const partLessons=[
  ['行星架与法兰','Output carrier','行星架连接三颗行星轮的轴心。太阳轮转 4 圈，行星架同向转 1 圈。','The carrier connects the three planet centers. It turns once for every four turns of the sun, in the same direction.']
 ];
 const bench=$('#bench'), field=$('#bench-field');
-const benchState={mode:'drive', part:4, route:0, stop:0, spread:1, turns:0, playing:false, endOn:false, gearsOnly:false, dirty:true};
+const benchState={mode:'drive', part:4, route:0, stop:0, spread:1, turns:0, playing:false, endOn:false, gearsOnly:false, solo:false, dirty:true};
 let lessonScene, lessonCam, orbit, drive, mapData;
 function initBench(){
   mapData=captureRoutes();
   lessonScene=new T.Scene();
   lessonScene.environment=envTex;
-  lessonScene.background=BG.skeleton;
+  lessonScene.background=BG.real;
   lessonCam=new T.OrthographicCamera(-1,1,1,-1,.01,100);
-  const main=new T.DirectionalLight(0xfffaf2,.88);
+  const main=new T.DirectionalLight(0xfff7ed,1.1);
   main.position.set(5,7,4);
-  const rim=new T.DirectionalLight(0x83ccff,.8);
+  const rim=new T.DirectionalLight(0x91c8ff,1.4);
   rim.position.set(-3,1,-5);
   lessonScene.add(main,rim,new T.HemisphereLight(0xe7f3ff,0x53637b,.48),mapData.body);
   orbit=new T.OrbitControls(lessonCam,canvas);
@@ -5310,6 +5585,7 @@ function showBench(mode){
     field.prepend(canvas);
     bench.showModal();
   }
+  benchState.solo=false;
   benchState.mode=mode;
   benchState.playing=false;
   drive.root.visible=mode==='drive';
@@ -5317,12 +5593,36 @@ function showBench(mode){
   populateBench();
   resetBench(false);
 }
+// The axial center and conservative envelope are computed once in each part's local frame.
+const partBounds=new WeakMap();
+function focusRadius(){
+  const part=drive.parts[benchState.part];
+  if(!partBounds.has(part)){
+    const bounds=new T.Box3();
+    part.updateWorldMatrix(true,true);
+    const inv=part.matrixWorld.clone().invert();
+    part.traverse(o=>{
+      if(!o.isMesh)return;
+      if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();
+      const local=new T.Matrix4().multiplyMatrices(inv,o.matrixWorld);
+      const instance=new T.Matrix4();
+      for(let i=0;i<(o.isInstancedMesh?o.count:1);i++){
+        if(o.isInstancedMesh)o.getMatrixAt(i,instance);
+        bounds.union(o.geometry.boundingBox.clone().applyMatrix4(local.clone().multiply(instance)));
+      }
+    });
+    const size=bounds.getSize(new T.Vector3());
+    partBounds.set(part,{offset:bounds.getCenter(new T.Vector3()).x,half:Math.max(size.x,size.y,size.z)*.74});
+  }
+  return partBounds.get(part).half;
+}
 function sizeBench(){
   const w=field.clientWidth,h=field.clientHeight;
   if(!w||!h)return;
   renderer.setSize(w,h,false);
   const ratio=w/h;
   const half=benchState.mode==='flow'?Math.max(.79,.49/ratio):
+    benchState.solo?focusRadius()*Math.max(1,1/ratio):
     Math.max(2.38,(2.45+3.95*benchState.spread)/ratio);
   Object.assign(lessonCam,{left:-half*ratio,right:half*ratio,top:half,bottom:-half});
   lessonCam.updateProjectionMatrix();
@@ -5330,7 +5630,7 @@ function sizeBench(){
 }
 function resetBench(end){
   benchState.endOn=end;
-  lessonCam.position.set(...(benchState.mode==='flow'?[14,1,6]:end?[20,0,0]:[11,5,18]));
+  lessonCam.position.set(...(benchState.mode==='flow'?[14,1,6]:end?[20,0,0]:benchState.solo?[17,6,10]:[10,4,18]));
   lessonCam.zoom=1;
   orbit.update();
   sizeBench();
@@ -5347,6 +5647,7 @@ function populateBench(){
   $('#bench-art').hidden=false;
   $('#bench-art').replaceChildren();
   $('#gear-focus').hidden=!inDrive;
+  $('#solo-part').hidden=!inDrive;
   $('#bench-card').scrollTop=0;
   if(inDrive)renderDrivePanel();else renderPathPanel();
   s.dirty=true;
@@ -5368,7 +5669,13 @@ function renderDrivePanel(){
     <output id="transmission"></output></div>`;
   $('#bench-art').innerHTML='<svg width="100%" height="100%">'+partLessons.map(()=>'<line/>').join('')+'</svg>'+
     partLessons.map(([cn,en],i)=>`<button class="part-tag" data-part="${i}">${i+1}<span>　${tr(cn,en)}</span></button>`).join('');
+  $('#solo-part').onclick=()=>{
+    s.solo=!s.solo;
+    resetBench(s.gearsOnly&&!s.solo);
+    updateDriveReadout();
+  };
   $('#gear-focus').onclick=()=>{
+    s.solo=false;
     s.gearsOnly=!s.gearsOnly;
     if(s.gearsOnly){
       s.spread=0;
@@ -5380,6 +5687,7 @@ function renderDrivePanel(){
   };
   for(const b of bench.querySelectorAll('[data-part]'))b.onclick=()=>choosePart(+b.dataset.part);
   $('#assemble').onclick=()=>{
+    s.solo=false;
     const close=s.spread>.01;
     s.gearsOnly=close;
     if(close && ![3,4,5].includes(s.part))choosePart(3);
@@ -5389,6 +5697,7 @@ function renderDrivePanel(){
     updateDriveReadout();
   };
   $('#separation').oninput=e=>{
+    s.solo=false;
     s.spread=+e.target.value/100;
     s.gearsOnly=false;
     if(s.endOn && s.spread>0)resetBench(false);else sizeBench();
@@ -5413,20 +5722,38 @@ function choosePart(index){
     updateDriveReadout();
   }
   benchState.part=index;
+  if(benchState.solo){
+    lessonCam.zoom=1;
+    sizeBench();
+    updateDriveReadout();
+  }
   for(const b of bench.querySelectorAll('[data-part]'))b.setAttribute('aria-pressed',String(+b.dataset.part===index));
   const [cn,en,zhNote,enNote]=partLessons[index];
   $('#part-info').innerHTML=`<b>${tr(cn,en)}</b>　${tr(zhNote,enNote)}`;
   benchState.dirty=true;
 }
+function partMotion(part,input,output){
+  const degrees=value=>value.toFixed(1)+'°';
+  if(part===2||part===3)return tr('输入轴 ','Input ')+degrees(input);
+  if(part===4)return tr('公转 ','Orbit ')+degrees(output)+tr(' · 自转 ',' · Spin ')+degrees(2*output-input);
+  if(part===6)return tr('输出轴 ','Output ')+degrees(output);
+  return tr('固定件 · 不旋转','Fixed · No rotation');
+}
 function updateDriveReadout(){
   const s=benchState;
   $('#gear-focus').textContent=s.gearsOnly?tr('显示全部','Show all'):tr('只看齿轮','Gears only');
-  drive.parts.forEach((part,i)=>part.visible=!s.gearsOnly||[3,4,5].includes(i));
+  $('#solo-part').textContent=s.solo?tr('返回装配','Assembly'):tr('单件查看','Isolate');
+  $('#solo-part').setAttribute('aria-pressed',String(s.solo));
+  $('#separation').parentElement.hidden=s.solo;
+  $('#separation').disabled=s.solo;
+  $('#gear-focus').disabled=s.solo;
+  drive.parts.forEach((part,i)=>part.visible=s.solo?i===s.part:!s.gearsOnly||[3,4,5].includes(i));
   $('#gear-play').textContent=s.playing?tr('暂停','Pause'):tr('播放','Play');
   $('#turns').value=s.turns*360;
-  $('#spread-val').value=Math.round(s.spread*100)+'%';
+  const input=s.turns*360, output=input/drive.reduction;
+  $('#spread-val').value=s.solo?partMotion(s.part,input,output):Math.round(s.spread*100)+'%';
   $('#assemble').textContent=s.spread>.01?tr('合拢看啮合','Mesh gears'):tr('展开零件','Separate');
-  $('#transmission').value=Math.round(s.turns*360)+'° → '+tr('输出 ','Out ')+(s.turns*90).toFixed(1)+'°';
+  $('#transmission').value=Math.round(s.turns*360)+'° → '+tr('输出 ','Out ')+output.toFixed(1)+'°';
   s.dirty=true;
 }
 function renderPathPanel(){
@@ -5463,7 +5790,7 @@ function setStop(i,autoplay=false){
 }
 function projectParts(){
   const art=$('#bench-art');
-  art.hidden=benchState.spread<.62;
+  art.hidden=benchState.solo||benchState.spread<.62;
   if(art.hidden)return;
   const w=field.clientWidth,h=field.clientHeight;
   const lines=art.querySelectorAll('line');
@@ -5472,7 +5799,7 @@ function projectParts(){
   drive.parts.forEach((part,i)=>{
     const v=part.getWorldPosition(_v).project(lessonCam);
     const x=(1+v.x)*w/2,y=(1-v.y)*h/2;
-    const a=w*((reversed?6-i:i)+.65)/7.3,b=h*(i%2?.83:.17);
+    const a=w*((reversed?6-i:i)+.65)/7.3,b=h*(i%2?.80:.20);
     const line=lines[i];
     line.setAttribute('x1',x);
     line.setAttribute('y1',y);
@@ -5503,17 +5830,21 @@ function paintBench(now){
   }
   if(!s.dirty)return;
   s.dirty=false;
-  if(s.mode==='drive')drive.update(s.spread,s.turns*2*Math.PI,s.part);
+  if(s.mode==='drive'){
+    drive.update(s.spread,s.turns*2*Math.PI,s.solo?-1:s.part);
+    const part=drive.parts[s.part];
+    drive.root.position.x=s.solo?-(part.position.x+partBounds.get(part).offset):0;
+  }
   renderer.clear();
   const exposure=renderer.toneMappingExposure;
-  renderer.toneMappingExposure=.69;
+  renderer.toneMappingExposure=.84;
   renderer.render(lessonScene,lessonCam);
   renderer.toneMappingExposure=exposure;
   if(s.mode==='flow')projectRoute();else projectParts();
 }
 
 /* [INPUT]: 场景、教材、动作实验与传动窗口
-[OUTPUT]: 界面事件和逐帧渲染
+[OUTPUT]: 界面事件、部件导览和逐帧渲染
 [POS]: 浏览器启动入口
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
 /* ---------------- UI wiring ---------------- */
@@ -5577,6 +5908,7 @@ function bindUI() {
   if (window.ResizeObserver) new ResizeObserver(resize).observe(canvas);
 }
 function togglePose() {
+  needsFrame=true;
   if (lab.active) closeLab();
   if ($('#pose').hidden && compact()) {select(null); closeInspector();}
   const p = $('#pose'); p.hidden = !p.hidden;
@@ -5638,7 +5970,7 @@ function frame(now) {
   needsFrame=false;
   updateDynamic();
   render();
-  updateLabels(); placePins();
+  updateLabels(); placePins(); drawTour();
 }
 
 async function boot() {
@@ -5656,7 +5988,7 @@ async function boot() {
     allMeshes.forEach((m) => { const b = m.geometry.boundingBox.clone().applyMatrix4(new T.Matrix4().multiplyMatrices(inv, m.matrixWorld)); box.union(b); });
     ZERO.sole = box.min.z; ZERO.top = box.max.z; ZERO.height = (box.max.z - box.min.z) * 1000;
     totalMass = D.links.reduce((s, L) => s + (L.mass || 0), 0);
-    initGround(); buildOverlay(); buildDims(ZERO); localize($("#labels")); buildLabels(); buildPosePanel(); bindUI();
+    initGround(); buildOverlay(); buildDims(ZERO); localize($("#labels")); buildLabels(); buildTour(); buildPosePanel(); bindUI();
     resize();
     RJ.forEach((J) => setQ(J, sym(STAND)[J.name] || 0));
     ground(); syncSliders(); initBench();

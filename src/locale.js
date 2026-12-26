@@ -1,4 +1,4 @@
-/* [INPUT]: 双语教材和界面词表
+/* [INPUT]: 双语教材、界面词表和部件导览
 [OUTPUT]: 文本翻译及无刷新语言切换
 [POS]: 单页模块的本地化入口
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
@@ -49,7 +49,7 @@ function switchLanguage(){
   zh = !zh;
   try { localStorage.setItem(languageKey,tr('zh-CN','en')); } catch {}
   INFO = zh ? window.G1_INFO_ZH : window.G1_INFO;
-  localizeShell();
+  localizeShell(); buildTour();
   const openGroups = [...document.querySelectorAll('.grp')].map(el=>el.open);
   $('#presets').replaceChildren(); $('#jointGroups').replaceChildren();
   buildPosePanel(); syncSliders();

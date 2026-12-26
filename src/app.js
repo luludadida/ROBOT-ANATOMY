@@ -1,5 +1,5 @@
 /* [INPUT]: 场景、教材、动作实验与传动窗口
-[OUTPUT]: 界面事件和逐帧渲染
+[OUTPUT]: 界面事件、部件导览和逐帧渲染
 [POS]: 浏览器启动入口
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
 /* ---------------- UI wiring ---------------- */
@@ -63,6 +63,7 @@ function bindUI() {
   if (window.ResizeObserver) new ResizeObserver(resize).observe(canvas);
 }
 function togglePose() {
+  needsFrame=true;
   if (lab.active) closeLab();
   if ($('#pose').hidden && compact()) {select(null); closeInspector();}
   const p = $('#pose'); p.hidden = !p.hidden;
@@ -124,7 +125,7 @@ function frame(now) {
   needsFrame=false;
   updateDynamic();
   render();
-  updateLabels(); placePins();
+  updateLabels(); placePins(); drawTour();
 }
 
 async function boot() {
@@ -142,7 +143,7 @@ async function boot() {
     allMeshes.forEach((m) => { const b = m.geometry.boundingBox.clone().applyMatrix4(new T.Matrix4().multiplyMatrices(inv, m.matrixWorld)); box.union(b); });
     ZERO.sole = box.min.z; ZERO.top = box.max.z; ZERO.height = (box.max.z - box.min.z) * 1000;
     totalMass = D.links.reduce((s, L) => s + (L.mass || 0), 0);
-    initGround(); buildOverlay(); buildDims(ZERO); localize($("#labels")); buildLabels(); buildPosePanel(); bindUI();
+    initGround(); buildOverlay(); buildDims(ZERO); localize($("#labels")); buildLabels(); buildTour(); buildPosePanel(); bindUI();
     resize();
     RJ.forEach((J) => setQ(J, sym(STAND)[J.name] || 0));
     ground(); syncSliders(); initBench();

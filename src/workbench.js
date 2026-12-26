@@ -1,5 +1,5 @@
 /* [INPUT]: 主画布、drive.js 的传动模型、routes.js 的站姿路径
-[OUTPUT]: 双语拆解实验、传动角度和整机路径导航
+[OUTPUT]: 双语拆解、单件查看、传动角度和整机路径导航
 [POS]: 复用主渲染器的独立教学场景
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
 const partLessons=[
@@ -12,17 +12,17 @@ const partLessons=[
  ['行星架与法兰','Output carrier','行星架连接三颗行星轮的轴心。太阳轮转 4 圈，行星架同向转 1 圈。','The carrier connects the three planet centers. It turns once for every four turns of the sun, in the same direction.']
 ];
 const bench=$('#bench'), field=$('#bench-field');
-const benchState={mode:'drive', part:4, route:0, stop:0, spread:1, turns:0, playing:false, endOn:false, gearsOnly:false, dirty:true};
+const benchState={mode:'drive', part:4, route:0, stop:0, spread:1, turns:0, playing:false, endOn:false, gearsOnly:false, solo:false, dirty:true};
 let lessonScene, lessonCam, orbit, drive, mapData;
 function initBench(){
   mapData=captureRoutes();
   lessonScene=new T.Scene();
   lessonScene.environment=envTex;
-  lessonScene.background=BG.skeleton;
+  lessonScene.background=BG.real;
   lessonCam=new T.OrthographicCamera(-1,1,1,-1,.01,100);
-  const main=new T.DirectionalLight(0xfffaf2,.88);
+  const main=new T.DirectionalLight(0xfff7ed,1.1);
   main.position.set(5,7,4);
-  const rim=new T.DirectionalLight(0x83ccff,.8);
+  const rim=new T.DirectionalLight(0x91c8ff,1.4);
   rim.position.set(-3,1,-5);
   lessonScene.add(main,rim,new T.HemisphereLight(0xe7f3ff,0x53637b,.48),mapData.body);
   orbit=new T.OrbitControls(lessonCam,canvas);
@@ -71,6 +71,7 @@ function showBench(mode){
     field.prepend(canvas);
     bench.showModal();
   }
+  benchState.solo=false;
   benchState.mode=mode;
   benchState.playing=false;
   drive.root.visible=mode==='drive';
@@ -78,12 +79,36 @@ function showBench(mode){
   populateBench();
   resetBench(false);
 }
+// The axial center and conservative envelope are computed once in each part's local frame.
+const partBounds=new WeakMap();
+function focusRadius(){
+  const part=drive.parts[benchState.part];
+  if(!partBounds.has(part)){
+    const bounds=new T.Box3();
+    part.updateWorldMatrix(true,true);
+    const inv=part.matrixWorld.clone().invert();
+    part.traverse(o=>{
+      if(!o.isMesh)return;
+      if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();
+      const local=new T.Matrix4().multiplyMatrices(inv,o.matrixWorld);
+      const instance=new T.Matrix4();
+      for(let i=0;i<(o.isInstancedMesh?o.count:1);i++){
+        if(o.isInstancedMesh)o.getMatrixAt(i,instance);
+        bounds.union(o.geometry.boundingBox.clone().applyMatrix4(local.clone().multiply(instance)));
+      }
+    });
+    const size=bounds.getSize(new T.Vector3());
+    partBounds.set(part,{offset:bounds.getCenter(new T.Vector3()).x,half:Math.max(size.x,size.y,size.z)*.74});
+  }
+  return partBounds.get(part).half;
+}
 function sizeBench(){
   const w=field.clientWidth,h=field.clientHeight;
   if(!w||!h)return;
   renderer.setSize(w,h,false);
   const ratio=w/h;
   const half=benchState.mode==='flow'?Math.max(.79,.49/ratio):
+    benchState.solo?focusRadius()*Math.max(1,1/ratio):
     Math.max(2.38,(2.45+3.95*benchState.spread)/ratio);
   Object.assign(lessonCam,{left:-half*ratio,right:half*ratio,top:half,bottom:-half});
   lessonCam.updateProjectionMatrix();
@@ -91,7 +116,7 @@ function sizeBench(){
 }
 function resetBench(end){
   benchState.endOn=end;
-  lessonCam.position.set(...(benchState.mode==='flow'?[14,1,6]:end?[20,0,0]:[11,5,18]));
+  lessonCam.position.set(...(benchState.mode==='flow'?[14,1,6]:end?[20,0,0]:benchState.solo?[17,6,10]:[10,4,18]));
   lessonCam.zoom=1;
   orbit.update();
   sizeBench();
@@ -108,6 +133,7 @@ function populateBench(){
   $('#bench-art').hidden=false;
   $('#bench-art').replaceChildren();
   $('#gear-focus').hidden=!inDrive;
+  $('#solo-part').hidden=!inDrive;
   $('#bench-card').scrollTop=0;
   if(inDrive)renderDrivePanel();else renderPathPanel();
   s.dirty=true;
@@ -129,7 +155,13 @@ function renderDrivePanel(){
     <output id="transmission"></output></div>`;
   $('#bench-art').innerHTML='<svg width="100%" height="100%">'+partLessons.map(()=>'<line/>').join('')+'</svg>'+
     partLessons.map(([cn,en],i)=>`<button class="part-tag" data-part="${i}">${i+1}<span>　${tr(cn,en)}</span></button>`).join('');
+  $('#solo-part').onclick=()=>{
+    s.solo=!s.solo;
+    resetBench(s.gearsOnly&&!s.solo);
+    updateDriveReadout();
+  };
   $('#gear-focus').onclick=()=>{
+    s.solo=false;
     s.gearsOnly=!s.gearsOnly;
     if(s.gearsOnly){
       s.spread=0;
@@ -141,6 +173,7 @@ function renderDrivePanel(){
   };
   for(const b of bench.querySelectorAll('[data-part]'))b.onclick=()=>choosePart(+b.dataset.part);
   $('#assemble').onclick=()=>{
+    s.solo=false;
     const close=s.spread>.01;
     s.gearsOnly=close;
     if(close && ![3,4,5].includes(s.part))choosePart(3);
@@ -150,6 +183,7 @@ function renderDrivePanel(){
     updateDriveReadout();
   };
   $('#separation').oninput=e=>{
+    s.solo=false;
     s.spread=+e.target.value/100;
     s.gearsOnly=false;
     if(s.endOn && s.spread>0)resetBench(false);else sizeBench();
@@ -174,20 +208,38 @@ function choosePart(index){
     updateDriveReadout();
   }
   benchState.part=index;
+  if(benchState.solo){
+    lessonCam.zoom=1;
+    sizeBench();
+    updateDriveReadout();
+  }
   for(const b of bench.querySelectorAll('[data-part]'))b.setAttribute('aria-pressed',String(+b.dataset.part===index));
   const [cn,en,zhNote,enNote]=partLessons[index];
   $('#part-info').innerHTML=`<b>${tr(cn,en)}</b>　${tr(zhNote,enNote)}`;
   benchState.dirty=true;
 }
+function partMotion(part,input,output){
+  const degrees=value=>value.toFixed(1)+'°';
+  if(part===2||part===3)return tr('输入轴 ','Input ')+degrees(input);
+  if(part===4)return tr('公转 ','Orbit ')+degrees(output)+tr(' · 自转 ',' · Spin ')+degrees(2*output-input);
+  if(part===6)return tr('输出轴 ','Output ')+degrees(output);
+  return tr('固定件 · 不旋转','Fixed · No rotation');
+}
 function updateDriveReadout(){
   const s=benchState;
   $('#gear-focus').textContent=s.gearsOnly?tr('显示全部','Show all'):tr('只看齿轮','Gears only');
-  drive.parts.forEach((part,i)=>part.visible=!s.gearsOnly||[3,4,5].includes(i));
+  $('#solo-part').textContent=s.solo?tr('返回装配','Assembly'):tr('单件查看','Isolate');
+  $('#solo-part').setAttribute('aria-pressed',String(s.solo));
+  $('#separation').parentElement.hidden=s.solo;
+  $('#separation').disabled=s.solo;
+  $('#gear-focus').disabled=s.solo;
+  drive.parts.forEach((part,i)=>part.visible=s.solo?i===s.part:!s.gearsOnly||[3,4,5].includes(i));
   $('#gear-play').textContent=s.playing?tr('暂停','Pause'):tr('播放','Play');
   $('#turns').value=s.turns*360;
-  $('#spread-val').value=Math.round(s.spread*100)+'%';
+  const input=s.turns*360, output=input/drive.reduction;
+  $('#spread-val').value=s.solo?partMotion(s.part,input,output):Math.round(s.spread*100)+'%';
   $('#assemble').textContent=s.spread>.01?tr('合拢看啮合','Mesh gears'):tr('展开零件','Separate');
-  $('#transmission').value=Math.round(s.turns*360)+'° → '+tr('输出 ','Out ')+(s.turns*90).toFixed(1)+'°';
+  $('#transmission').value=Math.round(s.turns*360)+'° → '+tr('输出 ','Out ')+output.toFixed(1)+'°';
   s.dirty=true;
 }
 function renderPathPanel(){
@@ -224,7 +276,7 @@ function setStop(i,autoplay=false){
 }
 function projectParts(){
   const art=$('#bench-art');
-  art.hidden=benchState.spread<.62;
+  art.hidden=benchState.solo||benchState.spread<.62;
   if(art.hidden)return;
   const w=field.clientWidth,h=field.clientHeight;
   const lines=art.querySelectorAll('line');
@@ -233,7 +285,7 @@ function projectParts(){
   drive.parts.forEach((part,i)=>{
     const v=part.getWorldPosition(_v).project(lessonCam);
     const x=(1+v.x)*w/2,y=(1-v.y)*h/2;
-    const a=w*((reversed?6-i:i)+.65)/7.3,b=h*(i%2?.83:.17);
+    const a=w*((reversed?6-i:i)+.65)/7.3,b=h*(i%2?.80:.20);
     const line=lines[i];
     line.setAttribute('x1',x);
     line.setAttribute('y1',y);
@@ -264,10 +316,14 @@ function paintBench(now){
   }
   if(!s.dirty)return;
   s.dirty=false;
-  if(s.mode==='drive')drive.update(s.spread,s.turns*2*Math.PI,s.part);
+  if(s.mode==='drive'){
+    drive.update(s.spread,s.turns*2*Math.PI,s.solo?-1:s.part);
+    const part=drive.parts[s.part];
+    drive.root.position.x=s.solo?-(part.position.x+partBounds.get(part).offset):0;
+  }
   renderer.clear();
   const exposure=renderer.toneMappingExposure;
-  renderer.toneMappingExposure=.69;
+  renderer.toneMappingExposure=.84;
   renderer.render(lessonScene,lessonCam);
   renderer.toneMappingExposure=exposure;
   if(s.mode==='flow')projectRoute();else projectParts();

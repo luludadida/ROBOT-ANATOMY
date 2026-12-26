@@ -16,23 +16,26 @@ const MODE_TEXT = {
 };
 function renderIntro() {
   document.body.classList.add('has-inspector'); ins.hidden = false;
-  ins.innerHTML = head('Explore the robot', 'Click any joint or part', false) + `<div class="ins-body">
+  ins.innerHTML = head(tr('整机导览 · 29 自由度','ANATOMY · 29 DOF'),tr('认识宇树 G1','Explore Unitree G1'),false) + `<div class="ins-body overview">
     <p>${MODE_TEXT[state.mode]}</p>
-    <dl class="kv">
-      <dt>Height</dt><dd>${Math.round(ZERO.height)} mm</dd>
-      <dt>Mass (URDF)</dt><dd>${totalMass.toFixed(1)} kg</dd>
-      <dt>Motorised joints</dt><dd>29: legs 2×6, waist 3, arms 2×7</dd>
-      <dt>Actuators</dt><dd>PMSM motors + planetary gears</dd>
-    </dl>
-    <h3>Try this</h3>
-    <div class="lessons">
-      <button id="into-drive">Inside the knee</button>
-      <button id="into-flow">Trace the leg</button>
-      <button data-lesson="joint">${tr('膝关节能弯多大？','How far can the knee bend?')} ↗</button>
-      <button data-lesson="module">${tr('关节里面是什么？','What’s inside an actuator?')} ↗</button>
-      <button data-lesson="board">${tr('电池如何给全身供电？','How does power reach the limbs?')} ↗</button>
+    <div class="specs">
+      <span>${tr('零位身高','Zero pose')}<b>${Math.round(ZERO.height)} <small>mm</small></b></span>
+      <span>${tr('模型质量','URDF mass')}<b>${totalMass.toFixed(1)} <small>kg</small></b></span>
+      <span>${tr('驱动关节','Joints')}<b>${RJ.length}</b></span>
     </div>
-    <div class="btns"><button class="btn primary" id="try-lab">Explore a squat</button><button class="btn" id="intro-hide">Hide panel</button></div>
+    <h3>${tr('动手实验','Experiments')}</h3>
+    <div class="lessons experiments">
+      <button id="into-drive"><i>01</i><div><b>${tr('拆开膝关节','Inside the knee')}</b><small>${tr('分离七组零件，观察齿轮啮合','Separate seven groups and mesh the gears')}</small></div></button>
+      <button id="into-flow"><i>02</i><div><b>${tr('追踪左腿路径','Trace the leg')}</b><small>${tr('供电、反馈、指令与承载','Power, feedback, commands and load')}</small></div></button>
+      <button id="try-lab"><i>03</i><div><b>${tr('观察一次深蹲','Explore a squat')}</b><small>${tr('看关节角度和质心怎样变化','Compare joint angles and mass center')}</small></div></button>
+    </div>
+    <h3>${tr('快速定位','Jump to a part')}</h3>
+    <div class="lessons links">
+      <button data-lesson="joint">${tr('膝关节能弯多大？','How far can the knee bend?')}</button>
+      <button data-lesson="module">${tr('关节里面是什么？','What’s inside an actuator?')}</button>
+      <button data-lesson="board">${tr('电池如何给全身供电？','How does power reach the limbs?')}</button>
+    </div>
+    <button class="close" id="intro-hide" aria-label="${tr('隐藏面板','Hide panel')}">✕</button>
   </div>`;
   localize(ins);
   $('#intro-hide').addEventListener('click', closeInspector);
@@ -48,7 +51,7 @@ function renderIntro() {
   $('#into-flow').onclick=()=>showBench('flow');
   $('#try-lab').onclick = () => openLab('squat');
 }
-function closeInspector() { state.introClosed = true; ins.hidden = true; document.body.classList.remove('has-inspector'); }
+function closeInspector() { needsFrame=true; state.introClosed = true; ins.hidden = true; document.body.classList.remove('has-inspector'); }
 
 function jointHTML(J) {
   const I = INFO.joints[J.key], fam = INFO.motorOf[J.key], F = INFO.motorFamilies[fam];

@@ -475,8 +475,8 @@ body.has-lab #legend,body.has-lab #hint,body.has-lab #titleblock,body.has-pose #
 .trace-run{stroke:var(--signal);stroke-width:3;stroke-dasharray:4 5}
 .path-progress{stroke:var(--signal);stroke-width:4}
 .path-arrows{stroke:var(--signal);stroke-width:3}
-.path-pin,#path-dot{stroke:white;stroke-width:2;fill:var(--signal)}
-#path-dot{stroke-width:3;filter:drop-shadow(0 0 5px var(--trace))}
+.path-pin,.path-dot{stroke:white;stroke-width:2;fill:var(--signal)}
+.path-dot{stroke-width:3;filter:drop-shadow(0 0 5px var(--trace))}
 #bench.path-view #bench-controls{max-width:740px}
 #bench .path-transport button{min-width:38px;padding:7px 10px;line-height:18px}
 #bench .path-transport #path-play{min-width:78px;background:var(--signal);border-color:transparent}
@@ -518,6 +518,9 @@ body.has-lab #legend,body.has-lab #hint,body.has-lab #titleblock,body.has-pose #
 @media(min-width:1250px) and (min-height:650px){
  #error-example{position:absolute;top:8px;right:16px;width:255px;box-shadow:0 2px 8px #25384d08;z-index:1}
 }
+
+#bench #sync-motion{width:100%;margin-bottom:10px;text-align:center}
+@media(max-width:760px){#bench #sync-motion{margin-bottom:5px}}
 
 /* [INPUT]: head.html 的主题与 comparison.js 的传动图
 [OUTPUT]: 四幅同步图、公共控件和工艺侧栏布局
@@ -1029,6 +1032,87 @@ body:is(.has-lab,.has-pose) #part-tools{display:none}
   #lab .metric b{font-size:12px}
   #lab .motion-series{max-width:340px;margin-inline:auto}
   #lab .mission th,#lab .mission td{padding-block:3px}
+}
+
+/* [INPUT]: 工作台布局、路径投影标记与实验读数
+[OUTPUT]: 随动路径图层、系统路径侧栏与手机读数
+[POS]: 在性能实验中呈现实时模型读数与教学顺序
+[PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
+#motion-art,#motion-reader{--signal:color-mix(in srgb,var(--trace) 40%,#092440)}
+.sync-path #pins,.sync-path #model-caption{display:none}
+.sync-path #separate{opacity:.5}
+#motion-art{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:3;container-type:inline-size}
+#motion-art svg{fill:none;stroke-linejoin:round;stroke-linecap:round}
+#motion-art button,#motion-reader button{display:flex;align-items:center;gap:6px;border-radius:7px;font:550 12px var(--body);color:var(--fg);background:white;border:var(--rule);padding:5px 9px 5px 5px;cursor:pointer}
+#motion-art button{position:absolute;left:0;top:0;pointer-events:auto;white-space:nowrap;box-shadow:0 1px 4px #15233310}
+:is(#motion-art,#motion-reader) button i{display:grid;place-items:center;width:21px;height:21px;background:#fff;color:var(--signal);border-radius:50%;font:600 12px var(--mono)}
+:is(#motion-art,#motion-reader) button[aria-pressed=true]{color:#fff;background:var(--signal);border-color:var(--signal)}
+:is(#motion-art,#motion-reader) button:hover{border-color:var(--signal)}
+#motion-art.airborne :is(.trace-base,.trace-run,.path-progress,.path-dot,.path-arrows){display:none}
+#motion-art.airborne{--signal:#596575}
+#motion-reader{border-top:2px solid var(--signal);padding:12px 0;margin-top:15px;font:13px/1.6 var(--body)}
+.reader-head,.live-summary,.live-data>div{display:flex;align-items:center;justify-content:space-between;gap:6px}
+#motion-route{color:var(--signal);border:var(--rule);border-radius:6px;background:var(--paper);padding:7px;font:550 13px var(--body);cursor:pointer}
+.live-summary{margin-top:16px;color:var(--signal);font-size:12px;flex-wrap:wrap}
+#live-step{font-weight:650}
+#live-note{margin-top:5px}
+.live-stations{display:grid;gap:5px;margin-block:15px}
+#motion-reader .live-stations button{width:100%;padding:7px;font-size:13px}
+.live-data{padding:10px 0;border-block:var(--rule);margin:12px 0;color:var(--muted)}
+.live-data>div{min-height:28px}
+#app #motion-reader output{font:600 14px var(--mono);color:var(--fg)}
+#lab #motion-reader small{display:block;line-height:1.65}
+@media(min-width:1150px) and (min-height:521px){
+ body.has-lab.sync-path:not(.has-inspector){--right:clamp(262px,22vw,340px)}
+ body.sync-path:not(.has-inspector) #motion-reader{position:fixed;right:0;top:var(--roof);bottom:var(--foot);width:var(--right);margin:0;padding:22px;background:var(--paper);border-left:var(--rule);overflow:auto}
+ .reader-head b{font-size:16px}
+}
+@media(min-width:761px) and (max-width:960px) and (min-height:521px){
+ body.has-lab.sync-path{--left:280px}
+ .sync-path #app #lab{width:var(--left)}
+}
+@container(max-width:570px){
+ #motion-art button span{display:none}
+ #motion-art button{padding:3px;border-radius:50%}
+}
+@media(max-width:760px),(max-height:520px){
+ #app #lab #link-path{font-size:11px;padding-inline:5px}
+ #lab #phase{font-size:10px}
+ .sync-path #app #lab{display:flex;flex-direction:column}
+ .sync-path #lab>*{flex-shrink:0}
+ .sync-path #app #lab #motion-finding,.sync-path #lab .chart-caption,.sync-path #lab>.com-row,.sync-path #lab>.ins-head .eyebrow,.sync-path #lab>small,.sync-path .live-stations{display:none}
+ .sync-path #app #lab .ins-head{position:absolute;top:10px;right:9px}
+ .sync-path #lab .lab-row:has(#play){order:0}
+ .sync-path #lab .motion-series{order:1}
+ .sync-path #lab label:has(#depth){order:2}
+ .sync-path #lab #phase{margin-right:34px}
+ .sync-path #lab .motion-series{width:100%}
+ .sync-path #app #lab #plot{height:auto}
+ .sync-path #lab .motion-series{max-width:224px}
+ .sync-path #lab #phase{margin-left:auto}
+ .sync-path #lab #motion-reader{order:-1;margin:0;padding:0;border-top:0;font-size:11px}
+ .sync-path #lab #motion-reader .reader-head{justify-content:start;margin-right:34px}
+ .sync-path #motion-route{padding:3px;font-size:11px}
+ .sync-path .live-summary{margin-top:2px;font-size:11px}
+ .sync-path .live-data{margin:3px 0;padding:0;display:flex;gap:10px;justify-content:space-between}
+ .sync-path #app #motion-reader output{font-size:11px}
+ .sync-path #live-note,.sync-path #lab #motion-reader small{display:none}
+ .sync-path .reader-head b{font-weight:500;color:var(--muted)}
+ .sync-path .reader-head b:after{content:' · 示意'}
+ html[lang=en] .sync-path .reader-head b:after{content:' · Demo'}
+}
+
+@media(max-width:760px) and (min-height:521px){
+ body.has-lab.sync-path{--foot:0px;--motion-height:min(372px,44dvh)}
+ body.has-lab.sync-path #app{height:calc(100% - var(--motion-height) - var(--roof))}
+ body.has-lab.sync-path #app #lab{height:var(--motion-height);padding:8px 12px}
+ body.has-lab.sync-path #dock{display:none}
+ .sync-path #lab .live-data>div{min-height:20px}
+ .sync-path #app #lab #motion-reader small{display:block;font-size:10px;line-height:1.25}
+ .sync-path #app #lab #motion-reader .live-data{margin:2px 0}
+ .sync-path #app #lab #motion-reader .reader-head{padding-right:3px}
+ .sync-path #app #lab .metric{padding:2px 0}
+ .sync-path #app #lab .joint-readings{margin-top:2px}
 }
 
 </style></head><body>
@@ -5334,7 +5418,7 @@ function renderIntro() {
     <div class="lessons experiments">
       <button id="into-drive"><i>01</i><div><b>${tr('拆开膝关节','Inside the knee')}</b><small>${tr('分离七组零件，观察齿轮啮合','Separate seven groups and mesh the gears')}</small></div></button>
       <button id="into-flow"><i>02</i><div><b>${tr('追踪左腿路径','Trace the leg')}</b><small>${tr('供电、反馈、指令、承载与膝部闭环','Power, feedback, commands, load and control loop')}</small></div></button>
-      <button id="try-lab"><i>03</i><div><b>${tr('观察一次深蹲','Explore a squat')}</b><small>${tr('看关节角度和质心怎样变化','Compare joint angles and mass center')}</small></div></button>
+      <button id="try-lab"><i>03</i><div><b>${tr('观察一次深蹲','Explore a squat')}</b><small>${tr('联动关节曲线、质心与系统路径','Link angles, mass center and paths')}</small></div></button>
       <button id="into-comparison"><i>04</i><div><b>${tr('对比四种传动','Compare four drives')}</b><small>${tr('同步转一圈，看原理、工艺与量产难点','Motion, manufacturing and inspection')}</small></div></button>
     </div>
     <h3>${tr('快速定位','Jump to a part')}</h3>
@@ -5572,6 +5656,7 @@ function renderLegend() {
   lg.innerHTML = h;
   localize(lg);
   const ex = $('#explode', dock);
+  ex.disabled=motionPath.active;
   ex.addEventListener('input', () => { setExplode(+ex.value); dock.style.setProperty('--progress',explode*100+'%'); ex.nextElementSibling.textContent = Math.round(explode * 100) + '%'; });
   lg.querySelectorAll('[data-layer]').forEach((c) => c.addEventListener('change', () => { L[c.dataset.layer] = c.checked; refreshMaterials(); }));
 }
@@ -5628,7 +5713,7 @@ function labelFor(ud) {
   return '';
 }
 
-/* [INPUT]: 关节树、预设姿态、步态函数和相机
+/* [INPUT]: 关节树、预设姿态、步态函数、相机和动作路径叠层
 [OUTPUT]: 深蹲与步行的角度曲线、极差、测点和质量加权质心
 [POS]: 与姿态编辑器互斥的运动学教学控制器
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
@@ -5675,6 +5760,7 @@ function openLab(action) {
   document.querySelectorAll('#presets .btn').forEach(el=>el.classList.remove('primary'));
   closeInspector(); select(null);
   if (explode) {setExplode(0); renderLegend();}
+  labPanel.scrollTop=0;
   lab.active=true;
   lab.action=action;
   labPanel.hidden=false;
@@ -5686,6 +5772,7 @@ function openLab(action) {
 function closeLab(){
   mission=null;
   pauseLab();
+  stopMotionPath();
   lab.active=false;
   labPanel.hidden=true;
   pins.replaceChildren();
@@ -5705,6 +5792,7 @@ function renderLab(){
     <button id="exit-lab" class="close" aria-label="${tr('关闭','Close')}">✕</button></div>
   <div class="lab-row"><button class="btn" id="squat" aria-pressed="${squat}">${tr('深蹲','Squat')}</button>
     <button class="btn" id="walk" aria-pressed="${!squat}">${tr('步行','Walk')}</button>
+    ${mission?'':`<button class="btn" id="link-path" aria-pressed="${motionPath.active}">${tr('路径联动','Paths')}</button>`}
     <span id="phase"></span></div>
   <section class="motion-series">
   <div class="chart-caption">${tr('左腿关节俯仰角，度','Left leg pitch, degrees')}</div>
@@ -5744,6 +5832,7 @@ function renderLab(){
     for(const item of document.querySelectorAll('.speed')) item.setAttribute('aria-pressed',String(item===b));
   };
   if(mission && squat)renderComparison();
+  buildMotionPath();
   plotLab(); applyLab();
 }
 function pitchDegrees(pose,id){
@@ -5810,6 +5899,7 @@ function stepLab(now){
 }
 function placePins(){
   if(!lab.active)return;
+  if(motionPath.active)return drawMotionPath();
   const projected = _v.copy(center).project(camera);
   const marker = $('#com-point');
   marker.hidden=Math.abs(projected.z)>1;
@@ -6137,9 +6227,9 @@ function createDrive() {
   return {root,parts,update,reduction};
 }
 
-/* [INPUT]: 站立姿态下的 G1 网格、关节树、板卡与足底参考点
-[OUTPUT]: 五条教学路径、三维站点及双语物理量标签
-[POS]: 从主场景提取静态副本，供系统视图独立旋转
+/* [INPUT]: G1 网格、关节树、板卡与落地后的足底参考点
+[OUTPUT]: 五条双语路径、站姿副本、livePoint 和 soleClearance
+[POS]: 同一站点连接系统视图的站姿快照与动作实验的世界坐标
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
 function captureRoutes(){
   const body=new T.Group();
@@ -6151,13 +6241,33 @@ function captureRoutes(){
     mesh.matrix.copy(source.matrixWorld);
     body.add(mesh);
   }
-  const at=obj=>obj.getWorldPosition(new T.Vector3());
+  body.position.y=-.66;
+  // ground() updates the world matrices before motion overlays are projected.
+  const anchors=new Map();
+  function livePoint(point,out){
+    const {node,local}=anchors.get(point);
+    return out.copy(local).applyMatrix4(node.matrixWorld);
+  }
+  function at(node,local=new T.Vector3()){
+    const point=new T.Vector3();
+    anchors.set(point,{node,local});
+    return livePoint(point,point).add(body.position);
+  }
   const board=id=>at(O.boards.find(g=>g.userData.id===id));
   const joint=id=>at(jointByName['left_'+id+'_joint'].frame);
-  const foot=new T.Vector3();
-  const pads=solePts.filter(([id])=>id.startsWith('left_'));
-  for(const [id,point] of pads)foot.add(point.clone().applyMatrix4(linkObj[id].matrixWorld));
-  foot.divideScalar(pads.length);
+  const soleId='left_ankle_roll_link';
+  const pads=solePts.filter(([id])=>id===soleId).map(([,point])=>point);
+  const sole=linkObj[soleId];
+  const center=pads.reduce((sum,p)=>sum.add(p),new T.Vector3()).divideScalar(pads.length);
+  const foot=at(sole,center);
+  const corner=new T.Vector3();
+  function soleClearance(){
+    let lowest=Infinity;
+    for(let i=0;i<pads.length;i++){
+      lowest=Math.min(lowest,corner.copy(pads[i]).applyMatrix4(sole.matrixWorld).y);
+    }
+    return Math.max(0,lowest);
+  }
   const knee=joint('knee'),hip=joint('hip_pitch'),ankle=joint('ankle_pitch');
   const pc=board('loco'),pelvis=at(linkObj.pelvis);
   const routes=[
@@ -6187,7 +6297,7 @@ function captureRoutes(){
         [knee,'膝部驱动板','Knee driver','驱动板结合反馈调节相电流，让电机输出转矩。','Local feedback helps the driver regulate phase currents and produce torque.','相电流 i','Phase current i']
       ]
     },{
-      title:['力传递','Load path'],color:'#68ebce',
+      groundedOnly:true,title:['力传递','Load path'],color:'#68ebce',
       note:['站立时，地面支撑力经左脚传入身体。另一条腿也参与承重。','During stance, support from the ground reaches the trunk via both legs. Trace the left side.'],
       stops:[
         [foot,'足底接触','Sole contact','地面向脚施加接触力。标记仅表示足底区域。','The ground applies contact forces to the foot. This point only locates the sole.','地面反力 F','Ground reaction F'],
@@ -6207,13 +6317,11 @@ function captureRoutes(){
       ]
     }
   ];
-  body.position.y=-.66;
-  for(const route of routes)for(const stop of route.stops)stop[0]=stop[0].clone().add(body.position);
-  return {body,routes};
+  return {body,routes,livePoint,soleClearance};
 }
 
 /* [INPUT]: routes.js 的双语站点、workbench.js 的相机与播放状态
-[OUTPUT]: renderPathPanel、advancePath、projectRoute
+[OUTPUT]: 站姿播放、动作入口与两种视图共用的路径投影
 [POS]: 在站姿模型上投影路径，用统一进度驱动标注和教学面板
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
 const pathPlayback={fraction:0,speed:1,segments:[],duration:3000,reading:30};
@@ -6230,6 +6338,7 @@ function renderPathPanel(){
     <div class="eyebrow">02　/　SYSTEM PATHS</div>
     <h2>${stationName(stops[0])} → ${stationName(stops.at(-1))}</h2>
     <div class="path-choices">${mapData.routes.map((r,i)=>`<button class="btn" data-route="${i}" style="--trace:${r.color}" aria-pressed="${i===s.route}">${tr(...r.title)}</button>`).join('')}</div>
+    <button id="sync-motion" class="btn primary">${tr('跟随动作观察','View in motion')} →</button>
     <div id="path-info" aria-live="polite"></div>
     <div class="route-list">${stops.map((stop,i)=>`<button data-stop="${i}"><i>${i+1}</i><span>${stationName(stop)}</span><small>${stationQuantity(stop)}</small></button>`).join('')}</div>
     <p class="path-note">${tr(...route.note)}</p>
@@ -6242,12 +6351,11 @@ function renderPathPanel(){
     <output id="path-counter"></output>
     <button class="btn" id="path-speed" aria-label="${tr('切换演示速度','Change tour speed')}">${pathPlayback.speed}×</button>
   </div>`;
-  $('#bench-art').innerHTML=`<svg width="100%" height="100%" aria-hidden="true">
-    <polyline class="trace-base"/><polyline class="trace-run"/>
-    <polyline class="path-progress"/><g class="path-arrows"></g>
-    ${stops.map(()=>'<path class="path-leader"/><circle class="path-pin" r="4"/>').join('')}
-    <circle id="path-dot" r="7"/></svg>
-    ${stops.map((stop,i)=>`<button data-stop="${i}" aria-label="${stationName(stop)}"><i>${i+1}</i><span>${stationName(stop)}</span></button>`).join('')}`;
+  $('#bench-art').innerHTML=routeArtwork(stops);
+  $('#sync-motion').onclick=()=>{
+    bench.addEventListener('close',()=>startMotionPath(s.route),{once:true});
+    bench.close();
+  };
   if(route.example==='knee-error')renderErrorExample();
   for(const b of bench.querySelectorAll('[data-route]'))b.onclick=()=>{
     s.route=+b.dataset.route;
@@ -6298,6 +6406,15 @@ function advancePath(now){
   paintPathProgress();
 }
 
+function routeArtwork(stops){
+  return `<svg width="100%" height="100%" aria-hidden="true">
+    <polyline class="trace-base"/><polyline class="trace-run"/>
+    <polyline class="path-progress"/><g class="path-arrows">${stops.slice(1).map(()=>'<path d="M-5 -5L2 0L-5 5"/>').join('')}</g>
+    ${stops.map(()=>'<path class="path-leader"/><circle class="path-pin" r="4"/>').join('')}
+    <circle class="path-dot" r="7"/></svg>
+    ${stops.map((stop,i)=>`<button data-stop="${i}" aria-label="${stationName(stop)}"><i>${i+1}</i><span>${stationName(stop)}</span></button>`).join('')}`;
+}
+
 // Polylines use screen coordinates. Only camera changes require another WebGL render.
 function projectRoute(){
   const w=field.clientWidth,h=field.clientHeight,art=$('#bench-art');
@@ -6305,7 +6422,11 @@ function projectRoute(){
     const v=pos.clone().project(lessonCam);
     return [(1+v.x)*w/2,(1-v.y)*h/2];
   });
-  const segments=[],arrows=[];
+  pathPlayback.segments=placeRoute(art,points,w,h);
+  paintPathProgress();
+}
+function placeRoute(art,points,w,h){
+  const segments=[],arrows=art.querySelectorAll('.path-arrows path');
   for(let i=1;i<points.length;i++){
     const [x,y]=points[i-1],[u,v]=points[i];
     const dx=u-x,dy=v-y,length=Math.hypot(dx,dy);
@@ -6318,10 +6439,8 @@ function projectRoute(){
     segments.push(seg);
     const mid=Math.floor(seg.length/2),a=seg[mid-1],b=seg[mid];
     const angle=Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI;
-    arrows.push(`<path transform="translate(${(a[0]+b[0])/2} ${(a[1]+b[1])/2}) rotate(${angle})" d="M-5 -5L2 0L-5 5"/>`);
+    arrows[i-1].setAttribute('transform',`translate(${(a[0]+b[0])/2} ${(a[1]+b[1])/2}) rotate(${angle})`);
   }
-  pathPlayback.segments=segments;
-  $('.path-arrows',art).innerHTML=arrows.join('');
   const line=segments.flat().join(' ');
   for(const el of art.querySelectorAll('.trace-base,.trace-run'))el.setAttribute('points',line);
   const labels=art.querySelectorAll('button'),leaders=art.querySelectorAll('.path-leader'),pins=art.querySelectorAll('.path-pin');
@@ -6338,12 +6457,15 @@ function projectRoute(){
     leaders[i].setAttribute('d',`M${left+width} ${anchor} H${(left+width+x)/2} L${x} ${y}`);
     pins[i].setAttribute('cx',x);pins[i].setAttribute('cy',y);
   }
-  paintPathProgress();
+  return segments;
 }
 function paintPathProgress(){
   const {stop,playing}=benchState,{segments,fraction}=pathPlayback;
   const progress=playing&&pathReduced.matches?0:fraction;
   $('#path-scrub').value=stop+progress;
+  markRouteProgress($('#bench-art'),segments,stop,progress);
+}
+function markRouteProgress(art,segments,stop,progress){
   if(!segments.length)return;
   const completed=segments.slice(0,stop).flat();
   const active=segments[stop];
@@ -6352,10 +6474,10 @@ function paintPathProgress(){
     const j=Math.floor(t),u=t-j,a=active[j],b=active[j+1];
     completed.push(...active.slice(0,j+1),[a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u]);
   }
-  $('.path-progress').setAttribute('points',completed.join(' '));
+  $('.path-progress',art).setAttribute('points',completed.join(' '));
   const [x,y]=completed.at(-1);
-  $('#path-dot').setAttribute('cx',x);
-  $('#path-dot').setAttribute('cy',y);
+  $('.path-dot',art).setAttribute('cx',x);
+  $('.path-dot',art).setAttribute('cy',y);
 }
 
 const widePathView=matchMedia('(min-width:1250px) and (min-height:650px)');
@@ -6392,6 +6514,119 @@ function renderErrorExample(){
       error>0?tr('读数低于目标，误差为正。','Below target. The error is positive.'):tr('读数超过目标，误差为负。','Above target. The error is negative.');
   };
   input.oninput();
+}
+
+/* [INPUT]: lab.js 的动作相位、routes.js 的锚点与 path-player.js 的投影函数
+[OUTPUT]: startMotionPath、buildMotionPath、drawMotionPath、stopMotionPath
+[POS]: 复用动作实验的渲染帧，把功能路径贴合到当前姿态
+[PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
+const motionPath={active:false,route:null,stop:-1,airborne:false};
+const liveArt=document.createElement('div');
+liveArt.id='motion-art';
+liveArt.hidden=true;
+$('#app').append(liveArt);
+function startMotionPath(index){
+  mission=null;
+  setFocusMode(false);
+  if(lab.active&&!ins.hidden){select(null);closeInspector();}
+  motionPath.route=index;
+  motionPath.active=true;
+  if(lab.active)renderLab();
+  else openLab('squat');
+}
+function stopMotionPath(){
+  motionPath.active=false;
+  document.body.classList.remove('sync-path');
+  liveArt.hidden=true;
+  liveArt.replaceChildren();
+  $('#motion-reader')?.remove();
+  $('#explode').disabled=false;
+}
+function buildMotionPath(){
+  if(mission){stopMotionPath();return;}
+  const toggle=$('#link-path');
+  toggle.onclick=()=>{
+    if(motionPath.active)stopMotionPath();
+    else{
+      if(!ins.hidden){select(null);closeInspector();}
+      motionPath.active=true;
+      buildMotionPath();
+    }
+    toggle.setAttribute('aria-pressed',String(motionPath.active));
+    labPanel.scrollTop=0;
+    needsFrame=true;
+  };
+  if(!motionPath.active)return;
+  if(explode){setExplode(0);renderLegend();}
+  $('#explode').disabled=true;
+  document.body.classList.add('sync-path');
+  motionPath.route??=mapData.routes.findIndex(r=>r.example==='knee-error');
+  const route=mapData.routes[motionPath.route];
+  const reader=document.createElement('section');
+  reader.id='motion-reader';
+  reader.innerHTML=`
+    <div class="reader-head"><b>${tr('系统路径','System paths')}</b>
+      <select id="motion-route" aria-label="${tr('选择路径','Choose path')}">
+        ${mapData.routes.map((r,i)=>`<option value="${i}" ${i===motionPath.route?'selected':''}>${tr(...r.title)}</option>`).join('')}
+      </select>
+    </div>
+    <div class="live-summary"><span id="live-step"></span><b id="live-quantity"></b></div>
+    <div id="live-note"></div>
+    <div class="live-stations">${route.stops.map((stop,i)=>`<button data-stop="${i}"><i>${i+1}</i>${stationName(stop)}</button>`).join('')}</div>
+    <div class="live-data">
+      <div>${tr('左膝角度','Left knee')}<output id="live-knee"></output></div>
+      <div>${tr('左脚离地高度','Left foot clearance')}<output id="live-foot"></output></div>
+    </div>
+    <small>${tr('模型角度与足底高度随动作更新。站点按动作周期依次讲解，不代表真实时序、电流或受力。','Angles and clearance follow the model. Stops illustrate sequence, not measured timing, current or load.')}</small>`;
+  $('#motion-reader')?.remove();
+  $('.com-row',labPanel).after(reader);
+  $('#motion-route').onchange=e=>{
+    motionPath.route=Number(e.target.value);
+    buildMotionPath();
+    $('#motion-route').focus({preventScroll:true});
+  };
+  for(const el of [reader,liveArt])el.style.setProperty('--trace',route.color);
+  liveArt.innerHTML=routeArtwork(route.stops);
+  liveArt.hidden=false;
+  motionPath.stop=-1;
+  for(const b of [...liveArt.querySelectorAll('button'),...reader.querySelectorAll('button')]){
+    b.onclick=()=>{
+      pauseLab();
+      lab.phase=Number(b.dataset.stop)/route.stops.length;
+      applyLab();
+    };
+  }
+  needsFrame=true;
+}
+function drawMotionPath(){
+  const route=mapData.routes[motionPath.route];
+  const w=canvas.clientWidth,h=canvas.clientHeight;
+  const points=route.stops.map(([anchor])=>{
+    const p=mapData.livePoint(anchor,_v).project(camera);
+    return [(1+p.x)*w/2,(1-p.y)*h/2];
+  });
+  const segments=placeRoute(liveArt,points,w,h);
+  // Each stop owns one equal chapter. There is no separate animation clock.
+  const position=lab.phase*points.length;
+  const index=Math.min(points.length-1,Math.floor(position));
+  const gap=mapData.soleClearance();
+  const clearance=Math.round(gap*1000);
+  const airborne=!!route.groundedOnly && gap>1e-6;
+  const progress=lab.playing&&pathReduced.matches?0:position-index;
+  markRouteProgress(liveArt,segments,index,progress);
+  $('#live-knee').value=(jointByName.left_knee_joint.q*DEG).toFixed(1)+'°';
+  $('#live-foot').value=gap>1e-6 && !clearance?'<1 mm':clearance+' mm';
+  if(index===motionPath.stop && airborne===motionPath.airborne)return;
+  motionPath.stop=index;
+  motionPath.airborne=airborne;
+  liveArt.classList.toggle('airborne',airborne);
+  const stop=route.stops[index];
+  for(const b of document.querySelectorAll('#motion-art button,#motion-reader button')){
+    b.setAttribute('aria-pressed',String(+b.dataset.stop===index));
+  }
+  $('#live-step').textContent=airborne?tr('左脚离地','Foot lifted'):`${index+1} / ${points.length}　${stationName(stop)}`;
+  $('#live-quantity').textContent=airborne?stationName(stop)+' · '+(clearance||'<1')+' mm':stationQuantity(stop);
+  $('#live-note').textContent=airborne?tr('左脚离地，暂不显示支撑路径。落地后再观察载荷传递。','The left foot is off the ground. The support path returns at ground level.'):tr(stop[3],stop[4]);
 }
 
 /* [INPUT]: 主画布、drive.js 的传动模型、routes.js 的站姿路径与 path-player.js 的投影播放

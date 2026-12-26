@@ -1,6 +1,6 @@
-/* [INPUT]: 站立姿态下的 G1 网格、关节树、板卡与足底参考点
-[OUTPUT]: 五条教学路径、三维站点及双语物理量标签
-[POS]: 从主场景提取静态副本，供系统视图独立旋转
+/* [INPUT]: G1 网格、关节树、板卡与落地后的足底参考点
+[OUTPUT]: 五条双语路径、站姿副本、livePoint 和 soleClearance
+[POS]: 同一站点连接系统视图的站姿快照与动作实验的世界坐标
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
 function captureRoutes(){
   const body=new T.Group();
@@ -12,13 +12,33 @@ function captureRoutes(){
     mesh.matrix.copy(source.matrixWorld);
     body.add(mesh);
   }
-  const at=obj=>obj.getWorldPosition(new T.Vector3());
+  body.position.y=-.66;
+  // ground() updates the world matrices before motion overlays are projected.
+  const anchors=new Map();
+  function livePoint(point,out){
+    const {node,local}=anchors.get(point);
+    return out.copy(local).applyMatrix4(node.matrixWorld);
+  }
+  function at(node,local=new T.Vector3()){
+    const point=new T.Vector3();
+    anchors.set(point,{node,local});
+    return livePoint(point,point).add(body.position);
+  }
   const board=id=>at(O.boards.find(g=>g.userData.id===id));
   const joint=id=>at(jointByName['left_'+id+'_joint'].frame);
-  const foot=new T.Vector3();
-  const pads=solePts.filter(([id])=>id.startsWith('left_'));
-  for(const [id,point] of pads)foot.add(point.clone().applyMatrix4(linkObj[id].matrixWorld));
-  foot.divideScalar(pads.length);
+  const soleId='left_ankle_roll_link';
+  const pads=solePts.filter(([id])=>id===soleId).map(([,point])=>point);
+  const sole=linkObj[soleId];
+  const center=pads.reduce((sum,p)=>sum.add(p),new T.Vector3()).divideScalar(pads.length);
+  const foot=at(sole,center);
+  const corner=new T.Vector3();
+  function soleClearance(){
+    let lowest=Infinity;
+    for(let i=0;i<pads.length;i++){
+      lowest=Math.min(lowest,corner.copy(pads[i]).applyMatrix4(sole.matrixWorld).y);
+    }
+    return Math.max(0,lowest);
+  }
   const knee=joint('knee'),hip=joint('hip_pitch'),ankle=joint('ankle_pitch');
   const pc=board('loco'),pelvis=at(linkObj.pelvis);
   const routes=[
@@ -48,7 +68,7 @@ function captureRoutes(){
         [knee,'膝部驱动板','Knee driver','驱动板结合反馈调节相电流，让电机输出转矩。','Local feedback helps the driver regulate phase currents and produce torque.','相电流 i','Phase current i']
       ]
     },{
-      title:['力传递','Load path'],color:'#68ebce',
+      groundedOnly:true,title:['力传递','Load path'],color:'#68ebce',
       note:['站立时，地面支撑力经左脚传入身体。另一条腿也参与承重。','During stance, support from the ground reaches the trunk via both legs. Trace the left side.'],
       stops:[
         [foot,'足底接触','Sole contact','地面向脚施加接触力。标记仅表示足底区域。','The ground applies contact forces to the foot. This point only locates the sole.','地面反力 F','Ground reaction F'],
@@ -68,7 +88,5 @@ function captureRoutes(){
       ]
     }
   ];
-  body.position.y=-.66;
-  for(const route of routes)for(const stop of route.stops)stop[0]=stop[0].clone().add(body.position);
-  return {body,routes};
+  return {body,routes,livePoint,soleClearance};
 }

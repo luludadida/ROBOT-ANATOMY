@@ -1,0 +1,80 @@
+/* [INPUT]: 工作台布局、路径投影标记与实验读数
+[OUTPUT]: 随动路径图层、系统路径侧栏与手机读数
+[POS]: 在性能实验中呈现实时模型读数与教学顺序
+[PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
+#motion-art,#motion-reader{--signal:color-mix(in srgb,var(--trace) 40%,#092440)}
+.sync-path #pins,.sync-path #model-caption{display:none}
+.sync-path #separate{opacity:.5}
+#motion-art{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:3;container-type:inline-size}
+#motion-art svg{fill:none;stroke-linejoin:round;stroke-linecap:round}
+#motion-art button,#motion-reader button{display:flex;align-items:center;gap:6px;border-radius:7px;font:550 12px var(--body);color:var(--fg);background:white;border:var(--rule);padding:5px 9px 5px 5px;cursor:pointer}
+#motion-art button{position:absolute;left:0;top:0;pointer-events:auto;white-space:nowrap;box-shadow:0 1px 4px #15233310}
+:is(#motion-art,#motion-reader) button i{display:grid;place-items:center;width:21px;height:21px;background:#fff;color:var(--signal);border-radius:50%;font:600 12px var(--mono)}
+:is(#motion-art,#motion-reader) button[aria-pressed=true]{color:#fff;background:var(--signal);border-color:var(--signal)}
+:is(#motion-art,#motion-reader) button:hover{border-color:var(--signal)}
+#motion-art.airborne :is(.trace-base,.trace-run,.path-progress,.path-dot,.path-arrows){display:none}
+#motion-art.airborne{--signal:#596575}
+#motion-reader{border-top:2px solid var(--signal);padding:12px 0;margin-top:15px;font:13px/1.6 var(--body)}
+.reader-head,.live-summary,.live-data>div{display:flex;align-items:center;justify-content:space-between;gap:6px}
+#motion-route{color:var(--signal);border:var(--rule);border-radius:6px;background:var(--paper);padding:7px;font:550 13px var(--body);cursor:pointer}
+.live-summary{margin-top:16px;color:var(--signal);font-size:12px;flex-wrap:wrap}
+#live-step{font-weight:650}
+#live-note{margin-top:5px}
+.live-stations{display:grid;gap:5px;margin-block:15px}
+#motion-reader .live-stations button{width:100%;padding:7px;font-size:13px}
+.live-data{padding:10px 0;border-block:var(--rule);margin:12px 0;color:var(--muted)}
+.live-data>div{min-height:28px}
+#app #motion-reader output{font:600 14px var(--mono);color:var(--fg)}
+#lab #motion-reader small{display:block;line-height:1.65}
+@media(min-width:1150px) and (min-height:521px){
+ body.has-lab.sync-path:not(.has-inspector){--right:clamp(262px,22vw,340px)}
+ body.sync-path:not(.has-inspector) #motion-reader{position:fixed;right:0;top:var(--roof);bottom:var(--foot);width:var(--right);margin:0;padding:22px;background:var(--paper);border-left:var(--rule);overflow:auto}
+ .reader-head b{font-size:16px}
+}
+@media(min-width:761px) and (max-width:960px) and (min-height:521px){
+ body.has-lab.sync-path{--left:280px}
+ .sync-path #app #lab{width:var(--left)}
+}
+@container(max-width:570px){
+ #motion-art button span{display:none}
+ #motion-art button{padding:3px;border-radius:50%}
+}
+@media(max-width:760px),(max-height:520px){
+ #app #lab #link-path{font-size:11px;padding-inline:5px}
+ #lab #phase{font-size:10px}
+ .sync-path #app #lab{display:flex;flex-direction:column}
+ .sync-path #lab>*{flex-shrink:0}
+ .sync-path #app #lab #motion-finding,.sync-path #lab .chart-caption,.sync-path #lab>.com-row,.sync-path #lab>.ins-head .eyebrow,.sync-path #lab>small,.sync-path .live-stations{display:none}
+ .sync-path #app #lab .ins-head{position:absolute;top:10px;right:9px}
+ .sync-path #lab .lab-row:has(#play){order:0}
+ .sync-path #lab .motion-series{order:1}
+ .sync-path #lab label:has(#depth){order:2}
+ .sync-path #lab #phase{margin-right:34px}
+ .sync-path #lab .motion-series{width:100%}
+ .sync-path #app #lab #plot{height:auto}
+ .sync-path #lab .motion-series{max-width:224px}
+ .sync-path #lab #phase{margin-left:auto}
+ .sync-path #lab #motion-reader{order:-1;margin:0;padding:0;border-top:0;font-size:11px}
+ .sync-path #lab #motion-reader .reader-head{justify-content:start;margin-right:34px}
+ .sync-path #motion-route{padding:3px;font-size:11px}
+ .sync-path .live-summary{margin-top:2px;font-size:11px}
+ .sync-path .live-data{margin:3px 0;padding:0;display:flex;gap:10px;justify-content:space-between}
+ .sync-path #app #motion-reader output{font-size:11px}
+ .sync-path #live-note,.sync-path #lab #motion-reader small{display:none}
+ .sync-path .reader-head b{font-weight:500;color:var(--muted)}
+ .sync-path .reader-head b:after{content:' · 示意'}
+ html[lang=en] .sync-path .reader-head b:after{content:' · Demo'}
+}
+
+@media(max-width:760px) and (min-height:521px){
+ body.has-lab.sync-path{--foot:0px;--motion-height:min(372px,44dvh)}
+ body.has-lab.sync-path #app{height:calc(100% - var(--motion-height) - var(--roof))}
+ body.has-lab.sync-path #app #lab{height:var(--motion-height);padding:8px 12px}
+ body.has-lab.sync-path #dock{display:none}
+ .sync-path #lab .live-data>div{min-height:20px}
+ .sync-path #app #lab #motion-reader small{display:block;font-size:10px;line-height:1.25}
+ .sync-path #app #lab #motion-reader .live-data{margin:2px 0}
+ .sync-path #app #lab #motion-reader .reader-head{padding-right:3px}
+ .sync-path #app #lab .metric{padding:2px 0}
+ .sync-path #app #lab .joint-readings{margin-top:2px}
+}

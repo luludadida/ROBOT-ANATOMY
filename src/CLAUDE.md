@@ -15,7 +15,9 @@ members:
   manufacturing.js: 四类传动的双语工艺资料及来源
   mechanisms.js: 四种传动参数及二维运动图
   drive.js: 电机与行星传动的实例几何、材质和减速比
-  routes.js: 站姿快照、四条功能路径与膝关节闭环
+  routes.js: 站姿快照、五条路径的随动坐标与足底离地高度
+  motion-path.js: 动作相位、三维路径、站点与支撑提示联动
+  motion-path.css: 动作路径叠层、桌面侧栏与手机读数
   path-player.js: 系统路径播放、逐站解读与投影标注
   path-player.css: 系统路径的时间轴、站点与响应式标注
   workbench.css: 传动窗口布局与投影标注
@@ -27,7 +29,7 @@ members:
   info-zh.js: 中文教材，复用英文教材的数值与来源
   inspector.js: 关节分布图、部件详情、图层与学习导览
   lab.css: 双语界面、曲线和测点布局
-  lab.js: 采样动作，同步关节曲线与整机质心
+  lab.js: 采样动作，同步关节曲线、质心和路径
   locale.js: 切换语言并重建当前视图的文本
   mission.js: 深蹲幅度对照、传动问答和真机证据判断
   motion.js: 预设姿态、步态函数、关节滑杆和标尺同步

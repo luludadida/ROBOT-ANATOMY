@@ -1,5 +1,5 @@
 /* [INPUT]: routes.js 的双语站点、workbench.js 的相机与播放状态
-[OUTPUT]: renderPathPanel、advancePath、projectRoute
+[OUTPUT]: 站姿播放、动作入口与两种视图共用的路径投影
 [POS]: 在站姿模型上投影路径，用统一进度驱动标注和教学面板
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
 const pathPlayback={fraction:0,speed:1,segments:[],duration:3000,reading:30};
@@ -16,6 +16,7 @@ function renderPathPanel(){
     <div class="eyebrow">02　/　SYSTEM PATHS</div>
     <h2>${stationName(stops[0])} → ${stationName(stops.at(-1))}</h2>
     <div class="path-choices">${mapData.routes.map((r,i)=>`<button class="btn" data-route="${i}" style="--trace:${r.color}" aria-pressed="${i===s.route}">${tr(...r.title)}</button>`).join('')}</div>
+    <button id="sync-motion" class="btn primary">${tr('跟随动作观察','View in motion')} →</button>
     <div id="path-info" aria-live="polite"></div>
     <div class="route-list">${stops.map((stop,i)=>`<button data-stop="${i}"><i>${i+1}</i><span>${stationName(stop)}</span><small>${stationQuantity(stop)}</small></button>`).join('')}</div>
     <p class="path-note">${tr(...route.note)}</p>
@@ -28,12 +29,11 @@ function renderPathPanel(){
     <output id="path-counter"></output>
     <button class="btn" id="path-speed" aria-label="${tr('切换演示速度','Change tour speed')}">${pathPlayback.speed}×</button>
   </div>`;
-  $('#bench-art').innerHTML=`<svg width="100%" height="100%" aria-hidden="true">
-    <polyline class="trace-base"/><polyline class="trace-run"/>
-    <polyline class="path-progress"/><g class="path-arrows"></g>
-    ${stops.map(()=>'<path class="path-leader"/><circle class="path-pin" r="4"/>').join('')}
-    <circle id="path-dot" r="7"/></svg>
-    ${stops.map((stop,i)=>`<button data-stop="${i}" aria-label="${stationName(stop)}"><i>${i+1}</i><span>${stationName(stop)}</span></button>`).join('')}`;
+  $('#bench-art').innerHTML=routeArtwork(stops);
+  $('#sync-motion').onclick=()=>{
+    bench.addEventListener('close',()=>startMotionPath(s.route),{once:true});
+    bench.close();
+  };
   if(route.example==='knee-error')renderErrorExample();
   for(const b of bench.querySelectorAll('[data-route]'))b.onclick=()=>{
     s.route=+b.dataset.route;
@@ -84,6 +84,15 @@ function advancePath(now){
   paintPathProgress();
 }
 
+function routeArtwork(stops){
+  return `<svg width="100%" height="100%" aria-hidden="true">
+    <polyline class="trace-base"/><polyline class="trace-run"/>
+    <polyline class="path-progress"/><g class="path-arrows">${stops.slice(1).map(()=>'<path d="M-5 -5L2 0L-5 5"/>').join('')}</g>
+    ${stops.map(()=>'<path class="path-leader"/><circle class="path-pin" r="4"/>').join('')}
+    <circle class="path-dot" r="7"/></svg>
+    ${stops.map((stop,i)=>`<button data-stop="${i}" aria-label="${stationName(stop)}"><i>${i+1}</i><span>${stationName(stop)}</span></button>`).join('')}`;
+}
+
 // Polylines use screen coordinates. Only camera changes require another WebGL render.
 function projectRoute(){
   const w=field.clientWidth,h=field.clientHeight,art=$('#bench-art');
@@ -91,7 +100,11 @@ function projectRoute(){
     const v=pos.clone().project(lessonCam);
     return [(1+v.x)*w/2,(1-v.y)*h/2];
   });
-  const segments=[],arrows=[];
+  pathPlayback.segments=placeRoute(art,points,w,h);
+  paintPathProgress();
+}
+function placeRoute(art,points,w,h){
+  const segments=[],arrows=art.querySelectorAll('.path-arrows path');
   for(let i=1;i<points.length;i++){
     const [x,y]=points[i-1],[u,v]=points[i];
     const dx=u-x,dy=v-y,length=Math.hypot(dx,dy);
@@ -104,10 +117,8 @@ function projectRoute(){
     segments.push(seg);
     const mid=Math.floor(seg.length/2),a=seg[mid-1],b=seg[mid];
     const angle=Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI;
-    arrows.push(`<path transform="translate(${(a[0]+b[0])/2} ${(a[1]+b[1])/2}) rotate(${angle})" d="M-5 -5L2 0L-5 5"/>`);
+    arrows[i-1].setAttribute('transform',`translate(${(a[0]+b[0])/2} ${(a[1]+b[1])/2}) rotate(${angle})`);
   }
-  pathPlayback.segments=segments;
-  $('.path-arrows',art).innerHTML=arrows.join('');
   const line=segments.flat().join(' ');
   for(const el of art.querySelectorAll('.trace-base,.trace-run'))el.setAttribute('points',line);
   const labels=art.querySelectorAll('button'),leaders=art.querySelectorAll('.path-leader'),pins=art.querySelectorAll('.path-pin');
@@ -124,12 +135,15 @@ function projectRoute(){
     leaders[i].setAttribute('d',`M${left+width} ${anchor} H${(left+width+x)/2} L${x} ${y}`);
     pins[i].setAttribute('cx',x);pins[i].setAttribute('cy',y);
   }
-  paintPathProgress();
+  return segments;
 }
 function paintPathProgress(){
   const {stop,playing}=benchState,{segments,fraction}=pathPlayback;
   const progress=playing&&pathReduced.matches?0:fraction;
   $('#path-scrub').value=stop+progress;
+  markRouteProgress($('#bench-art'),segments,stop,progress);
+}
+function markRouteProgress(art,segments,stop,progress){
   if(!segments.length)return;
   const completed=segments.slice(0,stop).flat();
   const active=segments[stop];
@@ -138,10 +152,10 @@ function paintPathProgress(){
     const j=Math.floor(t),u=t-j,a=active[j],b=active[j+1];
     completed.push(...active.slice(0,j+1),[a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u]);
   }
-  $('.path-progress').setAttribute('points',completed.join(' '));
+  $('.path-progress',art).setAttribute('points',completed.join(' '));
   const [x,y]=completed.at(-1);
-  $('#path-dot').setAttribute('cx',x);
-  $('#path-dot').setAttribute('cy',y);
+  $('.path-dot',art).setAttribute('cx',x);
+  $('.path-dot',art).setAttribute('cy',y);
 }
 
 const widePathView=matchMedia('(min-width:1250px) and (min-height:650px)');

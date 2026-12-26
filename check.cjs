@@ -1,5 +1,5 @@
 // [INPUT]: Playwright、Chromium、传动模型与 docs/index.html
-// [OUTPUT]: 三栏工作台、折叠与专注还原、近景与连续拆解、检索、产业链、离线、双语、四种传动与制造、深蹲任务、部件导览、单件查看、路径播放与闭环误差回归检查
+// [OUTPUT]: 三栏工作台、折叠与专注还原、近景与连续拆解、检索、产业链、离线、双语、四种传动与制造、深蹲任务、部件导览、单件查看、路径播放、动作联动与闭环误差回归检查
 // [POS]: 浏览器验收入口
 // [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
 const { chromium } = require('playwright');
@@ -303,6 +303,47 @@ async function verify(){
     assert.equal(await page.locator('#cursor circle').count(),3);
     assert.match(await page.innerText('#motion-finding'),/97.4°/);
     await shot('squat');
+    await click('#link-path');
+    await page.waitForSelector('#motion-art .path-dot');
+    const motionRoute=i=>page.selectOption('#motion-route',String(i));
+    for(const [i,count] of stationCounts.entries()){
+      await motionRoute(i);
+      await page.waitForFunction(n=>document.querySelectorAll('#motion-art button').length===n &&
+        !!document.querySelector('#motion-art .trace-run')?.getAttribute('points'),count);
+      assert.equal(await page.inputValue('#timeline'),'500');
+      assert.equal(await page.innerText('#live-knee'),'114.6°');
+      assert(!/NaN/.test(await page.getAttribute('#motion-art .trace-run','points')));
+    }
+    await shot('motion-loop');
+    const lastPoint=()=>page.getAttribute('#motion-art .trace-run','points');
+    const deep=await lastPoint();
+    await click('#motion-art [data-stop="0"]');
+    await page.waitForFunction(()=>document.querySelector('#live-knee').value==='17.2°');
+    assert.notEqual(await lastPoint(),deep);
+    await click('#motion-reader [data-stop="2"]');
+    assert.equal(await page.inputValue('#timeline'),'500');
+    await click('#language');
+    await page.waitForSelector('#motion-art .path-dot');
+    assert.equal(await page.inputValue('#motion-route'),'4');
+    assert.match(await page.innerText('#live-step'),/Knee drive/);
+    await click('#language');
+    await click('#walk');
+    await motionRoute(3);
+    await page.waitForSelector('#motion-art.airborne');
+    assert(parseInt(await page.innerText('#live-foot'))>0);
+    assert(!(await page.isVisible('#motion-art .trace-run')));
+    await shot('lifted');
+    await scrub(625);
+    await page.waitForSelector('#motion-art:not(.airborne) .trace-run');
+    assert.equal(await page.innerText('#live-foot'),'0 mm');
+    await shot('motion-load');
+    await click('#play');
+    await page.waitForFunction(()=>document.querySelector('#timeline').value!=='625');
+    await click('#play');
+    await click('#squat');
+    await click('#link-path');
+    assert(await page.isVisible('#pins button:nth-child(2)'));
+    assert(await page.isEnabled('#explode'));
     await scrub(0);
     assert((await height())>bottom);
     await scrub(500);
@@ -400,9 +441,16 @@ async function verify(){
       })));
       await click('#bench-art [data-stop="3"]');
       assert.match(await page.innerText('#path-counter'),/^4/);
-      await click('#bench-close');
-      await page.waitForSelector('#app > #stage');
-      await click('#t-lab');await click('#squat');await scrub(500);
+      await click('#sync-motion');
+      await page.waitForSelector('#motion-art .path-dot');
+      await click('#squat');await scrub(500);
+      await shot('sync'+width);
+      assert.equal(await page.inputValue('#motion-route'),'4');
+      assert(await page.evaluate(()=>['#play','#timeline','#motion-route','#exit-lab'].every(s=>{
+        const el=document.querySelector(s),r=el.getBoundingClientRect();
+        return el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+      })));
+      await click('#link-path');
       await shot('mobile-lab'+width);
       assert(await page.evaluate(()=>document.querySelector('#stage').getBoundingClientRect().bottom<=document.querySelector('#lab').getBoundingClientRect().top+1));
       await click('#exit-lab');

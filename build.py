@@ -10,7 +10,7 @@ import sys
 ROOT = Path(__file__).resolve().parent
 VENDOR = ('three.min', 'OrbitControls', 'RoomEnvironment', 'LineSegmentsGeometry',
           'LineGeometry', 'LineMaterial', 'LineSegments2', 'Line2')
-CODE = ('locale', 'studio', 'scene', 'motion', 'inspector', 'lab', 'drive', 'routes', 'path-player', 'workbench', 'mission',
+CODE = ('locale', 'studio', 'scene', 'motion', 'inspector', 'lab', 'drive', 'routes', 'path-player', 'motion-path', 'workbench', 'mission',
         'mechanisms', 'manufacturing', 'comparison', 'catalog', 'chain', 'desk', 'sheet', 'app')
 
 
@@ -40,7 +40,7 @@ def assemble():
         '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">',
         read('src/head.html'), '<style>', read('src/lab.css'), read('src/workbench.css'), read('src/path-player.css'),
         read('src/comparison.css'), read('src/chain.css'), read('src/desk.css'),
-        read('src/sheet.css'), read('src/motion-chart.css'), '</style></head><body>',
+        read('src/sheet.css'), read('src/motion-chart.css'), read('src/motion-path.css'), '</style></head><body>',
         read('src/body.html'), *scripts, '<!--', notices, '-->', '</body></html>\n'
     ])
 

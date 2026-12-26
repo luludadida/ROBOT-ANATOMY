@@ -1,4 +1,4 @@
-/* [INPUT]: 关节树、预设姿态、步态函数和相机
+/* [INPUT]: 关节树、预设姿态、步态函数、相机和动作路径叠层
 [OUTPUT]: 深蹲与步行的角度曲线、极差、测点和质量加权质心
 [POS]: 与姿态编辑器互斥的运动学教学控制器
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
@@ -45,6 +45,7 @@ function openLab(action) {
   document.querySelectorAll('#presets .btn').forEach(el=>el.classList.remove('primary'));
   closeInspector(); select(null);
   if (explode) {setExplode(0); renderLegend();}
+  labPanel.scrollTop=0;
   lab.active=true;
   lab.action=action;
   labPanel.hidden=false;
@@ -56,6 +57,7 @@ function openLab(action) {
 function closeLab(){
   mission=null;
   pauseLab();
+  stopMotionPath();
   lab.active=false;
   labPanel.hidden=true;
   pins.replaceChildren();
@@ -75,6 +77,7 @@ function renderLab(){
     <button id="exit-lab" class="close" aria-label="${tr('关闭','Close')}">✕</button></div>
   <div class="lab-row"><button class="btn" id="squat" aria-pressed="${squat}">${tr('深蹲','Squat')}</button>
     <button class="btn" id="walk" aria-pressed="${!squat}">${tr('步行','Walk')}</button>
+    ${mission?'':`<button class="btn" id="link-path" aria-pressed="${motionPath.active}">${tr('路径联动','Paths')}</button>`}
     <span id="phase"></span></div>
   <section class="motion-series">
   <div class="chart-caption">${tr('左腿关节俯仰角，度','Left leg pitch, degrees')}</div>
@@ -114,6 +117,7 @@ function renderLab(){
     for(const item of document.querySelectorAll('.speed')) item.setAttribute('aria-pressed',String(item===b));
   };
   if(mission && squat)renderComparison();
+  buildMotionPath();
   plotLab(); applyLab();
 }
 function pitchDegrees(pose,id){
@@ -180,6 +184,7 @@ function stepLab(now){
 }
 function placePins(){
   if(!lab.active)return;
+  if(motionPath.active)return drawMotionPath();
   const projected = _v.copy(center).project(camera);
   const marker = $('#com-point');
   marker.hidden=Math.abs(projected.z)>1;

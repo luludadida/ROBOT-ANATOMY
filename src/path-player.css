@@ -26,8 +26,8 @@
 .trace-run{stroke:var(--signal);stroke-width:3;stroke-dasharray:4 5}
 .path-progress{stroke:var(--signal);stroke-width:4}
 .path-arrows{stroke:var(--signal);stroke-width:3}
-.path-pin,#path-dot{stroke:white;stroke-width:2;fill:var(--signal)}
-#path-dot{stroke-width:3;filter:drop-shadow(0 0 5px var(--trace))}
+.path-pin,.path-dot{stroke:white;stroke-width:2;fill:var(--signal)}
+.path-dot{stroke-width:3;filter:drop-shadow(0 0 5px var(--trace))}
 #bench.path-view #bench-controls{max-width:740px}
 #bench .path-transport button{min-width:38px;padding:7px 10px;line-height:18px}
 #bench .path-transport #path-play{min-width:78px;background:var(--signal);border-color:transparent}
@@ -69,3 +69,6 @@
 @media(min-width:1250px) and (min-height:650px){
  #error-example{position:absolute;top:8px;right:16px;width:255px;box-shadow:0 2px 8px #25384d08;z-index:1}
 }
+
+#bench #sync-motion{width:100%;margin-bottom:10px;text-align:center}
+@media(max-width:760px){#bench #sync-motion{margin-bottom:5px}}

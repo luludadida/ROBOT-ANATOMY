@@ -8,6 +8,24 @@
 
 ![整机与部件导览 / G1 overview](docs/home.png)
 
+## 研究工作台
+
+左侧目录列出感知、执行、计算与通信、能源和结构五类部件。手机点击左上角菜单展开目录。选中左膝关节，模型切换到透视图，右侧显示执行器结构、关联部件和资料入口。也可以直接点击模型，目录会展开到对应条目。
+
+按 **⌘K / Ctrl+K**，输入「膝关节」、`knee` 或 `left_knee_joint`。用上下键选择，回车定位，Esc 关闭搜索。
+
+| 入口 | 可以研究的问题 |
+| --- | --- |
+| 结构解剖 | 部件装在哪里？拆开后如何连接？ |
+| 系统原理 | 电机如何带动小腿？能量、信号与支撑力如何传递？ |
+| 性能实验 | 深蹲时髋、膝、踝怎样协同？曲线只反映预设运动学。 |
+| 制造工艺 | 同样输入一圈，四种机构如何输出？关键精度怎样检验？ |
+| 产业链 | 八个零件分别需要哪些加工设备？用于哪些场景？ |
+
+![传动产业链 / Transmission supply chain](docs/chain.png)
+
+顶部 Unitree G1 打开当前模型资料。GitHub 链接指向上游项目。产业链展示通用工艺及应用示例，未确认 G1 量产供应商。
+
 ## 第一次使用，建议从一次深蹲开始
 
 在首页选择「跟着一次深蹲，拆懂膝关节」。手机先点「导览」。在第 2 秒切换 50% 和 100%，比较三个关节的角度。随后拆开膝关节，让输入轴转一圈，回答两道题。点「回到深蹲对照」可继续观察当前姿态。
@@ -37,10 +55,10 @@
 
 下载仓库并解压，用支持 WebGL 和 DecompressionStream 的现代浏览器直接打开 [docs/index.html](docs/index.html)。全部模型和脚本均在文件内。首次打开默认为简体中文，点击顶部 EN 切换英文。浏览器允许本地存储时会记住语言。
 
-- **外观、分区、骨架、透视** 通过顶部按钮或数字键 1–4 切换。左下角可调节拆解程度或单独隐藏图层。
-- **学习导览** 桌面端点击左上角 G1 LAB，手机端点击「导览」。宽屏外观视图可点选五个标注，依次找到深度相机、肩、肘、髋和膝。
+- **外观、分区、骨架、透视** 通过底部按钮或数字键 1–4 切换。底栏可调节拆解程度或单独隐藏图层。
+- **学习导览** 桌面端点击左上角 ROBOT ANATOMY，手机端点击「导览」。宽屏外观视图可点选五个标注，依次找到深度相机、肩、肘、髋和膝。
 - **姿态** 可独立调整 29 个电驱关节，尝试挥手、伸手、行走等预设。拖动旋转，滚轮或双指缩放。
-- **动作实验** 在深蹲、步行间切换。拖动进度条或以 0.25×、0.5×、1× 播放。点击图中的 1、2、3 查看左髋、膝、踝。手机打开详情会退出实验并保留当前姿态。
+- **性能实验** 在深蹲、步行间切换。拖动进度条或以 0.25×、0.5×、1× 播放。点击图中的 1、2、3 查看左髋、膝、踝。手机打开详情会退出实验并保留当前姿态。
 
 ![左膝执行器与内部布线 / Actuator cutaway](docs/anatomy.png)
 
@@ -48,7 +66,7 @@
 
 ## 拆开膝关节
 
-打开「结构实验」或在膝关节详情中选择「拆开膝关节」。点击零件或编号，辨认驱动板、定子、转子、太阳轮、行星轮、内齿圈和输出行星架。拖动拆解滑块，观察转子如何嵌入定子。
+打开「系统原理」或在膝关节详情中选择「拆开膝关节」。点击零件或编号，辨认驱动板、定子、转子、太阳轮、行星轮、内齿圈和输出行星架。拖动拆解滑块，观察转子如何嵌入定子。
 
 ![传动拆解 / Drive components](docs/drive.png)
 
@@ -62,13 +80,13 @@
 
 ## 追踪左腿的四条路径
 
-在「结构实验」中打开「四条路径」，逐站播放或自行选择节点。能量从电池传到关节驱动器，反馈从编码器回到控制器，指令沿反方向传到关节，地面支撑力经左脚传向骨盆。这里采用固定站姿，标记和虚线只说明传递关系。退出后返回原来的整机姿态。
+在「系统原理」中打开「四条路径」，逐站播放或自行选择节点。能量从电池传到关节驱动器，反馈从编码器回到控制器，指令沿反方向传到关节，地面支撑力经左脚传向骨盆。这里采用固定站姿，标记和虚线只说明传递关系。退出后返回原来的整机姿态。
 
 ![承载路径 / Ground to pelvis](docs/paths.png)
 
 ## 一个两分钟实验
 
-打开「动作实验」，在深蹲时间轴的 2 秒处停下，将下蹲幅度从 100% 调到 50%。左膝应从约 114.6° 变为 65.9°。起始站姿膝角约 17.2°，幅度控制的是从站姿到下蹲姿态的变化量。观察粉色质心标记随之升高，再切到骨架模式看各转轴的位置。
+打开「性能实验」，在深蹲时间轴的 2 秒处停下，将下蹲幅度从 100% 调到 50%。左膝应从约 114.6° 变为 65.9°。起始站姿膝角约 17.2°，幅度控制的是从站姿到下蹲姿态的变化量。观察粉色质心标记随之升高，再切到骨架模式看各转轴的位置。
 
 **适用范围**　外形和运动学来自 G1 的 `g1_29dof_mode_15` 描述。拆机资料、推测接线和示意几何在界面中分别标注。动作由预设轨迹驱动，角度由模型计算，质心按连杆质量加权，地面高度由脚部包围盒近似。没有真实遥测、接触力求解或平衡验证。数值仅用于教学。详见 [资料与计算方法](SOURCES.md)。
 
@@ -78,11 +96,13 @@ Explore the 29-DOF Unitree G1 in a self-contained bilingual 3D viewer. This inde
 
 Download and extract the repository. Open **docs/index.html** in a modern browser with WebGL and DecompressionStream. Select **EN** in the top bar. No server or runtime download is required.
 
+Select a part in the catalog to locate it on the model and open its details. On phones, use the top-left menu. Press **⌘K / Ctrl+K** to search both languages or a URDF identifier. Use the arrow keys and Enter to select a result. **Supply chain** connects manufacturing equipment to parts, inspection and application examples. These examples do not establish G1 supplier relationships.
+
 Start with **Guided tour · From squat to gears**. On mobile, open **Guide** first. Compare 50% and 100% squat depth at two seconds, inspect the drive, then decide which conclusions the model supports.
 
-1. Select Real, 3D, Skeleton or Blueprint with keys 1–4. Use the lower-left controls to separate links and toggle layers.
-2. Click **G1 LAB** on desktop or **Guide** on mobile for guided questions and experiments. Select a joint, board or wire to inspect it.
-3. In **Motion Lab**, scrub the squat to 2 seconds and reduce depth from 100% to 50%. The knee angle changes from about 114.6° to 65.9° because the starting pose already has 17.2° of flexion. Observe the pink center-of-mass marker. Select a numbered joint to inspect it.
+1. Select Real, 3D, Skeleton or Blueprint with keys 1–4. Use the bottom controls to separate links and toggle layers.
+2. Click **ROBOT ANATOMY** on desktop or **Guide** on mobile for guided questions and experiments. Select a joint, board or wire to inspect it.
+3. In **Motion**, scrub the squat to 2 seconds and reduce depth from 100% to 50%. The knee angle changes from about 114.6° to 65.9° because the starting pose already has 17.2° of flexion. Observe the pink center-of-mass marker. Select a numbered joint to inspect it.
 
 4. Open **Systems → Knee drive**. Select **Stator → Isolate**. Drag the input to 360°. The coils stay fixed. Switch to **Planets** to see a 90° orbit and a −180° spin relative to the housing. Return to **Assembly**, use **Mesh gears** and scrub the input to 1440°. Select **Show all** to see the output carrier turn. The 12-tooth sun, three 12-tooth planets and fixed 36-tooth ring demonstrate a 4:1 ratio. These values and the single stage are teaching assumptions, not measured G1 internals.
 5. Open **Systems → System paths**. Follow power, feedback, commands and load transfer on a standing reference. Markers show functional order only. **Back to G1** returns to the main pose.

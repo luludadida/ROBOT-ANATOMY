@@ -1,0 +1,71 @@
+/* [INPUT]: 工作台主题、path-player.js 的站点与三维投影
+[OUTPUT]: 路径标注、控制条、双语站点解读
+[POS]: 系统原理视图的播放与阅读布局
+[PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
+#bench.path-view{--signal:color-mix(in srgb,var(--trace) 54%,#08233b)}
+#bench.path-view #bench-card{border-color:var(--signal)}
+.path-choices{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin:15px 0}
+#bench .path-choices button{display:flex;align-items:center;gap:7px;font-weight:550}
+.path-choices button:before{content:"";width:8px;height:8px;border-radius:50%;background:var(--trace);box-shadow:inset 0 0 0 1px #24385b24}
+.path-choices button:last-child{grid-column:1/-1}
+#path-info{background:var(--wash);padding:14px;border-radius:8px;line-height:1.65;font-size:14px}
+#path-info div{display:flex;align-items:baseline;justify-content:space-between;gap:6px;margin-bottom:6px}
+#path-info strong{color:var(--signal);font-weight:600;font-size:13px;text-align:right}
+.route-list{display:grid;gap:2px;margin:14px 0}
+.route-list button{display:flex;align-items:center;gap:9px;padding:9px;border:none;background:transparent;color:var(--fg);text-align:left;font:500 13px var(--body);border-radius:7px;cursor:pointer}
+.route-list small{margin-left:auto;font:12px var(--body);color:var(--muted);text-align:right}
+.route-list [aria-pressed=true] small{color:inherit}
+.route-list button:hover{background:var(--wash)}
+.path-view [data-stop] i{display:grid;place-items:center;border:1px solid var(--line);background:white;color:var(--signal);border-radius:50%;font:600 12px var(--mono);width:22px;height:22px;flex:none}
+.path-view .visited i{border-color:var(--signal);background:color-mix(in srgb,var(--trace) 20%,white)}
+#bench.path-view #bench-art button{display:flex;align-items:center;gap:8px;width:auto;height:auto;padding:5px 12px 5px 5px;white-space:nowrap;font:550 13px var(--body);border:1px solid var(--line);border-radius:8px;box-shadow:0 2px 5px #15233309}
+#bench.path-view #bench-art button[aria-pressed=true]{background:var(--signal);color:white;border-color:transparent}
+.path-view #bench-art svg{fill:none;stroke-linejoin:round;stroke-linecap:round}
+.path-leader{stroke:#738499;stroke-width:1}
+.trace-base{stroke:white;stroke-width:7}
+.trace-run{stroke:var(--signal);stroke-width:3;stroke-dasharray:4 5}
+.path-progress{stroke:var(--signal);stroke-width:4}
+.path-arrows{stroke:var(--signal);stroke-width:3}
+.path-pin,#path-dot{stroke:white;stroke-width:2;fill:var(--signal)}
+#path-dot{stroke-width:3;filter:drop-shadow(0 0 5px var(--trace))}
+#bench.path-view #bench-controls{max-width:740px}
+#bench .path-transport button{min-width:38px;padding:7px 10px;line-height:18px}
+#bench .path-transport #path-play{min-width:78px;background:var(--signal);border-color:transparent}
+#bench .path-transport :is(#path-next,#path-prev){font-size:21px}
+#bench-controls #path-scrub{accent-color:var(--signal);width:100%;min-width:20px}
+#bench-controls #path-counter{color:var(--signal);font-weight:600}
+#bench .path-transport #path-speed{width:58px}
+@media(max-width:760px),(max-height:510px){
+ #bench.path-view #bench-card{padding:8px 10px}
+ #bench.path-view #bench-card h2{font-size:16px;margin:2px 0}
+ .path-choices{gap:4px;margin:6px 0;grid-template-columns:repeat(6,1fr)}
+ #bench .path-choices button{grid-column:span 2;justify-content:center;font-size:11px;padding:6px 2px;gap:4px}
+ #bench .path-choices button:nth-child(n+4){grid-column:span 3}
+ #path-info{padding:8px;font-size:12px;line-height:1.5}
+ #path-info div{margin-bottom:2px}
+ #path-info strong,.route-list small{font-size:11px}
+ .route-list{margin:6px 0}
+ .route-list button{font-size:12px;padding:5px}
+ #bench .path-transport button{padding:5px 3px;min-width:25px}
+ #bench .path-transport #path-play{min-width:50px}
+ #bench .path-transport #path-speed{width:37px}
+ #bench.path-view #bench-art button{font-size:11px;padding:3px 6px 3px 3px;gap:3px}
+ .path-view [data-stop] i{width:18px;height:18px;font-size:10px}
+}
+@media(max-width:420px),(max-height:510px){
+ #bench.path-view #bench-art button{padding:4px;border-radius:50%}
+ #bench.path-view #bench-art button span{display:none}
+}
+#error-example{padding:15px;background:var(--paper);border:var(--rule);border-radius:10px;margin:12px 0;font:13px var(--body)}
+#error-example small{color:var(--signal);font:11px var(--mono);letter-spacing:.04em}
+#error-example h3{font-size:17px;font-weight:650;margin:7px 0 14px}
+#error-example :is(div,label){display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:7px;color:var(--muted)}
+#error-example :is(output,b){font:600 13px var(--mono);color:var(--fg)}
+#error-example #angle-error{color:var(--signal)}
+#error-example input{width:100%;margin:10px 0 0;accent-color:var(--signal);cursor:pointer}
+#error-example .sample-scale{margin:0;font:11px var(--mono)}
+#error-example .error-value{border-top:var(--rule);margin-top:12px;padding-top:10px}
+#bench #error-note{font-size:12px;margin:7px 0 0;color:var(--muted);line-height:1.5}
+@media(min-width:1250px) and (min-height:650px){
+ #error-example{position:absolute;top:8px;right:16px;width:255px;box-shadow:0 2px 8px #25384d08;z-index:1}
+}

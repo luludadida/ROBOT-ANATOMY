@@ -1,4 +1,4 @@
-/* [INPUT]: 主画布、drive.js 的传动模型、routes.js 的站姿路径
+/* [INPUT]: 主画布、drive.js 的传动模型、routes.js 的站姿路径与 path-player.js 的投影播放
 [OUTPUT]: 膝部锚点拆解、单件查看、传动角度、整机路径导航和传动对比入口
 [POS]: 复用主渲染器的独立教学场景
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
@@ -80,6 +80,7 @@ function showBench(mode){
   benchState.oneTurn=false;
   benchState.solo=false;
   benchState.mode=mode;
+  bench.classList.toggle('path-view',mode==='flow');
   benchState.playing=false;
   drive.root.visible=mode==='drive';
   mapData.body.visible=!drive.root.visible;
@@ -129,9 +130,10 @@ function resetBench(end){
   sizeBench();
 }
 function populateBench(){
+  $('#error-example')?.remove();
   const s=benchState, inDrive=s.mode==='drive';
   $('#bench-drive').textContent=tr('拆开膝关节','Knee drive');
-  $('#bench-flow').textContent=tr('四条路径','System paths');
+  $('#bench-flow').textContent=tr('系统路径','System paths');
   $('#bench-close').textContent=tr('返回整机','Back to G1');
   $('#bench-reset').textContent=tr('复位视角','Reset view');
   $('#bench-language').textContent=tr('EN','简中');
@@ -253,39 +255,6 @@ function updateDriveReadout(){
   $('#transmission').value=Math.round(s.turns*360)+'° → '+tr('输出 ','Out ')+output.toFixed(1)+'°';
   s.dirty=true;
 }
-function renderPathPanel(){
-  const s=benchState,route=mapData.routes[s.route];
-  const endpoint=([,cn,en])=>tr(cn,en);
-  bench.style.setProperty('--trace',route.color);
-  $('#bench-card').innerHTML=`<div class="eyebrow">02　/　SYSTEM PATHS</div>
-    <h2>${endpoint(route.stops[0])} → ${endpoint(route.stops.at(-1))}</h2>
-    <div class="bench-grid">${mapData.routes.map((r,i)=>`<button class="btn" data-route="${i}" style="--trace:${r.color}" aria-pressed="${i===s.route}">${tr(...r.title)}</button>`).join('')}</div>
-    <p>${tr(...route.note)}</p>
-    <div class="route-list">${route.stops.map(([,cn,en],i)=>`<button class="btn" data-stop="${i}">${i+1}　${tr(cn,en)}</button>`).join('')}</div>
-    <div class="lesson-text" id="path-info"></div>
-    <div class="lesson-note">${tr('站姿示意。动线只表示传递顺序，不代表精确布线、速度或受力大小。','Standing reference. Lines show sequence only, without measured routing, speed or force.')}</div>`;
-  $('#bench-controls').innerHTML=`<div><button class="btn" id="path-play"></button><button class="btn primary" id="path-next">${tr('下一站','Next stop')} →</button><output id="path-counter"></output></div>`;
-  $('#bench-art').innerHTML=`<svg width="100%" height="100%"><polyline class="trace-base"/><polyline class="trace-run"/></svg>`+
-    route.stops.map((_,i)=>`<button data-stop="${i}">${i+1}</button>`).join('');
-  for(const b of bench.querySelectorAll('[data-route]'))b.onclick=()=>{
-    s.route=+b.dataset.route; s.stop=0; renderPathPanel();
-  };
-  for(const b of bench.querySelectorAll('[data-stop]'))b.onclick=()=>setStop(+b.dataset.stop);
-  $('#path-next').onclick=()=>setStop((s.stop+1)%route.stops.length);
-  $('#path-play').onclick=()=>{s.playing=!s.playing;setStop(s.stop,true);};
-  setStop(s.stop,s.playing);
-  s.dirty=true;
-}
-function setStop(i,autoplay=false){
-  const s=benchState,stops=mapData.routes[s.route].stops;
-  s.stop=i; s.playing=autoplay; s.last=performance.now();
-  const [,cn,en,cnNote,enNote]=stops[i];
-  for(const b of bench.querySelectorAll('[data-stop]'))b.setAttribute('aria-pressed',String(+b.dataset.stop===i));
-  $('#path-info').innerHTML=`<b>${tr(cn,en)}</b>　${tr(cnNote,enNote)}`;
-  $('#path-counter').value=(i+1)+' / '+stops.length;
-  $('#path-play').textContent=autoplay?tr('暂停','Pause'):tr('逐站播放','Auto tour');
-  $('#bench-art').classList.toggle('running',autoplay);
-}
 function projectParts(){
   const art=$('#bench-art');
   art.hidden=benchState.solo||benchState.spread<.62;
@@ -307,16 +276,6 @@ function projectParts(){
     tags[i].style.transform=`translate(${a}px,${b}px) translate(-50%,-50%)`;
   });
 }
-function projectRoute(){
-  const art=$('#bench-art');
-  const points=mapData.routes[benchState.route].stops.map(([pos],i)=>{
-    const v=pos.clone().project(lessonCam);
-    const x=(1+v.x)*field.clientWidth/2,y=(1-v.y)*field.clientHeight/2;
-    art.querySelector('[data-stop="'+i+'"]').style.transform=`translate(${x}px,${y}px) translate(-50%,-50%)`;
-    return x+','+y;
-  });
-  for(const line of art.querySelectorAll('polyline'))line.setAttribute('points',points.join(' '));
-}
 function paintBench(now){
   if(unfold)stepUnfold(now);
   const s=benchState;
@@ -328,8 +287,8 @@ function paintBench(now){
     }else s.turns%=4;
     s.last=now;
     updateDriveReadout();
-  }else if(s.playing && now-s.last>=3200){
-    setStop((s.stop+1)%mapData.routes[s.route].stops.length,true);
+  }else if(s.playing){
+    advancePath(now);
   }
   if(!s.dirty)return;
   s.dirty=false;

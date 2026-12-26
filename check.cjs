@@ -1,5 +1,5 @@
 // [INPUT]: Playwright、Chromium、传动模型与 docs/index.html
-// [OUTPUT]: 三栏工作台、折叠与专注还原、近景与连续拆解、检索、产业链、离线、双语、四种传动与制造、深蹲任务、部件导览、单件查看与传动路径回归检查
+// [OUTPUT]: 三栏工作台、折叠与专注还原、近景与连续拆解、检索、产业链、离线、双语、四种传动与制造、深蹲任务、部件导览、单件查看、路径播放与闭环误差回归检查
 // [POS]: 浏览器验收入口
 // [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
 const { chromium } = require('playwright');
@@ -232,13 +232,45 @@ async function verify(){
     await click('#path-play');
     await page.waitForFunction(()=>document.querySelector('#path-counter').value.startsWith('2'));
     await click('#path-play');
-    for(let i=0;i<4;i++){
+    const stationCounts=[4,3,3,5,4];
+    assert.equal(await page.locator('[data-route]').count(),stationCounts.length);
+    for(const [i,count] of stationCounts.entries()){
       await click('[data-route="'+i+'"]');
+      assert.equal(await page.locator('.route-list button').count(),count);
       await click('#path-next');
       assert.match(await page.innerText('#path-counter'),/^2/);
+      await page.waitForFunction(()=>document.querySelector('.trace-run').hasAttribute('points'));
       assert(!/NaN/.test(await page.getAttribute('.trace-run','points')));
+      assert(!(await page.innerText('.route-list')).includes('undefined'));
+      await click('#path-prev');
+      assert.match(await page.innerText('#path-counter'),/^1/);
     }
+    await page.emulateMedia({reducedMotion:'no-preference'});
+    await click('#path-speed');
+    await click('#path-play');
+    await page.waitForFunction(()=>+document.querySelector('#path-scrub').value>.15);
+    await click('#path-play');
+    const paused=await page.inputValue('#path-scrub');
+    await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+    assert.equal(await page.inputValue('#path-scrub'),paused);
+    for(const [angle,error] of [[30,'+10°'],[40,'0°'],[55,'-15°']]){
+      await page.locator('#sample-angle').evaluate((el,n)=>{el.value=n;el.dispatchEvent(new Event('input'));},angle);
+      assert((await page.innerText('#angle-error')).endsWith('= '+error));
+    }
+    await page.locator('#path-scrub').evaluate(el=>{el.value=1.5;el.dispatchEvent(new Event('input'));});
     await click('#bench-language');
+    assert.equal(await page.inputValue('#sample-angle'),'55');
+    assert.equal(await page.inputValue('#path-scrub'),'1.5');
+    assert(await page.evaluate(()=>{
+      const box=document.querySelector('#sample-angle').getBoundingClientRect();
+      return document.elementFromPoint(box.left+box.width/2,box.top+box.height/2)?.id==='sample-angle';
+    }));
+    await shot('loop');
+    await click('#path-play');
+    await page.waitForFunction(()=>document.querySelector('#path-play').textContent==='重播');
+    await page.emulateMedia({reducedMotion:'reduce'});
+    await click('[data-route="3"]');
+    await click('#path-next');
     await shot('load-path');
     await click('#bench-close');
     await page.waitForSelector('#app > #stage');
@@ -361,6 +393,13 @@ async function verify(){
       await click('#solo-part');
       await click('#bench-flow');
       await shot('flow'+width);
+      await click('[data-route="4"]');
+      assert(await page.evaluate(()=>['#bench','#bench-card','#bench-controls'].every(s=>{
+        const el=document.querySelector(s);
+        return el.scrollWidth<=el.clientWidth+1;
+      })));
+      await click('#bench-art [data-stop="3"]');
+      assert.match(await page.innerText('#path-counter'),/^4/);
       await click('#bench-close');
       await page.waitForSelector('#app > #stage');
       await click('#t-lab');await click('#squat');await scrub(500);

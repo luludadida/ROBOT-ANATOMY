@@ -43,7 +43,7 @@ function renderIntro() {
     <h3>${tr('动手实验','Experiments')}</h3>
     <div class="lessons experiments">
       <button id="into-drive"><i>01</i><div><b>${tr('拆开膝关节','Inside the knee')}</b><small>${tr('分离七组零件，观察齿轮啮合','Separate seven groups and mesh the gears')}</small></div></button>
-      <button id="into-flow"><i>02</i><div><b>${tr('追踪左腿路径','Trace the leg')}</b><small>${tr('供电、反馈、指令与承载','Power, feedback, commands and load')}</small></div></button>
+      <button id="into-flow"><i>02</i><div><b>${tr('追踪左腿路径','Trace the leg')}</b><small>${tr('供电、反馈、指令、承载与膝部闭环','Power, feedback, commands, load and control loop')}</small></div></button>
       <button id="try-lab"><i>03</i><div><b>${tr('观察一次深蹲','Explore a squat')}</b><small>${tr('看关节角度和质心怎样变化','Compare joint angles and mass center')}</small></div></button>
       <button id="into-comparison"><i>04</i><div><b>${tr('对比四种传动','Compare four drives')}</b><small>${tr('同步转一圈，看原理、工艺与量产难点','Motion, manufacturing and inspection')}</small></div></button>
     </div>

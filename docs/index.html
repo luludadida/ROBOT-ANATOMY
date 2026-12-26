@@ -386,17 +386,12 @@ body.has-lab #legend,body.has-lab #hint,body.has-lab #titleblock,body.has-pose #
 #bench-art button{position:absolute;top:0;left:0;width:26px;height:26px;border-radius:50%;border:2px solid color-mix(in srgb,var(--trace) 34%,#08233b);background:var(--paper);color:var(--fg);font:600 13px var(--mono);cursor:pointer;pointer-events:auto;padding:0}
 #bench-art [aria-pressed=true]{box-shadow:0 0 0 4px #ffffffad}
 #bench-art polyline{fill:none;stroke-linejoin:round}
-.trace-base{stroke:var(--paper);stroke-width:7}
-.trace-run{stroke:color-mix(in srgb,var(--trace) 45%,#08233b);stroke-width:4;stroke-dasharray:7 4}
-@keyframes route-pulse{to{stroke-dashoffset:-44}}
-@media(prefers-reduced-motion:no-preference){.running .trace-run{animation:route-pulse 1.2s linear infinite}}
 #bench-card{grid-column:2;grid-row:2/4;overflow:auto;padding:22px;border-top:2px solid var(--accent);border-radius:0;box-shadow:none}
 #bench-card h2{font-size:22px;line-height:1.35;margin:10px 0 14px}
 #bench-card p,.lesson-text{font-size:14px;line-height:1.75;color:var(--fg)}
 #bench-card b{color:var(--fg)}
-.bench-grid,.route-list{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:18px 0}
+.bench-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:18px 0}
 #bench-card .btn{white-space:normal;text-align:left}
-.route-list{grid-template-columns:1fr}
 .lesson-text{border-top:1px solid var(--line);padding:18px 0}
 .lesson-note{padding:12px;background:var(--wash);border-left:2px solid var(--accent);color:var(--muted);font-size:13px;line-height:1.65}
 #bench-controls{width:100%;max-width:850px;justify-self:center;padding:15px 22px}
@@ -412,7 +407,7 @@ body.has-lab #legend,body.has-lab #hint,body.has-lab #titleblock,body.has-pose #
   #bench-card h2{margin:4px 0;font-size:16px}
   #bench .btn{font-size:11.5px;padding:7px}
   #bench-card p,.lesson-text,.lesson-note{font-size:12px;line-height:1.5;margin:5px 0}
-  .bench-grid,.route-list{margin:6px 0;gap:4px;grid-template-columns:repeat(2,1fr)}
+  .bench-grid{margin:6px 0;gap:4px;grid-template-columns:repeat(2,1fr)}
   .lesson-text,.lesson-note{padding:6px}
   #bench-card .eyebrow{display:none}
   #bench-controls{padding:7px}
@@ -450,6 +445,78 @@ body.has-lab #legend,body.has-lab #hint,body.has-lab #titleblock,body.has-pose #
  #solo-part{top:2px}
  #bench-card .bench-grid button{min-height:32px}
  #bench-card .lesson-text b{display:inline;font-size:13px}
+}
+
+/* [INPUT]: 工作台主题、path-player.js 的站点与三维投影
+[OUTPUT]: 路径标注、控制条、双语站点解读
+[POS]: 系统原理视图的播放与阅读布局
+[PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
+#bench.path-view{--signal:color-mix(in srgb,var(--trace) 54%,#08233b)}
+#bench.path-view #bench-card{border-color:var(--signal)}
+.path-choices{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin:15px 0}
+#bench .path-choices button{display:flex;align-items:center;gap:7px;font-weight:550}
+.path-choices button:before{content:"";width:8px;height:8px;border-radius:50%;background:var(--trace);box-shadow:inset 0 0 0 1px #24385b24}
+.path-choices button:last-child{grid-column:1/-1}
+#path-info{background:var(--wash);padding:14px;border-radius:8px;line-height:1.65;font-size:14px}
+#path-info div{display:flex;align-items:baseline;justify-content:space-between;gap:6px;margin-bottom:6px}
+#path-info strong{color:var(--signal);font-weight:600;font-size:13px;text-align:right}
+.route-list{display:grid;gap:2px;margin:14px 0}
+.route-list button{display:flex;align-items:center;gap:9px;padding:9px;border:none;background:transparent;color:var(--fg);text-align:left;font:500 13px var(--body);border-radius:7px;cursor:pointer}
+.route-list small{margin-left:auto;font:12px var(--body);color:var(--muted);text-align:right}
+.route-list [aria-pressed=true] small{color:inherit}
+.route-list button:hover{background:var(--wash)}
+.path-view [data-stop] i{display:grid;place-items:center;border:1px solid var(--line);background:white;color:var(--signal);border-radius:50%;font:600 12px var(--mono);width:22px;height:22px;flex:none}
+.path-view .visited i{border-color:var(--signal);background:color-mix(in srgb,var(--trace) 20%,white)}
+#bench.path-view #bench-art button{display:flex;align-items:center;gap:8px;width:auto;height:auto;padding:5px 12px 5px 5px;white-space:nowrap;font:550 13px var(--body);border:1px solid var(--line);border-radius:8px;box-shadow:0 2px 5px #15233309}
+#bench.path-view #bench-art button[aria-pressed=true]{background:var(--signal);color:white;border-color:transparent}
+.path-view #bench-art svg{fill:none;stroke-linejoin:round;stroke-linecap:round}
+.path-leader{stroke:#738499;stroke-width:1}
+.trace-base{stroke:white;stroke-width:7}
+.trace-run{stroke:var(--signal);stroke-width:3;stroke-dasharray:4 5}
+.path-progress{stroke:var(--signal);stroke-width:4}
+.path-arrows{stroke:var(--signal);stroke-width:3}
+.path-pin,#path-dot{stroke:white;stroke-width:2;fill:var(--signal)}
+#path-dot{stroke-width:3;filter:drop-shadow(0 0 5px var(--trace))}
+#bench.path-view #bench-controls{max-width:740px}
+#bench .path-transport button{min-width:38px;padding:7px 10px;line-height:18px}
+#bench .path-transport #path-play{min-width:78px;background:var(--signal);border-color:transparent}
+#bench .path-transport :is(#path-next,#path-prev){font-size:21px}
+#bench-controls #path-scrub{accent-color:var(--signal);width:100%;min-width:20px}
+#bench-controls #path-counter{color:var(--signal);font-weight:600}
+#bench .path-transport #path-speed{width:58px}
+@media(max-width:760px),(max-height:510px){
+ #bench.path-view #bench-card{padding:8px 10px}
+ #bench.path-view #bench-card h2{font-size:16px;margin:2px 0}
+ .path-choices{gap:4px;margin:6px 0;grid-template-columns:repeat(6,1fr)}
+ #bench .path-choices button{grid-column:span 2;justify-content:center;font-size:11px;padding:6px 2px;gap:4px}
+ #bench .path-choices button:nth-child(n+4){grid-column:span 3}
+ #path-info{padding:8px;font-size:12px;line-height:1.5}
+ #path-info div{margin-bottom:2px}
+ #path-info strong,.route-list small{font-size:11px}
+ .route-list{margin:6px 0}
+ .route-list button{font-size:12px;padding:5px}
+ #bench .path-transport button{padding:5px 3px;min-width:25px}
+ #bench .path-transport #path-play{min-width:50px}
+ #bench .path-transport #path-speed{width:37px}
+ #bench.path-view #bench-art button{font-size:11px;padding:3px 6px 3px 3px;gap:3px}
+ .path-view [data-stop] i{width:18px;height:18px;font-size:10px}
+}
+@media(max-width:420px),(max-height:510px){
+ #bench.path-view #bench-art button{padding:4px;border-radius:50%}
+ #bench.path-view #bench-art button span{display:none}
+}
+#error-example{padding:15px;background:var(--paper);border:var(--rule);border-radius:10px;margin:12px 0;font:13px var(--body)}
+#error-example small{color:var(--signal);font:11px var(--mono);letter-spacing:.04em}
+#error-example h3{font-size:17px;font-weight:650;margin:7px 0 14px}
+#error-example :is(div,label){display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:7px;color:var(--muted)}
+#error-example :is(output,b){font:600 13px var(--mono);color:var(--fg)}
+#error-example #angle-error{color:var(--signal)}
+#error-example input{width:100%;margin:10px 0 0;accent-color:var(--signal);cursor:pointer}
+#error-example .sample-scale{margin:0;font:11px var(--mono)}
+#error-example .error-value{border-top:var(--rule);margin-top:12px;padding-top:10px}
+#bench #error-note{font-size:12px;margin:7px 0 0;color:var(--muted);line-height:1.5}
+@media(min-width:1250px) and (min-height:650px){
+ #error-example{position:absolute;top:8px;right:16px;width:255px;box-shadow:0 2px 8px #25384d08;z-index:1}
 }
 
 /* [INPUT]: head.html 的主题与 comparison.js 的传动图
@@ -5266,7 +5333,7 @@ function renderIntro() {
     <h3>${tr('动手实验','Experiments')}</h3>
     <div class="lessons experiments">
       <button id="into-drive"><i>01</i><div><b>${tr('拆开膝关节','Inside the knee')}</b><small>${tr('分离七组零件，观察齿轮啮合','Separate seven groups and mesh the gears')}</small></div></button>
-      <button id="into-flow"><i>02</i><div><b>${tr('追踪左腿路径','Trace the leg')}</b><small>${tr('供电、反馈、指令与承载','Power, feedback, commands and load')}</small></div></button>
+      <button id="into-flow"><i>02</i><div><b>${tr('追踪左腿路径','Trace the leg')}</b><small>${tr('供电、反馈、指令、承载与膝部闭环','Power, feedback, commands, load and control loop')}</small></div></button>
       <button id="try-lab"><i>03</i><div><b>${tr('观察一次深蹲','Explore a squat')}</b><small>${tr('看关节角度和质心怎样变化','Compare joint angles and mass center')}</small></div></button>
       <button id="into-comparison"><i>04</i><div><b>${tr('对比四种传动','Compare four drives')}</b><small>${tr('同步转一圈，看原理、工艺与量产难点','Motion, manufacturing and inspection')}</small></div></button>
     </div>
@@ -6071,7 +6138,7 @@ function createDrive() {
 }
 
 /* [INPUT]: 站立姿态下的 G1 网格、关节树、板卡与足底参考点
-[OUTPUT]: 四条教学路径及其三维位置
+[OUTPUT]: 五条教学路径、三维站点及双语物理量标签
 [POS]: 从主场景提取静态副本，供系统视图独立旋转
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
 function captureRoutes(){
@@ -6098,36 +6165,45 @@ function captureRoutes(){
       title:['能量流','Power'],color:'#ffb25e',
       note:['以左膝用电为例。电源为驱动器供电，转子产生机械运动。','For the left knee, electrical power reaches the drive and the motor produces motion.'],
       stops:[
-        [board('battery'),'电池组','Battery','储存电能。电池管理系统监测电压、电流和温度。','Cells store energy. The BMS monitors voltage, current and temperature.'],
-        [board('power'),'配电板','Distribution','把电能分配到各支路。这里仅跟随左腿支路。','The board distributes power across branches. Follow the left leg branch.'],
-        [hip,'左腿支路','Leg supply','线束从躯干经髋部进入腿部。该标记表示经过位置。','The harness enters the leg through the hip. This marker denotes a waypoint.'],
-        [knee,'膝关节驱动器','Knee drive','功率开关调节绕组电流。电机产生转矩，带动减速器。','Power switches regulate winding current. Motor torque drives the reduction stage.']
+        [board('battery'),'电池组','Battery','储存电能。电池管理系统监测电压、电流和温度。','Cells store energy. The BMS monitors voltage, current and temperature.','直流电压 U','DC voltage U'],
+        [board('power'),'配电板','Distribution','把电能分配到各支路。这里仅跟随左腿支路。','The board distributes power across branches. Follow the left leg branch.','支路电流 I','Branch current I'],
+        [hip,'左腿支路','Leg supply','线束从躯干经髋部进入腿部。该标记表示经过位置。','The harness enters the leg through the hip. This marker denotes a waypoint.','输入功率 P','Input power P'],
+        [knee,'膝关节驱动器','Knee drive','功率开关调节绕组电流。电机产生转矩，带动减速器。','Power switches regulate winding current. Motor torque drives the reduction stage.','电机转矩 τ','Motor torque τ']
       ]
     },{
       title:['信息流','Feedback'],color:'#6cd7ff',
       note:['跟随膝关节角度反馈，观察信息如何从关节回到控制器。','Follow measured joint position back to the controller.'],
       stops:[
-        [knee,'膝部编码器','Encoder','编码器测量转角，驱动板读取并整理反馈。','An encoder senses rotation. The driver board reads and packages feedback.'],
-        [hip,'电机总线','Motor bus','状态数据通过通信链路回传。髋部是路径示意点。','The bus carries state data upstream. The hip marks a waypoint.'],
-        [pc,'运动控制器','Controller','控制器结合关节状态与惯性数据估计身体姿态。','The controller combines joint state and inertial readings to estimate posture.']
+        [knee,'膝部编码器','Encoder','编码器测量转角，驱动板读取并整理反馈。','An encoder senses rotation. The driver board reads and packages feedback.','测得转角 θ','Measured angle θ'],
+        [hip,'电机总线','Motor bus','状态数据通过通信链路回传。髋部是路径示意点。','The bus carries state data upstream. The hip marks a waypoint.','角度反馈 θ','Angle feedback θ'],
+        [pc,'运动控制器','Controller','控制器结合关节状态与惯性数据估计身体姿态。','The controller combines joint state and inertial readings to estimate posture.','姿态估计','Pose estimate']
       ]
     },{
       title:['控制流','Commands'],color:'#c7a2ff',
-      note:['以一次屈膝指令为例。控制目标和状态反馈可以共用通信链路。','A knee command travels toward the leg. Feedback can share the same bus.'],
+      note:['以屈膝时的目标转矩为例。控制目标和状态反馈可以共用通信链路。','Follow a torque command for knee flexion. Feedback can share the same bus.'],
       stops:[
-        [pc,'运动控制器','Controller','控制器依据动作目标与当前姿态生成关节指令。','The controller computes joint commands from a movement goal and current posture.'],
-        [hip,'电机总线','Motor bus','通信链路传递指令。这里没有把髋关节当作计算节点。','The bus carries commands. The hip is a waypoint, not a required computation stage.'],
-        [knee,'膝部驱动板','Knee driver','驱动板结合反馈调节相电流，让电机输出转矩。','Local feedback helps the driver regulate phase currents and produce torque.']
+        [pc,'运动控制器','Controller','控制器依据动作目标与当前姿态生成关节指令。','The controller computes joint commands from a movement goal and current posture.','目标转矩 τ*','Torque target τ*'],
+        [hip,'电机总线','Motor bus','通信链路传递指令。这里没有把髋关节当作计算节点。','The bus carries commands. The hip is a waypoint, not a required computation stage.','转矩指令 τ*','Torque command τ*'],
+        [knee,'膝部驱动板','Knee driver','驱动板结合反馈调节相电流，让电机输出转矩。','Local feedback helps the driver regulate phase currents and produce torque.','相电流 i','Phase current i']
       ]
     },{
       title:['力传递','Load path'],color:'#68ebce',
       note:['站立时，地面支撑力经左脚传入身体。另一条腿也参与承重。','During stance, support from the ground reaches the trunk via both legs. Trace the left side.'],
       stops:[
-        [foot,'足底接触','Sole contact','地面向脚施加接触力。标记仅表示足底区域。','The ground applies contact forces to the foot. This point only locates the sole.'],
-        [ankle,'踝关节','Ankle','踝部传递载荷，关节力矩参与调节脚掌姿态。','The ankle carries loads and applies moments to orient the foot.'],
-        [knee,'膝关节','Knee','小腿将载荷传向膝部，轴承支撑转动。','The shank transfers loads to the knee, where bearings support rotation.'],
-        [hip,'髋关节','Hip','大腿与髋部把载荷传给骨盆。','The thigh and hip carry loads into the pelvis.'],
-        [pelvis,'骨盆','Pelvis','骨盆连接下肢与躯干。此处没有计算各关节的实际受力。','The pelvis connects legs to trunk. Actual joint forces are not computed.']
+        [foot,'足底接触','Sole contact','地面向脚施加接触力。标记仅表示足底区域。','The ground applies contact forces to the foot. This point only locates the sole.','地面反力 F','Ground reaction F'],
+        [ankle,'踝关节','Ankle','踝部传递载荷，关节力矩参与调节脚掌姿态。','The ankle carries loads and applies moments to orient the foot.','踝关节力矩','Ankle moment'],
+        [knee,'膝关节','Knee','小腿将载荷传向膝部，轴承支撑转动。','The shank transfers loads to the knee, where bearings support rotation.','膝关节载荷','Knee load'],
+        [hip,'髋关节','Hip','大腿与髋部把载荷传给骨盆。','The thigh and hip carry loads into the pelvis.','髋关节载荷','Hip load'],
+        [pelvis,'骨盆','Pelvis','骨盆连接下肢与躯干。此处没有计算各关节的实际受力。','The pelvis connects legs to trunk. Actual joint forces are not computed.','骨盆载荷','Pelvic load']
+      ]
+    },{
+      example:'knee-error',title:['闭环控制','Closed loop'],color:'#6096ff',
+      note:['左膝屈曲时，每次测得的新角度都会用于下一轮调节。这里用转矩指令演示闭环原理。','Each new knee angle informs the next correction. This example uses a torque command to illustrate feedback control.'],
+      stops:[
+        [knee,'膝部编码器','Knee encoder','读取当前膝角 θ，送回控制器。','Read the current knee angle θ and send it to the controller.','当前膝角 θ','Knee angle θ'],
+        [pc,'运动控制器','Controller','用目标角度 θ* 减去当前角度 θ。控制器结合角度误差和关节速度，计算目标转矩。','Subtract θ from the target angle θ*. The controller uses this error and joint speed to calculate a torque target.','目标转矩 τ*','Torque target τ*'],
+        [knee,'膝部驱动器','Knee drive','驱动器按指令调节绕组电流。电机通过减速器带动小腿，实际运动还受外部载荷影响。','The drive regulates winding current. The motor acts through the reducer to move the shank. External loads affect the motion.','电机转矩 τ','Motor torque τ'],
+        [knee,'编码器复测','Encoder update','编码器再次读取膝角。即使负载改变，控制器也能用这次读数重新计算误差。','The encoder samples the knee angle again. The controller uses the new reading to recalculate the error as loads change.','更新膝角 θ','Updated angle θ']
       ]
     }
   ];
@@ -6136,7 +6212,189 @@ function captureRoutes(){
   return {body,routes};
 }
 
-/* [INPUT]: 主画布、drive.js 的传动模型、routes.js 的站姿路径
+/* [INPUT]: routes.js 的双语站点、workbench.js 的相机与播放状态
+[OUTPUT]: renderPathPanel、advancePath、projectRoute
+[POS]: 在站姿模型上投影路径，用统一进度驱动标注和教学面板
+[PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
+const pathPlayback={fraction:0,speed:1,segments:[],duration:3000,reading:30};
+const routeNow=()=>mapData.routes[benchState.route];
+const stationName=stop=>tr(stop[1],stop[2]);
+const stationQuantity=stop=>tr(stop[5],stop[6]);
+const pathReduced=matchMedia('(prefers-reduced-motion: reduce)');
+
+function renderPathPanel(){
+  $('#error-example')?.remove();
+  const s=benchState,route=routeNow(),stops=route.stops;
+  bench.style.setProperty('--trace',route.color);
+  $('#bench-card').innerHTML=`
+    <div class="eyebrow">02　/　SYSTEM PATHS</div>
+    <h2>${stationName(stops[0])} → ${stationName(stops.at(-1))}</h2>
+    <div class="path-choices">${mapData.routes.map((r,i)=>`<button class="btn" data-route="${i}" style="--trace:${r.color}" aria-pressed="${i===s.route}">${tr(...r.title)}</button>`).join('')}</div>
+    <div id="path-info" aria-live="polite"></div>
+    <div class="route-list">${stops.map((stop,i)=>`<button data-stop="${i}"><i>${i+1}</i><span>${stationName(stop)}</span><small>${stationQuantity(stop)}</small></button>`).join('')}</div>
+    <p class="path-note">${tr(...route.note)}</p>
+    <div class="lesson-note">${tr('站姿模型 · 按功能顺序讲解。路径、播放时间和标记均为示意，不表示实机线束、响应延迟或受力大小。','Standing model · Functional sequence only. Lines and timing do not measure wiring, latency or force.')}</div>`;
+  $('#bench-controls').innerHTML=`<div class="path-transport">
+    <button class="btn primary" id="path-play"></button>
+    <button class="btn" id="path-prev" aria-label="${tr('上一站','Previous stop')}">‹</button>
+    <input type="range" id="path-scrub" aria-label="${tr('路径进度','Path progress')}" min="0" max="${stops.length-1}" step="0.01">
+    <button class="btn" id="path-next" aria-label="${tr('下一站','Next stop')}">›</button>
+    <output id="path-counter"></output>
+    <button class="btn" id="path-speed" aria-label="${tr('切换演示速度','Change tour speed')}">${pathPlayback.speed}×</button>
+  </div>`;
+  $('#bench-art').innerHTML=`<svg width="100%" height="100%" aria-hidden="true">
+    <polyline class="trace-base"/><polyline class="trace-run"/>
+    <polyline class="path-progress"/><g class="path-arrows"></g>
+    ${stops.map(()=>'<path class="path-leader"/><circle class="path-pin" r="4"/>').join('')}
+    <circle id="path-dot" r="7"/></svg>
+    ${stops.map((stop,i)=>`<button data-stop="${i}" aria-label="${stationName(stop)}"><i>${i+1}</i><span>${stationName(stop)}</span></button>`).join('')}`;
+  if(route.example==='knee-error')renderErrorExample();
+  for(const b of bench.querySelectorAll('[data-route]'))b.onclick=()=>{
+    s.route=+b.dataset.route;
+    s.stop=0; s.playing=false; pathPlayback.fraction=0;
+    renderPathPanel();
+    $('#bench-card').scrollTop=0;
+  };
+  for(const b of bench.querySelectorAll('[data-stop]'))b.onclick=()=>seekPath(+b.dataset.stop);
+  $('#path-next').onclick=()=>seekPath(s.stop+1);
+  $('#path-prev').onclick=()=>seekPath(pathPlayback.fraction?s.stop:s.stop-1);
+  $('#path-scrub').oninput=e=>seekPath(+e.target.value);
+  $('#path-speed').onclick=e=>{
+    pathPlayback.speed=pathPlayback.speed===2 ? .5 : pathPlayback.speed*2;
+    e.currentTarget.textContent=pathPlayback.speed+'×';
+  };
+  $('#path-play').onclick=()=>seekPath(s.stop===stops.length-1?0:s.stop+pathPlayback.fraction,!s.playing);
+  pathPlayback.segments=[];
+  seekPath(s.stop+pathPlayback.fraction,s.playing);
+  s.dirty=true;
+}
+function seekPath(value,playing=false){
+  const s=benchState,stops=routeNow().stops;
+  const index=clamp(value,0,stops.length-1);
+  s.stop=Math.floor(index);
+  pathPlayback.fraction=index-s.stop;
+  s.playing=playing && s.stop<stops.length-1;
+  s.last=performance.now();
+  const stop=stops[s.stop];
+  for(const b of bench.querySelectorAll('[data-stop]')){
+    b.setAttribute('aria-pressed',String(+b.dataset.stop===s.stop));
+    b.classList.toggle('visited',+b.dataset.stop<s.stop);
+  }
+  $('#path-scrub').setAttribute('aria-valuetext',stationName(stop));
+  $('#path-info').innerHTML=`<div><b>${stationName(stop)}</b><strong>${stationQuantity(stop)}</strong></div>${tr(stop[3],stop[4])}`;
+  $('#path-counter').value=(s.stop+1)+' / '+stops.length;
+  $('#path-play').textContent=s.playing?tr('暂停','Pause'):s.stop===stops.length-1?tr('重播','Replay'):tr('播放','Play');
+  $('#path-prev').disabled=index===0;
+  $('#path-next').disabled=index===stops.length-1;
+  paintPathProgress();
+}
+function advancePath(now){
+  const s=benchState;
+  const fraction=pathPlayback.fraction+clamp(now-s.last,0,200)*pathPlayback.speed/pathPlayback.duration;
+  if(fraction>=1)return seekPath(s.stop+1,true);
+  s.last=now;
+  pathPlayback.fraction=fraction;
+  $('#path-prev').disabled=false;
+  paintPathProgress();
+}
+
+// Polylines use screen coordinates. Only camera changes require another WebGL render.
+function projectRoute(){
+  const w=field.clientWidth,h=field.clientHeight,art=$('#bench-art');
+  const points=routeNow().stops.map(([pos])=>{
+    const v=pos.clone().project(lessonCam);
+    return [(1+v.x)*w/2,(1-v.y)*h/2];
+  });
+  const segments=[],arrows=[];
+  for(let i=1;i<points.length;i++){
+    const [x,y]=points[i-1],[u,v]=points[i];
+    const dx=u-x,dy=v-y,length=Math.hypot(dx,dy);
+    // A return channel needs its own lane. Co-located stages use a local loop.
+    const reverse=i>1 && Math.hypot(points[i-2][0]-u,points[i-2][1]-v)<2;
+    const lane=Math.min(38,w*.065);
+    const via=length<5?[[x+lane,y-lane],[x+1.6*lane,y],[x+lane,y+lane]]:
+      reverse?[[x+lane,y+dy*.16],[u+lane,v-dy*.16]]:[];
+    const seg=[points[i-1],...via,points[i]];
+    segments.push(seg);
+    const mid=Math.floor(seg.length/2),a=seg[mid-1],b=seg[mid];
+    const angle=Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI;
+    arrows.push(`<path transform="translate(${(a[0]+b[0])/2} ${(a[1]+b[1])/2}) rotate(${angle})" d="M-5 -5L2 0L-5 5"/>`);
+  }
+  pathPlayback.segments=segments;
+  $('.path-arrows',art).innerHTML=arrows.join('');
+  const line=segments.flat().join(' ');
+  for(const el of art.querySelectorAll('.trace-base,.trace-run'))el.setAttribute('points',line);
+  const labels=art.querySelectorAll('button'),leaders=art.querySelectorAll('.path-leader'),pins=art.querySelectorAll('.path-pin');
+  const spacing=Math.min(54,Math.max(0,h-72)/points.length);
+  const order=points.map((p,i)=>i).sort((a,b)=>points[a][1]-points[b][1]);
+  let bottom=h-22;
+  for(let rank=order.length-1;rank>=0;rank--){
+    const i=order[rank];
+    const [x,y]=points[i],b=labels[i],width=b.offsetWidth;
+    const left=12,cy=Math.min(bottom,y);
+    bottom=cy-spacing;
+    const anchor=Math.max(48+spacing*rank,cy);
+    b.style.transform=`translate(${left}px,${anchor}px) translateY(-50%)`;
+    leaders[i].setAttribute('d',`M${left+width} ${anchor} H${(left+width+x)/2} L${x} ${y}`);
+    pins[i].setAttribute('cx',x);pins[i].setAttribute('cy',y);
+  }
+  paintPathProgress();
+}
+function paintPathProgress(){
+  const {stop,playing}=benchState,{segments,fraction}=pathPlayback;
+  const progress=playing&&pathReduced.matches?0:fraction;
+  $('#path-scrub').value=stop+progress;
+  if(!segments.length)return;
+  const completed=segments.slice(0,stop).flat();
+  const active=segments[stop];
+  if(active){
+    const t=progress*(active.length-1);
+    const j=Math.floor(t),u=t-j,a=active[j],b=active[j+1];
+    completed.push(...active.slice(0,j+1),[a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u]);
+  }
+  $('.path-progress').setAttribute('points',completed.join(' '));
+  const [x,y]=completed.at(-1);
+  $('#path-dot').setAttribute('cx',x);
+  $('#path-dot').setAttribute('cy',y);
+}
+
+const widePathView=matchMedia('(min-width:1250px) and (min-height:650px)');
+function placeExample(box){
+  if(widePathView.matches)field.append(box);
+  else $('#path-info').after(box);
+}
+widePathView.addEventListener('change',()=>{
+  const box=$('#error-example');
+  if(box)placeExample(box);
+});
+
+// An independent scalar exercise. The standing reference and motor state stay fixed.
+function renderErrorExample(){
+  const target=40;
+  const box=document.createElement('section');
+  box.id='error-example';
+  box.innerHTML=`<small>${tr('教学算例 · 非实测','EXAMPLE · NOT MEASURED')}</small>
+    <h3>${tr('膝角还差多少？','How far from target?')}</h3>
+    <div><span>${tr('目标角度','Target')}</span><b>${target}°</b></div>
+    <label for="sample-angle">${tr('模拟读数','Sample angle')}<output id="sample-readout"></output></label>
+    <input id="sample-angle" type="range" min="0" max="${2*target}" step="1" value="${pathPlayback.reading}">
+    <div class="sample-scale"><span>0°</span><span>${target}°</span><span>${2*target}°</span></div>
+    <div class="error-value"><span>${tr('角度误差','Angle error')}</span><output id="angle-error"></output></div>
+    <p id="error-note"></p>`;
+  placeExample(box);
+  const input=$('#sample-angle');
+  input.oninput=()=>{
+    const reading=pathPlayback.reading=+input.value;
+    const error=target-reading;
+    $('#sample-readout').value=reading+'°';
+    $('#angle-error').value=target+'° − '+reading+'° = '+(error>0?'+':'')+error+'°';
+    $('#error-note').textContent=error===0?tr('读数等于目标。维持姿态仍可能需要力矩。','At target. Holding the pose may still require torque.'):
+      error>0?tr('读数低于目标，误差为正。','Below target. The error is positive.'):tr('读数超过目标，误差为负。','Above target. The error is negative.');
+  };
+  input.oninput();
+}
+
+/* [INPUT]: 主画布、drive.js 的传动模型、routes.js 的站姿路径与 path-player.js 的投影播放
 [OUTPUT]: 膝部锚点拆解、单件查看、传动角度、整机路径导航和传动对比入口
 [POS]: 复用主渲染器的独立教学场景
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
@@ -6218,6 +6476,7 @@ function showBench(mode){
   benchState.oneTurn=false;
   benchState.solo=false;
   benchState.mode=mode;
+  bench.classList.toggle('path-view',mode==='flow');
   benchState.playing=false;
   drive.root.visible=mode==='drive';
   mapData.body.visible=!drive.root.visible;
@@ -6267,9 +6526,10 @@ function resetBench(end){
   sizeBench();
 }
 function populateBench(){
+  $('#error-example')?.remove();
   const s=benchState, inDrive=s.mode==='drive';
   $('#bench-drive').textContent=tr('拆开膝关节','Knee drive');
-  $('#bench-flow').textContent=tr('四条路径','System paths');
+  $('#bench-flow').textContent=tr('系统路径','System paths');
   $('#bench-close').textContent=tr('返回整机','Back to G1');
   $('#bench-reset').textContent=tr('复位视角','Reset view');
   $('#bench-language').textContent=tr('EN','简中');
@@ -6391,39 +6651,6 @@ function updateDriveReadout(){
   $('#transmission').value=Math.round(s.turns*360)+'° → '+tr('输出 ','Out ')+output.toFixed(1)+'°';
   s.dirty=true;
 }
-function renderPathPanel(){
-  const s=benchState,route=mapData.routes[s.route];
-  const endpoint=([,cn,en])=>tr(cn,en);
-  bench.style.setProperty('--trace',route.color);
-  $('#bench-card').innerHTML=`<div class="eyebrow">02　/　SYSTEM PATHS</div>
-    <h2>${endpoint(route.stops[0])} → ${endpoint(route.stops.at(-1))}</h2>
-    <div class="bench-grid">${mapData.routes.map((r,i)=>`<button class="btn" data-route="${i}" style="--trace:${r.color}" aria-pressed="${i===s.route}">${tr(...r.title)}</button>`).join('')}</div>
-    <p>${tr(...route.note)}</p>
-    <div class="route-list">${route.stops.map(([,cn,en],i)=>`<button class="btn" data-stop="${i}">${i+1}　${tr(cn,en)}</button>`).join('')}</div>
-    <div class="lesson-text" id="path-info"></div>
-    <div class="lesson-note">${tr('站姿示意。动线只表示传递顺序，不代表精确布线、速度或受力大小。','Standing reference. Lines show sequence only, without measured routing, speed or force.')}</div>`;
-  $('#bench-controls').innerHTML=`<div><button class="btn" id="path-play"></button><button class="btn primary" id="path-next">${tr('下一站','Next stop')} →</button><output id="path-counter"></output></div>`;
-  $('#bench-art').innerHTML=`<svg width="100%" height="100%"><polyline class="trace-base"/><polyline class="trace-run"/></svg>`+
-    route.stops.map((_,i)=>`<button data-stop="${i}">${i+1}</button>`).join('');
-  for(const b of bench.querySelectorAll('[data-route]'))b.onclick=()=>{
-    s.route=+b.dataset.route; s.stop=0; renderPathPanel();
-  };
-  for(const b of bench.querySelectorAll('[data-stop]'))b.onclick=()=>setStop(+b.dataset.stop);
-  $('#path-next').onclick=()=>setStop((s.stop+1)%route.stops.length);
-  $('#path-play').onclick=()=>{s.playing=!s.playing;setStop(s.stop,true);};
-  setStop(s.stop,s.playing);
-  s.dirty=true;
-}
-function setStop(i,autoplay=false){
-  const s=benchState,stops=mapData.routes[s.route].stops;
-  s.stop=i; s.playing=autoplay; s.last=performance.now();
-  const [,cn,en,cnNote,enNote]=stops[i];
-  for(const b of bench.querySelectorAll('[data-stop]'))b.setAttribute('aria-pressed',String(+b.dataset.stop===i));
-  $('#path-info').innerHTML=`<b>${tr(cn,en)}</b>　${tr(cnNote,enNote)}`;
-  $('#path-counter').value=(i+1)+' / '+stops.length;
-  $('#path-play').textContent=autoplay?tr('暂停','Pause'):tr('逐站播放','Auto tour');
-  $('#bench-art').classList.toggle('running',autoplay);
-}
 function projectParts(){
   const art=$('#bench-art');
   art.hidden=benchState.solo||benchState.spread<.62;
@@ -6445,16 +6672,6 @@ function projectParts(){
     tags[i].style.transform=`translate(${a}px,${b}px) translate(-50%,-50%)`;
   });
 }
-function projectRoute(){
-  const art=$('#bench-art');
-  const points=mapData.routes[benchState.route].stops.map(([pos],i)=>{
-    const v=pos.clone().project(lessonCam);
-    const x=(1+v.x)*field.clientWidth/2,y=(1-v.y)*field.clientHeight/2;
-    art.querySelector('[data-stop="'+i+'"]').style.transform=`translate(${x}px,${y}px) translate(-50%,-50%)`;
-    return x+','+y;
-  });
-  for(const line of art.querySelectorAll('polyline'))line.setAttribute('points',points.join(' '));
-}
 function paintBench(now){
   if(unfold)stepUnfold(now);
   const s=benchState;
@@ -6466,8 +6683,8 @@ function paintBench(now){
     }else s.turns%=4;
     s.last=now;
     updateDriveReadout();
-  }else if(s.playing && now-s.last>=3200){
-    setStop((s.stop+1)%mapData.routes[s.route].stops.length,true);
+  }else if(s.playing){
+    advancePath(now);
   }
   if(!s.dirty)return;
   s.dirty=false;

@@ -15,7 +15,9 @@ members:
   manufacturing.js: 四类传动的双语工艺资料及来源
   mechanisms.js: 四种传动参数及二维运动图
   drive.js: 电机与行星传动的实例几何、材质和减速比
-  routes.js: 站姿快照及左腿的四条功能路径
+  routes.js: 站姿快照、四条功能路径与膝关节闭环
+  path-player.js: 系统路径播放、逐站解读与投影标注
+  path-player.css: 系统路径的时间轴、站点与响应式标注
   workbench.css: 传动窗口布局与投影标注
   workbench.js: 膝部锚点转场、传动装配、读数与路径
   app.js: 启动渲染，绑定操作和资料弹窗

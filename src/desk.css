@@ -1,5 +1,5 @@
 /* [INPUT]: 工作台挂载点、部件树、主题与模型浮层
-[OUTPUT]: 三栏桌面工作区、底部操作栏与移动端抽屉
+[OUTPUT]: 三栏桌面工作区、线性图标、底部操作栏与移动端抽屉
 [POS]: 研究工作台的响应式布局
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
 body{--mast:60px;--tabs:47px;--roof:calc(var(--mast) + var(--tabs));--foot:60px;--left:clamp(204px,15.5vw,256px);--right:0px;--rail:var(--paper);--rule:1px solid var(--line)}
@@ -87,6 +87,10 @@ body:not(.has-lab) #anatomy,#sections #t-lab[aria-pressed=true]{color:var(--acce
  #top #spec-menu,#top a{display:none}
  #sections{gap:0;justify-content:space-around}
  #app #hint{display:none}
+}
+@media(min-width:761px) and (max-width:960px) and (min-height:521px){
+ body.has-inspector{--right:310px}
+ #app #inspector{width:var(--right)}
 }
 @media(max-width:760px),(max-height:520px){
  body{--mast:48px;--tabs:40px;--foot:78px}
@@ -297,4 +301,20 @@ body:is(.has-lab,.has-pose) #part-tools{display:none}
 @media(max-width:960px),(max-height:520px){
  #part-tools{bottom:7px}
  #part-tools button{font-size:11px;padding:7px 9px}
+}
+
+/* Keep labels readable when compact controls lose their decorative glyphs. */
+.line-icon{width:16px;height:16px;flex:none;vertical-align:-.18em;pointer-events:none}
+#language>.line-icon,#spec-menu>.line-icon,#sections button>.line-icon,.btn>.line-icon{margin-inline-end:6px}
+:is(#path-next,#path-prev)>.line-icon{margin:0;vertical-align:middle}
+.close>.line-icon,#catalog-close>.line-icon,#catalog-toggle>.line-icon{display:block;margin:auto}
+@media(max-width:1080px){
+ #top #language .line-icon,#top #spec-menu .line-icon{display:none}
+ #sections{gap:2vw}
+}
+@media(max-width:760px){
+ #app #sections{gap:0}
+ #sections .line-icon,#bench .bench-top .line-icon,#bench-field .line-icon,
+ #bench-controls .line-icon:not([data-glyph=prev]):not([data-glyph=next]),
+ :is(#lab,#comparison,#chain) .btn .line-icon{display:none}
 }

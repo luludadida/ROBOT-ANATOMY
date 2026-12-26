@@ -1,4 +1,4 @@
-/* [INPUT]: routes.js 的双语站点、workbench.js 的相机与播放状态
+/* [INPUT]: icons.js 的线性图标、routes.js 的双语站点、workbench.js 的相机与播放状态
 [OUTPUT]: 站姿播放、动作入口与两种视图共用的路径投影
 [POS]: 在站姿模型上投影路径，用统一进度驱动标注和教学面板
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
@@ -23,9 +23,9 @@ function renderPathPanel(){
     <div class="lesson-note">${tr('站姿模型 · 按功能顺序讲解。路径、播放时间和标记均为示意，不表示实机线束、响应延迟或受力大小。','Standing model · Functional sequence only. Lines and timing do not measure wiring, latency or force.')}</div>`;
   $('#bench-controls').innerHTML=`<div class="path-transport">
     <button class="btn primary" id="path-play"></button>
-    <button class="btn" id="path-prev" aria-label="${tr('上一站','Previous stop')}">‹</button>
+    <button class="btn" id="path-prev" aria-label="${tr('上一站','Previous stop')}">${lineIcon('prev')}</button>
     <input type="range" id="path-scrub" aria-label="${tr('路径进度','Path progress')}" min="0" max="${stops.length-1}" step="0.01">
-    <button class="btn" id="path-next" aria-label="${tr('下一站','Next stop')}">›</button>
+    <button class="btn" id="path-next" aria-label="${tr('下一站','Next stop')}">${lineIcon('next')}</button>
     <output id="path-counter"></output>
     <button class="btn" id="path-speed" aria-label="${tr('切换演示速度','Change tour speed')}">${pathPlayback.speed}×</button>
   </div>`;
@@ -69,7 +69,7 @@ function seekPath(value,playing=false){
   $('#path-scrub').setAttribute('aria-valuetext',stationName(stop));
   $('#path-info').innerHTML=`<div><b>${stationName(stop)}</b><strong>${stationQuantity(stop)}</strong></div>${tr(stop[3],stop[4])}`;
   $('#path-counter').value=(s.stop+1)+' / '+stops.length;
-  $('#path-play').textContent=s.playing?tr('暂停','Pause'):s.stop===stops.length-1?tr('重播','Replay'):tr('播放','Play');
+  setPlayback($('#path-play'),s.playing,s.stop===stops.length-1);
   $('#path-prev').disabled=index===0;
   $('#path-next').disabled=index===stops.length-1;
   paintPathProgress();

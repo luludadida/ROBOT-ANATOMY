@@ -1,4 +1,4 @@
-/* [INPUT]: mechanisms.js 的几何参数和绘图，manufacturing.js 的双语工艺资料
+/* [INPUT]: icons.js 的线性图标、mechanisms.js 的几何参数和绘图，manufacturing.js 的双语工艺资料
 [OUTPUT]: openComparison 与逐帧调用的 paintComparison
 [POS]: 同步四种传动输入、输出读数与制造详情
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
@@ -36,8 +36,8 @@ function renderComparisonPage(){
     <div class="compare-head">
       <div><div class="eyebrow">G1 LAB　 /　 TRANSMISSION</div>
       <h2 id="compare-title">${tr('三种机构减速旋转，丝杠将旋转转为直线运动','Three drives reduce speed. The screw converts rotation to linear travel.')}</h2></div>
-      <button class="btn" id="cmp-language">${tr('EN','简中')}</button>
-      <button class="btn" id="cmp-exit">${tr('返回','Back')}　×</button>
+      <button class="btn" id="cmp-language">${lineIcon('language')}${tr('EN','简中')}</button>
+      <button class="btn" id="cmp-exit">${lineIcon('back')}${tr('返回','Back')}</button>
     </div>
     <div class="compare-body">
       <section class="compare-stage">
@@ -53,8 +53,8 @@ function renderComparisonPage(){
           <button class="btn primary" id="cmp-play"></button>
           <input id="cmp-input" aria-label="${tr('输入轴圈数','Input turns')}" type="range" min="0" max="4" step=".005">
           <output id="cmp-value"></output>
-          <button class="btn" id="cmp-once">${tr('转一圈','One turn')}</button>
-          <button class="btn" id="cmp-zero">${tr('归零','Zero')}</button>
+          <button class="btn" id="cmp-once">${lineIcon('t-spin')}${tr('转一圈','One turn')}</button>
+          <button class="btn" id="cmp-zero">${lineIcon('reset-view')}${tr('归零','Zero')}</button>
         </div>
       </section>
       <aside class="panel" id="factory"></aside>
@@ -95,7 +95,7 @@ function paintComparison(now){
 function drawOutputs(){
   const {turns,playing}=comparisonState;
   $('#cmp-input').value=turns;
-  $('#cmp-play').textContent=playing?tr('暂停','Pause'):tr('播放','Play');
+  setPlayback($('#cmp-play'),playing);
   $('#cmp-value').value=turns.toFixed(2)+tr(' 圈',' rev');
   comparison.querySelectorAll('[data-mechanism]').forEach((button,i)=>{
     const ctx=button.querySelector('canvas').getContext('2d');

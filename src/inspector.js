@@ -1,11 +1,11 @@
-/* [INPUT]: 场景拾取、执行器档案、部件目录和教学资料
+/* [INPUT]: icons.js 的线性图标、场景拾取、执行器档案、部件目录和教学资料
 [OUTPUT]: 部件卡片、实验入口、图层开关和标注
 [POS]: 部件交互层
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
 /* ---------------- inspector ---------------- */
 const ins = $('#inspector');
 function head(eyebrow, title, closable = true) {
-  return `<div class="eyebrow">${esc(eyebrow)}</div><div class="ins-head"><h2>${esc(title)}</h2>${closable ? '<button class="close" id="ins-close" aria-label="Close">✕</button>' : ''}</div>`;
+  return `<div class="eyebrow">${esc(eyebrow)}</div><div class="ins-head"><h2>${esc(title)}</h2>${closable ? `<button class="close" id="ins-close" aria-label="${tr('关闭','Close')}">${lineIcon('close')}</button>` : ''}</div>`;
 }
 const chip = (L) => `<span class="axis-chip" style="background:${['var(--x)', 'var(--y)', 'var(--z)']['XYZ'.indexOf(L)]}">${L}</span>`;
 const MODE_TEXT = {
@@ -54,7 +54,7 @@ function renderIntro() {
       <button data-lesson="module">${tr('关节里面是什么？','What’s inside an actuator?')}</button>
       <button data-lesson="board">${tr('电池如何给全身供电？','How does power reach the limbs?')}</button>
     </div>
-    <button class="close" id="intro-hide" aria-label="${tr('隐藏面板','Hide panel')}">✕</button>
+    <button class="close" id="intro-hide" aria-label="${tr('隐藏面板','Hide panel')}">${lineIcon('close')}</button>
   </div>`;
   ins.scrollTop=0;
   localize(ins);

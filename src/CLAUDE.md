@@ -2,6 +2,7 @@ module: src/
 level: L2
 parent: ../CLAUDE.md
 members:
+  icons.js: 线性图标、工具栏与播放状态渲染
   sheet.js: 执行器知识页签、运动范围和传动示意
   sheet.css: 执行器参数与传动图排版
   motion-chart.css: 关节曲线、标注和深蹲对照图
@@ -9,7 +10,7 @@ members:
   chain.js: 工艺与下游用途的产业链导航
   chain.css: 产业链视图的布局
   desk.js: 侧栏、选中部件近景、模型定位与快捷键
-  desk.css: 工作台分栏、专注视图、拆解刻度和手机抽屉
+  desk.css: 工作台分栏、图标尺寸、专注视图与手机抽屉
   comparison.js: 四种传动同步输入、运动读数和零件选择
   comparison.css: 对比实验的绘图区和工艺侧栏
   manufacturing.js: 四类传动的双语工艺资料及来源

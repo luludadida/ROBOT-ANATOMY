@@ -1,4 +1,4 @@
-/* [INPUT]: 双语教材、模型关节和连杆，工作台的 closeCatalog 与检视器的 select
+/* [INPUT]: icons.js 的线性图标、双语教材、模型关节和连杆，工作台的 closeCatalog 与检视器的 select
 [OUTPUT]: renderCatalog、syncCatalog 和 openPartSearch
 [POS]: 从同一组部件生成目录和搜索结果，将选中项映射到三维图层
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
@@ -54,7 +54,7 @@ function renderCatalog(){
       ${children||items.map(item=>catalogButton(item)).join('')}</details>`;
   }
   partCatalog.innerHTML=`<div class="catalog-head"><h2>${tr('零部件目录','Parts catalog')}</h2>
-    <button id="catalog-close" aria-label="${tr('关闭目录','Close catalog')}">×</button></div>
+    <button id="catalog-close" aria-label="${tr('关闭目录','Close catalog')}">${lineIcon('close')}</button></div>
     <div class="catalog-tree">${groups.map(group=>{
       const nested=group.jointGroups?.map(([axis,cn,en])=>branch(axis,tr(cn,en),
         group.items.filter(item=>item.axis===axis),axis==='knee')).join('');

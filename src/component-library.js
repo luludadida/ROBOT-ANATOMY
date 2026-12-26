@@ -1,4 +1,4 @@
-/* [INPUT]: component-kit、四个传动与传感模型、workbench 共用场景
+/* [INPUT]: icons.js 的线性图标、component-kit、四个传动与传感模型、workbench 共用场景
 [OUTPUT]: 部件切换、拾取、拆解、单件视角、动态剖切与原理播放
 [POS]: 通用教学模型与 G1 整机之间的界面边界
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
@@ -69,7 +69,7 @@ function updateSectionPlane(){
 function bindSection(){
   const toggle=$('#section-toggle'),axis=$('#section-axis'),offset=$('#section-offset'),flip=$('#section-flip');
   function sync(){
-    toggle.textContent=section.active?tr('退出剖切','Exit cut'):tr('动态剖切','Section');
+    setAction(toggle,'cut',section.active?tr('退出剖切','Exit cut'):tr('动态剖切','Section'));
     toggle.setAttribute('aria-pressed',String(section.active));
     $('#spread-row').hidden=section.active;
     $('#section-row').hidden=!section.active;
@@ -178,7 +178,7 @@ function renderComponent(){
       </select>
       <input type="range" id="section-offset" min="-90" max="90" aria-label="${tr('剖面偏移','Plane offset')}">
       <output id="section-value"></output>
-      <button class="btn" id="section-flip">${tr('反向','Flip')}</button>
+      <button class="btn" id="section-flip">${lineIcon('flip')}${tr('反向','Flip')}</button>
     </div>
     <div id="spread-row"><button class="btn" id="component-assemble"></button>
     <label>${tr('拆解','Explode')} <input type="range" id="component-spread" value="${c.spread*100}"></label><output id="component-percent"></output></div>
@@ -226,10 +226,10 @@ function stepComponent(now){
   parts.forEach((part,i)=>part.visible=!s.solo||i===c.selected);
   const part=parts[c.selected];
   root.position.x=s.solo?-(part.position.x+partBounds.get(part).offset):0;
-  $('#solo-part').textContent=s.solo?tr('返回装配','Assembly'):tr('单件查看','Isolate');
+  setAction($('#solo-part'),s.solo?'home':'isolate',s.solo?tr('返回装配','Assembly'):tr('单件查看','Isolate'));
   $('#solo-part').setAttribute('aria-pressed',String(s.solo));
-  $('#component-play').textContent=s.playing?tr('暂停','Pause'):tr('播放','Play');
-  $('#component-assemble').textContent=c.spread?tr('合拢','Assemble'):tr('拆开','Explode');
+  setPlayback($('#component-play'),s.playing);
+  setAction($('#component-assemble'),c.spread?'assemble':'explode',c.spread?tr('合拢','Assemble'):tr('拆开','Explode'));
   $('#component-percent').textContent=Math.round(c.spread*100)+'%';
   $('#component-angle').value=Math.round(c.turns*360);
   $('#component-position').textContent=componentLessons[c.index].build===buildForceSensor?c.turns.toFixed(2)+' ×':Math.round(c.turns*360)+'°';

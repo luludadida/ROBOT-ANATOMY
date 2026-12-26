@@ -663,7 +663,7 @@ body.has-lab #legend,body.has-lab #hint,body.has-lab #titleblock,body.has-pose #
 }
 
 /* [INPUT]: 工作台挂载点、部件树、主题与模型浮层
-[OUTPUT]: 三栏桌面工作区、底部操作栏与移动端抽屉
+[OUTPUT]: 三栏桌面工作区、线性图标、底部操作栏与移动端抽屉
 [POS]: 研究工作台的响应式布局
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
 body{--mast:60px;--tabs:47px;--roof:calc(var(--mast) + var(--tabs));--foot:60px;--left:clamp(204px,15.5vw,256px);--right:0px;--rail:var(--paper);--rule:1px solid var(--line)}
@@ -751,6 +751,10 @@ body:not(.has-lab) #anatomy,#sections #t-lab[aria-pressed=true]{color:var(--acce
  #top #spec-menu,#top a{display:none}
  #sections{gap:0;justify-content:space-around}
  #app #hint{display:none}
+}
+@media(min-width:761px) and (max-width:960px) and (min-height:521px){
+ body.has-inspector{--right:310px}
+ #app #inspector{width:var(--right)}
 }
 @media(max-width:760px),(max-height:520px){
  body{--mast:48px;--tabs:40px;--foot:78px}
@@ -963,6 +967,22 @@ body:is(.has-lab,.has-pose) #part-tools{display:none}
  #part-tools button{font-size:11px;padding:7px 9px}
 }
 
+/* Keep labels readable when compact controls lose their decorative glyphs. */
+.line-icon{width:16px;height:16px;flex:none;vertical-align:-.18em;pointer-events:none}
+#language>.line-icon,#spec-menu>.line-icon,#sections button>.line-icon,.btn>.line-icon{margin-inline-end:6px}
+:is(#path-next,#path-prev)>.line-icon{margin:0;vertical-align:middle}
+.close>.line-icon,#catalog-close>.line-icon,#catalog-toggle>.line-icon{display:block;margin:auto}
+@media(max-width:1080px){
+ #top #language .line-icon,#top #spec-menu .line-icon{display:none}
+ #sections{gap:2vw}
+}
+@media(max-width:760px){
+ #app #sections{gap:0}
+ #sections .line-icon,#bench .bench-top .line-icon,#bench-field .line-icon,
+ #bench-controls .line-icon:not([data-glyph=prev]):not([data-glyph=next]),
+ :is(#lab,#comparison,#chain) .btn .line-icon{display:none}
+}
+
 /* [INPUT]: 工作台主题变量和 sheet.js 的执行器知识面板
 [OUTPUT]: 资料页标题、页签、读数、传动示意与操作入口
 [POS]: 右侧执行器检视器的视觉层
@@ -1155,9 +1175,9 @@ body:is(.has-lab,.has-pose) #part-tools{display:none}
   <div id="tour" hidden></div>
 
   <header id="top">
-    <button id="catalog-toggle" aria-controls="catalog" aria-expanded="false">☰</button>
+    <button id="catalog-toggle" aria-controls="catalog" aria-expanded="false"></button>
     <button class="brand" id="home" aria-label="Robot Anatomy"><b>ROBOT <em>ANATOMY</em></b></button>
-    <button id="spec-menu" aria-haspopup="dialog">Unitree G1 <small>ⓘ</small></button>
+    <button id="spec-menu" aria-haspopup="dialog">Unitree G1</button>
     <button id="search-trigger"><span data-zh="搜索零件" data-en="Search parts"></span><kbd>⌘ K</kbd></button>
     <div id="layout-tools">
       <button id="fold-left" aria-controls="catalog"></button>
@@ -4422,6 +4442,72 @@ function jointLabel(J){
   return translate((J.side ? J.side[0]+' ' : '')+INFO.joints[J.key].title.toLowerCase());
 }
 
+/* [INPUT]: 工作台按钮、系统分组键和双语操作文案
+[OUTPUT]: lineIcon、setAction、setPlayback 和 decorateDesk
+[POS]: 共用线性图标与操作状态的渲染入口
+[PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
+const linePaths={
+  'fold-left':'M3 4H21V20H3ZM9 4V20',
+  'fold-right':'M3 4H21V20H3ZM15 4V20',
+  'focus-view':'M9 3H4V8M15 3H20V8M9 21H4V16M15 21H20V16M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+  'search-trigger':'M16 16l5 5M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0',
+  't-pose':'M9 5a3 3 0 1 0 6 0 3 3 0 1 0-6 0M3 9l9 2 9-2M12 11v4l-5 7m5-7 5 7',
+  't-labels':'M3 4h9l9 9-8 8-10-10ZM7 8h1',
+  't-spin':'M5 10a9 5 0 1 1-1 6m-2 3 1-5 5 1M12 2v8m0 6v6',
+  't-about':'M4 3h12a3 3 0 0 1 3 3v15H6a2 2 0 0 1-2-2Zm0 16a2 2 0 0 1 2-2h13M8 7h7m-7 4h4',
+  'layers-toggle':'m2 7 10-5 10 5-10 5ZM2 12l10 5 10-5M2 17l10 5 10-5',
+  'reset-view':'M3 10a9 9 0 1 1 2 8M3 4v6h6',
+  't-full':'M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6',
+  'home':'m12 2 9 5v10l-9 5-9-5V7Zm-9 5 9 5 9-5m-9 5v10M7.5 4.5l9 5V14',
+  sensors:'M2 12Q12-3 22 12Q12 27 2 12ZM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+  actuators:'M4 18l5-10 10 8M7 18a3 3 0 1 1-6 0 3 3 0 1 1 6 0M12 6a3 3 0 1 1-6 0 3 3 0 1 1 6 0M22 16a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+  computing:'M5 5H19V19H5ZM9 9H15V15H9ZM9 2V5M15 2V5M9 19V22M15 19V22M2 9H5M2 15H5M19 9H22M19 15H22',
+  energy:'M14 2L4 14H11L10 22L20 10H13Z',
+  menu:'M3 5h18M3 12h18M3 19h18',
+  info:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 11v5m0-9v.4',
+  language:'M2 5h12M8 2v3M5 8c1 3 4 6 7 7M12 5c-1 5-5 10-10 12m10 4 5-13 5 13m-8-5h6',
+  motion:'M2 12h5l3-9 4 18 3-9h5',
+  factory:'M3 21V10l6-4v5l6-5v5l2-8h3l1 18ZM7 16h1m3 0h1m3 0h1',
+  chain:'M9 9h6v6H9ZM2 2h5v5H2Zm15 15h5v5h-5ZM7 7l2 2m6 6 2 2M17 2h5v5h-5ZM15 9l2-2',
+  path:'M8 5a3 3 0 1 1-6 0 3 3 0 1 1 6 0Zm0 0h10a3.5 3.5 0 0 1 0 7H6a3.5 3.5 0 0 0 0 7h10m6 0a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z',
+  guide:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM16 8l-2.5 5.5L8 16l2.5-5.5Z',
+  cut:'M3 8l9-5 9 5v9l-9 5-9-5ZM3 8l9 5 9-5m-9 5v9M8 22l9-20',
+  isolate:'M9 3H3v6m12-6h6v6M3 15v6h6m6 0h6v-6M8 8h8v8H8z',
+  assemble:'M2 12h7m-4-4 4 4-4 4m17-4h-7m4-4-4 4 4 4M12 4v16',
+  explode:'M9 12H2m4-4-4 4 4 4m9-4h7m-4-4 4 4-4 4M12 4v16',
+  play:'M6 4l14 8-14 8Z',
+  pause:'M7 4v16M17 4v16',
+  close:'M5 5l14 14M19 5 5 19',
+  back:'M21 12H3m7-7-7 7 7 7',
+  prev:'M15 5l-7 7 7 7',
+  next:'M9 5l7 7-7 7',
+  flip:'M3 8h18l-4-4m4 12H3l4 4'
+};
+function lineIcon(name){
+  return `<svg class="line-icon" data-glyph="${name}" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="${linePaths[name]}"/></svg>`;
+}
+function setAction(button,name,label){
+  if(button.firstElementChild?.dataset.glyph!==name){
+    button.innerHTML=lineIcon(name);
+    button.append(document.createTextNode(label));
+  }else if(button.lastChild.data!==label)button.lastChild.data=label;
+}
+function setPlayback(button,playing,replay=false){
+  if(playing)setAction(button,'pause',tr('暂停','Pause'));
+  else if(replay)setAction(button,'reset-view',tr('重播','Replay'));
+  else setAction(button,'play',tr('播放','Play'));
+}
+function decorateDesk(){
+  const tools=['fold-left','fold-right','focus-view','search-trigger','t-pose','t-labels',
+    't-spin','t-about','layers-toggle','reset-view','t-full','home','language','guide'];
+  const nav={'catalog-toggle':'menu','spec-menu':'info',anatomy:'home','t-drive':'actuators',
+    't-lab':'motion','factory-nav':'factory','chain-nav':'chain'};
+  for(const id of [...tools,...Object.keys(nav)]){
+    const button=$('#'+id);
+    if(!button.querySelector('.line-icon'))button.insertAdjacentHTML('afterbegin',lineIcon(nav[id]||id));
+  }
+}
+
 /* [INPUT]: Three.js、主渲染器、足底边界与关节世界坐标
 [OUTPUT]: 棚拍反射、动态足底接触阴影、工业白背景与部件导览
 [POS]: 整机和拆解视图共用的展示层
@@ -5398,14 +5484,14 @@ function syncSliders() {
   }
 }
 
-/* [INPUT]: 场景拾取、执行器档案、部件目录和教学资料
+/* [INPUT]: icons.js 的线性图标、场景拾取、执行器档案、部件目录和教学资料
 [OUTPUT]: 部件卡片、实验入口、图层开关和标注
 [POS]: 部件交互层
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
 /* ---------------- inspector ---------------- */
 const ins = $('#inspector');
 function head(eyebrow, title, closable = true) {
-  return `<div class="eyebrow">${esc(eyebrow)}</div><div class="ins-head"><h2>${esc(title)}</h2>${closable ? '<button class="close" id="ins-close" aria-label="Close">✕</button>' : ''}</div>`;
+  return `<div class="eyebrow">${esc(eyebrow)}</div><div class="ins-head"><h2>${esc(title)}</h2>${closable ? `<button class="close" id="ins-close" aria-label="${tr('关闭','Close')}">${lineIcon('close')}</button>` : ''}</div>`;
 }
 const chip = (L) => `<span class="axis-chip" style="background:${['var(--x)', 'var(--y)', 'var(--z)']['XYZ'.indexOf(L)]}">${L}</span>`;
 const MODE_TEXT = {
@@ -5454,7 +5540,7 @@ function renderIntro() {
       <button data-lesson="module">${tr('关节里面是什么？','What’s inside an actuator?')}</button>
       <button data-lesson="board">${tr('电池如何给全身供电？','How does power reach the limbs?')}</button>
     </div>
-    <button class="close" id="intro-hide" aria-label="${tr('隐藏面板','Hide panel')}">✕</button>
+    <button class="close" id="intro-hide" aria-label="${tr('隐藏面板','Hide panel')}">${lineIcon('close')}</button>
   </div>`;
   ins.scrollTop=0;
   localize(ins);
@@ -5741,7 +5827,7 @@ function labelFor(ud) {
   return '';
 }
 
-/* [INPUT]: 关节树、预设姿态、步态函数、相机和动作路径叠层
+/* [INPUT]: icons.js 的线性图标、关节树、预设姿态、步态函数、相机和动作路径叠层
 [OUTPUT]: 深蹲与步行的角度曲线、极差、测点和质量加权质心
 [POS]: 与姿态编辑器互斥的运动学教学控制器
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
@@ -5810,17 +5896,17 @@ function closeLab(){
 }
 function pauseLab(){
   lab.playing=false;
-  if(lab.active) $('#play').textContent=tr('播放','Play');
+  if(lab.active) setPlayback($('#play'),false);
 }
 function renderLab(){
   const squat=lab.action==='squat';
   labPanel.innerHTML=`
   <div class="ins-head"><div><div class="eyebrow">MOTION LAB / 01</div>
     <h2 id="motion-finding"></h2></div>
-    <button id="exit-lab" class="close" aria-label="${tr('关闭','Close')}">✕</button></div>
+    <button id="exit-lab" class="close" aria-label="${tr('关闭','Close')}">${lineIcon('close')}</button></div>
   <div class="lab-row"><button class="btn" id="squat" aria-pressed="${squat}">${tr('深蹲','Squat')}</button>
     <button class="btn" id="walk" aria-pressed="${!squat}">${tr('步行','Walk')}</button>
-    ${mission?'':`<button class="btn" id="link-path" aria-pressed="${motionPath.active}">${tr('路径联动','Paths')}</button>`}
+    ${mission?'':`<button class="btn" id="link-path" aria-pressed="${motionPath.active}">${lineIcon('path')}${tr('路径联动','Paths')}</button>`}
     <span id="phase"></span></div>
   <section class="motion-series">
   <div class="chart-caption">${tr('左腿关节俯仰角，度','Left leg pitch, degrees')}</div>
@@ -5829,7 +5915,7 @@ function renderLab(){
   <input aria-label="${tr('动作时间轴','Motion timeline')}" id="timeline" type="range" min="0" max="1000">
   </section>
   <div class="lab-row">
-    <button id="play" class="btn primary">${lab.playing?tr('暂停','Pause'):tr('播放','Play')}</button>
+    <button id="play" class="btn primary">${lineIcon(lab.playing?'pause':'play')}${lab.playing?tr('暂停','Pause'):tr('播放','Play')}</button>
     ${[.25,.5,1].map(rate=>`<button class="btn speed" aria-pressed="${lab.rate===rate}" data-rate="${rate}">${rate}×</button>`).join('')}
     <output id="time"></output>
   </div>
@@ -5853,7 +5939,7 @@ function renderLab(){
   $('#play').onclick=()=>{
     if(lab.playing) return pauseLab();
     lab.playing=true; lab.last=performance.now();
-    $('#play').textContent=tr('暂停','Pause');
+    setPlayback($('#play'),true);
   };
   for(const b of document.querySelectorAll('.speed')) b.onclick=()=>{
     lab.rate=+b.dataset.rate;
@@ -6764,7 +6850,7 @@ function buildForceSensor(kit){
   return {update,readout};
 }
 
-/* [INPUT]: component-kit、四个传动与传感模型、workbench 共用场景
+/* [INPUT]: icons.js 的线性图标、component-kit、四个传动与传感模型、workbench 共用场景
 [OUTPUT]: 部件切换、拾取、拆解、单件视角、动态剖切与原理播放
 [POS]: 通用教学模型与 G1 整机之间的界面边界
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
@@ -6835,7 +6921,7 @@ function updateSectionPlane(){
 function bindSection(){
   const toggle=$('#section-toggle'),axis=$('#section-axis'),offset=$('#section-offset'),flip=$('#section-flip');
   function sync(){
-    toggle.textContent=section.active?tr('退出剖切','Exit cut'):tr('动态剖切','Section');
+    setAction(toggle,'cut',section.active?tr('退出剖切','Exit cut'):tr('动态剖切','Section'));
     toggle.setAttribute('aria-pressed',String(section.active));
     $('#spread-row').hidden=section.active;
     $('#section-row').hidden=!section.active;
@@ -6944,7 +7030,7 @@ function renderComponent(){
       </select>
       <input type="range" id="section-offset" min="-90" max="90" aria-label="${tr('剖面偏移','Plane offset')}">
       <output id="section-value"></output>
-      <button class="btn" id="section-flip">${tr('反向','Flip')}</button>
+      <button class="btn" id="section-flip">${lineIcon('flip')}${tr('反向','Flip')}</button>
     </div>
     <div id="spread-row"><button class="btn" id="component-assemble"></button>
     <label>${tr('拆解','Explode')} <input type="range" id="component-spread" value="${c.spread*100}"></label><output id="component-percent"></output></div>
@@ -6992,10 +7078,10 @@ function stepComponent(now){
   parts.forEach((part,i)=>part.visible=!s.solo||i===c.selected);
   const part=parts[c.selected];
   root.position.x=s.solo?-(part.position.x+partBounds.get(part).offset):0;
-  $('#solo-part').textContent=s.solo?tr('返回装配','Assembly'):tr('单件查看','Isolate');
+  setAction($('#solo-part'),s.solo?'home':'isolate',s.solo?tr('返回装配','Assembly'):tr('单件查看','Isolate'));
   $('#solo-part').setAttribute('aria-pressed',String(s.solo));
-  $('#component-play').textContent=s.playing?tr('暂停','Pause'):tr('播放','Play');
-  $('#component-assemble').textContent=c.spread?tr('合拢','Assemble'):tr('拆开','Explode');
+  setPlayback($('#component-play'),s.playing);
+  setAction($('#component-assemble'),c.spread?'assemble':'explode',c.spread?tr('合拢','Assemble'):tr('拆开','Explode'));
   $('#component-percent').textContent=Math.round(c.spread*100)+'%';
   $('#component-angle').value=Math.round(c.turns*360);
   $('#component-position').textContent=componentLessons[c.index].build===buildForceSensor?c.turns.toFixed(2)+' ×':Math.round(c.turns*360)+'°';
@@ -7098,7 +7184,7 @@ function captureRoutes(){
   return {body,routes,livePoint,soleClearance};
 }
 
-/* [INPUT]: routes.js 的双语站点、workbench.js 的相机与播放状态
+/* [INPUT]: icons.js 的线性图标、routes.js 的双语站点、workbench.js 的相机与播放状态
 [OUTPUT]: 站姿播放、动作入口与两种视图共用的路径投影
 [POS]: 在站姿模型上投影路径，用统一进度驱动标注和教学面板
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
@@ -7123,9 +7209,9 @@ function renderPathPanel(){
     <div class="lesson-note">${tr('站姿模型 · 按功能顺序讲解。路径、播放时间和标记均为示意，不表示实机线束、响应延迟或受力大小。','Standing model · Functional sequence only. Lines and timing do not measure wiring, latency or force.')}</div>`;
   $('#bench-controls').innerHTML=`<div class="path-transport">
     <button class="btn primary" id="path-play"></button>
-    <button class="btn" id="path-prev" aria-label="${tr('上一站','Previous stop')}">‹</button>
+    <button class="btn" id="path-prev" aria-label="${tr('上一站','Previous stop')}">${lineIcon('prev')}</button>
     <input type="range" id="path-scrub" aria-label="${tr('路径进度','Path progress')}" min="0" max="${stops.length-1}" step="0.01">
-    <button class="btn" id="path-next" aria-label="${tr('下一站','Next stop')}">›</button>
+    <button class="btn" id="path-next" aria-label="${tr('下一站','Next stop')}">${lineIcon('next')}</button>
     <output id="path-counter"></output>
     <button class="btn" id="path-speed" aria-label="${tr('切换演示速度','Change tour speed')}">${pathPlayback.speed}×</button>
   </div>`;
@@ -7169,7 +7255,7 @@ function seekPath(value,playing=false){
   $('#path-scrub').setAttribute('aria-valuetext',stationName(stop));
   $('#path-info').innerHTML=`<div><b>${stationName(stop)}</b><strong>${stationQuantity(stop)}</strong></div>${tr(stop[3],stop[4])}`;
   $('#path-counter').value=(s.stop+1)+' / '+stops.length;
-  $('#path-play').textContent=s.playing?tr('暂停','Pause'):s.stop===stops.length-1?tr('重播','Replay'):tr('播放','Play');
+  setPlayback($('#path-play'),s.playing,s.stop===stops.length-1);
   $('#path-prev').disabled=index===0;
   $('#path-next').disabled=index===stops.length-1;
   paintPathProgress();
@@ -7407,7 +7493,7 @@ function drawMotionPath(){
   $('#live-note').textContent=airborne?tr('左脚离地，暂不显示支撑路径。落地后再观察载荷传递。','The left foot is off the ground. The support path returns at ground level.'):tr(stop[3],stop[4]);
 }
 
-/* [INPUT]: 主画布、component-library.js、drive.js 的传动模型、routes.js 的站姿路径与 path-player.js 的投影播放
+/* [INPUT]: icons.js 的线性图标、主画布、component-library.js、drive.js 的传动模型、routes.js 的站姿路径与 path-player.js 的投影播放
 [OUTPUT]: 膝部锚点拆解、单件查看、传动角度、整机路径与部件库共用的拾取、剖切及渲染
 [POS]: 复用主渲染器的独立教学场景
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
@@ -7545,14 +7631,14 @@ function resetBench(end){
 function populateBench(){
   $('#error-example')?.remove();
   const s=benchState, inDrive=s.mode==='drive';
-  $('#bench-drive').textContent=tr('拆开膝关节','Knee drive');
-  $('#bench-flow').textContent=tr('系统路径','System paths');
-  $('#bench-close').textContent=tr('返回整机','Back to G1');
-  $('#bench-reset').textContent=tr('复位视角','Reset view');
-  $('#bench-language').textContent=tr('EN','简中');
+  setAction($('#bench-drive'),'actuators',tr('拆开膝关节','Knee drive'));
+  setAction($('#bench-flow'),'path',tr('系统路径','System paths'));
+  setAction($('#bench-close'),'back',tr('返回整机','Back to G1'));
+  setAction($('#bench-reset'),'reset-view',tr('复位视角','Reset view'));
+  setAction($('#bench-language'),'language',tr('EN','简中'));
   $('#bench-drive').setAttribute('aria-pressed',String(inDrive));
   $('#bench-flow').setAttribute('aria-pressed',String(s.mode==='flow'));
-  $('#bench-library').textContent=tr('部件拆解','Parts');
+  setAction($('#bench-library'),'layers-toggle',tr('部件拆解','Parts'));
   $('#bench-library').setAttribute('aria-pressed',String(s.mode==='library'));
   $('#bench-art').hidden=false;
   $('#bench-art').replaceChildren();
@@ -7658,18 +7744,18 @@ function partMotion(part,input,output){
 }
 function updateDriveReadout(){
   const s=benchState;
-  $('#gear-focus').textContent=s.gearsOnly?tr('显示全部','Show all'):tr('只看齿轮','Gears only');
-  $('#solo-part').textContent=s.solo?tr('返回装配','Assembly'):tr('单件查看','Isolate');
+  setAction($('#gear-focus'),s.gearsOnly?'home':'actuators',s.gearsOnly?tr('显示全部','Show all'):tr('只看齿轮','Gears only'));
+  setAction($('#solo-part'),s.solo?'home':'isolate',s.solo?tr('返回装配','Assembly'):tr('单件查看','Isolate'));
   $('#solo-part').setAttribute('aria-pressed',String(s.solo));
   $('#separation').parentElement.hidden=s.solo;
   $('#separation').disabled=s.solo;
   $('#gear-focus').disabled=s.solo;
   drive.parts.forEach((part,i)=>part.visible=s.solo?i===s.part:!s.gearsOnly||[3,4,5].includes(i));
-  $('#gear-play').textContent=s.playing?tr('暂停','Pause'):tr('播放','Play');
+  setPlayback($('#gear-play'),s.playing);
   $('#turns').value=s.turns*360;
   const input=s.turns*360, output=input/drive.reduction;
   $('#spread-val').value=s.solo?partMotion(s.part,input,output):Math.round(s.spread*100)+'%';
-  $('#assemble').textContent=s.spread>.01?tr('合拢看啮合','Mesh gears'):tr('展开零件','Separate');
+  setAction($('#assemble'),s.spread>.01?'assemble':'explode',s.spread>.01?tr('合拢看啮合','Mesh gears'):tr('展开零件','Separate'));
   $('#transmission').value=Math.round(s.turns*360)+'° → '+tr('输出 ','Out ')+output.toFixed(1)+'°';
   s.dirty=true;
 }
@@ -8189,7 +8275,7 @@ function manufacturingData(){
   ];
 }
 
-/* [INPUT]: mechanisms.js 的几何参数和绘图，manufacturing.js 的双语工艺资料
+/* [INPUT]: icons.js 的线性图标、mechanisms.js 的几何参数和绘图，manufacturing.js 的双语工艺资料
 [OUTPUT]: openComparison 与逐帧调用的 paintComparison
 [POS]: 同步四种传动输入、输出读数与制造详情
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
@@ -8227,8 +8313,8 @@ function renderComparisonPage(){
     <div class="compare-head">
       <div><div class="eyebrow">G1 LAB　 /　 TRANSMISSION</div>
       <h2 id="compare-title">${tr('三种机构减速旋转，丝杠将旋转转为直线运动','Three drives reduce speed. The screw converts rotation to linear travel.')}</h2></div>
-      <button class="btn" id="cmp-language">${tr('EN','简中')}</button>
-      <button class="btn" id="cmp-exit">${tr('返回','Back')}　×</button>
+      <button class="btn" id="cmp-language">${lineIcon('language')}${tr('EN','简中')}</button>
+      <button class="btn" id="cmp-exit">${lineIcon('back')}${tr('返回','Back')}</button>
     </div>
     <div class="compare-body">
       <section class="compare-stage">
@@ -8244,8 +8330,8 @@ function renderComparisonPage(){
           <button class="btn primary" id="cmp-play"></button>
           <input id="cmp-input" aria-label="${tr('输入轴圈数','Input turns')}" type="range" min="0" max="4" step=".005">
           <output id="cmp-value"></output>
-          <button class="btn" id="cmp-once">${tr('转一圈','One turn')}</button>
-          <button class="btn" id="cmp-zero">${tr('归零','Zero')}</button>
+          <button class="btn" id="cmp-once">${lineIcon('t-spin')}${tr('转一圈','One turn')}</button>
+          <button class="btn" id="cmp-zero">${lineIcon('reset-view')}${tr('归零','Zero')}</button>
         </div>
       </section>
       <aside class="panel" id="factory"></aside>
@@ -8286,7 +8372,7 @@ function paintComparison(now){
 function drawOutputs(){
   const {turns,playing}=comparisonState;
   $('#cmp-input').value=turns;
-  $('#cmp-play').textContent=playing?tr('暂停','Pause'):tr('播放','Play');
+  setPlayback($('#cmp-play'),playing);
   $('#cmp-value').value=turns.toFixed(2)+tr(' 圈',' rev');
   comparison.querySelectorAll('[data-mechanism]').forEach((button,i)=>{
     const ctx=button.querySelector('canvas').getContext('2d');
@@ -8331,7 +8417,7 @@ function renderFactory(){
   panel.dataset.selected=selected;
 }
 
-/* [INPUT]: 双语教材、模型关节和连杆，工作台的 closeCatalog 与检视器的 select
+/* [INPUT]: icons.js 的线性图标、双语教材、模型关节和连杆，工作台的 closeCatalog 与检视器的 select
 [OUTPUT]: renderCatalog、syncCatalog 和 openPartSearch
 [POS]: 从同一组部件生成目录和搜索结果，将选中项映射到三维图层
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
@@ -8387,7 +8473,7 @@ function renderCatalog(){
       ${children||items.map(item=>catalogButton(item)).join('')}</details>`;
   }
   partCatalog.innerHTML=`<div class="catalog-head"><h2>${tr('零部件目录','Parts catalog')}</h2>
-    <button id="catalog-close" aria-label="${tr('关闭目录','Close catalog')}">×</button></div>
+    <button id="catalog-close" aria-label="${tr('关闭目录','Close catalog')}">${lineIcon('close')}</button></div>
     <div class="catalog-tree">${groups.map(group=>{
       const nested=group.jointGroups?.map(([axis,cn,en])=>branch(axis,tr(cn,en),
         group.items.filter(item=>item.axis===axis),axis==='knee')).join('');
@@ -8470,7 +8556,7 @@ function openPartSearch(){
   filter();
 }
 
-/* [INPUT]: manufacturingData 的双语零件资料、drawMechanism 的机构图与 locale.js 的语言选择
+/* [INPUT]: icons.js 的线性图标、manufacturingData 的双语零件资料、drawMechanism 的机构图与 locale.js 的语言选择
 [OUTPUT]: openChain 打开产业链，按机构及零件切换工艺、检验和应用示例
 [POS]: 工作台产业链导航的独立对话框
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
@@ -8526,8 +8612,8 @@ function renderChain(){
       <div class="chain-head">
         <div><div class="eyebrow">${tr('传动产业链','TRANSMISSION SUPPLY CHAIN')}</div>
           <h2 id="chain-heading">${route.takeaway}</h2></div>
-        <button class="btn" id="chain-language">${tr('EN','简中')}</button>
-        <button class="btn" id="chain-exit" autofocus>${tr('返回','Back')} ×</button>
+        <button class="btn" id="chain-language">${lineIcon('language')}${tr('EN','简中')}</button>
+        <button class="btn" id="chain-exit" autofocus>${lineIcon('back')}${tr('返回','Back')}</button>
       </div>
       <p class="chain-note">${tr('选择一种传动和一个零件，追踪加工、检验与应用。以下为通用工艺示例，不能据此判断 G1 的实际供应商或配置。','Choose a drive and part to trace machining, inspection and application. These examples do not identify G1 suppliers or installed hardware.')}</p>
       <div class="chain-families">${catalog.map((model,i)=>choice('family',i,`<canvas width="320" height="240" aria-hidden="true"></canvas>${model.name}`,family)).join('')}</div>
@@ -8573,7 +8659,7 @@ function renderChain(){
   $('#chain-exit').onclick=()=>dialog.close();
 }
 
-/* [INPUT]: 部件目录、视图控制、动作实验、传动对比与产业链
+/* [INPUT]: icons.js 的线性图标、部件目录、视图控制、动作实验、传动对比与产业链
 [OUTPUT]: 工作台布局切换、导航绑定、双语文案与部件近景
 [POS]: 研究工作台的导航、快捷键与跨面板操作
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
@@ -8667,34 +8753,6 @@ function locatePart(){
   pin.classList.toggle('flip',p.x>.38);
 }
 
-const toolGlyphs={
-  'fold-left':'M3 4H21V20H3ZM9 4V20',
-  'fold-right':'M3 4H21V20H3ZM15 4V20',
-  'focus-view':'M9 3H4V8M15 3H20V8M9 21H4V16M15 21H20V16M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
-  'search-trigger':'M16 16l5 5M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0',
-  't-pose':'M9 5a3 3 0 1 0 6 0 3 3 0 1 0-6 0M3 9l9 2 9-2M12 11v4l-5 7m5-7 5 7',
-  't-labels':'M3 4h9l9 9-8 8-10-10ZM7 8h1',
-  't-spin':'M5 10a9 5 0 1 1-1 6m-2 3 1-5 5 1M12 2v8m0 6v6',
-  't-about':'M4 3h12a3 3 0 0 1 3 3v15H6a2 2 0 0 1-2-2Zm0 16a2 2 0 0 1 2-2h13M8 7h7m-7 4h4',
-  'layers-toggle':'m2 7 10-5 10 5-10 5ZM2 12l10 5 10-5M2 17l10 5 10-5',
-  'reset-view':'M3 10a9 9 0 1 1 2 8M3 4v6h6',
-  't-full':'M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6',
-  'home':'m12 2 9 5v10l-9 5-9-5V7Zm-9 5 9 5 9-5m-9 5v10M7.5 4.5l9 5V14'
-};
-function decorateDesk(){
-  for(const [id,d] of Object.entries(toolGlyphs)){
-    const button=$('#'+id);
-    if(!button.querySelector('svg'))button.insertAdjacentHTML('afterbegin',`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`);
-  }
-}
-
-const railGlyphs={
-  sensors:'M2 12Q12-3 22 12Q12 27 2 12ZM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
-  actuators:'M4 18l5-10 10 8M7 18a3 3 0 1 1-6 0 3 3 0 1 1 6 0M12 6a3 3 0 1 1-6 0 3 3 0 1 1 6 0M22 16a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
-  computing:'M5 5H19V19H5ZM9 9H15V15H9ZM9 2V5M15 2V5M9 19V22M15 19V22M2 9H5M2 15H5M19 9H22M19 15H22',
-  energy:'M14 2L4 14H11L10 22L20 10H13Z',
-  structure:toolGlyphs.home
-};
 function buildRail(groups){
   const rail=document.createElement('div');
   rail.className='part-rail';
@@ -8702,7 +8760,7 @@ function buildRail(groups){
     const b=document.createElement('button');
     b.title=title;
     b.setAttribute('aria-label',title);
-    b.innerHTML=`<svg viewBox="0 0 24 24" width="19" height="19" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linejoin="round" aria-hidden="true"><path d="${railGlyphs[key]}"/></svg>`;
+    b.innerHTML=lineIcon(key==='structure'?'home':key);
     b.onclick=()=>{
       $('#fold-left').click();
       const group=partCatalog.querySelector(`[data-group="${key}"]`);
@@ -8950,7 +9008,7 @@ function syncAngleScale(joint){
   $('#angle-now').value=(joint.q*DEG).toFixed(1)+'°';
 }
 
-/* [INPUT]: 工作台、场景、部件目录与教学实验
+/* [INPUT]: icons.js 的线性图标、工作台、场景、部件目录与教学实验
 [OUTPUT]: 界面事件、部件导览和逐帧渲染
 [POS]: 浏览器启动入口
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
@@ -9048,7 +9106,7 @@ function openAbout(on) {
   const a = $('#about');
   if (on) {
     pauseLab();
-    $('#aboutBody').innerHTML = `<div class="ins-head"><h2 id="about-h">G1 Anatomy Lab</h2><button class="close" id="about-close" aria-label="${tr('关闭','Close')}">✕</button></div>
+    $('#aboutBody').innerHTML = `<div class="ins-head"><h2 id="about-h">G1 Anatomy Lab</h2><button class="close" id="about-close" aria-label="${tr('关闭','Close')}">${lineIcon('close')}</button></div>
     <p>${tr('独立双语教学项目，基于宇树 G1 的 29 自由度模型。以骨盆为原点，X 向前、Y 向左、Z 向上。','An independent bilingual explorer for the 29-DOF Unitree G1. Coordinates start at the pelvis. X points forward, Y left and Z up.')} <code>g1_29dof_mode_15</code></p>
     <h3>${tr('如何读图','Reading the model')}</h3>
     <p>${tr('外形、关节轴线、限位和连杆质量来自 URDF，电机型号来自 motor_info.md。电路和执行器结构参考公开拆机资料，内部位置、尺寸和线束走向为示意。动作实验使用预设运动学轨迹，不包含实测数据或动力学求解。','Meshes, axes, limits and link masses come from URDF and motor families from motor_info.md. Electronics and actuators draw on teardown reports. Placement, dimensions and wiring are illustrative. Motion Lab uses authored kinematics without measurements or dynamics.')}</p>

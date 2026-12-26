@@ -1,5 +1,5 @@
 // [INPUT]: Playwright、Chromium、独立部件、传动模型与 docs/index.html
-// [OUTPUT]: 三栏工作台、折叠与专注还原、近景与连续拆解、检索、产业链、离线、双语、四种传动与制造、深蹲任务、部件导览、单件查看、动态剖切、路径播放、动作联动与闭环误差回归检查
+// [OUTPUT]: 三栏工作台、线性图标、折叠与专注还原、近景与连续拆解、检索、产业链、离线、双语、四种传动与制造、深蹲任务、部件导览、单件查看、动态剖切、路径播放、动作联动与闭环误差回归检查
 // [POS]: 浏览器验收入口
 // [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
 const { chromium } = require('playwright');
@@ -90,6 +90,19 @@ async function verify(){
     await page.goto(pathToFileURL(path.resolve('docs/index.html')).href);
     await page.waitForFunction(()=>window.__g1);
     await shot('home');
+    const checkIcons=async selector=>assert(await page.evaluate(selector=>{
+      const buttons=[...document.querySelectorAll(selector)];
+      return buttons.length>0&&buttons.every(b=>{
+        const icons=b.querySelectorAll(':scope > svg.line-icon');
+        return icons.length===1&&icons[0].getAttribute('stroke-width')==='1.5'&&
+          icons[0].getAttribute('aria-hidden')==='true'&&icons[0].querySelector('path').getTotalLength()>0;
+      });
+    },selector),selector);
+    await checkIcons('#sections button,#layout-tools button,#catalog-toggle,#reset-view');
+    await page.setViewportSize({width:768,height:850});
+    await page.waitForFunction(()=>document.querySelector('#stage-tools').getBoundingClientRect().right<=
+      document.querySelector('#inspector').getBoundingClientRect().left);
+    await page.setViewportSize({width:1440,height:920});
     await click('#into-library');
     const selectModel=i=>page.selectOption('#component-model',String(i));
     const setAngle=async degrees=>{
@@ -110,13 +123,16 @@ async function verify(){
       assert(await page.isVisible('#section-axis'));
       await page.waitForSelector('#bench-art',{state:'hidden'});
       await shot('section'+i);
+      await checkIcons('.bench-top button,#bench-reset,#section-toggle,#component-play');
       if(i===0){
         await page.locator('#bench-field canvas').click();
         assert.match(await page.innerText('#piece-info'),/转子轮毂/);
         await click('#solo-part');
         await click('#component-play');
         await page.waitForFunction(()=>+document.querySelector('#component-angle').value>360);
+        assert.equal(await page.getAttribute('#component-play svg','data-glyph'),'pause');
         await click('#component-play');
+        await page.waitForSelector('#component-play [data-glyph=play]',{state:'attached'});
         await click('#solo-part');
         await setAngle(360);
       }
@@ -474,6 +490,7 @@ async function verify(){
     await click('#language');
     assert.match(await page.innerText('#inspector'),/battery/i);
     await shot('english');
+    await checkIcons('#sections button,#layout-tools button,#catalog-toggle,#reset-view');
     await click('#language');
     await page.evaluate(()=>{
       const a=window.G1_INFO, b=window.G1_INFO_ZH, g=window.__g1;

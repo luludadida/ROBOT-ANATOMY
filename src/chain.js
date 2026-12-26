@@ -1,4 +1,4 @@
-/* [INPUT]: manufacturingData 的双语零件资料、drawMechanism 的机构图与 locale.js 的语言选择
+/* [INPUT]: icons.js 的线性图标、manufacturingData 的双语零件资料、drawMechanism 的机构图与 locale.js 的语言选择
 [OUTPUT]: openChain 打开产业链，按机构及零件切换工艺、检验和应用示例
 [POS]: 工作台产业链导航的独立对话框
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
@@ -54,8 +54,8 @@ function renderChain(){
       <div class="chain-head">
         <div><div class="eyebrow">${tr('传动产业链','TRANSMISSION SUPPLY CHAIN')}</div>
           <h2 id="chain-heading">${route.takeaway}</h2></div>
-        <button class="btn" id="chain-language">${tr('EN','简中')}</button>
-        <button class="btn" id="chain-exit" autofocus>${tr('返回','Back')} ×</button>
+        <button class="btn" id="chain-language">${lineIcon('language')}${tr('EN','简中')}</button>
+        <button class="btn" id="chain-exit" autofocus>${lineIcon('back')}${tr('返回','Back')}</button>
       </div>
       <p class="chain-note">${tr('选择一种传动和一个零件，追踪加工、检验与应用。以下为通用工艺示例，不能据此判断 G1 的实际供应商或配置。','Choose a drive and part to trace machining, inspection and application. These examples do not identify G1 suppliers or installed hardware.')}</p>
       <div class="chain-families">${catalog.map((model,i)=>choice('family',i,`<canvas width="320" height="240" aria-hidden="true"></canvas>${model.name}`,family)).join('')}</div>

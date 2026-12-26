@@ -1,4 +1,4 @@
-/* [INPUT]: 主画布、component-library.js、drive.js 的传动模型、routes.js 的站姿路径与 path-player.js 的投影播放
+/* [INPUT]: icons.js 的线性图标、主画布、component-library.js、drive.js 的传动模型、routes.js 的站姿路径与 path-player.js 的投影播放
 [OUTPUT]: 膝部锚点拆解、单件查看、传动角度、整机路径与部件库共用的拾取、剖切及渲染
 [POS]: 复用主渲染器的独立教学场景
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
@@ -136,14 +136,14 @@ function resetBench(end){
 function populateBench(){
   $('#error-example')?.remove();
   const s=benchState, inDrive=s.mode==='drive';
-  $('#bench-drive').textContent=tr('拆开膝关节','Knee drive');
-  $('#bench-flow').textContent=tr('系统路径','System paths');
-  $('#bench-close').textContent=tr('返回整机','Back to G1');
-  $('#bench-reset').textContent=tr('复位视角','Reset view');
-  $('#bench-language').textContent=tr('EN','简中');
+  setAction($('#bench-drive'),'actuators',tr('拆开膝关节','Knee drive'));
+  setAction($('#bench-flow'),'path',tr('系统路径','System paths'));
+  setAction($('#bench-close'),'back',tr('返回整机','Back to G1'));
+  setAction($('#bench-reset'),'reset-view',tr('复位视角','Reset view'));
+  setAction($('#bench-language'),'language',tr('EN','简中'));
   $('#bench-drive').setAttribute('aria-pressed',String(inDrive));
   $('#bench-flow').setAttribute('aria-pressed',String(s.mode==='flow'));
-  $('#bench-library').textContent=tr('部件拆解','Parts');
+  setAction($('#bench-library'),'layers-toggle',tr('部件拆解','Parts'));
   $('#bench-library').setAttribute('aria-pressed',String(s.mode==='library'));
   $('#bench-art').hidden=false;
   $('#bench-art').replaceChildren();
@@ -249,18 +249,18 @@ function partMotion(part,input,output){
 }
 function updateDriveReadout(){
   const s=benchState;
-  $('#gear-focus').textContent=s.gearsOnly?tr('显示全部','Show all'):tr('只看齿轮','Gears only');
-  $('#solo-part').textContent=s.solo?tr('返回装配','Assembly'):tr('单件查看','Isolate');
+  setAction($('#gear-focus'),s.gearsOnly?'home':'actuators',s.gearsOnly?tr('显示全部','Show all'):tr('只看齿轮','Gears only'));
+  setAction($('#solo-part'),s.solo?'home':'isolate',s.solo?tr('返回装配','Assembly'):tr('单件查看','Isolate'));
   $('#solo-part').setAttribute('aria-pressed',String(s.solo));
   $('#separation').parentElement.hidden=s.solo;
   $('#separation').disabled=s.solo;
   $('#gear-focus').disabled=s.solo;
   drive.parts.forEach((part,i)=>part.visible=s.solo?i===s.part:!s.gearsOnly||[3,4,5].includes(i));
-  $('#gear-play').textContent=s.playing?tr('暂停','Pause'):tr('播放','Play');
+  setPlayback($('#gear-play'),s.playing);
   $('#turns').value=s.turns*360;
   const input=s.turns*360, output=input/drive.reduction;
   $('#spread-val').value=s.solo?partMotion(s.part,input,output):Math.round(s.spread*100)+'%';
-  $('#assemble').textContent=s.spread>.01?tr('合拢看啮合','Mesh gears'):tr('展开零件','Separate');
+  setAction($('#assemble'),s.spread>.01?'assemble':'explode',s.spread>.01?tr('合拢看啮合','Mesh gears'):tr('展开零件','Separate'));
   $('#transmission').value=Math.round(s.turns*360)+'° → '+tr('输出 ','Out ')+output.toFixed(1)+'°';
   s.dirty=true;
 }

@@ -10,7 +10,7 @@ import sys
 ROOT = Path(__file__).resolve().parent
 VENDOR = ('three.min', 'OrbitControls', 'RoomEnvironment', 'LineSegmentsGeometry',
           'LineGeometry', 'LineMaterial', 'LineSegments2', 'Line2')
-CODE = ('locale', 'studio', 'scene', 'motion', 'inspector', 'lab', 'drive', 'component-kit', 'strain-wave', 'roller-screw', 'transducers', 'component-library', 'routes', 'path-player', 'motion-path', 'workbench', 'mission',
+CODE = ('locale', 'icons', 'studio', 'scene', 'motion', 'inspector', 'lab', 'drive', 'component-kit', 'strain-wave', 'roller-screw', 'transducers', 'component-library', 'routes', 'path-player', 'motion-path', 'workbench', 'mission',
         'mechanisms', 'manufacturing', 'comparison', 'catalog', 'chain', 'desk', 'sheet', 'app')
 
 

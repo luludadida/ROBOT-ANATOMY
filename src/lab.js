@@ -1,4 +1,4 @@
-/* [INPUT]: 关节树、预设姿态、步态函数、相机和动作路径叠层
+/* [INPUT]: icons.js 的线性图标、关节树、预设姿态、步态函数、相机和动作路径叠层
 [OUTPUT]: 深蹲与步行的角度曲线、极差、测点和质量加权质心
 [POS]: 与姿态编辑器互斥的运动学教学控制器
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
@@ -67,17 +67,17 @@ function closeLab(){
 }
 function pauseLab(){
   lab.playing=false;
-  if(lab.active) $('#play').textContent=tr('播放','Play');
+  if(lab.active) setPlayback($('#play'),false);
 }
 function renderLab(){
   const squat=lab.action==='squat';
   labPanel.innerHTML=`
   <div class="ins-head"><div><div class="eyebrow">MOTION LAB / 01</div>
     <h2 id="motion-finding"></h2></div>
-    <button id="exit-lab" class="close" aria-label="${tr('关闭','Close')}">✕</button></div>
+    <button id="exit-lab" class="close" aria-label="${tr('关闭','Close')}">${lineIcon('close')}</button></div>
   <div class="lab-row"><button class="btn" id="squat" aria-pressed="${squat}">${tr('深蹲','Squat')}</button>
     <button class="btn" id="walk" aria-pressed="${!squat}">${tr('步行','Walk')}</button>
-    ${mission?'':`<button class="btn" id="link-path" aria-pressed="${motionPath.active}">${tr('路径联动','Paths')}</button>`}
+    ${mission?'':`<button class="btn" id="link-path" aria-pressed="${motionPath.active}">${lineIcon('path')}${tr('路径联动','Paths')}</button>`}
     <span id="phase"></span></div>
   <section class="motion-series">
   <div class="chart-caption">${tr('左腿关节俯仰角，度','Left leg pitch, degrees')}</div>
@@ -86,7 +86,7 @@ function renderLab(){
   <input aria-label="${tr('动作时间轴','Motion timeline')}" id="timeline" type="range" min="0" max="1000">
   </section>
   <div class="lab-row">
-    <button id="play" class="btn primary">${lab.playing?tr('暂停','Pause'):tr('播放','Play')}</button>
+    <button id="play" class="btn primary">${lineIcon(lab.playing?'pause':'play')}${lab.playing?tr('暂停','Pause'):tr('播放','Play')}</button>
     ${[.25,.5,1].map(rate=>`<button class="btn speed" aria-pressed="${lab.rate===rate}" data-rate="${rate}">${rate}×</button>`).join('')}
     <output id="time"></output>
   </div>
@@ -110,7 +110,7 @@ function renderLab(){
   $('#play').onclick=()=>{
     if(lab.playing) return pauseLab();
     lab.playing=true; lab.last=performance.now();
-    $('#play').textContent=tr('暂停','Pause');
+    setPlayback($('#play'),true);
   };
   for(const b of document.querySelectorAll('.speed')) b.onclick=()=>{
     lab.rate=+b.dataset.rate;

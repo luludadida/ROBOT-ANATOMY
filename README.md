@@ -1,0 +1,63 @@
+# G1 Anatomy Lab · 宇树 G1 解剖实验室
+
+**简体中文 · [English](#english)**　|　29 自由度　|　单文件离线运行
+
+观察宇树 G1 的机械结构、传感器和内部线路。暂停一次深蹲，拖动时间轴，看左髋、膝、踝如何协同运动。
+
+本项目改编自 Muhammad Haseeb 的 [Unitree G1 Anatomy Explorer](https://github.com/haseeb-engr/unitree-g1-anatomy-explorer)。双语版新增中文教材、问题导览、动作时间轴、关节曲线和整机质心标记。项目独立维护，与宇树及上游作者无官方隶属关系。
+
+![左膝执行器与内部布线 / Actuator cutaway](docs/anatomy.png)
+
+## 打开图鉴
+
+下载仓库并解压，用支持 WebGL 和 DecompressionStream 的现代浏览器直接打开 [docs/index.html](docs/index.html)。全部模型和脚本均在文件内。首次打开默认为简体中文，点击顶部 EN 切换英文。浏览器允许本地存储时会记住语言。
+
+- **外观、分区、骨架、透视** 通过顶部按钮或数字键 1–4 切换。左下角可调节拆解程度或单独隐藏图层。
+- **学习导览** 桌面端点击左上角 G1 LAB，手机端点击「导览」。从膝关节限位、执行器结构、电池供电三个问题出发，点击部件继续探索。
+- **姿态** 可独立调整 29 个电驱关节，尝试挥手、伸手、行走等预设。拖动旋转，滚轮或双指缩放。
+- **动作实验** 在深蹲、步行间切换。拖动进度条或以 0.25×、0.5×、1× 播放。点击图中的 1、2、3 查看左髋、膝、踝。手机打开详情会退出实验并保留当前姿态。
+
+![深蹲时的左腿角度曲线与整机质心 / Motion Lab](docs/motion.png)
+
+## 一个两分钟实验
+
+打开「动作实验」，在深蹲时间轴的 2 秒处停下，将下蹲幅度从 100% 调到 50%。左膝应从约 114.6° 变为 65.9°。起始站姿膝角约 17.2°，幅度控制的是从站姿到下蹲姿态的变化量。观察粉色质心标记随之升高，再切到骨架模式看各转轴的位置。
+
+**适用范围**　外形和运动学来自 G1 的 `g1_29dof_mode_15` 描述。拆机资料、推测接线和示意几何在界面中分别标注。动作由预设轨迹驱动，角度由模型计算，质心按连杆质量加权，地面高度由脚部包围盒近似。没有真实遥测、接触力求解或平衡验证。数值仅用于教学。详见 [资料与计算方法](SOURCES.md)。
+
+## English
+
+Explore the 29-DOF Unitree G1 in a self-contained bilingual 3D viewer. This independent adaptation of [Muhammad Haseeb’s Unitree G1 Anatomy Explorer](https://github.com/haseeb-engr/unitree-g1-anatomy-explorer) adds Simplified Chinese content, guided questions and a motion timeline with linked joint plots and a center-of-mass marker.
+
+Download and extract the repository. Open **docs/index.html** in a modern browser with WebGL and DecompressionStream. Select **EN** in the top bar. No server or runtime download is required.
+
+1. Select Real, 3D, Skeleton or Blueprint with keys 1–4. Use the lower-left controls to separate links and toggle layers.
+2. Click **G1 LAB** on desktop or **Guide** on mobile for three guided questions. Select a joint, board or wire to inspect it.
+3. In **Motion Lab**, scrub the squat to 2 seconds and reduce depth from 100% to 50%. The knee angle changes from about 114.6° to 65.9° because the starting pose already has 17.2° of flexion. Observe the pink center-of-mass marker. Select a numbered joint to inspect it.
+
+The trajectories illustrate kinematics. The center of mass is computed from URDF link masses and local centers, with approximate foot grounding. The viewer does not simulate contact dynamics or verify balance. Internal layouts and cable routes are illustrative. See [sources and assumptions](SOURCES.md).
+
+## 构建与验证 · Build and test
+
+Python 3.9+ standard library. Run from the repository root. The generated page is tracked for GitHub Pages.
+
+```sh
+python3 build.py
+python3 build.py --check
+```
+
+Optional browser regression tests require Node.js 22 and Playwright. Install the test dependencies once. The page runs with networking disabled during the tests.
+
+```sh
+npm install --no-save --package-lock=false playwright
+npx playwright install chromium
+node check.cjs
+```
+
+For GitHub Pages, publish the **main** branch and **/docs** directory using **Settings → Pages → Deploy from a branch**. The checked-in page also works directly from disk.
+
+## 开源与署名 · Attribution
+
+- Original viewer by Muhammad Haseeb, Fraunhofer IOSB-INA. [Pinned source](https://github.com/haseeb-engr/unitree-g1-anatomy-explorer/tree/ef18623c5552c47144b60e39b91b958a7421b390). Application code, including bilingual adaptations, uses the [MIT License](LICENSE).
+- G1 mesh and URDF data © Unitree Robotics, BSD-3-Clause. Three.js r147 and its controls use MIT. See [third-party notices](THIRD_PARTY_NOTICES.md).
+- This project is independent and makes no claim of endorsement by Unitree Robotics or the original developers.

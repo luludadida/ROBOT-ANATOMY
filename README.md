@@ -8,7 +8,7 @@
 
 ![整机与部件导览 / G1 overview](docs/home.png)
 
-## 独立交互样稿
+## 工作台布局
 
 打开 `docs/index.html`。顶栏「专注」两侧的按钮分别控制目录和资料。选中左膝，点「收为摘要」，再收起目录。点击左侧任一系统图标可展开对应分组。
 
@@ -114,7 +114,7 @@
 
 ## English
 
-This standalone demo uses the two buttons flanking **Focus** to fold the catalog and hide the inspector. Select the left knee and choose **Summary**. Double-click the canvas or press **Focus** for a wider view. Escape restores the layout. On mobile use the target icon. Arrow keys move the separation slider by 1% per step.
+The workspace uses the two buttons flanking **Focus** to fold the catalog and hide the inspector. Select the left knee and choose **Summary**. Double-click the canvas or press **Focus** for a wider view. Escape restores the layout. On mobile use the target icon. Arrow keys move the separation slider by 1% per step.
 
 Select the left knee, then choose **Zoom to part** or **Inside the knee**. Seven groups separate along the drive axis. **Back to G1** returns to the close-up. **Previous view** restores the camera. The drive is illustrative. Contact shading conveys proximity to the floor.
 

@@ -2,7 +2,7 @@ module: docs/
 level: L2
 parent: ../CLAUDE.md
 members:
-  index.html: 离线交互样稿入口
+  index.html: 离线单文件和 GitHub Pages 入口
   closeup.png: 左膝关节侧面近景与原视角入口
   brief.png: 五系统图标栏与左膝关节摘要
   focus.png: 专注模式下的整机和左膝定位

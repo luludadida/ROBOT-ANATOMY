@@ -18,5 +18,7 @@ members:
   mesh.png: 单级行星齿轮端面视图
   loop.png: 膝关节闭环与角度误差算例
   paths.png: 从左脚到骨盆的承载路径
+  motion-loop.png: 深蹲时左膝闭环与角度曲线
+  motion-load.png: 步行时左腿支撑路径与足底高度
   motion.png: 深蹲俯仰角曲线、当前读数与质心示意
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md

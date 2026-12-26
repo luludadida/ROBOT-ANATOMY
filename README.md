@@ -118,6 +118,20 @@
 
 ![承载路径 / Ground to pelvis](docs/paths.png)
 
+## 把路径叠加到动作上
+
+从「性能实验」打开「路径联动」，也可在「系统路径」选一条路径，再点「跟随动作观察」。深蹲和步行共用同一套播放、倍速和拖动控件。每次显示一条路径，切换路径保留动作进度。点击模型旁的站点可暂停并跳到对应讲解段。
+
+**深蹲与闭环**　选「闭环控制」，把深蹲幅度设为 100%，拖到 2 秒。左膝模型角度约 114.6°。保持时间不变，切换到「信息流」和「控制流」，比较两组箭头的方向。
+
+![动作联动与左膝闭环 / Knee feedback during a squat](docs/motion-loop.png)
+
+**步行与支撑**　切换到「步行 → 力传递」。左足四个参考点全部离地时，支撑路径隐藏。拖到周期后半段，观察模型左脚回到地面，路径重新出现。高度是模型几何估算，接地不代表测得载荷。
+
+![步态中的左腿支撑路径 / Left leg support during a walk](docs/motion-load.png)
+
+讲解按站点数等分一个动作周期。各站依次高亮，便于追踪方向。实际控制和供电过程可同时发生。开启联动时模型保持装配状态，手机竖屏暂时收起底部视图工具。再次点「路径联动」恢复。
+
 ## 一个两分钟实验
 
 打开「性能实验」，在深蹲时间轴的 2 秒处停下，将下蹲幅度从 100% 调到 50%。左膝应从约 114.6° 变为 65.9°。起始站姿膝角约 17.2°，幅度控制的是从站姿到下蹲姿态的变化量。观察橙色质心标记随之升高，再切到骨架模式看各转轴的位置。
@@ -133,6 +147,8 @@ Select the left knee, then choose **Zoom to part** or **Inside the knee**. Seven
 Explore the 29-DOF Unitree G1 in a self-contained bilingual 3D viewer. This independent adaptation of [Muhammad Haseeb’s Unitree G1 Anatomy Explorer](https://github.com/haseeb-engr/unitree-g1-anatomy-explorer) adds Simplified Chinese content, guided questions and a motion timeline with linked joint plots and a center-of-mass marker.
 
 Download and extract the repository. Open **docs/index.html** in a modern browser with WebGL and DecompressionStream. Select **EN** in the top bar. No server or runtime download is required.
+
+In **Motion → Paths**, choose a route and scrub the squat or walk. **Systems → System paths → View in motion** opens the selected route. Select a station to pause and seek. Route changes preserve the phase. During a walk the support path disappears when every left sole reference point is above ground. Station highlights divide each cycle into equal teaching intervals. The sequence does not measure signal latency, torque or contact force.
 
 The industrial white workspace groups 29 modeled degrees of freedom by region, with 14 in the arms, 12 in the legs and 3 in the waist. Motion charts mark the current pitch of the left hip, knee and ankle. The headline compares peak-to-peak ranges across 101 evenly spaced samples of a preset cycle. These are model results, not hardware measurements.
 

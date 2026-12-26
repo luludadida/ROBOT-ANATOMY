@@ -1,0 +1,33 @@
+# Sources
+
+## Robot geometry and kinematics
+- Repository: https://github.com/unitreerobotics/unitree_ros
+- Pinned commit: `deeb607f3a8945a394f53068c28b3a88dde7ff06`
+- Files: `robots/g1_description/g1_29dof_mode_15.urdf`, plus the 34 STL meshes it references, and `motor_info.md`.
+- Licence: BSD 3-Clause, Copyright (c) 2016-2022 HangZhou YuShu TECHNOLOGY CO.,LTD. ("Unitree Robotics"). The full licence text is shown in the viewer's About panel, as the licence requires for redistribution in binary form.
+- Packed geometry in `model.json` extracted from the upstream [offline viewer](https://github.com/haseeb-engr/unitree-g1-anatomy-explorer/blob/ef18623c5552c47144b60e39b91b958a7421b390/docs/index.html).
+
+## Internal electronics
+The upstream project cites the following configuration details. These have not been independently checked against the PDFs and may vary by batch.
+- RK3588S control board (PC1, 192.168.123.161)
+- Jetson Orin NX (PC2, 192.168.123.164)
+- MID-360 (192.168.123.20)
+- L2 switch with 2× external RJ45
+- Battery: 13S, 46.8 V nominal, 9 Ah (Basic teardown)
+- I/O outputs: VBAT 58 V/5 A, 24 V/5 A, 12 V/5 A, 12 V/3 A
+- XT30 2+2 connectors and 6 MOSFETs on the knee board
+- CAN indicated for the motor bus but revision-specific
+- Batch-dependent camera host
+- Distal capacitor buffers
+
+Their sources:
+- China Post Securities teardown (2026-03-30): https://pdf.dfcfw.com/pdf/H3_AP202603311820899944_1.pdf
+- QRE G1 overview and I/O: https://docs.quadruped.de/projects/g1/html/g1_overview.html
+
+## Supporting references (descriptions only, no images embedded)
+- Weston Robot G1 developer guide: https://docs.westonrobot.com/tutorial/unitree/g1_dev_guide/
+- Knee actuator teardown: https://www.china-amass.net/news/deep-dismantling-of-unitree-g1-knee-joint-actuator-full-analysis-of-120-n%C2%B7m-torque-twostage-planetary-reduction-and-dual-encoders/
+- Munro Live teardown summary: https://mechafeed.com/blog/unitree-g1-actuator-teardown/
+
+## Motion Lab
+The squat interpolates between two upstream poses with a cosine envelope over four seconds. Walking uses the upstream sinusoidal cycle at 0.85 Hz. Joint limits are applied before plotting. Center of mass is the mass-weighted mean of the URDF link centers in world coordinates. Floor height is approximated using the lower corners of the foot mesh bounds. No contact, balance, or torque solver is involved.

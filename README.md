@@ -8,6 +8,16 @@
 
 ![整机与部件导览 / G1 overview](docs/home.png)
 
+## 独立交互样稿
+
+打开 `docs/index.html`。顶栏「专注」两侧的按钮分别控制目录和资料。选中左膝，点「收为摘要」，再收起目录。点击左侧任一系统图标可展开对应分组。
+
+![目录图标与关节摘要](docs/brief.png)
+
+双击画布或点击「专注」，保留选中的零件并扩展画布。按 Esc 或再次点击可还原。手机使用顶栏准星按钮。底部拆解滑轨支持方向键，每步 1%。
+
+![专注模式](docs/focus.png)
+
 ## 研究工作台
 
 工业白工作台把零件目录、三维模型与数据图放在同一屏。首页按模型转轴统计自由度，双臂 14 个、双腿 12 个、腰部 3 个。关节数量不代表动作幅度。
@@ -95,6 +105,8 @@
 **适用范围**　外形和运动学来自 G1 的 `g1_29dof_mode_15` 描述。拆机资料、推测接线和示意几何在界面中分别标注。动作由预设轨迹驱动，角度由模型计算，质心按连杆质量加权，地面高度由脚部包围盒近似。没有真实遥测、接触力求解或平衡验证。数值仅用于教学。详见 [资料与计算方法](SOURCES.md)。
 
 ## English
+
+This standalone demo uses the two buttons flanking **Focus** to fold the catalog and hide the inspector. Select the left knee and choose **Summary**. Double-click the canvas or press **Focus** for a wider view. Escape restores the layout. On mobile use the target icon. Arrow keys move the separation slider by 1% per step.
 
 Explore the 29-DOF Unitree G1 in a self-contained bilingual 3D viewer. This independent adaptation of [Muhammad Haseeb’s Unitree G1 Anatomy Explorer](https://github.com/haseeb-engr/unitree-g1-anatomy-explorer) adds Simplified Chinese content, guided questions and a motion timeline with linked joint plots and a center-of-mass marker.
 

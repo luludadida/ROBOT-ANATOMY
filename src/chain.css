@@ -2,7 +2,7 @@
 [OUTPUT]: 横向三段产业链与窄屏纵向流程
 [POS]: 产业链对话框的响应式布局
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
-#chain{margin:0;padding:clamp(14px,3vw,44px);width:100%;height:100%;max-width:none;max-height:none;border:0;background:var(--ink);color:var(--fg);overflow:auto}
+#chain{margin:0;padding:clamp(14px,3vw,44px);width:100%;height:100%;max-width:none;max-height:none;border:0;background:var(--paper);color:var(--fg);overflow:auto}
 .chain-wrap{max-width:1350px;margin:auto}
 .chain-head,.chain-parts,.chain-links,.chain-question{display:flex;align-items:center;gap:12px}
 .chain-head h2{font-size:clamp(18px,2vw,28px);margin:4px 0 0}
@@ -10,21 +10,21 @@
 #chain .btn{font:500 14px/1.45 var(--body);padding:8px 14px}
 #chain .btn:hover{border-color:var(--accent)}
 .chain-note,.chain-parts span,.chain-links{color:var(--muted)}
-.chain-note{margin:12px 0 22px}
+.chain-note{margin:12px 0 22px;line-height:1.65;font-size:14px}
 .chain-families,.chain-route{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 .chain-families .btn{display:flex;align-items:center;justify-content:center;gap:8px;background:var(--panel);white-space:normal}
 .chain-families canvas{width:34%;max-width:104px}
-.chain-families .btn[aria-pressed=true]{color:var(--accent);border-color:var(--accent);background:color-mix(in srgb,var(--accent) 9%,var(--ink))}
+.chain-families .btn[aria-pressed=true]{color:var(--accent);border-color:var(--accent);background:var(--wash);box-shadow:inset 0 -2px var(--accent)}
 .chain-parts{margin:20px 0}
 .chain-parts [aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
 .chain-route{grid-template-columns:repeat(3,minmax(0,1fr));gap:36px}
-.chain-route section{position:relative;padding:clamp(16px,1.8vw,28px)}
+.chain-route section{position:relative;padding:18px 0 0;border:0;border-top:2px solid var(--accent);border-radius:0;box-shadow:none}
 .chain-route section+section:before{position:absolute;content:'→';left:-37px;width:36px;text-align:center;top:50%;transform:translateY(-50%);color:var(--accent);font-size:22px}
 .chain-route h3{margin:10px 0 16px;font-size:19px}
 .chain-route dl{border-top:1px solid var(--line);margin:0;line-height:1.65}
 .chain-route dt{color:var(--accent);font-weight:600;margin:14px 0 4px}
 .chain-route dd{margin:0}
-.chain-question{margin-top:18px;padding:16px 20px;border-left:3px solid var(--accent);background:var(--panel)}
+.chain-question{margin-top:18px;padding:16px 20px;border-left:3px solid var(--accent);background:var(--wash);line-height:1.6}
 .chain-question b{color:var(--accent);flex:none}
 .chain-links{margin:18px 0;font-size:13px;flex-wrap:wrap}
 .chain-links a{color:var(--fg)}
@@ -39,8 +39,8 @@
 @media(max-width:540px){
   #chain .btn{font-size:12px;padding:7px 8px}
   .chain-head,.chain-parts,.chain-links,.chain-question{gap:6px}
-  .chain-head .eyebrow{display:none}
-  .chain-head h2{line-height:1.25}
+  .chain-head .eyebrow{font-size:10px;letter-spacing:.06em}
+  .chain-head h2{line-height:1.4}
   .chain-families .btn{flex-direction:column;gap:4px}
   .chain-families canvas{width:72px}
   .chain-parts,.chain-question{flex-wrap:wrap}

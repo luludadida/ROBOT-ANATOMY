@@ -2,6 +2,9 @@ module: src/
 level: L2
 parent: ../CLAUDE.md
 members:
+  sheet.js: 执行器知识页签、运动范围和传动示意
+  sheet.css: 执行器参数与传动图排版
+  motion-chart.css: 关节曲线、标注和深蹲对照图
   catalog.js: 双语零部件目录、搜索及三维选取
   chain.js: 工艺与下游用途的产业链导航
   chain.css: 产业链视图的布局
@@ -20,13 +23,13 @@ members:
   head.html: 基础排版、主题变量与响应式布局
   info.js: 英文教材、型号、数据来源与模型授权
   info-zh.js: 中文教材，复用英文教材的数值与来源
-  inspector.js: 选取部件，渲染详情、图层与学习导览
+  inspector.js: 关节分布图、部件详情、图层与学习导览
   lab.css: 双语界面、曲线和测点布局
   lab.js: 采样动作，同步关节曲线与整机质心
   locale.js: 切换语言并重建当前视图的文本
   mission.js: 深蹲幅度对照、传动问答和真机证据判断
-  motion.js: 预设姿态、步态函数与关节滑杆
-  studio.js: 棚拍反射、背景、地面参考环与整机投影标注
+  motion.js: 预设姿态、步态函数、关节滑杆和标尺同步
+  studio.js: 棚拍反射、工业白背景与整机投影标注
   scene.js: 解包模型，构建关节树、相机与图层
   strings.js: 中文界面词条与动态字段的替换规则
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md

@@ -8,14 +8,17 @@
 <style>
 /* Shared typography and viewer controls. The workspace layout lives in desk.css. */
 :root {
-  --ink: #0c1116;
-  --panel: rgba(16, 22, 29, 0.88);
-  --panel-solid: #111820;
-  --line: #273340;
-  --fg: #e4ebf2;
-  --muted: #8d9cac;
-  --accent: #f0a63a;
-  --accent-ink: #1a1206;
+  --ink: #f5f7fa;
+  --paper: #fff;
+  --panel: var(--paper);
+  --panel-solid: var(--paper);
+  --wash: #f0f5fa;
+  --line: #d9e1ea;
+  --fg: #10233e;
+  --muted: #526478;
+  --accent: #0057b8;
+  --accent-ink: #fff;
+  --select: #e3efff;
   --x: #e5574f;
   --y: #5cb85f;
   --z: #4f97f0;
@@ -25,7 +28,7 @@
   --body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
   --r: 10px;
-  color-scheme: dark;
+  color-scheme: light;
 }
 [hidden] { display: none !important; }
 *, *::before, *::after { box-sizing: border-box; }
@@ -70,15 +73,15 @@ body.has-inspector #views { right: calc(max(16px, env(safe-area-inset-right, 0px
 .ins-head h2 { margin: 0; font: 700 26px/1.05 var(--display); letter-spacing: 0.02em; text-transform: uppercase; text-wrap: balance; flex: 1; min-width: 0; }
 .close { border: 1px solid var(--line); background: transparent; border-radius: 6px; width: 28px; height: 28px; cursor: pointer; color: var(--muted); flex: none; }
 .eyebrow { font: 500 11px/1.4 var(--mono); color: var(--accent); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 6px; }
-.ins-body p { margin: 10px 0 0; color: #c9d3dd; }
+.ins-body p { margin: 10px 0 0; color: var(--muted); }
 .ins-body h3 { margin: 16px 0 6px; font: 600 13px/1 var(--display); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
 dl.kv { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 12px 0 0; font-size: 13px; }
 dl.kv dt { color: var(--muted); }
 dl.kv dd { margin: 0; font-family: var(--mono); font-size: 12.5px; font-variant-numeric: tabular-nums; min-width: 0; overflow-wrap: anywhere; }
 .axis-chip { display: inline-block; padding: 1px 7px; border-radius: 4px; font: 600 11px/1.5 var(--mono); color: #0b0f14; }
-.note { margin-top: 12px; padding: 9px 11px; border: 1px dashed #6b5a3b; border-radius: 8px; color: #e8d3b0; font-size: 12.5px; background: rgba(240,166,58,0.06); }
+.note { margin-top: 12px; padding: 9px 11px; border: 1px solid var(--line); border-radius: 8px; color: var(--muted); font-size: 12.5px; background: rgba(240,166,58,0.06); }
 .src { font: 400 11px/1.4 var(--mono); color: var(--muted); margin-top: 12px; }
-.ctrl { margin-top: 14px; padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: rgba(0,0,0,0.2); }
+.ctrl { margin-top: 14px; padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--wash); }
 .ctrl .row { display: flex; align-items: center; gap: 8px; }
 .ctrl output { font: 500 13px/1 var(--mono); min-width: 64px; text-align: right; font-variant-numeric: tabular-nums; }
 .ctrl input[type=range] { flex: 1; min-width: 0; accent-color: var(--accent); }
@@ -92,10 +95,10 @@ svg.foc rect { fill: rgba(255,255,255,0.03); stroke: #8d9cac; stroke-width: 1.2;
 svg.foc text { fill: var(--fg); font: 500 8.5px var(--mono); text-anchor: middle; }
 svg.foc text.t { fill: var(--muted); font-size: 8px; }
 svg.foc .w path { fill: none; stroke: currentColor; stroke-width: 1.2; }
-ul.parts { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 8px; font-size: 13px; color: #c9d3dd; }
+ul.parts { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 8px; font-size: 13px; color: var(--muted); }
 ul.parts b { display: block; color: var(--fg); font-weight: 600; }
 ul.parts i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 7px; vertical-align: -1px; }
-ol.stack { margin: 6px 0 0; padding-left: 20px; color: #c9d3dd; font-size: 13px; }
+ol.stack { margin: 6px 0 0; padding-left: 20px; color: var(--muted); font-size: 13px; }
 .linklike { background: none; border: 0; padding: 0; color: var(--accent); cursor: pointer; text-decoration: underline; text-underline-offset: 2px; font: inherit; }
 
 /* pose drawer */
@@ -142,7 +145,7 @@ body.has-inspector #titleblock { display: none; }
 
 /* labels */
 #labels { position: absolute; inset: 0; pointer-events: none; z-index: 2; overflow: hidden; }
-.lbl { position: absolute; left: 0; top: 0; transform: translate(-50%, -150%); font: 500 10.5px/1 var(--mono); padding: 3px 5px; border-radius: 4px; background: rgba(10,14,19,0.78); color: var(--fg); white-space: nowrap; will-change: transform; }
+.lbl { position: absolute; left: 0; top: 0; transform: translate(-50%, -150%); font: 500 10.5px/1 var(--mono); padding: 3px 5px; border-radius: 4px; background: var(--paper); color: var(--fg); white-space: nowrap; will-change: transform; }
 .lbl.dim { background: var(--bp); color: var(--bp-line); font-size: 11px; transform: translate(-50%, -50%); padding: 0 4px; }
 body.bp .lbl:not(.dim) { background: var(--bp); color: var(--bp-line); border: 1px solid rgba(214,233,255,0.6); }
 #tip { position: absolute; z-index: 7; pointer-events: none; font: 500 11.5px/1 var(--mono); padding: 5px 8px; border-radius: 5px; background: var(--panel-solid); border: 1px solid var(--line); white-space: nowrap; }
@@ -157,12 +160,12 @@ body.bp .lbl:not(.dim) { background: var(--bp); color: var(--bp-line); border: 1
 #about .panel { width: min(680px, 100%); max-height: calc(100% - 32px); overflow: auto; padding: 22px 24px; background: var(--panel-solid); }
 #about h2 { margin: 0; font: 700 28px/1 var(--display); letter-spacing: 0.04em; text-transform: uppercase; }
 #about h3 { margin: 20px 0 6px; font: 600 14px/1 var(--display); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
-#about p, #about li { color: #c9d3dd; max-width: 65ch; }
+#about p, #about li { color: var(--muted); max-width: 65ch; }
 #about a { color: var(--accent); overflow-wrap: anywhere; }
 #about table { border-collapse: collapse; font-size: 13px; }
 #about td { padding: 4px 14px 4px 0; vertical-align: top; }
 #about td:first-child { font-family: var(--mono); white-space: nowrap; }
-#about pre { white-space: pre-wrap; font: 400 11px/1.5 var(--mono); color: var(--muted); background: rgba(0,0,0,0.25); padding: 10px; border-radius: 6px; }
+#about pre { white-space: pre-wrap; font: 400 11px/1.5 var(--mono); color: var(--muted); background: var(--wash); padding: 10px; border-radius: 6px; }
 
 body.has-pose #legend { left: calc(max(16px, env(safe-area-inset-left, 0px)) + min(300px, calc(100% - 32px)) + 10px); }
 body.bp #hint { display: none; }
@@ -234,7 +237,7 @@ details.lg-more[open] summary::after { transform: rotate(180deg); }
 [OUTPUT]: 时间轴、三维测点与双语布局
 [POS]: 动作实验的响应式展示层
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
-:root{--accent:#68ebce;--accent-ink:#062420;--panel:rgba(13,22,31,.94);--line:#30414e;--muted:#a7b9c9;}
+
 .brand em{font-style:normal;color:var(--accent)}
 .brand b{font-size:19px;letter-spacing:.06em}
 .brand span{font-size:10px}
@@ -242,7 +245,7 @@ details.lg-more[open] summary::after { transform: rotate(180deg); }
 #modes button{font-size:14px;text-transform:none;letter-spacing:.01em}
 #t-lab{color:var(--accent);border-color:#337e70}
 #t-lab[aria-pressed=true],#lab button.btn[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
-#language{color:white;font-weight:600;min-width:42px}
+#language{color:var(--fg);font-weight:600;min-width:42px}
 #inspector h2,#pose h2,#about h2,#lab h2{text-transform:none;font-size:22px;line-height:1.25}
 #inspector h3{line-height:1.5;letter-spacing:.04em}
 #inspector .ins-body{line-height:1.65}
@@ -329,25 +332,25 @@ body.has-lab #legend,body.has-lab #hint,body.has-lab #titleblock,body.has-pose #
 @media(max-width:760px){.brand{display:none}#guide{display:block}.tools{width:100%;justify-content:space-between}}
 @media(max-width:365px){.tool{padding:9px 4px;font-size:10.5px}}
 #tour{position:absolute;inset:0;pointer-events:none;overflow:hidden}
-#tour path{stroke:#aac9d7;stroke-width:1;stroke-opacity:.62;fill:none}
-#tour circle{fill:var(--accent);stroke:#123338;stroke-width:1.5}
-#tour button{position:absolute;top:0;left:0;pointer-events:auto;border:1px solid #476274;background:#0c1b28e6;cursor:pointer;border-radius:6px;display:flex;align-items:center;font-size:13px;gap:12px;min-width:116px;padding:8px 14px}
+#tour path{stroke:#6b819a;stroke-width:1;stroke-opacity:.62;fill:none}
+#tour circle{fill:var(--accent);stroke:#fff;stroke-width:1.5}
+#tour button{position:absolute;top:0;left:0;pointer-events:auto;border:1px solid var(--line);background:var(--paper);cursor:pointer;border-radius:6px;display:flex;align-items:center;font-size:13px;gap:12px;min-width:116px;padding:8px 14px}
 #tour small{color:var(--accent);font:11px var(--mono)}
 #tour button:hover{border-color:var(--accent);color:var(--accent)}
 #tour button[hidden]{display:none}
-.panel{box-shadow:0 10px 32px #02091040,inset 0 1px #ffffff08}
+.panel{box-shadow:none}
 #intro-hide{position:absolute;right:14px;top:14px}
 .specs{display:grid;grid-template-columns:1.15fr 1.1fr 1fr;gap:8px;padding:14px 0;margin-top:15px;border-block:1px solid var(--line)}
 .specs span{font-size:11px;color:var(--muted)}
 .specs b{display:block;font:600 19px var(--body);font-variant-numeric:tabular-nums;color:var(--fg)}
 .specs small{color:var(--muted);font-size:12px;font-weight:400}
-.experiments button{display:flex;align-items:center;gap:12px;padding:12px;background:linear-gradient(112deg,#1c3640,#14232f);border-color:#2b4756}
+.experiments button{display:flex;align-items:center;gap:12px;padding:12px;background:none;border-color:var(--line)}
 .experiments button:after,.links button:after{content:"↗";color:var(--accent);margin-left:auto}
 .experiments b{font-size:14px;font-weight:600}
-.experiments small{display:block;margin-top:3px;font-size:12px;color:#a4bfce}
+.experiments small{display:block;margin-top:3px;font-size:12px;color:var(--muted)}
 .experiments i{font:12px var(--mono);color:var(--accent)}
 .links{gap:0;margin-bottom:0}
-.links button{display:flex;background:none;padding:10px 0;border:none;border-bottom:1px solid var(--line);border-radius:0;color:#c4d1dd}
+.links button{display:flex;background:none;padding:10px 0;border:none;border-bottom:1px solid var(--line);border-radius:0;color:var(--muted)}
 .links button:last-child{border:0}
 .links button:hover{color:var(--accent)}
 .mission{margin:12px 0;padding:12px;background:#122d34;border-left:3px solid var(--accent);border-radius:6px;color:#d6e7ee;font-size:13px;line-height:1.55}
@@ -376,27 +379,27 @@ body.has-lab #legend,body.has-lab #hint,body.has-lab #titleblock,body.has-pose #
 .bench-top{display:flex;grid-column:1/-1;align-items:center;gap:6px}
 #bench-language{margin-left:auto}
 #bench [aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:transparent}
-#bench [data-route][aria-pressed=true],#bench [data-stop][aria-pressed=true]{background:var(--trace);color:#0b1720}
-#bench-field{position:relative;min-height:0;overflow:hidden;border-radius:var(--r);background:#0b1017}
+#bench [data-route][aria-pressed=true],#bench [data-stop][aria-pressed=true]{background:color-mix(in srgb,var(--trace) 34%,#08233b);color:var(--paper)}
+#bench-field{position:relative;min-height:0;overflow:hidden;border-radius:var(--r);background:var(--wash);border:1px solid var(--line)}
 #bench-reset{position:absolute;top:10px;left:10px;background:var(--panel)}
 #bench-art,#bench-art svg{position:absolute;inset:0;pointer-events:none}
-#bench-art button{position:absolute;top:0;left:0;width:26px;height:26px;border-radius:50%;border:2px solid var(--trace);background:#0b1720;color:var(--trace);font:600 13px var(--mono);cursor:pointer;pointer-events:auto;padding:0}
-#bench-art [aria-pressed=true]{box-shadow:0 0 0 5px #ffffff42}
+#bench-art button{position:absolute;top:0;left:0;width:26px;height:26px;border-radius:50%;border:2px solid color-mix(in srgb,var(--trace) 34%,#08233b);background:var(--paper);color:var(--fg);font:600 13px var(--mono);cursor:pointer;pointer-events:auto;padding:0}
+#bench-art [aria-pressed=true]{box-shadow:0 0 0 4px #ffffffad}
 #bench-art polyline{fill:none;stroke-linejoin:round}
-.trace-base{stroke:#091426;stroke-width:7}
-.trace-run{stroke:var(--trace);stroke-width:4;stroke-dasharray:7 4}
+.trace-base{stroke:var(--paper);stroke-width:7}
+.trace-run{stroke:color-mix(in srgb,var(--trace) 45%,#08233b);stroke-width:4;stroke-dasharray:7 4}
 @keyframes route-pulse{to{stroke-dashoffset:-44}}
 @media(prefers-reduced-motion:no-preference){.running .trace-run{animation:route-pulse 1.2s linear infinite}}
-#bench-card{grid-column:2;grid-row:2/4;overflow:auto;padding:22px}
+#bench-card{grid-column:2;grid-row:2/4;overflow:auto;padding:22px;border-top:2px solid var(--accent);border-radius:0;box-shadow:none}
 #bench-card h2{font-size:22px;line-height:1.35;margin:10px 0 14px}
-#bench-card p,.lesson-text{font-size:14px;line-height:1.75;color:#c5d7e0}
+#bench-card p,.lesson-text{font-size:14px;line-height:1.75;color:var(--fg)}
 #bench-card b{color:var(--fg)}
 .bench-grid,.route-list{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:18px 0}
 #bench-card .btn{white-space:normal;text-align:left}
 .route-list{grid-template-columns:1fr}
 .lesson-text{border-top:1px solid var(--line);padding:18px 0}
-.lesson-note{padding:12px;background:#172b36;border-radius:8px;color:#acccd5;font-size:13px;line-height:1.65}
-#bench-controls{width:100%;max-width:680px;justify-self:center;padding:12px}
+.lesson-note{padding:12px;background:var(--wash);border-left:2px solid var(--accent);color:var(--muted);font-size:13px;line-height:1.65}
+#bench-controls{width:100%;max-width:850px;justify-self:center;padding:15px 22px}
 #bench-controls>div,#bench-controls label{display:flex;align-items:center;gap:12px;font-size:13px;white-space:nowrap}
 #bench-controls>div+div{margin-top:8px}
 #bench-controls label[hidden]{display:none}
@@ -426,15 +429,9 @@ body.has-lab #legend,body.has-lab #hint,body.has-lab #titleblock,body.has-pose #
   #bench-controls{padding:4px}
   #bench .btn{padding:5px}
 }
-#t-drive{color:var(--accent);border-color:#337e70}
-@media(max-width:1330px){.tool .k{display:none}}
-@media(max-width:1140px){#t-full{display:none}.tools .tool{padding:9px 6px}}
-@media(max-width:1000px){.tools .tool{font-size:11px;padding:8px 5px}}
-@media(max-width:760px){.tools .tool{padding:9px 4px;font-size:10.5px}}
-@media(max-width:380px){.tools .tool{padding:9px 3px;font-size:9.5px}}
 #gear-focus{position:absolute;top:10px;right:10px;background:var(--panel)}
-#bench-art .part-tag{font:12px var(--body);height:auto;width:auto;padding:5px 9px;white-space:nowrap;border:1px solid #4a6478;border-radius:6px;color:var(--fg)}
-#bench-art .part-tag[aria-pressed=true]{background:#11383d;border-color:var(--accent);color:var(--accent)}
+#bench-art .part-tag{font:12px var(--body);height:auto;width:auto;padding:5px 9px;white-space:nowrap;border:1px solid #8296aa;border-radius:6px;color:var(--fg)}
+#bench-art .part-tag[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 @media(max-width:1050px){#bench-art .part-tag span{display:none}}
 @media(max-width:760px){#gear-focus{top:2px;right:2px}}
 
@@ -445,17 +442,12 @@ body.has-lab #legend,body.has-lab #hint,body.has-lab #titleblock,body.has-pose #
   #bench-controls input{width:40px}
 }
 #solo-part{position:absolute;top:10px;left:50%;transform:translateX(-50%);background:var(--panel)}
-#bench-field{border:1px solid var(--line)}
 #bench button:disabled{opacity:.48;cursor:default}
 #bench .btn:not([aria-pressed=true]):not(.primary):not(:disabled):hover{border-color:var(--accent);color:var(--accent)}
 #bench-card .lesson-text b{display:block;color:var(--accent);font-size:16px;margin-bottom:5px}
-#bench-controls{max-width:850px;padding:15px 22px}
 #bench-card .bench-grid button{min-height:44px}
-#bench-card .lesson-note{border-left:2px solid #4ebfac}
-#bench-art .part-tag{box-shadow:0 4px 12px #08131d80}
 @media(max-width:760px){
  #solo-part{top:2px}
- #bench-controls{padding:7px}
  #bench-card .bench-grid button{min-height:32px}
  #bench-card .lesson-text b{display:inline;font-size:13px}
 }
@@ -464,35 +456,35 @@ body.has-lab #legend,body.has-lab #hint,body.has-lab #titleblock,body.has-pose #
 [OUTPUT]: 四幅同步图、公共控件和工艺侧栏布局
 [POS]: 对比实验的桌面与窄屏视图
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
-#comparison{color:var(--fg);background:var(--ink);margin:0;border:0;padding:20px 3vw;width:100%;height:100%;max-width:none;max-height:none}
+#comparison{color:var(--fg);background:var(--paper);margin:0;border:0;padding:20px 3vw;width:100%;height:100%;max-width:none;max-height:none}
 #comparison[open]{display:flex;flex-direction:column;gap:16px}
 .compare-head,.compare-controls,.compare-key,.mechanism-title,.mechanism-result,.factory-parts{display:flex;align-items:center;gap:10px}
-.compare-head h2,#factory h2{font-size:23px;margin:3px 0 0;line-height:1.3}
+.compare-head h2,#factory h2{font-size:clamp(18px,1.75vw,26px);margin:3px 0 0;line-height:1.3}
 #cmp-language,.compare-key small{margin-left:auto}
 .compare-body{display:grid;min-height:0;flex:1;grid-template-columns:minmax(0,1fr) clamp(360px,31vw,500px);gap:18px}
 .compare-stage{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:12px;min-width:0;min-height:0}
 .compare-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:12px}
-.compare-grid button{cursor:pointer;min-width:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:14px 18px;border:1px solid var(--line);border-radius:var(--r);background:radial-gradient(ellipse at center,#1c3549,#101b26 74%)}
+.compare-grid button{cursor:pointer;min-width:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:14px 18px;border:1px solid var(--line);border-radius:var(--r);background:var(--ink)}
 .compare-grid button:hover,.compare-grid button[aria-pressed=true]{border-color:var(--accent)}
-.compare-grid button[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--accent);background:radial-gradient(ellipse,#1e4050,#0e242d)}
+.compare-grid button[aria-pressed=true]{box-shadow:inset 0 2px var(--accent);background:var(--wash)}
 .compare-grid canvas{width:100%;height:100%;object-fit:contain;min-height:0;min-width:0}
 .mechanism-title,.mechanism-result{justify-content:space-between;color:var(--muted);font-size:13px}
 .mechanism-title b{font-size:16px;color:var(--fg)}
 .mechanism-title span,.mechanism-result output,#cmp-value,.equation{font-family:var(--mono)}
-.mechanism-result output{color:var(--accent);font-size:19px}
+.mechanism-result output{color:var(--accent);font-size:19px;font-weight:600}
 .compare-key{color:var(--muted);font-size:13px;flex-wrap:wrap}
 .compare-key span:before{content:'';display:inline-block;width:8px;height:8px;background:#98acbf;border-radius:50%;margin-right:6px}
-.compare-key span:first-child:before{background:#ffba49}
-.compare-key span:nth-child(2):before{background:var(--accent)}
+.compare-key span:first-child:before{background:#ffbc55}
+.compare-key span:nth-child(2):before{background:#61f4cd;box-shadow:inset 0 0 0 1px #1eb494}
 .compare-controls{padding:12px}
-#cmp-input{min-width:50px;flex:1;accent-color:#ffba49}
-#cmp-value{color:#ffc66d;min-width:8ch}
-#factory{overflow:auto;padding:22px;line-height:1.62}
+#cmp-input{min-width:50px;flex:1;accent-color:#ad5900}
+#cmp-value{color:#8a4700;min-width:8ch}
+#factory{overflow:auto;padding:16px 18px;line-height:1.62;border:0;border-radius:0;border-top:2px solid var(--accent);box-shadow:none}
 #factory .compare-key{margin-top:12px}
 #factory small,.compare-key small{color:var(--muted);font-size:12px}
 #factory h3{font-size:16px;margin:16px 0 12px;padding-top:14px;border-top:1px solid var(--line)}
-#factory p{margin:12px 0;color:#cfdee8}
-.equation{background:#102e34;border-left:2px solid var(--accent);padding:8px 12px;margin-bottom:6px;color:var(--accent)}
+#factory p{margin:12px 0;color:var(--fg)}
+.equation{background:var(--wash);border-left:2px solid var(--accent);padding:8px 12px;margin-bottom:6px;color:var(--accent)}
 .factory-parts button{flex:1;white-space:normal}
 .factory-parts [aria-pressed=true]{color:var(--accent-ink);background:var(--accent)}
 #factory dl{margin:10px 0}
@@ -511,7 +503,7 @@ body.has-lab #legend,body.has-lab #hint,body.has-lab #titleblock,body.has-pose #
  .compare-grid{height:clamp(350px,96vw,610px);gap:6px}
  .compare-grid button{padding:8px}
  .compare-controls{flex-wrap:wrap;gap:6px;padding:8px}
- #factory{margin-top:12px;padding:14px;overflow:visible}
+ #factory{margin-top:12px;padding:14px 0;overflow:visible}
  .compare-key small{margin:0}
 }
 @media(max-width:540px){
@@ -531,7 +523,7 @@ body.has-lab #legend,body.has-lab #hint,body.has-lab #titleblock,body.has-pose #
 [OUTPUT]: 横向三段产业链与窄屏纵向流程
 [POS]: 产业链对话框的响应式布局
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
-#chain{margin:0;padding:clamp(14px,3vw,44px);width:100%;height:100%;max-width:none;max-height:none;border:0;background:var(--ink);color:var(--fg);overflow:auto}
+#chain{margin:0;padding:clamp(14px,3vw,44px);width:100%;height:100%;max-width:none;max-height:none;border:0;background:var(--paper);color:var(--fg);overflow:auto}
 .chain-wrap{max-width:1350px;margin:auto}
 .chain-head,.chain-parts,.chain-links,.chain-question{display:flex;align-items:center;gap:12px}
 .chain-head h2{font-size:clamp(18px,2vw,28px);margin:4px 0 0}
@@ -539,21 +531,21 @@ body.has-lab #legend,body.has-lab #hint,body.has-lab #titleblock,body.has-pose #
 #chain .btn{font:500 14px/1.45 var(--body);padding:8px 14px}
 #chain .btn:hover{border-color:var(--accent)}
 .chain-note,.chain-parts span,.chain-links{color:var(--muted)}
-.chain-note{margin:12px 0 22px}
+.chain-note{margin:12px 0 22px;line-height:1.65;font-size:14px}
 .chain-families,.chain-route{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 .chain-families .btn{display:flex;align-items:center;justify-content:center;gap:8px;background:var(--panel);white-space:normal}
 .chain-families canvas{width:34%;max-width:104px}
-.chain-families .btn[aria-pressed=true]{color:var(--accent);border-color:var(--accent);background:color-mix(in srgb,var(--accent) 9%,var(--ink))}
+.chain-families .btn[aria-pressed=true]{color:var(--accent);border-color:var(--accent);background:var(--wash);box-shadow:inset 0 -2px var(--accent)}
 .chain-parts{margin:20px 0}
 .chain-parts [aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
 .chain-route{grid-template-columns:repeat(3,minmax(0,1fr));gap:36px}
-.chain-route section{position:relative;padding:clamp(16px,1.8vw,28px)}
+.chain-route section{position:relative;padding:18px 0 0;border:0;border-top:2px solid var(--accent);border-radius:0;box-shadow:none}
 .chain-route section+section:before{position:absolute;content:'→';left:-37px;width:36px;text-align:center;top:50%;transform:translateY(-50%);color:var(--accent);font-size:22px}
 .chain-route h3{margin:10px 0 16px;font-size:19px}
 .chain-route dl{border-top:1px solid var(--line);margin:0;line-height:1.65}
 .chain-route dt{color:var(--accent);font-weight:600;margin:14px 0 4px}
 .chain-route dd{margin:0}
-.chain-question{margin-top:18px;padding:16px 20px;border-left:3px solid var(--accent);background:var(--panel)}
+.chain-question{margin-top:18px;padding:16px 20px;border-left:3px solid var(--accent);background:var(--wash);line-height:1.6}
 .chain-question b{color:var(--accent);flex:none}
 .chain-links{margin:18px 0;font-size:13px;flex-wrap:wrap}
 .chain-links a{color:var(--fg)}
@@ -568,8 +560,8 @@ body.has-lab #legend,body.has-lab #hint,body.has-lab #titleblock,body.has-pose #
 @media(max-width:540px){
   #chain .btn{font-size:12px;padding:7px 8px}
   .chain-head,.chain-parts,.chain-links,.chain-question{gap:6px}
-  .chain-head .eyebrow{display:none}
-  .chain-head h2{line-height:1.25}
+  .chain-head .eyebrow{font-size:10px;letter-spacing:.06em}
+  .chain-head h2{line-height:1.4}
   .chain-families .btn{flex-direction:column;gap:4px}
   .chain-families canvas{width:72px}
   .chain-parts,.chain-question{flex-wrap:wrap}
@@ -580,18 +572,18 @@ body.has-lab #legend,body.has-lab #hint,body.has-lab #titleblock,body.has-pose #
 [OUTPUT]: 三栏桌面工作区、底部操作栏与移动端抽屉
 [POS]: 研究工作台的响应式布局
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
-body{--mast:60px;--tabs:47px;--roof:calc(var(--mast) + var(--tabs));--foot:60px;--left:clamp(220px,18vw,310px);--right:0px;--rail:#101922;--rule:1px solid #283744}
-body.has-inspector{--right:clamp(310px,25vw,425px)}
+body{--mast:60px;--tabs:47px;--roof:calc(var(--mast) + var(--tabs));--foot:60px;--left:clamp(220px,18vw,310px);--right:0px;--rail:var(--paper);--rule:1px solid var(--line)}
+body.has-inspector{--right:clamp(340px,26vw,445px)}
 body.has-lab,body.has-pose{--left:330px}
 #app{position:absolute;left:var(--left);top:var(--roof);width:calc(100% - var(--left) - var(--right));height:calc(100% - var(--roof) - var(--foot))}
-#top,#sections,#dock{position:fixed;left:0;right:0;display:flex;flex-wrap:nowrap;align-items:center;border-bottom:var(--rule);background:#0e161f;z-index:10;pointer-events:auto}
+#top,#sections,#dock{position:fixed;left:0;right:0;display:flex;flex-wrap:nowrap;align-items:center;border-bottom:var(--rule);background:var(--paper);z-index:10;pointer-events:auto}
 #top{top:0;height:var(--mast);padding:0 24px;gap:18px}
-#top button,#sections button,#dock button,#stage-tools button,#top a{font:500 14px var(--body);background:transparent;border:0;cursor:pointer;color:#c0ceda;padding:8px 12px;text-decoration:none;white-space:nowrap}
+#top button,#sections button,#dock button,#stage-tools button,#top a{font:500 14px var(--body);background:transparent;border:0;cursor:pointer;color:var(--muted);padding:8px 12px;text-decoration:none;white-space:nowrap}
 #top #home{padding:0;display:block}
-#home b{color:white;font-size:18px;font-weight:750}
+#home b{color:var(--fg);font-size:18px;font-weight:750}
 #top #spec-menu{border-left:var(--rule);padding-left:22px}
-#top #search-trigger{margin-left:auto;display:flex;gap:15px;justify-content:space-between;align-items:center;border:var(--rule);background:#17232e;border-radius:7px;color:#a8bacb;width:clamp(175px,21vw,340px);text-align:left;padding:7px 12px;font-size:13px}
-#top kbd{font:12px var(--mono);color:#bccfdb}
+#top #search-trigger{margin-left:auto;display:flex;gap:15px;justify-content:space-between;align-items:center;border:var(--rule);background:var(--wash);border-radius:7px;color:var(--muted);width:clamp(175px,21vw,340px);text-align:left;padding:7px 12px;font-size:13px}
+#top kbd{font:12px var(--mono);color:var(--muted)}
 #top a{font-size:12px;padding:0}
 #top #language{font:600 13px var(--mono)}
 #top :is(button,a):hover,#sections button:hover,#dock button:hover,#stage-tools button:hover,#stage-tools [aria-pressed=true]{color:var(--accent)}
@@ -606,20 +598,20 @@ body:not(.has-lab) #anatomy,#sections #t-lab[aria-pressed=true]{color:var(--acce
 .catalog-head h2{font-size:17px;margin:0;letter-spacing:.03em}
 .catalog-tree{padding:0 12px 24px}
 .catalog-tree summary{font-size:14px;font-weight:600;padding:11px 8px;cursor:pointer}
-.catalog-tree summary::marker{color:#80a2b7;font-size:11px}
-.catalog-tree small{float:right;font:12px var(--mono);color:#91a6b8}
+.catalog-tree summary::marker{color:var(--muted);font-size:11px}
+.catalog-tree small{float:right;font:12px var(--mono);color:var(--muted)}
 .catalog-tree>details{border-top:var(--rule);padding:4px 0}
 .catalog-tree details details{padding-left:13px}
-.catalog-tree details details summary{font-weight:500;padding-block:7px;color:#bdcddc}
-.catalog-tree button,#part-results button{display:flex;width:100%;cursor:pointer;font:13px/1.45 var(--body);text-align:left;background:transparent;color:#b2c5d7;border:none;border-radius:5px;padding:7px 9px 7px 24px;align-items:center;gap:8px}
+.catalog-tree details details summary{font-weight:500;padding-block:7px;color:var(--muted)}
+.catalog-tree button,#part-results button{display:flex;width:100%;cursor:pointer;font:13px/1.45 var(--body);text-align:left;background:transparent;color:var(--muted);border:none;border-radius:5px;padding:7px 9px 7px 24px;align-items:center;gap:8px}
 .catalog-tree button:before{content:'';width:5px;height:5px;background:#536c82;border-radius:50%;flex:none}
-.catalog-tree button:hover,.catalog-tree summary:hover,#part-results button:hover{background:#203142}
-.catalog-tree button[aria-current=true],#part-results [aria-selected=true]{color:var(--accent);background:#173a3f}
+.catalog-tree button:hover,.catalog-tree summary:hover,#part-results button:hover{background:var(--wash)}
+.catalog-tree button[aria-current=true],#part-results [aria-selected=true]{color:var(--accent);background:var(--select)}
 .catalog-tree button[aria-current=true]:before{background:currentColor}
-#part-search{background:#111e29;border:var(--rule);color:var(--fg);border-radius:14px;padding:14px;width:min(540px,94vw);margin:12vh auto auto}
+#part-search{background:var(--paper);border:var(--rule);color:var(--fg);border-radius:14px;padding:14px;width:min(540px,94vw);margin:12vh auto auto}
 #part-search::backdrop{background:#040c15ad;backdrop-filter:blur(6px)}
 .search-head{display:flex;align-items:center;border-bottom:var(--rule);padding-bottom:10px;gap:10px}
-#part-query{flex:1;min-width:0;background:none;border:0;font:17px var(--body);padding:10px;color:white}
+#part-query{flex:1;min-width:0;background:none;border:0;font:17px var(--body);padding:10px;color:var(--fg)}
 #search-close,#catalog-close{background:transparent;color:var(--muted);border:var(--rule);cursor:pointer;padding:6px 10px;border-radius:6px}
 #part-results{max-height:55vh;overflow:auto;margin-top:10px}
 #part-results button{justify-content:space-between;padding:11px 12px;font-size:14px}
@@ -637,7 +629,7 @@ body:not(.has-lab) #anatomy,#sections #t-lab[aria-pressed=true]{color:var(--acce
 #dock #modes{order:0;background:transparent;border:none;padding:0;width:auto}
 #dock #t-full{display:block}
 #dock button{font-size:13px;border-radius:5px}
-#dock [aria-pressed=true],#dock [aria-expanded=true]{background:#193d40;color:var(--accent)}
+#dock [aria-pressed=true],#dock [aria-expanded=true]{background:var(--select);color:var(--accent)}
 #separate{padding-inline:24px;border-inline:var(--rule);width:clamp(215px,25vw,380px)}
 #dock .explode{margin:0;font-size:13px}
 #explode{width:100%}
@@ -688,9 +680,9 @@ body:not(.has-lab) #anatomy,#sections #t-lab[aria-pressed=true]{color:var(--acce
  #app #legend{z-index:9}
 }
 #locator{position:absolute;left:0;top:0;pointer-events:none;z-index:2}
-#locator:before{content:'';position:absolute;inset:-18px;border:2px solid var(--accent);border-radius:50%;box-shadow:0 0 0 3px #081b28a6,0 0 12px #57fed571}
+#locator:before{content:'';position:absolute;inset:-18px;border:2px solid var(--accent);border-radius:50%;box-shadow:0 0 0 4px #075ab82b;background:#075ab81c}
 #locator:after{content:'';position:absolute;left:18px;width:44px;border-top:1px solid var(--accent)}
-#locator span{position:absolute;left:62px;top:0;transform:translateY(-50%);padding:6px 10px;background:#0e2631;color:var(--accent);border:1px solid #41887f;border-radius:4px;white-space:nowrap;font-size:13px}
+#locator span{position:absolute;left:62px;top:0;transform:translateY(-50%);padding:6px 10px;background:var(--paper);color:var(--accent);border:1px solid #41887f;border-radius:4px;white-space:nowrap;font-size:13px}
 #locator.flip:after{left:auto;right:18px}
 #locator.flip span{left:auto;right:62px}
 @media(max-width:760px) and (min-height:521px){
@@ -704,6 +696,159 @@ body:not(.has-lab) #anatomy,#sections #t-lab[aria-pressed=true]{color:var(--acce
 @media(max-width:760px) and (min-height:521px){
  body.has-lab #app{height:calc(61% - var(--roof))}
  #app #lab{height:calc(39% - var(--foot));max-height:none}
+}
+/* Industrial white */
+#app,#part-search{font-variant-numeric:tabular-nums}
+#app #catalog{background:#f8fafc}
+#app .panel{box-shadow:none;backdrop-filter:none}
+#top #home,#top #search-trigger,#app #stage-tools button:not(#guide),#dock>button:not(#t-full),#dock #t-full{display:flex;align-items:center;gap:7px}
+#top #home{flex-direction:row}
+#home svg{width:24px;height:24px;color:var(--accent)}
+#top #home b{font-size:16px;letter-spacing:-.03em}
+#home em{color:var(--muted);font-weight:500}
+#top #search-trigger{justify-content:flex-start;border-color:transparent}
+#top kbd{margin-left:auto}
+#top #spec-menu,#top #language{color:var(--fg)}
+#sections button{font-size:14px;font-weight:550}
+#catalog button[aria-current=true],#part-results [aria-selected=true]{font-weight:600}
+.catalog-tree button:before{background:#9aaaba}
+#app #inspector{box-shadow:-5px 0 14px #10233e05}
+#app #inspector .ins-head h2{font-size:24px}
+#app #inspector .btn{font-family:var(--body);min-height:32px}
+#inspector .lessons button{min-height:36px}
+#inspector .lessons button:hover{color:var(--accent);background:var(--wash)}
+#inspector .experiments{gap:0}
+#inspector .experiments button{background:none;border:0;border-bottom:var(--rule);padding:10px 0;border-radius:0;color:var(--fg)}
+#app #inspector .experiments small{line-height:1.45}
+#app .specs{padding:12px 0;margin-top:13px}
+#app .specs b{color:var(--accent);margin-top:2px;font-size:21px}
+#app .specs span{font-size:12px}
+#app .tag{background:var(--wash);color:var(--muted);border:none;border-left:2px solid var(--c);border-radius:0}
+#app #stage-tools button{min-height:32px}
+#app #views button{min-height:29px;font:12px var(--body)}
+#app #views{border-radius:24px;padding:8px 5px;gap:1px}
+#app #views button,#app #stage-tools button{color:var(--muted)}
+#app :is(#views,#stage-tools,#dock) button:hover,#app #stage-tools button[aria-pressed=true],#app #views button[aria-pressed=true]{background:var(--select);color:var(--accent)}
+#app #views button{border-radius:22px}
+#app #locator span{background:var(--paper);color:var(--fg);border:0;border-left:3px solid var(--accent);border-radius:1px;font-weight:600}
+#app #tour button{background:transparent;border:none;border-bottom:1px solid #91a4bc;border-radius:0;padding:8px;color:var(--fg)}
+#app #tour button:hover{color:var(--accent);background:var(--paper)}
+#app #tour path{stroke:#526478;stroke-opacity:.8}
+#app #hint{color:#384f68}
+#app #model-caption{position:absolute;left:26px;top:20px;display:grid;gap:4px;pointer-events:none}
+#model-caption span,#model-caption small{font:11px var(--mono);color:var(--muted);letter-spacing:.1em}
+#model-caption strong{font:400 42px/1 var(--display);color:var(--accent);letter-spacing:-.04em}
+html:not([data-mode=real]) #model-caption{display:none}
+#part-search .search-head{background:var(--paper)}
+#app #tip{background:var(--paper)}
+#app #loading{background:var(--paper)}
+@media(min-width:1101px){
+ #app #stage-tools{right:18px;top:16px}
+ #app #views{top:62px;right:18px}
+}
+@media(max-width:1150px){#app #model-caption{display:none}}
+@media(max-width:960px){#dock button svg{display:none}}
+@media(max-width:760px){
+ #app #search-trigger svg,#app #stage-tools svg{display:none}
+ #top #home b{font-size:11px}
+ #home svg{height:17px;width:17px}
+ #top #home{gap:4px}
+ #app #sections button{font-size:clamp(10px,2.7vw,14px)}
+}
+
+/* [INPUT]: 工作台主题变量和 sheet.js 的执行器知识面板
+[OUTPUT]: 资料页标题、页签、读数、传动示意与操作入口
+[POS]: 右侧执行器检视器的视觉层
+[PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
+#app #inspector .actuator-sheet{color:var(--fg);font-size:14px;line-height:1.65}
+.actuator-sheet .close{float:right}
+.sheet-code{font:500 11px/1.6 var(--mono);letter-spacing:.06em;color:var(--accent)}
+#app #inspector .sheet-heading h2{font:650 24px/1.28 var(--display);letter-spacing:-.025em;text-transform:none;margin:13px 0 4px;text-wrap:balance}
+.sheet-alt{font:400 13px/1.45 var(--body);color:var(--muted)}
+.sheet-tabs{display:flex;justify-content:space-between;gap:4px;border-bottom:1px solid var(--line);margin:16px 0}
+.sheet-tabs button{min-height:40px;cursor:pointer;padding:0 2px;background:none;color:var(--muted);font:500 13px/1.3 var(--body);border:0;border-bottom:2px solid transparent;margin-bottom:-1px}
+.sheet-tabs [aria-selected=true],.sheet-tabs button:hover{color:var(--accent);border-color:currentColor}
+#app #inspector .actuator-sheet p{margin:0 0 16px;line-height:1.72;color:var(--fg)}
+#app #inspector .actuator-sheet h3{display:flex;align-items:center;justify-content:space-between;font:620 14px/1.5 var(--body);margin:20px 0 7px;letter-spacing:0;text-transform:none;color:var(--fg)}
+.actuator-sheet h3 small{font:500 11px var(--mono);letter-spacing:.04em;color:var(--muted)}
+.sheet-values{display:grid;grid-template-columns:auto 1fr;align-items:center;margin:0}
+.sheet-values>*{border-bottom:1px solid var(--line);line-height:36px}
+.sheet-values dt{color:var(--muted);font-size:13px}
+.sheet-values dd{font:500 14px/36px var(--mono);text-align:right;letter-spacing:-.02em;margin:0;font-variant-numeric:tabular-nums}
+.sheet-strip{display:block;width:100%;height:auto;font:500 12px var(--body);background:var(--wash);border-radius:8px}
+.sheet-action{display:grid;gap:9px;margin:20px 0 4px}
+#app #inspector .actuator-sheet .btn{font:550 13px/1.4 var(--body);min-height:38px;padding:7px 12px;white-space:normal;color:var(--fg);background:transparent;border:1px solid var(--line)}
+#app #inspector .actuator-sheet .btn.primary{color:var(--accent-ink);background:var(--accent);border-color:transparent}
+#app #inspector .actuator-sheet .btn:hover{border-color:var(--accent)}
+#app #inspector .actuator-sheet .btn.primary:hover{filter:brightness(1.08)}
+#app #inspector .actuator-sheet .parts,#app #inspector .actuator-sheet .note{color:var(--muted)}
+#app #inspector .actuator-sheet .parts li{padding:6px 0;border-bottom:1px solid var(--line)}
+#sheet-specs code{overflow-wrap:anywhere}
+#sheet-specs .note{margin-bottom:15px;border:1px solid var(--line);background:var(--wash)}
+#sheet-sources a{display:block;color:var(--accent);padding:11px 0;text-decoration:none;border-bottom:1px solid var(--line)}
+#sheet-sources a:hover{text-decoration:underline}
+#sheet-sources button{margin-top:15px}
+.sheet-values dd{color:var(--accent)}
+@media(max-width:1100px),(max-height:800px){
+ #app #inspector .sheet-heading h2{font-size:21px;margin-top:6px}
+ .sheet-tabs,.sheet-action{margin:10px 0}
+ #app #inspector .actuator-sheet h3{margin:12px 0 5px}
+ .sheet-values>*{line-height:31px}
+ .sheet-tabs button{font-size:12px}
+}
+.angle-band{padding:11px 0 8px}
+.angle-band>div{display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}
+#angle-now{font:600 14px var(--mono);color:var(--accent)}
+.travel{position:relative;background:#bfcee0;height:4px;margin:13px 2px 7px}
+#angle-pin{position:absolute;top:50%;width:12px;height:12px;border-radius:50%;background:var(--accent);border:2px solid var(--paper);box-shadow:0 0 0 1px var(--accent);transform:translate(-50%,-50%)}
+.travel+div span{font:12px var(--mono)}
+#app #inspector .actuator-sheet h3{border-top:1px solid var(--line);padding-top:14px}
+#app #inspector .sheet-strip{border-radius:2px}
+.distribution{margin:16px 0 0}
+.distribution figcaption{font-size:17px;font-weight:650;line-height:1.45;color:var(--fg);letter-spacing:-.01em}
+.chart-unit,.chart-note{font-size:12px;color:var(--muted);margin:6px 0;line-height:1.55}
+.chart-note{font-size:11.5px;margin-top:10px}
+.dist-row{display:flex;align-items:center;font-size:13px;min-height:27px}
+.dist-row>span:first-child{width:4em}
+.dist-plot{display:flex;align-items:center;flex:1;margin-right:29px;border-left:1px solid #b7c5d4;min-height:27px}
+.dist-plot i{height:14px;flex:none;background:#0057b8}
+.dist-plot b{padding-left:7px;font:600 13px var(--mono)}
+.dist-row:nth-last-child(2) i{background:#95a8be}
+
+/* [INPUT]: lab.js 的关节读数与曲线、mission.js 的动作对照和问答
+[OUTPUT]: 俯仰角折线、随动测点、角度差条形图与任务面板
+[POS]: 工业白工作台的运动数据展示层
+[PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
+#app #lab #motion-finding{color:var(--fg);letter-spacing:0;font-size:18px;line-height:1.4}
+#lab .chart-caption{font-size:12px;color:var(--muted);margin-top:16px}
+#lab .joint-readings{margin-top:6px}
+#lab .metric{border:0;border-radius:0;border-top:2px solid var(--trace);background:transparent;padding:6px 0;min-height:28px;font-weight:600;font-variant-numeric:tabular-nums}
+#lab .metric:first-child{border-top-style:dashed}
+#lab .metric:last-child{border-top-style:dotted}
+#lab .metric:hover{background:var(--wash)}
+#lab .metric b{font:600 16px/1.2 var(--body);font-variant-numeric:tabular-nums}
+#app #lab #plot{height:auto;width:100%;display:block;margin:0;font:12px var(--body);font-variant-numeric:tabular-nums;fill:var(--muted)}
+#app #lab #timeline{display:block;margin:1px 0 0 calc(12% - 8px);width:calc(83.3333% + 16px);height:24px}
+#app #pins button{color:white;background:var(--trace);border-color:white;box-shadow:0 0 0 1px #15395822;width:26px;height:26px}
+#app #com-point,#app .com-row span:before{background:#a34307}
+#app #com-point{box-shadow:0 0 0 4px #a3430733}
+#app #com-point span{background:white;color:#a34307;border-radius:2px}
+#app #com-point span:before{background:#a34307}
+#app #lab .mission,#bench #bench-card .mission{color:var(--fg);border:0;border-top:2px solid var(--accent);border-radius:0;padding:10px;background:var(--wash)}
+#bench #bench-card .mission [role=status]:not(:empty){color:#993d00}
+#lab .mission table{font:12px/1.4 var(--body);font-variant-numeric:tabular-nums;margin:4px 0 6px;text-align:right;border-spacing:0;width:100%}
+#lab .mission th{font-weight:600}
+#lab .mission td,#lab .mission th{padding:5px 2px;border-bottom:1px solid var(--line)}
+#lab .mission td.pitch-delta{width:24%;font-weight:650;background:linear-gradient(var(--trace),var(--trace)) no-repeat left bottom / var(--bar) 3px}
+#lab .mission [data-depth]{font:500 12px var(--body);min-height:26px;padding:3px 7px}
+#lab #comparison-note{font-size:12px}
+@media(max-width:760px){
+  #app #lab #motion-finding{font-size:15px}
+  #lab .chart-caption{margin-top:5px;font-size:11px}
+  #lab .metric{font-size:11px}
+  #lab .metric b{font-size:12px}
+  #lab .motion-series{max-width:340px;margin-inline:auto}
+  #lab .mission th,#lab .mission td{padding-block:3px}
 }
 
 </style></head><body>
@@ -746,6 +891,7 @@ body:not(.has-lab) #anatomy,#sections #t-lab[aria-pressed=true]{color:var(--acce
     <button id="reset-view" data-zh="复位" data-en="Reset"></button>
     <button id="t-full" data-zh="全屏" data-en="Full screen"></button>
   </footer>
+  <div id="model-caption" aria-hidden="true"><span>UNITREE</span><strong>G1</strong><small>29 DOF　/　MODE 15</small></div>
   <div id="stage-tools">
     <button id="guide" data-zh="导览" data-en="Guide"></button>
     <button id="t-pose" aria-pressed="false" data-zh="姿态" data-en="Pose"></button>
@@ -3978,7 +4124,7 @@ function jointLabel(J){
 }
 
 /* [INPUT]: Three.js、主渲染器与关节世界坐标
-[OUTPUT]: 棚拍反射、渐变背景、地面参考环与部件导览
+[OUTPUT]: 棚拍反射、工业白背景与部件导览
 [POS]: 整机和拆解视图共用的展示层
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
 function studioLightMap(){
@@ -4011,56 +4157,15 @@ function studioBackdrop(){
   const c=document.createElement('canvas');
   c.width=1536; c.height=1024;
   const ctx=c.getContext('2d');
-  const wash=ctx.createRadialGradient(768,436,15,768,435,862);
-  wash.addColorStop(0,'#344d60');
-  wash.addColorStop(.46,'#1a2c3d');
-  wash.addColorStop(1,'#09121c');
+  const wash=ctx.createRadialGradient(755,420,30,755,420,840);
+  wash.addColorStop(0,'#ffffff');
+  wash.addColorStop(.7,'#ecf0f6');
+  wash.addColorStop(1,'#e1e7ee');
   ctx.fillStyle=wash;
   ctx.fillRect(0,0,c.width,c.height);
-  const floor=ctx.createLinearGradient(0,625,0,1024);
-  floor.addColorStop(0,'rgba(60,87,108,0)');
-  floor.addColorStop(.58,'rgba(91,127,147,.2)');
-  floor.addColorStop(1,'rgba(4,11,17,.65)');
-  ctx.fillStyle=floor;
-  ctx.fillRect(0,625,c.width,399);
   const texture=new T.CanvasTexture(c);
   texture.encoding=T.sRGBEncoding;
   return texture;
-}
-
-function referenceDial(){
-  const c=document.createElement('canvas');
-  c.width=c.height=1024;
-  const ctx=c.getContext('2d');
-  ctx.translate(512,512);
-  const circle=Math.PI*2;
-  const fade=ctx.createRadialGradient(0,0,45,0,0,500);
-  fade.addColorStop(0,'rgba(28,54,66,.25)');
-  fade.addColorStop(.72,'rgba(85,153,171,.2)');
-  fade.addColorStop(1,'rgba(50,90,115,0)');
-  ctx.fillStyle=fade;
-  ctx.fillRect(-512,-512,1024,1024);
-  for(const radius of [298,378,446]){
-    ctx.beginPath();
-    ctx.arc(0,0,radius,0,circle);
-    ctx.lineWidth=radius===378?2:1;
-    ctx.strokeStyle=radius===378?'#97d1de99':'#89abba70';
-    ctx.stroke();
-  }
-  for(let i=0;i<120;i++){
-    ctx.fillStyle=i%10?'#d1e9ef80':'#68ebce';
-    ctx.fillRect(384,-1,i%10?8:22,i%10?2:4);
-    ctx.rotate(circle/120);
-  }
-  const texture=new T.CanvasTexture(c);
-  texture.encoding=T.sRGBEncoding;
-  texture.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
-  const dial=new T.Mesh(new T.PlaneGeometry(1.48,1.48),new T.MeshBasicMaterial({
-    map:texture,transparent:true,toneMapped:false,depthWrite:false
-  }));
-  dial.rotation.x=-Math.PI/2;
-  dial.position.y=.002;
-  return dial;
 }
 
 const tourPoints=[
@@ -4211,19 +4316,8 @@ const BG = {
 };
 
 // floor pieces
-const dial=referenceDial();
-scene.add(dial);
 const shadowFloor = new T.Mesh(new T.PlaneGeometry(8, 8), new T.ShadowMaterial({ opacity: 0.38 }));
 shadowFloor.rotation.x = -Math.PI / 2; shadowFloor.receiveShadow = true; scene.add(shadowFloor);
-const glow = (() => {
-  const c = document.createElement('canvas'); c.width = c.height = 256;
-  const x = c.getContext('2d'); const g = x.createRadialGradient(128, 128, 0, 128, 128, 128);
-  g.addColorStop(0, 'rgba(120,150,180,0.35)'); g.addColorStop(1, 'rgba(120,150,180,0)');
-  x.fillStyle = g; x.fillRect(0, 0, 256, 256);
-  const t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding;
-  const m = new T.Mesh(new T.PlaneGeometry(2.4, 2.4), new T.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false }));
-  m.rotation.x = -Math.PI / 2; m.position.y = 0.001; scene.add(m); return m;
-})();
 function grid(size, div, c1, c2, op) {
   const g = new T.GridHelper(size, div, c1, c2);
   g.material.transparent = true; g.material.opacity = op; g.material.toneMapped = false; g.material.depthWrite = false;
@@ -4245,7 +4339,7 @@ const MAT = {
     dark: new T.MeshPhysicalMaterial({ color: lin(0x1d2530), metalness: 0.38, roughness: 0.33, clearcoat: 0.55, clearcoatRoughness: 0.18, envMapIntensity: 0.9 }),
     white: new T.MeshStandardMaterial({ color: lin(0xa4acb4), metalness: 0.86, roughness: 0.32, envMapIntensity: 0.75 })
   },
-  realSel: new T.MeshStandardMaterial({ color: lin(0xf0a63a), metalness: 0.55, roughness: 0.32, emissive: lin(0x3a2200) }),
+  realSel: new T.MeshStandardMaterial({ color: lin(0x1268bf), metalness: 0.55, roughness: 0.32, emissive: lin(0x101010) }),
   solid: {},
   solidSel: new T.MeshStandardMaterial({ color: lin(0xf0a63a), roughness: 0.55, metalness: 0.05, emissive: lin(0x2a1800) }),
   ghost: new T.MeshStandardMaterial({ color: lin(0x9cc0e4), transparent: true, opacity: 0.09, depthWrite: false, roughness: 0.5 }),
@@ -4741,8 +4835,8 @@ async function setMode(mode) {
   scene.background = BG[mode];
   scene.environment = mode === 'real' || mode === 'solid' ? envTex : null;
   shadowFloor.visible = mode === 'real' || mode === 'solid';
-  shadowFloor.material.opacity = mode === 'real' ? 0.26 : 0.2;
-  glow.visible = dial.visible = mode === 'real';
+  shadowFloor.material.opacity = mode === 'real' ? .06 : .12;
+  document.documentElement.dataset.mode=mode;
   solidGrid.visible = mode === 'solid';
   skelGrid.visible = mode === 'skeleton';
   bpGrids.visible = mode === 'blueprint';
@@ -4828,7 +4922,7 @@ function stepCam(now) {
   if (k >= 1) camTween = null;
 }
 
-/* [INPUT]: 关节树和限位
+/* [INPUT]: 执行器角度标尺、关节树和限位
 [OUTPUT]: 姿态插值、步态函数与滑杆同步
 [POS]: 运动学层
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
@@ -4944,6 +5038,7 @@ function buildPosePanel() {
   localize($("#pose"));
 }
 function syncSliders() {
+  if(state.sel?.kind==='module')syncAngleScale(jointByName[state.sel.id]);
   RJ.forEach((J) => {
     const s = sliders[J.name]; if (!s) return;
     if (document.activeElement !== s.inp) s.inp.value = J.q;
@@ -4957,7 +5052,7 @@ function syncSliders() {
   }
 }
 
-/* [INPUT]: 场景拾取、部件目录和教学资料
+/* [INPUT]: 场景拾取、执行器档案、部件目录和教学资料
 [OUTPUT]: 部件卡片、实验入口、图层开关和标注
 [POS]: 部件交互层
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
@@ -4973,15 +5068,31 @@ const MODE_TEXT = {
   skeleton: 'The kinematic skeleton: how the 29 joints connect and which way each one turns. Each sphere is a joint axis, coloured by the axis it turns around.',
   blueprint: 'An engineering X-ray. The official outline is drawn in lines, with actuator modules, circuit boards and colour-coded wiring inside. Click any module, board or wire. Internal layouts are illustrative.'
 };
+function distributionExhibit(){
+  const groups=[
+    [tr('双臂','Arms'),/^(shoulder|elbow|wrist)/],
+    [tr('双腿','Legs'),/^(hip|knee|ankle)/],
+    [tr('腰部','Waist'),/^waist/]
+  ].map(([label,pattern])=>({label,n:RJ.filter(j=>pattern.test(j.key)).length}));
+  const limbs=groups[0].n+groups[1].n;
+  const maximum=Math.max(...groups.map(g=>g.n));
+  return `<figure class="distribution">
+    <figcaption>${tr(`${RJ.length} 个自由度中，四肢占 ${limbs} 个`,`Arms and legs account for ${limbs} of ${RJ.length} degrees of freedom`)}</figcaption>
+    <div class="chart-unit">${tr('各部位自由度数量','Degrees of freedom by region')}</div>
+    ${groups.map(g=>`<div class="dist-row"><span>${g.label}</span><span class="dist-plot"><i style="width:${100*g.n/maximum}%"></i><b>${g.n}</b></span></div>`).join('')}
+    <div class="chart-note">${tr('来源：宇树 G1 模型 · 每个旋转关节计 1 个自由度','Source: Unitree G1 URDF · One degree per revolute joint')}</div>
+  </figure>`;
+}
 function renderIntro() {
   document.body.classList.add('has-inspector'); ins.hidden = false;
-  ins.innerHTML = head(tr('整机导览 · 29 自由度','ANATOMY · 29 DOF'),tr('认识宇树 G1','Explore Unitree G1'),false) + `<div class="ins-body overview">
-    <p>${MODE_TEXT[state.mode]}</p>
+  ins.innerHTML = head(tr('整机概览　/　URDF','OVERVIEW　/　URDF'),tr('宇树 G1','Unitree G1'),false) + `<div class="ins-body overview">
+    ${state.mode==='real'?'':`<p>${MODE_TEXT[state.mode]}</p>`}
     <div class="specs">
       <span>${tr('零位身高','Zero pose')}<b>${Math.round(ZERO.height)} <small>mm</small></b></span>
       <span>${tr('模型质量','URDF mass')}<b>${totalMass.toFixed(1)} <small>kg</small></b></span>
       <span>${tr('驱动关节','Joints')}<b>${RJ.length}</b></span>
     </div>
+    ${distributionExhibit()}
     <button class="btn primary" id="start-mission">${tr('跟着一次深蹲，拆懂膝关节 →','Guided tour · From squat to gears →')}</button>
     <h3>${tr('动手实验','Experiments')}</h3>
     <div class="lessons experiments">
@@ -5190,6 +5301,7 @@ function select(sel) {
     $('#ins-sweep').addEventListener('click', () => { if(lab.active) closeLab(); anim.tween = anim.loop = null; anim.sweep = { J, t0: performance.now(), q0: J.q }; });
     $('#ins-zero').addEventListener('click', () => { if(lab.active) closeLab(); const t = {}; RJ.forEach((j) => { t[j.name] = j === J ? 0 : j.q; }); poseTo(t, 500); });
   }
+  if(sel.kind==='module')enhanceSheet(sel);
   refreshMaterials();
 }
 
@@ -5271,14 +5383,14 @@ function labelFor(ud) {
 }
 
 /* [INPUT]: 关节树、预设姿态、步态函数和相机
-[OUTPUT]: 深蹲与步行的时间轴、角度曲线、三维定位及质量加权质心
+[OUTPUT]: 深蹲与步行的角度曲线、极差、测点和质量加权质心
 [POS]: 与姿态编辑器互斥的运动学教学控制器
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
 const lab = {active:false, playing:false, action:'squat', phase:0.36, rate:0.5, depth:1, last:0};
 const traces = [
-  ['left_hip_pitch_joint','#5ee4cb','髋','Hip'],
-  ['left_knee_joint','#ffc15e','膝','Knee'],
-  ['left_ankle_pitch_joint','#9faaff','踝','Ankle']
+  ['left_hip_pitch_joint','#00766e','髋','Hip'],
+  ['left_knee_joint','#0057b8','膝','Knee'],
+  ['left_ankle_pitch_joint','#854481','踝','Ankle']
 ];
 const center = new T.Vector3();
 const localMassPoint = new T.Vector3();
@@ -5343,14 +5455,17 @@ function renderLab(){
   const squat=lab.action==='squat';
   labPanel.innerHTML=`
   <div class="ins-head"><div><div class="eyebrow">MOTION LAB / 01</div>
-    <h2>${tr('左腿的三个关节','Three joints · left leg')}</h2></div>
+    <h2 id="motion-finding"></h2></div>
     <button id="exit-lab" class="close" aria-label="${tr('关闭','Close')}">✕</button></div>
   <div class="lab-row"><button class="btn" id="squat" aria-pressed="${squat}">${tr('深蹲','Squat')}</button>
     <button class="btn" id="walk" aria-pressed="${!squat}">${tr('步行','Walk')}</button>
     <span id="phase"></span></div>
-  <div class="lab-row">${traces.map(([id,c,cn,en],i)=>`<button class="metric" style="--trace:${c}" data-index="${i}">${i+1} · ${tr(cn,en)}<b>0°</b></button>`).join('')}</div>
-  <svg preserveAspectRatio="none" viewBox="0 0 300 108" id="plot" role="img" aria-label="${tr('左腿三个关节的俯仰角曲线','Pitch angles of three left leg joints')}"></svg>
+  <section class="motion-series">
+  <div class="chart-caption">${tr('左腿关节俯仰角，度','Left leg pitch, degrees')}</div>
+  <div class="lab-row joint-readings">${traces.map(([id,c,cn,en],i)=>`<button class="metric" style="--trace:${c}" data-index="${i}">${i+1} · ${tr(cn,en)}<b>0°</b></button>`).join('')}</div>
+  <svg viewBox="0 0 300 150" id="plot" role="img" aria-label="${tr('左腿三个关节的俯仰角曲线','Pitch angles of three left leg joints')}"></svg>
   <input aria-label="${tr('动作时间轴','Motion timeline')}" id="timeline" type="range" min="0" max="1000">
+  </section>
   <div class="lab-row">
     <button id="play" class="btn primary">${lab.playing?tr('暂停','Pause'):tr('播放','Play')}</button>
     ${[.25,.5,1].map(rate=>`<button class="btn speed" aria-pressed="${lab.rate===rate}" data-rate="${rate}">${rate}×</button>`).join('')}
@@ -5359,7 +5474,7 @@ function renderLab(){
   ${squat?`<label class="lab-row">${tr('下蹲幅度','Depth')}<input type="range" id="depth" min="10" max="100" value="${lab.depth*100}"><output>${Math.round(lab.depth*100)}%</output></label>`:''}
   <div class="lab-row com-row"><span>${tr('整机质心高度','Center of mass height')}</span><output id="com-height"></output></div>
   <p>${squat?tr('拖到 2 秒，改变下蹲幅度。观察膝角与质心高度的关系。质心按模型中各连杆的质量加权计算。','Scrub to 2 s and vary depth. Compare knee angle with the mass-weighted center of the links.'):tr('拖动时间轴，看屈膝时踝关节的角度怎样变化。试试切换到骨架视图。','Scrub to compare knee flexion and ankle pitch. Try the skeleton view.')}</p>
-  <small>${tr('点击数字查看关节 · 运动学示意，非真机实测','Select a number to inspect · Illustrative kinematics')}</small>`;
+  <small>${tr('数据来自 G1 模型和预设轨迹，非实测。','G1 model and preset motion. No telemetry.')}</small>`;
   pins.innerHTML=traces.map(([,c,cn,en],i)=>`<button style="--trace:${c}" data-index="${i}" aria-label="${tr('左'+cn,'Left '+en)}">${i+1}</button>`).join('');
   pins.insertAdjacentHTML('beforeend',`<div id="com-point"><span>${tr('质心','CoM')}</span></div>`);
   $('#exit-lab').onclick=closeLab;
@@ -5385,16 +5500,45 @@ function renderLab(){
   if(mission && squat)renderComparison();
   plotLab(); applyLab();
 }
+function pitchDegrees(pose,id){
+  const joint=jointByName[id];
+  return clamp(pose[id],joint.lower,joint.upper)*DEG;
+}
+const phaseX=phase=>36+250*phase;
+function pitchY(degrees){
+  // Keep the scale fixed as depth changes so comparisons stay meaningful.
+  return 88-degrees*(lab.action==='squat' ? .6 : 1.2);
+}
 function plotLab(){
-  const samples = Array.from({length:101},(_,i)=>sampleLab(i/100));
-  const y=degrees=>72-degrees*.55;
-  const grid=[120,60,0,-60].map(deg=>`<path d="M0 ${y(deg)}h300" stroke="#384553"/><text y="${y(deg)+3}" x="1" fill="#b5c6d6" font-size="9">${deg}°</text>`);
-  const paths=traces.map(([id,c])=>{
-    const j=jointByName[id];
-    const line=samples.map((q,i)=> (26+i*2.72)+','+y(clamp(q[id],j.lower,j.upper)*DEG)).join(' ');
-    return `<polyline points="${line}" stroke="${c}" stroke-width="2" fill="none"/>`;
+  const samples=Array.from({length:101},(_,i)=>sampleLab(i/100));
+  const step=lab.action==='squat'?60:30;
+  const grid=[2,1,0,-1].map(n=>{
+    const angle=n*step,y=pitchY(angle);
+    return `<path d="M36 ${y}H286" stroke="var(--${n?'line':'muted'})"/>
+      <text y="${y+4}" x="29" text-anchor="end">${angle}°</text>`;
   });
-  $('#plot').innerHTML=grid.join('')+paths.join('')+'<path id="cursor" d="M0 0V108" stroke="white" stroke-dasharray="3 2"/>';
+  const ticks=[0,.5,1].map(phase=>{
+    const seconds=Number((duration()*phase).toFixed(2));
+    const label=seconds+(phase===1?tr(' 秒',' s'):'');
+    return `<text x="${phaseX(phase)}" y="145" text-anchor="${phase===1?'end':'middle'}">${label}</text>`;
+  });
+  const series=traces.map(([id,color,cn,en],i)=>{
+    const values=samples.map(q=>pitchDegrees(q,id));
+    const range=Math.max(...values)-Math.min(...values);
+    const points=values.map((v,index)=>phaseX(index/100)+','+pitchY(v)).join(' ');
+    return {color,range,points,label:tr(cn,en),index:i};
+  });
+  const largest=series.reduce((a,b)=>a.range>b.range?a:b);
+  const delta=largest.range.toFixed(1)+'°';
+  $('#motion-finding').textContent=tr(
+    `左腿三个关节中，${largest.label}关节变幅最大（${delta}）`,
+    `Left leg · ${largest.label} has the largest range (${delta})`);
+  const paths=series.map(({points,color,index})=>
+    `<polyline points="${points}" stroke="${color}" stroke-width="${index===largest.index?2.6:1.9}"
+      stroke-dasharray="${['6 2','none','2 3'][index]}" stroke-linecap="round" fill="none"/>`);
+  const markers=series.map(({color})=>`<circle r="4" fill="${color}" stroke="white" stroke-width="1.5"/>`);
+  $('#plot').innerHTML=grid.join('')+ticks.join('')+paths.join('')+
+    `<g id="cursor"><path d="M0 9V130" stroke="var(--muted)" stroke-dasharray="3 2"/>${markers.join('')}</g>`;
 }
 function applyLab(){
   if(mission)for(const b of labPanel.querySelectorAll('[data-depth]')){
@@ -5406,7 +5550,10 @@ function applyLab(){
   document.querySelectorAll('.metric b').forEach((el,i)=>el.textContent=(jointByName[traces[i][0]].q*DEG).toFixed(1)+'°');
   $('#timeline').value=lab.phase*1000;
   $('#time').value=(lab.phase*duration()).toFixed(2)+' s';
-  $('#cursor').setAttribute('transform','translate('+(26+272*lab.phase)+' 0)');
+  $('#cursor').setAttribute('transform',`translate(${phaseX(lab.phase)} 0)`);
+  labPanel.querySelectorAll('#cursor circle').forEach((dot,i)=>{
+    dot.setAttribute('cy',pitchY(jointByName[traces[i][0]].q*DEG));
+  });
   $('#phase').textContent=lab.action==='walk'?Math.round(lab.phase*100)+'%':
     lab.phase<.02||lab.phase>.98?tr('站立','Standing'):Math.abs(lab.phase-.5)<.025?tr('最低点','Bottom'):lab.phase<.5?tr('下蹲','Lowering'):tr('起身','Rising');
 }
@@ -5957,7 +6104,7 @@ function renderDrivePanel(){
   const s=benchState;
   $('#bench-card').innerHTML=`
     <div class="eyebrow">01　/　PLANETARY DRIVE</div>
-    <h2>${tr('电机如何带动小腿？','How does a motor move a leg?')}</h2>
+    <h2>${tr('太阳轮转 4 圈，行星架转 1 圈','Four sun gear turns give one carrier turn')}</h2>
     <p>${tr('单级行星传动原理示意。尺寸、齿数和 4∶1 速比均为教学假设，未复原 G1 实物内部。','Single-stage teaching model. Geometry, tooth counts and 4:1 ratio are illustrative, not G1 specifications.')}</p>
     <div class="bench-grid">${partLessons.map((item,i)=>`<button class="btn" data-part="${i}">${i+1}　${tr(item[0],item[1])}</button>`).join('')}</div>
     <div class="lesson-text" id="part-info"></div>
@@ -6062,9 +6209,10 @@ function updateDriveReadout(){
 }
 function renderPathPanel(){
   const s=benchState,route=mapData.routes[s.route];
+  const endpoint=([,cn,en])=>tr(cn,en);
   bench.style.setProperty('--trace',route.color);
   $('#bench-card').innerHTML=`<div class="eyebrow">02　/　SYSTEM PATHS</div>
-    <h2>${tr('左腿与全身如何协作？','How does the left leg connect?')}</h2>
+    <h2>${endpoint(route.stops[0])} → ${endpoint(route.stops.at(-1))}</h2>
     <div class="bench-grid">${mapData.routes.map((r,i)=>`<button class="btn" data-route="${i}" style="--trace:${r.color}" aria-pressed="${i===s.route}">${tr(...r.title)}</button>`).join('')}</div>
     <p>${tr(...route.note)}</p>
     <div class="route-list">${route.stops.map(([,cn,en],i)=>`<button class="btn" data-stop="${i}">${i+1}　${tr(cn,en)}</button>`).join('')}</div>
@@ -6109,7 +6257,7 @@ function projectParts(){
     line.setAttribute('y1',y);
     line.setAttribute('x2',a);
     line.setAttribute('y2',b);
-    line.setAttribute('stroke',i===benchState.part?'#68ebce':'#7992aa');
+    line.setAttribute('stroke',i===benchState.part?'var(--accent)':'#71859a');
     tags[i].style.transform=`translate(${a}px,${b}px) translate(-50%,-50%)`;
   });
 }
@@ -6151,7 +6299,7 @@ function paintBench(now){
   if(s.mode==='flow')projectRoute();else projectParts();
 }
 
-/* [INPUT]: lab.js 的深蹲采样、workbench.js 的传动视图与双语词条
+/* [INPUT]: lab.js 的深蹲采样和限位角度、workbench.js 的传动视图与双语词条
 [OUTPUT]: startMission、renderComparison、renderCheckpoint 和任务状态
 [POS]: 串联姿态对照、传动实验与证据判断
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
@@ -6167,16 +6315,22 @@ function renderComparison(){
   const lesson=document.createElement('section');
   lesson.className='mission';
   labPanel.querySelector('.ins-head').after(lesson);
-  const angles=depth=>sampleLab(.5,depth);
-  const half=angles(.5), full=angles(1);
-  const rows=traces.map(([id,color,cn,en])=>{
-    const joint=jointByName[id];
-    const angle=pose=>(clamp(pose[id],joint.lower,joint.upper)*DEG).toFixed(1)+'°';
-    return `<tr><th style="color:${color}">${tr(cn,en)}</th><td>${angle(half)}</td><td>${angle(full)}</td></tr>`;
+  const half=sampleLab(.5,.5),full=sampleLab(.5,1);
+  const changes=traces.map(([id,color,cn,en])=>{
+    const low=pitchDegrees(half,id),high=pitchDegrees(full,id);
+    return {color,label:tr(cn,en),low,high,delta:Math.abs(high-low)};
   });
-  lesson.innerHTML=`<strong>01 / 03　${tr('蹲得更深，哪个关节变化最大？','Which joint changes most?')}</strong>
-    <table><thead><tr><th>${tr('幅度 · 2 秒','Depth · 2 s')}</th>
-    ${[50,100].map(n=>`<th><button class="btn" data-depth="${n}">${n}%</button></th>`).join('')}</tr></thead>
+  const largest=changes.reduce((a,b)=>a.delta>b.delta?a:b);
+  const rows=changes.map(({color,label,low,high,delta})=>{
+    const width=largest.delta?100*delta/largest.delta:0;
+    return `<tr><th style="color:${color}" scope="row">${label}</th>
+      <td>${low.toFixed(1)}°</td><td>${high.toFixed(1)}°</td>
+      <td class="pitch-delta" style="--bar:${width}%;--trace:${color}">${delta.toFixed(1)}°</td></tr>`;
+  });
+  lesson.innerHTML=`<strong>01 / 03　${tr('半蹲和深蹲相差多少？','Half vs. full squat')}</strong>
+    <table><thead><tr><th>${tr('2 秒','2 s')}</th>
+    ${[50,100].map(n=>`<th><button class="btn" data-depth="${n}">${n}%</button></th>`).join('')}
+    <th>${tr('角度差','Gap')}</th></tr></thead>
     <tbody>${rows.join('')}</tbody></table>
     <div id="comparison-note"></div>
     <button class="btn primary" id="next-drive"></button>`;
@@ -6191,7 +6345,7 @@ function renderComparison(){
   }
   const next=$('#next-drive');
   $('#comparison-note').textContent=mission.compared?
-    tr('这组三个俯仰角里，左膝变化最大。关节怎样把电机的转动传给小腿？','Knee pitch changes most. How does the motor drive the lower leg?'):
+    tr(`左${largest.label}相差 ${largest.delta.toFixed(1)}°，三处中最大。这个关节如何转动？`,`${largest.label} pitch differs most by ${largest.delta.toFixed(1)}°. How does this joint turn?`):
     tr('切到 50%，比较两次下蹲的最低点。','Select 50% to compare the two lowest poses.');
   next.textContent=mission.compared?tr('拆开膝关节 →','Inspect the knee →'):tr('对比半蹲 · 50%','Compare at 50%');
   next.onclick=()=>{
@@ -6592,7 +6746,7 @@ function renderComparisonPage(){
   comparison.innerHTML=`
     <div class="compare-head">
       <div><div class="eyebrow">G1 LAB　 /　 TRANSMISSION</div>
-      <h2 id="compare-title">${tr('相同输入，四种输出','One input, four outputs')}</h2></div>
+      <h2 id="compare-title">${tr('三种机构减速旋转，丝杠将旋转转为直线运动','Three drives reduce speed. The screw converts rotation to linear travel.')}</h2></div>
       <button class="btn" id="cmp-language">${tr('EN','简中')}</button>
       <button class="btn" id="cmp-exit">${tr('返回','Back')}　×</button>
     </div>
@@ -6604,7 +6758,7 @@ function renderComparisonPage(){
           <button data-mechanism="${i}">
             <span class="mechanism-title"><b>${m.name}</b><span>${m.linear?m.rate+' mm/rev':Math.round(Math.abs(1/m.rate))+':1'}</span></span>
             <canvas width="640" height="480" aria-hidden="true"></canvas>
-            <span class="mechanism-result"><span>${m.output}</span><output></output></span>
+            <span class="mechanism-result"><span>${m.output} · ${m.linear?tr('直线','Linear'):m.rate<0?tr('反向','Reverse'):tr('同向','Forward')}</span><output></output></span>
           </button>`).join('')}</div>
         <div class="compare-controls panel">
           <button class="btn primary" id="cmp-play"></button>
@@ -6781,7 +6935,7 @@ async function activateCatalogItem(event){
   closeCatalog();
   if(lab.active)closeLab();
   if(!$('#pose').hidden)togglePose();
-  const mode=kind==='link'?(state.mode==='solid'?'solid':'real'):'blueprint';
+  const mode=kind==='module'&&state.mode==='real'?'real':kind==='link'?(state.mode==='solid'?'solid':'real'):'blueprint';
   if(mode==='blueprint')state.layers.blueprint[kind==='module'?'modules':'boards']=true;
   await setMode(mode);
   if(state.mode===mode)select({kind,id});
@@ -6844,21 +6998,25 @@ const chainState={family:0,part:0};
 function chainRoutes(){
   return [
     {
+      takeaway:tr('齿轮和销孔的加工精度影响行星轮之间的载荷分配','Gear and pin bore accuracy affect how planets share the load'),
       equipment:[tr('滚齿机、磨齿机','Gear hobber and gear grinder'),tr('精镗加工中心','Precision boring center')],
       application:tr('旋转关节 · 多轮分担载荷','Rotary joint · Load sharing'),
       question:tr('装成一组后，各行星轮能否同时接触并分担载荷？','Once assembled, do all planets engage together and share the load?')
     },
     {
+      takeaway:tr('验证柔轮疲劳寿命，需要模拟关节反复运动时的弯曲','Flexspline fatigue testing must account for repeated bending'),
       equipment:[tr('车床、胀套与滚齿机','Lathe, expanding mandrel and gear hobber'),tr('铣床、轮廓磨床','Mill and profile grinder')],
       application:tr('旋转关节 · 单级大减速比','Rotary joint · High single-stage reduction'),
       question:tr('在关节反复运动的工况下，如何验证柔轮的疲劳寿命？','How would you verify flexspline fatigue life over repeated joint cycles?')
     },
     {
+      takeaway:tr('摆线盘轮廓与针齿位置共同影响接触分布','Disc profile and pin position shape the contact pattern'),
       equipment:[tr('成形磨床与砂轮修整器','Form grinder and wheel dresser'),tr('带分度装置的加工中心','Machining center with indexing fixture')],
       application:tr('旋转关节 · 多齿接触','Rotary joint · Multi-pin contact'),
       question:tr('在负载变化时，针齿与摆线盘的实际接触分布怎样变化？','How does load change the contact pattern between the pins and disc?')
     },
     {
+      takeaway:tr('温升和换向间隙都会影响丝杠的定位精度','Thermal growth and reversal play affect screw positioning accuracy'),
       equipment:[tr('螺纹磨床、外圆磨床','Thread and cylindrical grinders'),tr('内滚道加工与滚珠分选设备','Raceway machining and ball sorting equipment')],
       application:tr('直线执行器 · 轴向定位','Linear actuator · Axial positioning'),
       question:tr('执行器连续往复后，温升和换向间隙会怎样影响定位？','How do thermal growth and reversal play affect positioning over repeated strokes?')
@@ -6884,8 +7042,8 @@ function renderChain(){
   dialog.innerHTML=`
     <div class="chain-wrap">
       <div class="chain-head">
-        <div><div class="eyebrow">ROBOT ANATOMY　/　SUPPLY CHAIN</div>
-          <h2 id="chain-heading">${tr('传动产业链','Transmission supply chain')}</h2></div>
+        <div><div class="eyebrow">${tr('传动产业链','TRANSMISSION SUPPLY CHAIN')}</div>
+          <h2 id="chain-heading">${route.takeaway}</h2></div>
         <button class="btn" id="chain-language">${tr('EN','简中')}</button>
         <button class="btn" id="chain-exit" autofocus>${tr('返回','Back')} ×</button>
       </div>
@@ -6947,6 +7105,7 @@ function labelDesk(){
   $('#search-trigger').setAttribute('aria-label',tr('搜索零件','Search parts'));
   $('#language').textContent=tr('中 / EN','EN / 中');
   renderCatalog();
+  decorateDesk();
 }
 function bindDesk(){
   $('#catalog-toggle').onclick=()=>{
@@ -7013,6 +7172,149 @@ function locatePart(){
   pin.hidden=false;
   pin.style.transform=`translate(${(1+p.x)*canvas.clientWidth/2}px,${(1-p.y)*canvas.clientHeight/2}px)`;
   pin.classList.toggle('flip',p.x>.38);
+}
+
+const toolGlyphs={
+  'search-trigger':'M16 16l5 5M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0',
+  't-pose':'M9 5a3 3 0 1 0 6 0 3 3 0 1 0-6 0M3 9l9 2 9-2M12 11v4l-5 7m5-7 5 7',
+  't-labels':'M3 4h9l9 9-8 8-10-10ZM7 8h1',
+  't-spin':'M5 10a9 5 0 1 1-1 6m-2 3 1-5 5 1M12 2v8m0 6v6',
+  't-about':'M4 3h12a3 3 0 0 1 3 3v15H6a2 2 0 0 1-2-2Zm0 16a2 2 0 0 1 2-2h13M8 7h7m-7 4h4',
+  'layers-toggle':'m2 7 10-5 10 5-10 5ZM2 12l10 5 10-5M2 17l10 5 10-5',
+  'reset-view':'M3 10a9 9 0 1 1 2 8M3 4v6h6',
+  't-full':'M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6',
+  'home':'m12 2 9 5v10l-9 5-9-5V7Zm-9 5 9 5 9-5m-9 5v10M7.5 4.5l9 5V14'
+};
+function decorateDesk(){
+  for(const [id,d] of Object.entries(toolGlyphs)){
+    const button=$('#'+id);
+    if(!button.querySelector('svg'))button.insertAdjacentHTML('afterbegin',`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`);
+  }
+}
+
+/* [INPUT]: inspector.js 的执行器详情、已绑定的操作、双语教材与关节模型
+[OUTPUT]: 执行器档案及随姿态更新的角度标尺
+[POS]: 研究工作台右栏。沿用检视器的选择和动作入口
+[PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
+function transmissionStrip(){
+  const labels=[tr('电机','Motor'),tr('减速器','Reducer'),tr('输出轴','Output shaft')];
+  const fins=Array.from({length:10},(_,i)=>`<path transform="rotate(${36*i})" d="M0-9v-6"/>`).join('');
+  const gears=[0,120,240].map(angle=>`<g transform="rotate(${angle})"><circle cy="-10" r="5"/><circle cy="-10" r="1"/></g>`).join('');
+  return `<svg class="sheet-strip" viewBox="0 0 300 88" role="img" aria-label="${labels.join(' → ')}">
+    <g fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.4">
+      <g transform="translate(44,31)">
+        <circle r="20"/><circle r="16"/><circle r="9"/><circle r="4"/>
+        <g stroke="var(--accent)" stroke-width="3">${fins}</g>
+      </g>
+      <g transform="translate(150,31)">
+        <circle r="20"/><circle r="17"/><circle r="5" fill="var(--accent)" stroke="var(--accent)"/>${gears}
+      </g>
+      <g transform="translate(256,31)">
+        <ellipse cx="-11" rx="8" ry="19"/><ellipse cx="-11" rx="5" ry="13"/>
+        <path d="M-11-19h6q7 0 8 12 M-11 19h6q7 0 8-12"/>
+        <path d="M-10-7h25a4 7 0 0 1 0 14h-25a4 7 0 0 1 0-14Z" fill="var(--wash)"/>
+        <ellipse cx="15" rx="4" ry="7" stroke="var(--accent)"/>
+      </g>
+      <path stroke="var(--accent)" d="M77 31h39m-5-4 5 4-5 4M183 31h39m-5-4 5 4-5 4"/>
+    </g>
+    ${labels.map((label,i)=>`<text x="${44+i*106}" y="75" text-anchor="middle" fill="currentColor">${label}</text>`).join('')}
+  </svg>`;
+}
+function enhanceSheet(sel){
+  if(sel?.kind!=='module')return;
+  const joint=jointByName[sel.id], key=joint.key;
+  const family=INFO.motorOf[key], motor=INFO.motorFamilies[family];
+  const cn=(joint.side==='Left'?'左':joint.side==='Right'?'右':'')+window.G1_INFO_ZH.joints[key].title+'执行器';
+  const en=(joint.side?joint.side+' ':'')+window.G1_INFO.joints[key].title+' Actuator';
+  const degree=q=>(q*DEG).toFixed(1)+'°';
+  const body=ins.querySelector('.ins-body');
+  const find=selector=>body.querySelector(selector);
+  const close=ins.querySelector('#ins-close');
+  const sheet=document.createElement('div');
+  sheet.className='actuator-sheet';
+  const tabs=[
+    ['overview',tr('概览','Overview')],['structure',tr('结构','Structure')],
+    ['specs',tr('参数','Specs')],['sources',tr('来源','Sources')]
+  ];
+  sheet.innerHTML=`<div class="sheet-heading">
+      <div class="sheet-code">${tr('执行系统','ACTUATION')}　/　${esc(family)}</div>
+      <h2>${esc(tr(cn,en))}</h2><div class="sheet-alt" lang="${tr('en','zh-CN')}">${esc(tr(en,cn))}</div>
+    </div>
+    <div class="sheet-tabs" role="tablist" aria-label="${tr('执行器详情','Actuator details')}">
+      ${tabs.map(([id,name])=>`<button id="sheet-tab-${id}" role="tab" data-sheet="${id}" aria-controls="sheet-${id}">${name}</button>`).join('')}
+    </div>
+    ${tabs.map(([id])=>`<section role="tabpanel" tabindex="0" id="sheet-${id}" aria-labelledby="sheet-tab-${id}"></section>`).join('')}`;
+  const panel=id=>sheet.querySelector('#sheet-'+id);
+  sheet.querySelector('.sheet-heading').prepend(close);
+  const overview=panel('overview');
+  overview.innerHTML=`<p>${esc(INFO.joints[key].does)}</p>
+    <h3>${tr('关节参数','Joint limits')}<small>URDF</small></h3>
+    <div class="angle-band">
+      <div>${tr('当前模型角度','Current model angle')}<output id="angle-now"></output></div>
+      <div class="travel"><i id="angle-pin"></i></div>
+      <div><span>${degree(joint.lower)}</span><span>${degree(joint.upper)}</span></div>
+    </div>
+    <dl class="sheet-values">
+      <dt>${tr('力矩限值','Torque limit')}</dt><dd>${joint.effort} N·m</dd>
+      <dt>${tr('速度限值','Speed limit')}</dt><dd>${joint.velocity} rad/s</dd>
+    </dl>
+    <h3>${tr('传动路径','Power path')}<small>${tr('原理示意','Schematic')}</small></h3>
+    ${transmissionStrip()}
+    <div class="sheet-action"></div>`;
+  const actions=overview.querySelector('.sheet-action');
+  const primary=find(':scope > button.primary')||find('[data-joint]');
+  actions.append(primary,find('[data-route-drive]'));
+  const structure=panel('structure');
+  const [partsTitle,,boardTitle]=body.querySelectorAll('h3');
+  structure.append(find('p'),partsTitle,find('.parts'),boardTitle,find('.foc'),find('.src'));
+  const specs=panel('specs');
+  specs.innerHTML=`<h3>${tr('关节标识','Joint ID')}</h3>
+    <code>${esc(joint.name)}</code>
+    <h3>${tr('同系列应用','Motor family applications')}</h3>
+    <p>${esc(motor.joints)}</p>`;
+  specs.append(find('.kv'),find('.note'));
+  const jointButton=find('[data-joint]');
+  if(jointButton)specs.append(jointButton);
+  const sources=panel('sources');
+  sources.innerHTML=`<h3>${tr('模型与拆解资料','Model and teardown references')}</h3>`;
+  sources.append(find('p'));
+  const motorSource=INFO.sources.find(([,url])=>url.includes('motor_info.md'));
+  const links=[...body.querySelectorAll('.src a')];
+  if(motorSource){
+    const a=document.createElement('a');
+    a.textContent=motorSource[0]; a.href=motorSource[1]; a.rel='noopener'; a.target='_blank';
+    links.push(a);
+  }
+  sources.append(...links,find('[data-refs]'));
+  ins.replaceChildren(sheet);
+  syncAngleScale(joint);
+  const controls=[...sheet.querySelectorAll('[data-sheet]')];
+  function show(index){
+    controls.forEach((button,i)=>{
+      button.setAttribute('aria-selected',String(index===i));
+      button.tabIndex=index===i?0:-1;
+      panel(button.dataset.sheet).hidden=index!==i;
+    });
+  }
+  controls.forEach((button,i)=>{
+    button.onclick=()=>show(i);
+    button.onkeydown=event=>{
+      const n=controls.length;
+      const next={ArrowLeft:(i+n-1)%n,ArrowRight:(i+1)%n,Home:0,End:n-1}[event.key];
+      if(!Number.isInteger(next))return;
+      event.preventDefault();
+      show(next); controls[next].focus();
+    };
+  });
+  show(0);
+}
+
+function syncAngleScale(joint){
+  const marker=$('#angle-pin');
+  if(!marker)return;
+  const fraction=(joint.q-joint.lower)/(joint.upper-joint.lower);
+  marker.style.left=(clamp(fraction,0,1)*100)+'%';
+  $('#angle-now').value=(joint.q*DEG).toFixed(1)+'°';
 }
 
 /* [INPUT]: 工作台、场景、部件目录与教学实验

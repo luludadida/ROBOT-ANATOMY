@@ -6,14 +6,17 @@
 <style>
 /* Shared typography and viewer controls. The workspace layout lives in desk.css. */
 :root {
-  --ink: #0c1116;
-  --panel: rgba(16, 22, 29, 0.88);
-  --panel-solid: #111820;
-  --line: #273340;
-  --fg: #e4ebf2;
-  --muted: #8d9cac;
-  --accent: #f0a63a;
-  --accent-ink: #1a1206;
+  --ink: #f5f7fa;
+  --paper: #fff;
+  --panel: var(--paper);
+  --panel-solid: var(--paper);
+  --wash: #f0f5fa;
+  --line: #d9e1ea;
+  --fg: #10233e;
+  --muted: #526478;
+  --accent: #0057b8;
+  --accent-ink: #fff;
+  --select: #e3efff;
   --x: #e5574f;
   --y: #5cb85f;
   --z: #4f97f0;
@@ -23,7 +26,7 @@
   --body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
   --r: 10px;
-  color-scheme: dark;
+  color-scheme: light;
 }
 [hidden] { display: none !important; }
 *, *::before, *::after { box-sizing: border-box; }
@@ -68,15 +71,15 @@ body.has-inspector #views { right: calc(max(16px, env(safe-area-inset-right, 0px
 .ins-head h2 { margin: 0; font: 700 26px/1.05 var(--display); letter-spacing: 0.02em; text-transform: uppercase; text-wrap: balance; flex: 1; min-width: 0; }
 .close { border: 1px solid var(--line); background: transparent; border-radius: 6px; width: 28px; height: 28px; cursor: pointer; color: var(--muted); flex: none; }
 .eyebrow { font: 500 11px/1.4 var(--mono); color: var(--accent); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 6px; }
-.ins-body p { margin: 10px 0 0; color: #c9d3dd; }
+.ins-body p { margin: 10px 0 0; color: var(--muted); }
 .ins-body h3 { margin: 16px 0 6px; font: 600 13px/1 var(--display); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
 dl.kv { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 12px 0 0; font-size: 13px; }
 dl.kv dt { color: var(--muted); }
 dl.kv dd { margin: 0; font-family: var(--mono); font-size: 12.5px; font-variant-numeric: tabular-nums; min-width: 0; overflow-wrap: anywhere; }
 .axis-chip { display: inline-block; padding: 1px 7px; border-radius: 4px; font: 600 11px/1.5 var(--mono); color: #0b0f14; }
-.note { margin-top: 12px; padding: 9px 11px; border: 1px dashed #6b5a3b; border-radius: 8px; color: #e8d3b0; font-size: 12.5px; background: rgba(240,166,58,0.06); }
+.note { margin-top: 12px; padding: 9px 11px; border: 1px solid var(--line); border-radius: 8px; color: var(--muted); font-size: 12.5px; background: rgba(240,166,58,0.06); }
 .src { font: 400 11px/1.4 var(--mono); color: var(--muted); margin-top: 12px; }
-.ctrl { margin-top: 14px; padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: rgba(0,0,0,0.2); }
+.ctrl { margin-top: 14px; padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--wash); }
 .ctrl .row { display: flex; align-items: center; gap: 8px; }
 .ctrl output { font: 500 13px/1 var(--mono); min-width: 64px; text-align: right; font-variant-numeric: tabular-nums; }
 .ctrl input[type=range] { flex: 1; min-width: 0; accent-color: var(--accent); }
@@ -90,10 +93,10 @@ svg.foc rect { fill: rgba(255,255,255,0.03); stroke: #8d9cac; stroke-width: 1.2;
 svg.foc text { fill: var(--fg); font: 500 8.5px var(--mono); text-anchor: middle; }
 svg.foc text.t { fill: var(--muted); font-size: 8px; }
 svg.foc .w path { fill: none; stroke: currentColor; stroke-width: 1.2; }
-ul.parts { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 8px; font-size: 13px; color: #c9d3dd; }
+ul.parts { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 8px; font-size: 13px; color: var(--muted); }
 ul.parts b { display: block; color: var(--fg); font-weight: 600; }
 ul.parts i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 7px; vertical-align: -1px; }
-ol.stack { margin: 6px 0 0; padding-left: 20px; color: #c9d3dd; font-size: 13px; }
+ol.stack { margin: 6px 0 0; padding-left: 20px; color: var(--muted); font-size: 13px; }
 .linklike { background: none; border: 0; padding: 0; color: var(--accent); cursor: pointer; text-decoration: underline; text-underline-offset: 2px; font: inherit; }
 
 /* pose drawer */
@@ -140,7 +143,7 @@ body.has-inspector #titleblock { display: none; }
 
 /* labels */
 #labels { position: absolute; inset: 0; pointer-events: none; z-index: 2; overflow: hidden; }
-.lbl { position: absolute; left: 0; top: 0; transform: translate(-50%, -150%); font: 500 10.5px/1 var(--mono); padding: 3px 5px; border-radius: 4px; background: rgba(10,14,19,0.78); color: var(--fg); white-space: nowrap; will-change: transform; }
+.lbl { position: absolute; left: 0; top: 0; transform: translate(-50%, -150%); font: 500 10.5px/1 var(--mono); padding: 3px 5px; border-radius: 4px; background: var(--paper); color: var(--fg); white-space: nowrap; will-change: transform; }
 .lbl.dim { background: var(--bp); color: var(--bp-line); font-size: 11px; transform: translate(-50%, -50%); padding: 0 4px; }
 body.bp .lbl:not(.dim) { background: var(--bp); color: var(--bp-line); border: 1px solid rgba(214,233,255,0.6); }
 #tip { position: absolute; z-index: 7; pointer-events: none; font: 500 11.5px/1 var(--mono); padding: 5px 8px; border-radius: 5px; background: var(--panel-solid); border: 1px solid var(--line); white-space: nowrap; }
@@ -155,12 +158,12 @@ body.bp .lbl:not(.dim) { background: var(--bp); color: var(--bp-line); border: 1
 #about .panel { width: min(680px, 100%); max-height: calc(100% - 32px); overflow: auto; padding: 22px 24px; background: var(--panel-solid); }
 #about h2 { margin: 0; font: 700 28px/1 var(--display); letter-spacing: 0.04em; text-transform: uppercase; }
 #about h3 { margin: 20px 0 6px; font: 600 14px/1 var(--display); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
-#about p, #about li { color: #c9d3dd; max-width: 65ch; }
+#about p, #about li { color: var(--muted); max-width: 65ch; }
 #about a { color: var(--accent); overflow-wrap: anywhere; }
 #about table { border-collapse: collapse; font-size: 13px; }
 #about td { padding: 4px 14px 4px 0; vertical-align: top; }
 #about td:first-child { font-family: var(--mono); white-space: nowrap; }
-#about pre { white-space: pre-wrap; font: 400 11px/1.5 var(--mono); color: var(--muted); background: rgba(0,0,0,0.25); padding: 10px; border-radius: 6px; }
+#about pre { white-space: pre-wrap; font: 400 11px/1.5 var(--mono); color: var(--muted); background: var(--wash); padding: 10px; border-radius: 6px; }
 
 body.has-pose #legend { left: calc(max(16px, env(safe-area-inset-left, 0px)) + min(300px, calc(100% - 32px)) + 10px); }
 body.bp #hint { display: none; }

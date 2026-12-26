@@ -52,15 +52,24 @@ async function verify(){
     await page.goto(pathToFileURL(path.resolve('docs/index.html')).href);
     await page.waitForFunction(()=>window.__g1);
     await shot('home');
+    assert.deepEqual(await page.locator('.dist-row b').allTextContents(),['14','12','3']);
+    assert.equal(await page.locator('#swatches,[data-pick]').count(),0);
+    assert.equal(await page.evaluate(()=>getComputedStyle(document.querySelector('#inspector')).backgroundColor),'rgb(255, 255, 255)');
     assert.equal(await page.locator('#catalog [data-kind=module]').count(),29);
     assert(await page.evaluate(()=>{
       const [left,stage,right]=['catalog','stage','inspector'].map(id=>document.getElementById(id).getBoundingClientRect());
       return left.right<=stage.left+1 && stage.right<=right.left+1 && stage.width>600;
     }));
     await click('#catalog [data-id=left_knee_joint]');
-    await page.waitForSelector('#inspector .foc');
+    await page.waitForSelector('#angle-now');
     await page.waitForSelector('#locator span');
     await shot('desk');
+    assert.match(await page.innerText('#angle-now'),/17.2°/);
+    for(const tab of ['structure','specs','sources','overview']){
+      await click('[data-sheet="'+tab+'"]');
+      assert(await page.isVisible('#sheet-'+tab));
+      if(tab==='structure')assert(await page.isVisible('#inspector .foc'));
+    }
     await page.keyboard.press('Control+k');
     await page.fill('#part-query','battery');
     await shot('search');
@@ -113,6 +122,7 @@ async function verify(){
     await click('#start-mission');
     await click('#next-drive');
     assert.match(await page.innerText('.mission table'),/65.9°.*114.6°/s);
+    assert.equal(await page.locator('.pitch-delta').nth(1).innerText(),'48.7°');
     await shot('compare');
     await click('#next-drive');
     await click('[data-answer="0"]');
@@ -197,7 +207,7 @@ async function verify(){
     assert.equal(await page.locator('.jrow').count(),29);
     assert.equal(await page.locator('html').getAttribute('lang'),'zh-CN');
     await click('[data-lesson=module]');
-    await page.waitForSelector('#inspector .foc');
+    await page.waitForSelector('#angle-now');
     assert(await page.evaluate(()=>window.__g1.cam().top>1.1));
     await shot('exploded');
     await page.locator('#explode').evaluate(el=>{el.value=0;el.dispatchEvent(new Event('input'));});
@@ -211,11 +221,14 @@ async function verify(){
     assert.equal(await knee(),2);
     const height=()=>page.locator('#com-height').evaluate(el=>parseInt(el.value));
     const bottom=await height();
+    assert.equal(await page.locator('#cursor circle').count(),3);
+    assert.match(await page.innerText('#motion-finding'),/97.4°/);
     await shot('squat');
     await scrub(0);
     assert((await height())>bottom);
     await scrub(500);
     await page.locator('#depth').evaluate(el=>{el.value=50;el.dispatchEvent(new Event('input'));});
+    assert.match(await page.innerText('#motion-finding'),/48.7°/);
     assert(Math.abs(await knee()-1.15)<1e-6);
     await page.locator('#depth').evaluate(el=>{el.value=100;el.dispatchEvent(new Event('input'));});
     await click('#language');
@@ -272,7 +285,7 @@ async function verify(){
       await click('#search-trigger');
       await page.fill('#part-query','left_knee_joint');
       await page.keyboard.press('Enter');
-      await page.waitForSelector('#inspector .foc');
+      await page.waitForSelector('#angle-now');
       await shot('knee'+width);
       await click('#ins-close');
       await click('#guide');

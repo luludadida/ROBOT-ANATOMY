@@ -1,4 +1,4 @@
-/* [INPUT]: lab.js 的深蹲采样、workbench.js 的传动视图与双语词条
+/* [INPUT]: lab.js 的深蹲采样和限位角度、workbench.js 的传动视图与双语词条
 [OUTPUT]: startMission、renderComparison、renderCheckpoint 和任务状态
 [POS]: 串联姿态对照、传动实验与证据判断
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
@@ -14,16 +14,22 @@ function renderComparison(){
   const lesson=document.createElement('section');
   lesson.className='mission';
   labPanel.querySelector('.ins-head').after(lesson);
-  const angles=depth=>sampleLab(.5,depth);
-  const half=angles(.5), full=angles(1);
-  const rows=traces.map(([id,color,cn,en])=>{
-    const joint=jointByName[id];
-    const angle=pose=>(clamp(pose[id],joint.lower,joint.upper)*DEG).toFixed(1)+'°';
-    return `<tr><th style="color:${color}">${tr(cn,en)}</th><td>${angle(half)}</td><td>${angle(full)}</td></tr>`;
+  const half=sampleLab(.5,.5),full=sampleLab(.5,1);
+  const changes=traces.map(([id,color,cn,en])=>{
+    const low=pitchDegrees(half,id),high=pitchDegrees(full,id);
+    return {color,label:tr(cn,en),low,high,delta:Math.abs(high-low)};
   });
-  lesson.innerHTML=`<strong>01 / 03　${tr('蹲得更深，哪个关节变化最大？','Which joint changes most?')}</strong>
-    <table><thead><tr><th>${tr('幅度 · 2 秒','Depth · 2 s')}</th>
-    ${[50,100].map(n=>`<th><button class="btn" data-depth="${n}">${n}%</button></th>`).join('')}</tr></thead>
+  const largest=changes.reduce((a,b)=>a.delta>b.delta?a:b);
+  const rows=changes.map(({color,label,low,high,delta})=>{
+    const width=largest.delta?100*delta/largest.delta:0;
+    return `<tr><th style="color:${color}" scope="row">${label}</th>
+      <td>${low.toFixed(1)}°</td><td>${high.toFixed(1)}°</td>
+      <td class="pitch-delta" style="--bar:${width}%;--trace:${color}">${delta.toFixed(1)}°</td></tr>`;
+  });
+  lesson.innerHTML=`<strong>01 / 03　${tr('半蹲和深蹲相差多少？','Half vs. full squat')}</strong>
+    <table><thead><tr><th>${tr('2 秒','2 s')}</th>
+    ${[50,100].map(n=>`<th><button class="btn" data-depth="${n}">${n}%</button></th>`).join('')}
+    <th>${tr('角度差','Gap')}</th></tr></thead>
     <tbody>${rows.join('')}</tbody></table>
     <div id="comparison-note"></div>
     <button class="btn primary" id="next-drive"></button>`;
@@ -38,7 +44,7 @@ function renderComparison(){
   }
   const next=$('#next-drive');
   $('#comparison-note').textContent=mission.compared?
-    tr('这组三个俯仰角里，左膝变化最大。关节怎样把电机的转动传给小腿？','Knee pitch changes most. How does the motor drive the lower leg?'):
+    tr(`左${largest.label}相差 ${largest.delta.toFixed(1)}°，三处中最大。这个关节如何转动？`,`${largest.label} pitch differs most by ${largest.delta.toFixed(1)}°. How does this joint turn?`):
     tr('切到 50%，比较两次下蹲的最低点。','Select 50% to compare the two lowest poses.');
   next.textContent=mission.compared?tr('拆开膝关节 →','Inspect the knee →'):tr('对比半蹲 · 50%','Compare at 50%');
   next.onclick=()=>{

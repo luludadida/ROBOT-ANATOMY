@@ -1,5 +1,5 @@
 /* [INPUT]: Three.js、主渲染器与关节世界坐标
-[OUTPUT]: 棚拍反射、渐变背景、地面参考环与部件导览
+[OUTPUT]: 棚拍反射、工业白背景与部件导览
 [POS]: 整机和拆解视图共用的展示层
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
 function studioLightMap(){
@@ -32,56 +32,15 @@ function studioBackdrop(){
   const c=document.createElement('canvas');
   c.width=1536; c.height=1024;
   const ctx=c.getContext('2d');
-  const wash=ctx.createRadialGradient(768,436,15,768,435,862);
-  wash.addColorStop(0,'#344d60');
-  wash.addColorStop(.46,'#1a2c3d');
-  wash.addColorStop(1,'#09121c');
+  const wash=ctx.createRadialGradient(755,420,30,755,420,840);
+  wash.addColorStop(0,'#ffffff');
+  wash.addColorStop(.7,'#ecf0f6');
+  wash.addColorStop(1,'#e1e7ee');
   ctx.fillStyle=wash;
   ctx.fillRect(0,0,c.width,c.height);
-  const floor=ctx.createLinearGradient(0,625,0,1024);
-  floor.addColorStop(0,'rgba(60,87,108,0)');
-  floor.addColorStop(.58,'rgba(91,127,147,.2)');
-  floor.addColorStop(1,'rgba(4,11,17,.65)');
-  ctx.fillStyle=floor;
-  ctx.fillRect(0,625,c.width,399);
   const texture=new T.CanvasTexture(c);
   texture.encoding=T.sRGBEncoding;
   return texture;
-}
-
-function referenceDial(){
-  const c=document.createElement('canvas');
-  c.width=c.height=1024;
-  const ctx=c.getContext('2d');
-  ctx.translate(512,512);
-  const circle=Math.PI*2;
-  const fade=ctx.createRadialGradient(0,0,45,0,0,500);
-  fade.addColorStop(0,'rgba(28,54,66,.25)');
-  fade.addColorStop(.72,'rgba(85,153,171,.2)');
-  fade.addColorStop(1,'rgba(50,90,115,0)');
-  ctx.fillStyle=fade;
-  ctx.fillRect(-512,-512,1024,1024);
-  for(const radius of [298,378,446]){
-    ctx.beginPath();
-    ctx.arc(0,0,radius,0,circle);
-    ctx.lineWidth=radius===378?2:1;
-    ctx.strokeStyle=radius===378?'#97d1de99':'#89abba70';
-    ctx.stroke();
-  }
-  for(let i=0;i<120;i++){
-    ctx.fillStyle=i%10?'#d1e9ef80':'#68ebce';
-    ctx.fillRect(384,-1,i%10?8:22,i%10?2:4);
-    ctx.rotate(circle/120);
-  }
-  const texture=new T.CanvasTexture(c);
-  texture.encoding=T.sRGBEncoding;
-  texture.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
-  const dial=new T.Mesh(new T.PlaneGeometry(1.48,1.48),new T.MeshBasicMaterial({
-    map:texture,transparent:true,toneMapped:false,depthWrite:false
-  }));
-  dial.rotation.x=-Math.PI/2;
-  dial.position.y=.002;
-  return dial;
 }
 
 const tourPoints=[

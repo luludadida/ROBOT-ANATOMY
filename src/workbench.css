@@ -13,27 +13,27 @@
 .bench-top{display:flex;grid-column:1/-1;align-items:center;gap:6px}
 #bench-language{margin-left:auto}
 #bench [aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:transparent}
-#bench [data-route][aria-pressed=true],#bench [data-stop][aria-pressed=true]{background:var(--trace);color:#0b1720}
-#bench-field{position:relative;min-height:0;overflow:hidden;border-radius:var(--r);background:#0b1017}
+#bench [data-route][aria-pressed=true],#bench [data-stop][aria-pressed=true]{background:color-mix(in srgb,var(--trace) 34%,#08233b);color:var(--paper)}
+#bench-field{position:relative;min-height:0;overflow:hidden;border-radius:var(--r);background:var(--wash);border:1px solid var(--line)}
 #bench-reset{position:absolute;top:10px;left:10px;background:var(--panel)}
 #bench-art,#bench-art svg{position:absolute;inset:0;pointer-events:none}
-#bench-art button{position:absolute;top:0;left:0;width:26px;height:26px;border-radius:50%;border:2px solid var(--trace);background:#0b1720;color:var(--trace);font:600 13px var(--mono);cursor:pointer;pointer-events:auto;padding:0}
-#bench-art [aria-pressed=true]{box-shadow:0 0 0 5px #ffffff42}
+#bench-art button{position:absolute;top:0;left:0;width:26px;height:26px;border-radius:50%;border:2px solid color-mix(in srgb,var(--trace) 34%,#08233b);background:var(--paper);color:var(--fg);font:600 13px var(--mono);cursor:pointer;pointer-events:auto;padding:0}
+#bench-art [aria-pressed=true]{box-shadow:0 0 0 4px #ffffffad}
 #bench-art polyline{fill:none;stroke-linejoin:round}
-.trace-base{stroke:#091426;stroke-width:7}
-.trace-run{stroke:var(--trace);stroke-width:4;stroke-dasharray:7 4}
+.trace-base{stroke:var(--paper);stroke-width:7}
+.trace-run{stroke:color-mix(in srgb,var(--trace) 45%,#08233b);stroke-width:4;stroke-dasharray:7 4}
 @keyframes route-pulse{to{stroke-dashoffset:-44}}
 @media(prefers-reduced-motion:no-preference){.running .trace-run{animation:route-pulse 1.2s linear infinite}}
-#bench-card{grid-column:2;grid-row:2/4;overflow:auto;padding:22px}
+#bench-card{grid-column:2;grid-row:2/4;overflow:auto;padding:22px;border-top:2px solid var(--accent);border-radius:0;box-shadow:none}
 #bench-card h2{font-size:22px;line-height:1.35;margin:10px 0 14px}
-#bench-card p,.lesson-text{font-size:14px;line-height:1.75;color:#c5d7e0}
+#bench-card p,.lesson-text{font-size:14px;line-height:1.75;color:var(--fg)}
 #bench-card b{color:var(--fg)}
 .bench-grid,.route-list{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:18px 0}
 #bench-card .btn{white-space:normal;text-align:left}
 .route-list{grid-template-columns:1fr}
 .lesson-text{border-top:1px solid var(--line);padding:18px 0}
-.lesson-note{padding:12px;background:#172b36;border-radius:8px;color:#acccd5;font-size:13px;line-height:1.65}
-#bench-controls{width:100%;max-width:680px;justify-self:center;padding:12px}
+.lesson-note{padding:12px;background:var(--wash);border-left:2px solid var(--accent);color:var(--muted);font-size:13px;line-height:1.65}
+#bench-controls{width:100%;max-width:850px;justify-self:center;padding:15px 22px}
 #bench-controls>div,#bench-controls label{display:flex;align-items:center;gap:12px;font-size:13px;white-space:nowrap}
 #bench-controls>div+div{margin-top:8px}
 #bench-controls label[hidden]{display:none}
@@ -63,15 +63,9 @@
   #bench-controls{padding:4px}
   #bench .btn{padding:5px}
 }
-#t-drive{color:var(--accent);border-color:#337e70}
-@media(max-width:1330px){.tool .k{display:none}}
-@media(max-width:1140px){#t-full{display:none}.tools .tool{padding:9px 6px}}
-@media(max-width:1000px){.tools .tool{font-size:11px;padding:8px 5px}}
-@media(max-width:760px){.tools .tool{padding:9px 4px;font-size:10.5px}}
-@media(max-width:380px){.tools .tool{padding:9px 3px;font-size:9.5px}}
 #gear-focus{position:absolute;top:10px;right:10px;background:var(--panel)}
-#bench-art .part-tag{font:12px var(--body);height:auto;width:auto;padding:5px 9px;white-space:nowrap;border:1px solid #4a6478;border-radius:6px;color:var(--fg)}
-#bench-art .part-tag[aria-pressed=true]{background:#11383d;border-color:var(--accent);color:var(--accent)}
+#bench-art .part-tag{font:12px var(--body);height:auto;width:auto;padding:5px 9px;white-space:nowrap;border:1px solid #8296aa;border-radius:6px;color:var(--fg)}
+#bench-art .part-tag[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 @media(max-width:1050px){#bench-art .part-tag span{display:none}}
 @media(max-width:760px){#gear-focus{top:2px;right:2px}}
 
@@ -82,17 +76,12 @@
   #bench-controls input{width:40px}
 }
 #solo-part{position:absolute;top:10px;left:50%;transform:translateX(-50%);background:var(--panel)}
-#bench-field{border:1px solid var(--line)}
 #bench button:disabled{opacity:.48;cursor:default}
 #bench .btn:not([aria-pressed=true]):not(.primary):not(:disabled):hover{border-color:var(--accent);color:var(--accent)}
 #bench-card .lesson-text b{display:block;color:var(--accent);font-size:16px;margin-bottom:5px}
-#bench-controls{max-width:850px;padding:15px 22px}
 #bench-card .bench-grid button{min-height:44px}
-#bench-card .lesson-note{border-left:2px solid #4ebfac}
-#bench-art .part-tag{box-shadow:0 4px 12px #08131d80}
 @media(max-width:760px){
  #solo-part{top:2px}
- #bench-controls{padding:7px}
  #bench-card .bench-grid button{min-height:32px}
  #bench-card .lesson-text b{display:inline;font-size:13px}
 }

@@ -82,7 +82,7 @@ async function activateCatalogItem(event){
   closeCatalog();
   if(lab.active)closeLab();
   if(!$('#pose').hidden)togglePose();
-  const mode=kind==='link'?(state.mode==='solid'?'solid':'real'):'blueprint';
+  const mode=kind==='module'&&state.mode==='real'?'real':kind==='link'?(state.mode==='solid'?'solid':'real'):'blueprint';
   if(mode==='blueprint')state.layers.blueprint[kind==='module'?'modules':'boards']=true;
   await setMode(mode);
   if(state.mode===mode)select({kind,id});

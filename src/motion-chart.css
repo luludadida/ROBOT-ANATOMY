@@ -1,0 +1,35 @@
+/* [INPUT]: lab.js 的关节读数与曲线、mission.js 的动作对照和问答
+[OUTPUT]: 俯仰角折线、随动测点、角度差条形图与任务面板
+[POS]: 工业白工作台的运动数据展示层
+[PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
+#app #lab #motion-finding{color:var(--fg);letter-spacing:0;font-size:18px;line-height:1.4}
+#lab .chart-caption{font-size:12px;color:var(--muted);margin-top:16px}
+#lab .joint-readings{margin-top:6px}
+#lab .metric{border:0;border-radius:0;border-top:2px solid var(--trace);background:transparent;padding:6px 0;min-height:28px;font-weight:600;font-variant-numeric:tabular-nums}
+#lab .metric:first-child{border-top-style:dashed}
+#lab .metric:last-child{border-top-style:dotted}
+#lab .metric:hover{background:var(--wash)}
+#lab .metric b{font:600 16px/1.2 var(--body);font-variant-numeric:tabular-nums}
+#app #lab #plot{height:auto;width:100%;display:block;margin:0;font:12px var(--body);font-variant-numeric:tabular-nums;fill:var(--muted)}
+#app #lab #timeline{display:block;margin:1px 0 0 calc(12% - 8px);width:calc(83.3333% + 16px);height:24px}
+#app #pins button{color:white;background:var(--trace);border-color:white;box-shadow:0 0 0 1px #15395822;width:26px;height:26px}
+#app #com-point,#app .com-row span:before{background:#a34307}
+#app #com-point{box-shadow:0 0 0 4px #a3430733}
+#app #com-point span{background:white;color:#a34307;border-radius:2px}
+#app #com-point span:before{background:#a34307}
+#app #lab .mission,#bench #bench-card .mission{color:var(--fg);border:0;border-top:2px solid var(--accent);border-radius:0;padding:10px;background:var(--wash)}
+#bench #bench-card .mission [role=status]:not(:empty){color:#993d00}
+#lab .mission table{font:12px/1.4 var(--body);font-variant-numeric:tabular-nums;margin:4px 0 6px;text-align:right;border-spacing:0;width:100%}
+#lab .mission th{font-weight:600}
+#lab .mission td,#lab .mission th{padding:5px 2px;border-bottom:1px solid var(--line)}
+#lab .mission td.pitch-delta{width:24%;font-weight:650;background:linear-gradient(var(--trace),var(--trace)) no-repeat left bottom / var(--bar) 3px}
+#lab .mission [data-depth]{font:500 12px var(--body);min-height:26px;padding:3px 7px}
+#lab #comparison-note{font-size:12px}
+@media(max-width:760px){
+  #app #lab #motion-finding{font-size:15px}
+  #lab .chart-caption{margin-top:5px;font-size:11px}
+  #lab .metric{font-size:11px}
+  #lab .metric b{font-size:12px}
+  #lab .motion-series{max-width:340px;margin-inline:auto}
+  #lab .mission th,#lab .mission td{padding-block:3px}
+}

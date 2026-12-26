@@ -145,7 +145,7 @@ function renderDrivePanel(){
   const s=benchState;
   $('#bench-card').innerHTML=`
     <div class="eyebrow">01　/　PLANETARY DRIVE</div>
-    <h2>${tr('电机如何带动小腿？','How does a motor move a leg?')}</h2>
+    <h2>${tr('太阳轮转 4 圈，行星架转 1 圈','Four sun gear turns give one carrier turn')}</h2>
     <p>${tr('单级行星传动原理示意。尺寸、齿数和 4∶1 速比均为教学假设，未复原 G1 实物内部。','Single-stage teaching model. Geometry, tooth counts and 4:1 ratio are illustrative, not G1 specifications.')}</p>
     <div class="bench-grid">${partLessons.map((item,i)=>`<button class="btn" data-part="${i}">${i+1}　${tr(item[0],item[1])}</button>`).join('')}</div>
     <div class="lesson-text" id="part-info"></div>
@@ -250,9 +250,10 @@ function updateDriveReadout(){
 }
 function renderPathPanel(){
   const s=benchState,route=mapData.routes[s.route];
+  const endpoint=([,cn,en])=>tr(cn,en);
   bench.style.setProperty('--trace',route.color);
   $('#bench-card').innerHTML=`<div class="eyebrow">02　/　SYSTEM PATHS</div>
-    <h2>${tr('左腿与全身如何协作？','How does the left leg connect?')}</h2>
+    <h2>${endpoint(route.stops[0])} → ${endpoint(route.stops.at(-1))}</h2>
     <div class="bench-grid">${mapData.routes.map((r,i)=>`<button class="btn" data-route="${i}" style="--trace:${r.color}" aria-pressed="${i===s.route}">${tr(...r.title)}</button>`).join('')}</div>
     <p>${tr(...route.note)}</p>
     <div class="route-list">${route.stops.map(([,cn,en],i)=>`<button class="btn" data-stop="${i}">${i+1}　${tr(cn,en)}</button>`).join('')}</div>
@@ -297,7 +298,7 @@ function projectParts(){
     line.setAttribute('y1',y);
     line.setAttribute('x2',a);
     line.setAttribute('y2',b);
-    line.setAttribute('stroke',i===benchState.part?'#68ebce':'#7992aa');
+    line.setAttribute('stroke',i===benchState.part?'var(--accent)':'#71859a');
     tags[i].style.transform=`translate(${a}px,${b}px) translate(-50%,-50%)`;
   });
 }

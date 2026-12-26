@@ -1,4 +1,4 @@
-/* [INPUT]: 关节树和限位
+/* [INPUT]: 执行器角度标尺、关节树和限位
 [OUTPUT]: 姿态插值、步态函数与滑杆同步
 [POS]: 运动学层
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
@@ -114,6 +114,7 @@ function buildPosePanel() {
   localize($("#pose"));
 }
 function syncSliders() {
+  if(state.sel?.kind==='module')syncAngleScale(jointByName[state.sel.id]);
   RJ.forEach((J) => {
     const s = sliders[J.name]; if (!s) return;
     if (document.activeElement !== s.inp) s.inp.value = J.q;

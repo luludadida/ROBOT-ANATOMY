@@ -1,4 +1,4 @@
-/* [INPUT]: 场景拾取、部件目录和教学资料
+/* [INPUT]: 场景拾取、执行器档案、部件目录和教学资料
 [OUTPUT]: 部件卡片、实验入口、图层开关和标注
 [POS]: 部件交互层
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
@@ -14,15 +14,31 @@ const MODE_TEXT = {
   skeleton: 'The kinematic skeleton: how the 29 joints connect and which way each one turns. Each sphere is a joint axis, coloured by the axis it turns around.',
   blueprint: 'An engineering X-ray. The official outline is drawn in lines, with actuator modules, circuit boards and colour-coded wiring inside. Click any module, board or wire. Internal layouts are illustrative.'
 };
+function distributionExhibit(){
+  const groups=[
+    [tr('双臂','Arms'),/^(shoulder|elbow|wrist)/],
+    [tr('双腿','Legs'),/^(hip|knee|ankle)/],
+    [tr('腰部','Waist'),/^waist/]
+  ].map(([label,pattern])=>({label,n:RJ.filter(j=>pattern.test(j.key)).length}));
+  const limbs=groups[0].n+groups[1].n;
+  const maximum=Math.max(...groups.map(g=>g.n));
+  return `<figure class="distribution">
+    <figcaption>${tr(`${RJ.length} 个自由度中，四肢占 ${limbs} 个`,`Arms and legs account for ${limbs} of ${RJ.length} degrees of freedom`)}</figcaption>
+    <div class="chart-unit">${tr('各部位自由度数量','Degrees of freedom by region')}</div>
+    ${groups.map(g=>`<div class="dist-row"><span>${g.label}</span><span class="dist-plot"><i style="width:${100*g.n/maximum}%"></i><b>${g.n}</b></span></div>`).join('')}
+    <div class="chart-note">${tr('来源：宇树 G1 模型 · 每个旋转关节计 1 个自由度','Source: Unitree G1 URDF · One degree per revolute joint')}</div>
+  </figure>`;
+}
 function renderIntro() {
   document.body.classList.add('has-inspector'); ins.hidden = false;
-  ins.innerHTML = head(tr('整机导览 · 29 自由度','ANATOMY · 29 DOF'),tr('认识宇树 G1','Explore Unitree G1'),false) + `<div class="ins-body overview">
-    <p>${MODE_TEXT[state.mode]}</p>
+  ins.innerHTML = head(tr('整机概览　/　URDF','OVERVIEW　/　URDF'),tr('宇树 G1','Unitree G1'),false) + `<div class="ins-body overview">
+    ${state.mode==='real'?'':`<p>${MODE_TEXT[state.mode]}</p>`}
     <div class="specs">
       <span>${tr('零位身高','Zero pose')}<b>${Math.round(ZERO.height)} <small>mm</small></b></span>
       <span>${tr('模型质量','URDF mass')}<b>${totalMass.toFixed(1)} <small>kg</small></b></span>
       <span>${tr('驱动关节','Joints')}<b>${RJ.length}</b></span>
     </div>
+    ${distributionExhibit()}
     <button class="btn primary" id="start-mission">${tr('跟着一次深蹲，拆懂膝关节 →','Guided tour · From squat to gears →')}</button>
     <h3>${tr('动手实验','Experiments')}</h3>
     <div class="lessons experiments">
@@ -231,6 +247,7 @@ function select(sel) {
     $('#ins-sweep').addEventListener('click', () => { if(lab.active) closeLab(); anim.tween = anim.loop = null; anim.sweep = { J, t0: performance.now(), q0: J.q }; });
     $('#ins-zero').addEventListener('click', () => { if(lab.active) closeLab(); const t = {}; RJ.forEach((j) => { t[j.name] = j === J ? 0 : j.q; }); poseTo(t, 500); });
   }
+  if(sel.kind==='module')enhanceSheet(sel);
   refreshMaterials();
 }
 

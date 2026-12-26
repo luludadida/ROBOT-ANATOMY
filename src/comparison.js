@@ -35,7 +35,7 @@ function renderComparisonPage(){
   comparison.innerHTML=`
     <div class="compare-head">
       <div><div class="eyebrow">G1 LAB　 /　 TRANSMISSION</div>
-      <h2 id="compare-title">${tr('相同输入，四种输出','One input, four outputs')}</h2></div>
+      <h2 id="compare-title">${tr('三种机构减速旋转，丝杠将旋转转为直线运动','Three drives reduce speed. The screw converts rotation to linear travel.')}</h2></div>
       <button class="btn" id="cmp-language">${tr('EN','简中')}</button>
       <button class="btn" id="cmp-exit">${tr('返回','Back')}　×</button>
     </div>
@@ -47,7 +47,7 @@ function renderComparisonPage(){
           <button data-mechanism="${i}">
             <span class="mechanism-title"><b>${m.name}</b><span>${m.linear?m.rate+' mm/rev':Math.round(Math.abs(1/m.rate))+':1'}</span></span>
             <canvas width="640" height="480" aria-hidden="true"></canvas>
-            <span class="mechanism-result"><span>${m.output}</span><output></output></span>
+            <span class="mechanism-result"><span>${m.output} · ${m.linear?tr('直线','Linear'):m.rate<0?tr('反向','Reverse'):tr('同向','Forward')}</span><output></output></span>
           </button>`).join('')}</div>
         <div class="compare-controls panel">
           <button class="btn primary" id="cmp-play"></button>

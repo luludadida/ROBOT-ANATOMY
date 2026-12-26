@@ -97,19 +97,8 @@ const BG = {
 };
 
 // floor pieces
-const dial=referenceDial();
-scene.add(dial);
 const shadowFloor = new T.Mesh(new T.PlaneGeometry(8, 8), new T.ShadowMaterial({ opacity: 0.38 }));
 shadowFloor.rotation.x = -Math.PI / 2; shadowFloor.receiveShadow = true; scene.add(shadowFloor);
-const glow = (() => {
-  const c = document.createElement('canvas'); c.width = c.height = 256;
-  const x = c.getContext('2d'); const g = x.createRadialGradient(128, 128, 0, 128, 128, 128);
-  g.addColorStop(0, 'rgba(120,150,180,0.35)'); g.addColorStop(1, 'rgba(120,150,180,0)');
-  x.fillStyle = g; x.fillRect(0, 0, 256, 256);
-  const t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding;
-  const m = new T.Mesh(new T.PlaneGeometry(2.4, 2.4), new T.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false }));
-  m.rotation.x = -Math.PI / 2; m.position.y = 0.001; scene.add(m); return m;
-})();
 function grid(size, div, c1, c2, op) {
   const g = new T.GridHelper(size, div, c1, c2);
   g.material.transparent = true; g.material.opacity = op; g.material.toneMapped = false; g.material.depthWrite = false;
@@ -131,7 +120,7 @@ const MAT = {
     dark: new T.MeshPhysicalMaterial({ color: lin(0x1d2530), metalness: 0.38, roughness: 0.33, clearcoat: 0.55, clearcoatRoughness: 0.18, envMapIntensity: 0.9 }),
     white: new T.MeshStandardMaterial({ color: lin(0xa4acb4), metalness: 0.86, roughness: 0.32, envMapIntensity: 0.75 })
   },
-  realSel: new T.MeshStandardMaterial({ color: lin(0xf0a63a), metalness: 0.55, roughness: 0.32, emissive: lin(0x3a2200) }),
+  realSel: new T.MeshStandardMaterial({ color: lin(0x1268bf), metalness: 0.55, roughness: 0.32, emissive: lin(0x101010) }),
   solid: {},
   solidSel: new T.MeshStandardMaterial({ color: lin(0xf0a63a), roughness: 0.55, metalness: 0.05, emissive: lin(0x2a1800) }),
   ghost: new T.MeshStandardMaterial({ color: lin(0x9cc0e4), transparent: true, opacity: 0.09, depthWrite: false, roughness: 0.5 }),
@@ -627,8 +616,8 @@ async function setMode(mode) {
   scene.background = BG[mode];
   scene.environment = mode === 'real' || mode === 'solid' ? envTex : null;
   shadowFloor.visible = mode === 'real' || mode === 'solid';
-  shadowFloor.material.opacity = mode === 'real' ? 0.26 : 0.2;
-  glow.visible = dial.visible = mode === 'real';
+  shadowFloor.material.opacity = mode === 'real' ? .06 : .12;
+  document.documentElement.dataset.mode=mode;
   solidGrid.visible = mode === 'solid';
   skelGrid.visible = mode === 'skeleton';
   bpGrids.visible = mode === 'blueprint';

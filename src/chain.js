@@ -8,21 +8,25 @@ const chainState={family:0,part:0};
 function chainRoutes(){
   return [
     {
+      takeaway:tr('齿轮和销孔的加工精度影响行星轮之间的载荷分配','Gear and pin bore accuracy affect how planets share the load'),
       equipment:[tr('滚齿机、磨齿机','Gear hobber and gear grinder'),tr('精镗加工中心','Precision boring center')],
       application:tr('旋转关节 · 多轮分担载荷','Rotary joint · Load sharing'),
       question:tr('装成一组后，各行星轮能否同时接触并分担载荷？','Once assembled, do all planets engage together and share the load?')
     },
     {
+      takeaway:tr('验证柔轮疲劳寿命，需要模拟关节反复运动时的弯曲','Flexspline fatigue testing must account for repeated bending'),
       equipment:[tr('车床、胀套与滚齿机','Lathe, expanding mandrel and gear hobber'),tr('铣床、轮廓磨床','Mill and profile grinder')],
       application:tr('旋转关节 · 单级大减速比','Rotary joint · High single-stage reduction'),
       question:tr('在关节反复运动的工况下，如何验证柔轮的疲劳寿命？','How would you verify flexspline fatigue life over repeated joint cycles?')
     },
     {
+      takeaway:tr('摆线盘轮廓与针齿位置共同影响接触分布','Disc profile and pin position shape the contact pattern'),
       equipment:[tr('成形磨床与砂轮修整器','Form grinder and wheel dresser'),tr('带分度装置的加工中心','Machining center with indexing fixture')],
       application:tr('旋转关节 · 多齿接触','Rotary joint · Multi-pin contact'),
       question:tr('在负载变化时，针齿与摆线盘的实际接触分布怎样变化？','How does load change the contact pattern between the pins and disc?')
     },
     {
+      takeaway:tr('温升和换向间隙都会影响丝杠的定位精度','Thermal growth and reversal play affect screw positioning accuracy'),
       equipment:[tr('螺纹磨床、外圆磨床','Thread and cylindrical grinders'),tr('内滚道加工与滚珠分选设备','Raceway machining and ball sorting equipment')],
       application:tr('直线执行器 · 轴向定位','Linear actuator · Axial positioning'),
       question:tr('执行器连续往复后，温升和换向间隙会怎样影响定位？','How do thermal growth and reversal play affect positioning over repeated strokes?')
@@ -48,8 +52,8 @@ function renderChain(){
   dialog.innerHTML=`
     <div class="chain-wrap">
       <div class="chain-head">
-        <div><div class="eyebrow">ROBOT ANATOMY　/　SUPPLY CHAIN</div>
-          <h2 id="chain-heading">${tr('传动产业链','Transmission supply chain')}</h2></div>
+        <div><div class="eyebrow">${tr('传动产业链','TRANSMISSION SUPPLY CHAIN')}</div>
+          <h2 id="chain-heading">${route.takeaway}</h2></div>
         <button class="btn" id="chain-language">${tr('EN','简中')}</button>
         <button class="btn" id="chain-exit" autofocus>${tr('返回','Back')} ×</button>
       </div>

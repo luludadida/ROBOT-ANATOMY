@@ -2,35 +2,35 @@
 [OUTPUT]: 四幅同步图、公共控件和工艺侧栏布局
 [POS]: 对比实验的桌面与窄屏视图
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
-#comparison{color:var(--fg);background:var(--ink);margin:0;border:0;padding:20px 3vw;width:100%;height:100%;max-width:none;max-height:none}
+#comparison{color:var(--fg);background:var(--paper);margin:0;border:0;padding:20px 3vw;width:100%;height:100%;max-width:none;max-height:none}
 #comparison[open]{display:flex;flex-direction:column;gap:16px}
 .compare-head,.compare-controls,.compare-key,.mechanism-title,.mechanism-result,.factory-parts{display:flex;align-items:center;gap:10px}
-.compare-head h2,#factory h2{font-size:23px;margin:3px 0 0;line-height:1.3}
+.compare-head h2,#factory h2{font-size:clamp(18px,1.75vw,26px);margin:3px 0 0;line-height:1.3}
 #cmp-language,.compare-key small{margin-left:auto}
 .compare-body{display:grid;min-height:0;flex:1;grid-template-columns:minmax(0,1fr) clamp(360px,31vw,500px);gap:18px}
 .compare-stage{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:12px;min-width:0;min-height:0}
 .compare-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:12px}
-.compare-grid button{cursor:pointer;min-width:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:14px 18px;border:1px solid var(--line);border-radius:var(--r);background:radial-gradient(ellipse at center,#1c3549,#101b26 74%)}
+.compare-grid button{cursor:pointer;min-width:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:14px 18px;border:1px solid var(--line);border-radius:var(--r);background:var(--ink)}
 .compare-grid button:hover,.compare-grid button[aria-pressed=true]{border-color:var(--accent)}
-.compare-grid button[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--accent);background:radial-gradient(ellipse,#1e4050,#0e242d)}
+.compare-grid button[aria-pressed=true]{box-shadow:inset 0 2px var(--accent);background:var(--wash)}
 .compare-grid canvas{width:100%;height:100%;object-fit:contain;min-height:0;min-width:0}
 .mechanism-title,.mechanism-result{justify-content:space-between;color:var(--muted);font-size:13px}
 .mechanism-title b{font-size:16px;color:var(--fg)}
 .mechanism-title span,.mechanism-result output,#cmp-value,.equation{font-family:var(--mono)}
-.mechanism-result output{color:var(--accent);font-size:19px}
+.mechanism-result output{color:var(--accent);font-size:19px;font-weight:600}
 .compare-key{color:var(--muted);font-size:13px;flex-wrap:wrap}
 .compare-key span:before{content:'';display:inline-block;width:8px;height:8px;background:#98acbf;border-radius:50%;margin-right:6px}
-.compare-key span:first-child:before{background:#ffba49}
-.compare-key span:nth-child(2):before{background:var(--accent)}
+.compare-key span:first-child:before{background:#ffbc55}
+.compare-key span:nth-child(2):before{background:#61f4cd;box-shadow:inset 0 0 0 1px #1eb494}
 .compare-controls{padding:12px}
-#cmp-input{min-width:50px;flex:1;accent-color:#ffba49}
-#cmp-value{color:#ffc66d;min-width:8ch}
-#factory{overflow:auto;padding:22px;line-height:1.62}
+#cmp-input{min-width:50px;flex:1;accent-color:#ad5900}
+#cmp-value{color:#8a4700;min-width:8ch}
+#factory{overflow:auto;padding:16px 18px;line-height:1.62;border:0;border-radius:0;border-top:2px solid var(--accent);box-shadow:none}
 #factory .compare-key{margin-top:12px}
 #factory small,.compare-key small{color:var(--muted);font-size:12px}
 #factory h3{font-size:16px;margin:16px 0 12px;padding-top:14px;border-top:1px solid var(--line)}
-#factory p{margin:12px 0;color:#cfdee8}
-.equation{background:#102e34;border-left:2px solid var(--accent);padding:8px 12px;margin-bottom:6px;color:var(--accent)}
+#factory p{margin:12px 0;color:var(--fg)}
+.equation{background:var(--wash);border-left:2px solid var(--accent);padding:8px 12px;margin-bottom:6px;color:var(--accent)}
 .factory-parts button{flex:1;white-space:normal}
 .factory-parts [aria-pressed=true]{color:var(--accent-ink);background:var(--accent)}
 #factory dl{margin:10px 0}
@@ -49,7 +49,7 @@
  .compare-grid{height:clamp(350px,96vw,610px);gap:6px}
  .compare-grid button{padding:8px}
  .compare-controls{flex-wrap:wrap;gap:6px;padding:8px}
- #factory{margin-top:12px;padding:14px;overflow:visible}
+ #factory{margin-top:12px;padding:14px 0;overflow:visible}
  .compare-key small{margin:0}
 }
 @media(max-width:540px){

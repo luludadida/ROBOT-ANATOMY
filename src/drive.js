@@ -1,5 +1,5 @@
 /* [INPUT]: scene.js 的 Three.js、线性色彩和外部输入轴角度
-[OUTPUT]: createDrive 返回七组可拾取的传动零件、减速比和同步运动控制
+[OUTPUT]: createDrive 提供七组传动零件、电机分组、减速比与运动控制
 [POS]: 结构实验的单级行星传动几何、材质与实例批次
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
 function createDrive() {
@@ -143,6 +143,14 @@ function createDrive() {
   }
 
   // Tooth windings loop around radial iron cores. The rotor fits inside the stator.
+  // Separate electrical parts share the parent pick ID in the knee assembly.
+  function subgroup(parent){
+    const g=new T.Group();
+    g.userData.index=parent.userData.index;
+    parent.add(g);
+    return g;
+  }
+  const windings=subgroup(stator),magnets=subgroup(rotor);
   sleeve(stator,gunmetal,0,1.48,1.26,1.15);
   for(const x of [-.54,.54]) sleeve(stator,steel,x,1.51,1.27,.082);
   for(let i=-5;i<=5;i++) sleeve(stator,black,i*.083,1.483,1.475,.014,.001);
@@ -158,7 +166,7 @@ function createDrive() {
     box(stator,gunmetal,0,.832,a,1.044,.073,.384);
     for(let i=0;i<6;i++){
       const r=.905+i*.061;
-      mount(stator,turn,i%2?copper:enamel,0,r*Math.cos(a),r*Math.sin(a),a);
+      mount(windings,turn,i%2?copper:enamel,0,r*Math.cos(a),r*Math.sin(a),a);
     }
   });
   sleeve(rotor,gunmetal,0,.64,.195,1.005);
@@ -167,7 +175,7 @@ function createDrive() {
   sleeve(rotor,black,.53,.449,.218,.022);
   sleeve(rotor,bright,.546,.284,.256,.012,.002);
   each(14,(a,i)=>{
-    box(rotor,i%2?north:south,0,.688,a,.983,.104,.276);
+    box(magnets,i%2?north:south,0,.688,a,.983,.104,.276);
   });
   for(const x of [-.465,.465]) sleeve(rotor,steel,x,.762,.755,.052,.002);
   bolts(rotor,.556,.34,6,.049);
@@ -290,7 +298,7 @@ function createDrive() {
       group.add(batch);
     }
   }
-  [...parts,...wheels].forEach(batchRepeatedMeshes);
+  [...parts,...wheels,windings,magnets].forEach(batchRepeatedMeshes);
 
   const assembled=[-1.39,-.534,-.534,.7,.7,.7,1.123];
   const exploded=[-5.25,-3.48,-1.48,.27,1.66,3.3,5.08];
@@ -310,5 +318,5 @@ function createDrive() {
     for(const wheel of wheels)wheel.rotation.x=Math.PI/teeth-(angle-output);
   }
   update(0,0);
-  return {root,parts,update,reduction};
+  return {root,parts,update,reduction,motor:{stator,windings,magnets,rotor}};
 }

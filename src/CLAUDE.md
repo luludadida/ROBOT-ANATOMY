@@ -14,14 +14,20 @@ members:
   comparison.css: 对比实验的绘图区和工艺侧栏
   manufacturing.js: 四类传动的双语工艺资料及来源
   mechanisms.js: 四种传动参数及二维运动图
-  drive.js: 电机与行星传动的实例几何、材质和减速比
+  drive.js: 行星传动与共享电机几何、材质和减速比
+  component-kit.js: 部件组、材质、环体几何及无框电机
+  strain-wave.js: 波发生器、柔轮形变与刚轮啮合示意
+  roller-screw.js: 行星滚柱丝杠、保持架与螺母运动
+  transducers.js: 光电编码器与六维力传感器的几何和读数
+  component-library.js: 五类教学模型目录、视图与交互控制
+  component-library.css: 零件选择、输入读数与移动布局
   routes.js: 站姿快照、五条路径的随动坐标与足底离地高度
   motion-path.js: 动作相位、三维路径、站点与支撑提示联动
   motion-path.css: 动作路径叠层、桌面侧栏与手机读数
   path-player.js: 系统路径播放、逐站解读与投影标注
   path-player.css: 系统路径的时间轴、站点与响应式标注
   workbench.css: 传动窗口布局与投影标注
-  workbench.js: 膝部锚点转场、传动装配、读数与路径
+  workbench.js: 共享教学画布、镜头、拾取与投影标注
   app.js: 启动渲染，绑定操作和资料弹窗
   body.html: 画布、观察模式和面板挂载点
   head.html: 基础排版、主题变量与响应式布局

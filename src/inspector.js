@@ -42,10 +42,11 @@ function renderIntro() {
     <button class="btn primary" id="start-mission">${tr('跟着一次深蹲，拆懂膝关节 →','Guided tour · From squat to gears →')}</button>
     <h3>${tr('动手实验','Experiments')}</h3>
     <div class="lessons experiments">
-      <button id="into-drive"><i>01</i><div><b>${tr('拆开膝关节','Inside the knee')}</b><small>${tr('分离七组零件，观察齿轮啮合','Separate seven groups and mesh the gears')}</small></div></button>
-      <button id="into-flow"><i>02</i><div><b>${tr('追踪左腿路径','Trace the leg')}</b><small>${tr('供电、反馈、指令、承载与膝部闭环','Power, feedback, commands, load and control loop')}</small></div></button>
-      <button id="try-lab"><i>03</i><div><b>${tr('观察一次深蹲','Explore a squat')}</b><small>${tr('联动关节曲线、质心与系统路径','Link angles, mass center and paths')}</small></div></button>
-      <button id="into-comparison"><i>04</i><div><b>${tr('对比四种传动','Compare four drives')}</b><small>${tr('同步转一圈，看原理、工艺与量产难点','Motion, manufacturing and inspection')}</small></div></button>
+      <button id="into-library"><i>01</i><div><b>${tr('核心部件拆解','Component lab')}</b><small>${tr('电机、减速器、丝杠与传感器','Motor, reducer, screw and sensors')}</small></div></button>
+      <button id="into-drive"><i>02</i><div><b>${tr('拆开膝关节','Inside the knee')}</b><small>${tr('分离七组零件，观察齿轮啮合','Separate seven groups and mesh the gears')}</small></div></button>
+      <button id="into-flow"><i>03</i><div><b>${tr('追踪左腿路径','Trace the leg')}</b><small>${tr('供电、反馈、指令、承载与膝部闭环','Power, feedback, commands, load and control loop')}</small></div></button>
+      <button id="try-lab"><i>04</i><div><b>${tr('观察一次深蹲','Explore a squat')}</b><small>${tr('联动关节曲线、质心与系统路径','Link angles, mass center and paths')}</small></div></button>
+      <button id="into-comparison"><i>05</i><div><b>${tr('对比四种传动','Compare four drives')}</b><small>${tr('同步转一圈，看原理、工艺与量产难点','Motion, manufacturing and inspection')}</small></div></button>
     </div>
     <h3>${tr('快速定位','Jump to a part')}</h3>
     <div class="lessons links">
@@ -68,6 +69,7 @@ function renderIntro() {
     if(state.mode===mode)select({kind,id:kind==='board'?'battery':'left_knee_joint'});
   });
   $('#start-mission').onclick=startMission;
+  $('#into-library').onclick=()=>showBench('library');
   $('#into-drive').onclick=()=>showBench('drive');
   $('#into-comparison').onclick=openComparison;
   $('#into-flow').onclick=()=>showBench('flow');

@@ -1,4 +1,4 @@
-// [INPUT]: Playwright、Chromium、传动模型与 docs/index.html
+// [INPUT]: Playwright、Chromium、独立部件、传动模型与 docs/index.html
 // [OUTPUT]: 三栏工作台、折叠与专注还原、近景与连续拆解、检索、产业链、离线、双语、四种传动与制造、深蹲任务、部件导览、单件查看、路径播放、动作联动与闭环误差回归检查
 // [POS]: 浏览器验收入口
 // [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
@@ -28,6 +28,43 @@ function verifyDrive(){
       for(const planet of planets.children)near(planet.rotation.x+planets.rotation.x-start,-angle/2);
     }
   }
+  const source=['component-kit','strain-wave','roller-screw','transducers'].map(name=>
+    require('node:fs').readFileSync(path.join(__dirname,'src',name+'.js'),'utf8')).join('\n');
+  const models=require('node:vm').runInNewContext(source+`
+    [buildMotor,buildStrainWave,buildRollerScrew,buildEncoder,buildForceSensor].map(build=>{
+      const kit=createComponentKit();
+      return {...kit,...build(kit)};
+    })`,{T,drive,tr:(_,en)=>en,lin:hex=>new T.Color(hex).convertSRGBToLinear()});
+  const [motor,wave,screw,encoder,sensor]=models;
+  for(const m of models)m.update(0,0,0);
+  const origin=screw.parts[4].position.x;
+  const flange=sensor.parts[3],rest=flange.position.clone();
+  for(const t of [.25,1,2]){
+    for(const m of models)m.update(t,0,0);
+    const angle=2*Math.PI*t;
+    motor.parts.forEach((p,i)=>near(p.rotation.x,i<2?0:angle));
+    near(wave.parts[1].rotation.x,-angle/20);
+    near(wave.parts[2].rotation.x,0);
+    near(screw.parts[4].position.x-origin,.6*t);
+    near(encoder.parts[1].rotation.x,angle);
+  }
+  let previous,edges=0;
+  for(let degree=0;degree<=720;degree++){
+    const [a,b,count]=encoder.readout(degree/360).match(/\d+/g).map(Number);
+    if(previous)edges+=Math.abs(previous[0]-a)+Math.abs(previous[1]-b);
+    assert.equal(count,edges);
+    previous=[a,b];
+  }
+  assert.equal(edges,192);
+  for(let axis=0;axis<6;axis++){
+    sensor.update(.25,0,axis);
+    if(axis<3)assert(flange.position.getComponent(axis)>rest.getComponent(axis));
+    else assert(flange.rotation.toArray()[axis-3]>0);
+    sensor.update(0,0,axis);
+    near(flange.position.distanceTo(rest),0);
+    near(flange.quaternion.w,1);
+  }
+  process.stdout.write('Five component models passed.\n');
   process.stdout.write('Drive geometry checks passed.\n');
 }
 verifyDrive();
@@ -52,6 +89,41 @@ async function verify(){
     await page.goto(pathToFileURL(path.resolve('docs/index.html')).href);
     await page.waitForFunction(()=>window.__g1);
     await shot('home');
+    await click('#into-library');
+    const selectModel=i=>page.selectOption('#component-model',String(i));
+    const setAngle=async degrees=>{
+      await page.locator('#component-angle').evaluate((el,n)=>{
+        el.value=n;
+        el.dispatchEvent(new Event('input'));
+      },degrees);
+    };
+    for(const [i,count] of [4,3,5,4,4].entries()){
+      await selectModel(i);
+      assert.equal(await page.locator('#bench-art [data-piece]').count(),count);
+      await click('#bench-art [data-piece="1"]');
+      await setAngle(i===4?90:360);
+      await page.waitForFunction(s=>document.querySelector('#component-result').textContent.includes(s),
+        ['360°','-18.0°','5.0 mm','96','+100%'][i]);
+      await shot('component'+i);
+      await click('#solo-part');
+      await page.waitForSelector('#bench-art',{state:'hidden'});
+      await click('#solo-part');
+      await click('#component-assemble');
+      await page.waitForFunction(()=>document.querySelector('#component-percent').textContent==='0%');
+      await shot('assembled'+i);
+      await click('#component-assemble');
+      await click('#component-play');
+      await page.waitForFunction(n=>+document.querySelector('#component-angle').value>n,i===4?90:360);
+      await click('#component-play');
+    }
+    await click('[data-axis="5"]');
+    await click('#bench-language');
+    await page.waitForFunction(()=>document.querySelector('#component-result').textContent.includes('Mz demo'));
+    await click('#bench-language');
+    await click('#bench-close');
+    await page.waitForSelector('#app canvas');
+    await page.locator('#inspector').evaluate(e=>e.scrollTop=0);
+
     assert.deepEqual(await page.locator('.dist-row b').allTextContents(),['14','12','3']);
     assert.equal(await page.locator('#swatches,[data-pick]').count(),0);
     assert.equal(await page.evaluate(()=>getComputedStyle(document.querySelector('#inspector')).backgroundColor),'rgb(255, 255, 255)');
@@ -429,6 +501,15 @@ async function verify(){
       assert(await page.evaluate(()=>document.querySelector('#bench-close').getBoundingClientRect().right<=innerWidth));
       assert(await page.evaluate(()=>document.querySelector('#transmission').getBoundingClientRect().right<=innerWidth));
       await shot('drive'+width);
+      await click('#bench-library');
+      await selectModel(4);
+      await click('[data-axis="2"]');
+      await shot('sensor'+width);
+      assert(await page.evaluate(()=>['.bench-top','#bench-controls','#bench-card'].every(s=>{
+        const el=document.querySelector(s);
+        return el.scrollWidth<=el.clientWidth+1;
+      })));
+      await click('#bench-drive');
       await click('#solo-part');
       await shot('single'+width);
       await click('#solo-part');

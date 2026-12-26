@@ -1,5 +1,5 @@
-/* [INPUT]: 主画布、drive.js 的传动模型、routes.js 的站姿路径与 path-player.js 的投影播放
-[OUTPUT]: 膝部锚点拆解、单件查看、传动角度、整机路径导航和传动对比入口
+/* [INPUT]: 主画布、component-library.js、drive.js 的传动模型、routes.js 的站姿路径与 path-player.js 的投影播放
+[OUTPUT]: 膝部锚点拆解、单件查看、传动角度、整机路径与部件库共用的拾取及渲染
 [POS]: 复用主渲染器的独立教学场景
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
 const partLessons=[
@@ -49,15 +49,17 @@ function initBench(){
   $('#bench-language').onclick=()=>{switchLanguage(); populateBench();};
   $('#bench-reset').onclick=()=>resetBench(false);
   $('#bench-drive').onclick=()=>showBench('drive');
+  $('#bench-library').onclick=()=>showBench('library');
   $('#bench-flow').onclick=()=>showBench('flow');
   let press;
   canvas.addEventListener('pointerdown',e=>{if(bench.open)press=[e.clientX,e.clientY];});
   canvas.addEventListener('pointerup',e=>{
-    if(!bench.open||!press||benchState.mode!=='drive'||Math.hypot(e.clientX-press[0],e.clientY-press[1])>5)return;
+    if(!bench.open||!press||benchState.mode==='flow'||Math.hypot(e.clientX-press[0],e.clientY-press[1])>5)return;
     const box=canvas.getBoundingClientRect();
     const pointer={x:(e.clientX-box.left)*2/box.width-1,y:1-(e.clientY-box.top)*2/box.height};
     const picker=new T.Raycaster();
     picker.setFromCamera(pointer,lessonCam);
+    if(benchState.mode==='library')return pickComponent(picker);
     const hit=picker.intersectObjects(drive.parts.filter(g=>g.visible),true)[0];
     if(hit && Number.isInteger(hit.object.userData.index))choosePart(hit.object.userData.index);
   });
@@ -83,14 +85,15 @@ function showBench(mode){
   bench.classList.toggle('path-view',mode==='flow');
   benchState.playing=false;
   drive.root.visible=mode==='drive';
-  mapData.body.visible=!drive.root.visible;
+  mapData.body.visible=mode==='flow';
+  bench.classList.toggle('library-view',mode==='library');
+  mountComponent(mode==='library');
   populateBench();
   resetBench(false);
 }
 // The axial center and conservative envelope are computed once in each part's local frame.
 const partBounds=new WeakMap();
-function focusRadius(){
-  const part=drive.parts[benchState.part];
+function focusRadius(part=drive.parts[benchState.part]){
   if(!partBounds.has(part)){
     const bounds=new T.Box3();
     part.updateWorldMatrix(true,true);
@@ -115,7 +118,8 @@ function sizeBench(){
   if(!w||!h)return;
   renderer.setSize(w,h,false);
   const ratio=w/h;
-  const half=benchState.mode==='flow'?Math.max(.79,.49/ratio):
+  const half=benchState.mode==='library'?componentFraming(ratio):
+    benchState.mode==='flow'?Math.max(.79,.49/ratio):
     benchState.solo?focusRadius()*Math.max(1,1/ratio):
     Math.max(2.38,(2.45+3.95*benchState.spread)/ratio);
   Object.assign(lessonCam,{left:-half*ratio,right:half*ratio,top:half,bottom:-half});
@@ -124,7 +128,7 @@ function sizeBench(){
 }
 function resetBench(end){
   benchState.endOn=end;
-  lessonCam.position.set(...(benchState.mode==='flow'?[14,1,6]:end?[20,0,0]:benchState.solo?[17,6,10]:[10,4,18]));
+  lessonCam.position.set(...(benchState.mode==='library'?componentView():benchState.mode==='flow'?[14,1,6]:end?[20,0,0]:benchState.solo?[17,6,10]:[10,4,18]));
   lessonCam.zoom=1;
   orbit.update();
   sizeBench();
@@ -138,13 +142,17 @@ function populateBench(){
   $('#bench-reset').textContent=tr('复位视角','Reset view');
   $('#bench-language').textContent=tr('EN','简中');
   $('#bench-drive').setAttribute('aria-pressed',String(inDrive));
-  $('#bench-flow').setAttribute('aria-pressed',String(!inDrive));
+  $('#bench-flow').setAttribute('aria-pressed',String(s.mode==='flow'));
+  $('#bench-library').textContent=tr('部件拆解','Parts');
+  $('#bench-library').setAttribute('aria-pressed',String(s.mode==='library'));
   $('#bench-art').hidden=false;
   $('#bench-art').replaceChildren();
   $('#gear-focus').hidden=!inDrive;
   $('#solo-part').hidden=!inDrive;
   $('#bench-card').scrollTop=0;
-  if(inDrive)renderDrivePanel();else renderPathPanel();
+  if(s.mode==='library')renderComponent();
+  else if(inDrive)renderDrivePanel();
+  else renderPathPanel();
   if(inDrive && mission?.inDrive)renderCheckpoint();
   s.dirty=true;
 }
@@ -255,31 +263,32 @@ function updateDriveReadout(){
   $('#transmission').value=Math.round(s.turns*360)+'° → '+tr('输出 ','Out ')+output.toFixed(1)+'°';
   s.dirty=true;
 }
-function projectParts(){
+function projectParts(parts=drive.parts,selected=benchState.part,spread=benchState.spread,solo=benchState.solo){
   const art=$('#bench-art');
-  art.hidden=benchState.solo||benchState.spread<.62;
+  art.hidden=solo||spread<.62;
   if(art.hidden)return;
   const w=field.clientWidth,h=field.clientHeight;
   const lines=art.querySelectorAll('line');
   const tags=art.querySelectorAll('.part-tag');
   const reversed=lessonCam.position.z<0;
-  drive.parts.forEach((part,i)=>{
+  parts.forEach((part,i)=>{
     const v=part.getWorldPosition(_v).project(lessonCam);
     const x=(1+v.x)*w/2,y=(1-v.y)*h/2;
-    const a=w*((reversed?6-i:i)+.65)/7.3,b=h*(i%2?.80:.20);
+    const a=w*((reversed?parts.length-1-i:i)+.65)/(parts.length+.3),b=h*(i%2?.80:.20);
     const line=lines[i];
     line.setAttribute('x1',x);
     line.setAttribute('y1',y);
     line.setAttribute('x2',a);
     line.setAttribute('y2',b);
-    line.setAttribute('stroke',i===benchState.part?'var(--accent)':'#71859a');
+    line.setAttribute('stroke',i===selected?'var(--accent)':'#71859a');
     tags[i].style.transform=`translate(${a}px,${b}px) translate(-50%,-50%)`;
   });
 }
 function paintBench(now){
   if(unfold)stepUnfold(now);
   const s=benchState;
-  if(s.playing && s.mode==='drive'){
+  if(s.mode==='library')stepComponent(now);
+  else if(s.playing && s.mode==='drive'){
     s.turns+=Math.max(0,now-s.last)/3000;
     if(s.oneTurn && s.turns>=1){
       s.turns=1;
@@ -302,7 +311,9 @@ function paintBench(now){
   renderer.toneMappingExposure=.84;
   renderer.render(lessonScene,lessonCam);
   renderer.toneMappingExposure=exposure;
-  if(s.mode==='flow')projectRoute();else projectParts();
+  if(s.mode==='library')projectComponent();
+  else if(s.mode==='flow')projectRoute();
+  else projectParts();
 }
 
 // The knee is a model anchor. The drive is a separate, illustrative assembly.

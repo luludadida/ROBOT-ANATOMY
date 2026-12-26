@@ -672,15 +672,14 @@ body.has-lab,body.has-pose{--left:330px}
 #app{position:absolute;left:var(--left);top:var(--roof);width:calc(100% - var(--left) - var(--right));height:calc(100% - var(--roof) - var(--foot))}
 #top,#sections,#dock{position:fixed;left:0;right:0;display:flex;flex-wrap:nowrap;align-items:center;border-bottom:var(--rule);background:var(--paper);z-index:10;pointer-events:auto}
 #top{top:0;height:var(--mast);padding:0 24px;gap:18px}
-#top button,#sections button,#dock button,#stage-tools button,#top a{font:500 14px var(--body);background:transparent;border:0;cursor:pointer;color:var(--muted);padding:8px 12px;text-decoration:none;white-space:nowrap}
+#top button,#sections button,#dock button,#stage-tools button{font:500 14px var(--body);background:transparent;border:0;cursor:pointer;color:var(--muted);padding:8px 12px;text-decoration:none;white-space:nowrap}
 #top #home{padding:0;display:block}
 #home b{color:var(--fg);font-size:18px;font-weight:750}
 #top #spec-menu{border-left:var(--rule);padding-left:22px}
 #top #search-trigger{margin-left:auto;display:flex;gap:15px;justify-content:space-between;align-items:center;border:var(--rule);background:var(--wash);border-radius:7px;color:var(--muted);width:clamp(175px,21vw,340px);text-align:left;padding:7px 12px;font-size:13px}
 #top kbd{font:12px var(--mono);color:var(--muted)}
-#top a{font-size:12px;padding:0}
 #top #language{font:600 13px var(--mono)}
-#top :is(button,a):hover,#sections button:hover,#dock button:hover,#stage-tools button:hover,#stage-tools [aria-pressed=true]{color:var(--accent)}
+#top button:hover,#sections button:hover,#dock button:hover,#stage-tools button:hover,#stage-tools [aria-pressed=true]{color:var(--accent)}
 #sections{top:var(--mast);height:var(--tabs);justify-content:center;gap:clamp(10px,5vw,90px)}
 #sections button{border-bottom:2px solid transparent;height:100%;font-size:15px;letter-spacing:.035em}
 body:not(.has-lab) #anatomy,#sections #t-lab[aria-pressed=true]{color:var(--accent);border-color:var(--accent);background:transparent}
@@ -748,7 +747,7 @@ body:not(.has-lab) #anatomy,#sections #t-lab[aria-pressed=true]{color:var(--acce
  .catalog-open #catalog{display:block;z-index:19;width:min(310px,90vw);top:0;bottom:0}
  .catalog-open #catalog-shade{position:fixed;inset:0;display:block;background:#040912ad;z-index:18}
  #app #inspector,#app #lab,#app #pose{width:min(310px,45vw);max-height:100%;padding:14px}
- #top #spec-menu,#top a{display:none}
+ #top #spec-menu{display:none}
  #sections{gap:0;justify-content:space-around}
  #app #hint{display:none}
 }
@@ -1185,7 +1184,6 @@ body:is(.has-lab,.has-pose) #part-tools{display:none}
       <button id="fold-right" aria-controls="inspector"></button>
     </div>
     <button id="language"></button>
-    <a href="https://github.com/haseeb-engr/unitree-g1-anatomy-explorer" target="_blank" rel="noopener noreferrer" data-zh="上游 GitHub ↗" data-en="Upstream GitHub ↗"></a>
   </header>
   <nav id="sections" class="tools">
     <button id="anatomy" data-zh="结构解剖" data-en="Anatomy"></button>

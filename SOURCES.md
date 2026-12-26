@@ -50,3 +50,10 @@ The viewer uses four independent, ideal input–output laws. Input θ is measure
 - [THK ball screw lead and accuracy](https://tech.thk.com/en/products/pdf/en_b15_069.pdf#page=2). With the nut restrained against rotation, the example gives 5 mm × θ / 360° of travel. Positive travel points right.
 
 The bilingual component records in [manufacturing.js](src/manufacturing.js) link to the manufacturer material and engineering papers for each family. Inspection examples illustrate how to investigate the stated risk. They are not factory acceptance plans or evidence of a particular supplier, yield, cost or machining route on the G1.
+
+## Visualization references
+
+- [McKinsey’s year in charts](https://www.mckinsey.com/featured-insights/year-in-review/year-in-charts) informed the use of finding-led chart headings and direct comparisons.
+- [Getting visual performance management right](https://www.mckinsey.com/capabilities/operations/our-insights/operations-blog/getting-visual-performance-management-right-measure-twice-cut-once) informed the progression from an overview to part-level measurements and sources.
+
+Both references concern presentation only. The joint counts come from the model above. Motion ranges use 101 samples including both endpoints of one preset cycle.

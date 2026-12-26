@@ -2,7 +2,7 @@
 [OUTPUT]: 三栏桌面工作区、底部操作栏与移动端抽屉
 [POS]: 研究工作台的响应式布局
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
-body{--mast:60px;--tabs:47px;--roof:calc(var(--mast) + var(--tabs));--foot:60px;--left:clamp(220px,18vw,310px);--right:0px;--rail:var(--paper);--rule:1px solid var(--line)}
+body{--mast:60px;--tabs:47px;--roof:calc(var(--mast) + var(--tabs));--foot:60px;--left:clamp(204px,15.5vw,256px);--right:0px;--rail:var(--paper);--rule:1px solid var(--line)}
 body.has-inspector{--right:clamp(340px,26vw,445px)}
 body.has-lab,body.has-pose{--left:330px}
 #app{position:absolute;left:var(--left);top:var(--roof);width:calc(100% - var(--left) - var(--right));height:calc(100% - var(--roof) - var(--foot))}

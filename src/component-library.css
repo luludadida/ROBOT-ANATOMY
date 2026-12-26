@@ -1,5 +1,5 @@
 /* [INPUT]: workbench 的教学窗口与主题变量
-[OUTPUT]: 部件选择、实时读数、载荷方向与窄屏导航
+[OUTPUT]: 部件选择、实时读数、剖切控制、载荷方向与窄屏导航
 [POS]: 部件库的视图样式
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
 #component-model{width:100%;font:600 17px var(--body);color:var(--fg);background:var(--panel);border:1px solid var(--line);padding:10px 4px;margin:12px 0;cursor:pointer}
@@ -11,4 +11,13 @@
  #component-model{margin:0;font-size:14px;padding:5px}
  #component-result{font-size:14px;padding:6px 0}
  #bench .bench-top .btn{min-width:0;padding:7px 4px;font-size:clamp(10px,2.7vw,12px);white-space:normal}
+}
+#section-toggle{position:absolute;top:10px;right:10px;background:var(--panel)}
+#bench-controls #section-row[hidden],#bench-controls #spread-row[hidden]{display:none}
+#section-axis{font:500 13px var(--body);padding:8px;border:1px solid var(--line);border-radius:var(--r);color:var(--fg);background:var(--panel);cursor:pointer}
+#section-value{min-width:4ch;text-align:right}
+@media(max-width:760px){
+ #section-toggle{top:2px;right:2px}
+ #section-axis{font-size:11px;padding:6px 2px;max-width:32%}
+ #bench-controls #section-flip{min-width:44px}
 }

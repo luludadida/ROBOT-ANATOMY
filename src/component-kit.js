@@ -1,6 +1,6 @@
 /* [INPUT]: Three.js、scene.js 的线性色彩和 drive.js 的电机分组
 [OUTPUT]: createComponentKit、buildMotor
-[POS]: 独立部件共用的轴向几何、材质及拾取层级
+[POS]: 独立部件共用的轴向几何、剖切材质及拾取层级
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
 function createComponentKit(){
   const root=new T.Group(),parts=[],rings=new Map(),materials=new Map();
@@ -35,7 +35,28 @@ function createComponentKit(){
     }
     return mesh(parent,rings.get(key),color,x);
   }
-  return {root,parts,part,mesh,ring};
+  function prepareSection(){
+    const materials=new Set();
+    root.traverse(o=>{if(o.isMesh)materials.add(o.material);});
+    for(const material of materials){
+      material.side=T.DoubleSide;
+      material.onBeforeCompile=markSectionEdge;
+    }
+  }
+  return {root,parts,part,mesh,ring,prepareSection};
+}
+
+// r147 computes vClipPosition after instancing and deformation. Mark only
+// the surviving surface next to the cut, without inventing solid end caps.
+function markSectionEdge(shader){
+  const output='#include <output_fragment>';
+  shader.fragmentShader=shader.fragmentShader.replace(output,`
+    #if NUM_CLIPPING_PLANES > 0
+      float gap = clippingPlanes[0].w - dot(vClipPosition, clippingPlanes[0].xyz);
+      float edge = 1.0 - smoothstep(0.0, max(0.009, 2.0*fwidth(gap)), gap);
+      outgoingLight = mix(outgoingLight, vec3(2.0, 0.38, 0.014), edge);
+    #endif
+    ${output}`);
 }
 
 function buildMotor(kit){

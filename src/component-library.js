@@ -1,5 +1,5 @@
 /* [INPUT]: component-kit、四个传动与传感模型、workbench 共用场景
-[OUTPUT]: 部件切换、拾取、拆解、单件视角与原理播放
+[OUTPUT]: 部件切换、拾取、拆解、单件视角、动态剖切与原理播放
 [POS]: 通用教学模型与 G1 整机之间的界面边界
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
 const componentLessons=[
@@ -51,14 +51,67 @@ const componentLessons=[
   }
 ];
 const library={index:0,selected:0,spread:1,turns:0,axis:0,cache:new Map()};
+const section={active:false,axis:2,offset:0,flip:false,planes:[new T.Plane()]};
+function componentSpread(){
+  return section.active?0:library.spread;
+}
+function updateSectionPlane(){
+  const {axis,offset,flip,planes}=section;
+  const plane=planes[0];
+  const side=axis===0&&componentLessons[library.index].build===buildStrainWave?-1:1;
+  const sign=flip?side:-side;
+  plane.normal.set(0,0,0).setComponent(axis,sign);
+  // Use the assembly envelope, independent of turn angle and camera zoom.
+  const extent=benchState.solo?partBounds.get(library.model.parts[library.selected]).size.getComponent(axis)/2:
+    library.model.extent.getComponent(axis);
+  plane.constant=-sign*extent*offset/100;
+}
+function bindSection(){
+  const toggle=$('#section-toggle'),axis=$('#section-axis'),offset=$('#section-offset'),flip=$('#section-flip');
+  function sync(){
+    toggle.textContent=section.active?tr('退出剖切','Exit cut'):tr('动态剖切','Section');
+    toggle.setAttribute('aria-pressed',String(section.active));
+    $('#spread-row').hidden=section.active;
+    $('#section-row').hidden=!section.active;
+    axis.value=section.axis;
+    offset.value=section.offset;
+    $('#section-value').textContent=section.offset+'%';
+    flip.setAttribute('aria-pressed',String(section.flip));
+    benchState.dirty=true;
+  }
+  toggle.onclick=()=>{
+    section.active=!section.active;
+    sync();
+    resetBench(false);
+  };
+  axis.onchange=()=>{
+    Object.assign(section,{axis:+axis.value,offset:0,flip:false});
+    sync();
+  };
+  offset.oninput=()=>{section.offset=+offset.value;sync();};
+  flip.onclick=()=>{section.flip=!section.flip;sync();};
+  sync();
+}
 function mountComponent(active){
+  Object.assign(section,{active:false,axis:2,offset:0,flip:false});
   const c=library;
   if(c.model)c.model.root.visible=false;
   if(!active)return;
   const lesson=componentLessons[c.index];
   if(!c.cache.has(lesson)){
     const kit=createComponentKit();
-    c.cache.set(lesson,{...kit,...lesson.build(kit)});
+    const model={...kit,...lesson.build(kit)};
+    kit.prepareSection();
+    model.update(0,0,0);
+    model.extent=new T.Vector3();
+    for(const part of kit.parts){
+      focusRadius(part);
+      const {offset,size}=partBounds.get(part);
+      const half=size.clone().multiplyScalar(.5);
+      half.x+=Math.abs(part.position.x+offset);
+      model.extent.max(half);
+    }
+    c.cache.set(lesson,model);
     lessonScene.add(kit.root);
   }
   c.model=c.cache.get(lesson);
@@ -71,11 +124,13 @@ function componentFraming(ratio){
   const c=library;
   if(benchState.solo)return focusRadius(c.model.parts[c.selected])*Math.max(1,1/ratio);
   const screw=componentLessons[c.index].build===buildRollerScrew;
-  return Math.max(2.3+.6*c.spread,(screw?3.4+2.5*c.spread:2.2+3*c.spread)/ratio);
+  const spread=componentSpread();
+  return Math.max(2.3+.6*spread,(screw?3.4+2.5*spread:2.2+3*spread)/ratio);
 }
 function pickComponent(picker){
   const {root,parts}=library.model;
-  let obj=picker.intersectObjects(parts.filter(p=>p.visible),true)[0]?.object;
+  const hits=picker.intersectObjects(parts.filter(p=>p.visible),true);
+  let obj=hits.find(hit=>!section.active||section.planes[0].distanceToPoint(hit.point)>=0)?.object;
   if(!obj)return;
   while(obj.parent!==root)obj=obj.parent;
   selectPiece(obj.userData.index);
@@ -115,10 +170,21 @@ function renderComponent(){
     benchState.dirty=true;
   };
   $('#bench-controls').innerHTML=`
-    <div><button class="btn" id="component-assemble"></button>
+    <div id="section-row" hidden>
+      <select id="section-axis" aria-label="${tr('剖切方向','Section plane')}">
+        <option value="2">${tr('纵剖','Longitudinal')}</option>
+        <option value="1">${tr('水平剖','Horizontal')}</option>
+        <option value="0">${tr('横截面','Cross')}</option>
+      </select>
+      <input type="range" id="section-offset" min="-90" max="90" aria-label="${tr('剖面偏移','Plane offset')}">
+      <output id="section-value"></output>
+      <button class="btn" id="section-flip">${tr('反向','Flip')}</button>
+    </div>
+    <div id="spread-row"><button class="btn" id="component-assemble"></button>
     <label>${tr('拆解','Explode')} <input type="range" id="component-spread" value="${c.spread*100}"></label><output id="component-percent"></output></div>
     <div><button class="btn primary" id="component-play"></button>
     <label>${force?tr('加载周期','Cycle'):tr('输入','Input')} <input type="range" id="component-angle" max="720"></label><output id="component-position"></output></div>`;
+  bindSection();
   $('#solo-part').hidden=false;
   $('#solo-part').onclick=()=>{
     benchState.solo=!benchState.solo;
@@ -155,7 +221,8 @@ function stepComponent(now){
   }
   if(!s.dirty)return;
   const {parts,root,update,readout}=c.model;
-  update(c.turns,c.spread,c.axis);
+  update(c.turns,componentSpread(),c.axis);
+  if(section.active)updateSectionPlane();
   parts.forEach((part,i)=>part.visible=!s.solo||i===c.selected);
   const part=parts[c.selected];
   root.position.x=s.solo?-(part.position.x+partBounds.get(part).offset):0;
@@ -169,5 +236,5 @@ function stepComponent(now){
   $('#component-result').textContent=readout(c.turns,c.axis);
 }
 function projectComponent(){
-  projectParts(library.model.parts,library.selected,library.spread,benchState.solo);
+  projectParts(library.model.parts,library.selected,componentSpread(),benchState.solo);
 }

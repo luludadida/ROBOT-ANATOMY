@@ -15,12 +15,12 @@ members:
   manufacturing.js: 四类传动的双语工艺资料及来源
   mechanisms.js: 四种传动参数及二维运动图
   drive.js: 行星传动与共享电机几何、材质和减速比
-  component-kit.js: 部件组、材质、环体几何及无框电机
+  component-kit.js: 部件组、剖切边缘材质、环体几何及无框电机
   strain-wave.js: 波发生器、柔轮形变与刚轮啮合示意
   roller-screw.js: 行星滚柱丝杠、保持架与螺母运动
   transducers.js: 光电编码器与六维力传感器的几何和读数
-  component-library.js: 五类教学模型目录、视图与交互控制
-  component-library.css: 零件选择、输入读数与移动布局
+  component-library.js: 五类教学模型目录、动态剖切与交互控制
+  component-library.css: 零件选择、剖切控制、输入读数与移动布局
   routes.js: 站姿快照、五条路径的随动坐标与足底离地高度
   motion-path.js: 动作相位、三维路径、站点与支撑提示联动
   motion-path.css: 动作路径叠层、桌面侧栏与手机读数

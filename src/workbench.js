@@ -1,5 +1,5 @@
 /* [INPUT]: 主画布、component-library.js、drive.js 的传动模型、routes.js 的站姿路径与 path-player.js 的投影播放
-[OUTPUT]: 膝部锚点拆解、单件查看、传动角度、整机路径与部件库共用的拾取及渲染
+[OUTPUT]: 膝部锚点拆解、单件查看、传动角度、整机路径与部件库共用的拾取、剖切及渲染
 [POS]: 复用主渲染器的独立教学场景
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
 const partLessons=[
@@ -109,7 +109,7 @@ function focusRadius(part=drive.parts[benchState.part]){
       }
     });
     const size=bounds.getSize(new T.Vector3());
-    partBounds.set(part,{offset:bounds.getCenter(new T.Vector3()).x,half:Math.max(size.x,size.y,size.z)*.74});
+    partBounds.set(part,{offset:bounds.getCenter(new T.Vector3()).x,size,half:Math.max(size.x,size.y,size.z)*.74});
   }
   return partBounds.get(part).half;
 }
@@ -147,6 +147,7 @@ function populateBench(){
   $('#bench-library').setAttribute('aria-pressed',String(s.mode==='library'));
   $('#bench-art').hidden=false;
   $('#bench-art').replaceChildren();
+  $('#section-toggle').hidden=s.mode!=='library';
   $('#gear-focus').hidden=!inDrive;
   $('#solo-part').hidden=!inDrive;
   $('#bench-card').scrollTop=0;
@@ -308,9 +309,15 @@ function paintBench(now){
   }
   renderer.clear();
   const exposure=renderer.toneMappingExposure;
-  renderer.toneMappingExposure=.84;
-  renderer.render(lessonScene,lessonCam);
-  renderer.toneMappingExposure=exposure;
+  const planes=renderer.clippingPlanes;
+  try{
+    renderer.toneMappingExposure=.84;
+    if(s.mode==='library'&&section.active)renderer.clippingPlanes=section.planes;
+    renderer.render(lessonScene,lessonCam);
+  }finally{
+    renderer.clippingPlanes=planes;
+    renderer.toneMappingExposure=exposure;
+  }
   if(s.mode==='library')projectComponent();
   else if(s.mode==='flow')projectRoute();
   else projectParts();

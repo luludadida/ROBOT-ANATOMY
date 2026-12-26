@@ -448,7 +448,7 @@ body.has-lab #legend,body.has-lab #hint,body.has-lab #titleblock,body.has-pose #
 }
 
 /* [INPUT]: workbench 的教学窗口与主题变量
-[OUTPUT]: 部件选择、实时读数、载荷方向与窄屏导航
+[OUTPUT]: 部件选择、实时读数、剖切控制、载荷方向与窄屏导航
 [POS]: 部件库的视图样式
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
 #component-model{width:100%;font:600 17px var(--body);color:var(--fg);background:var(--panel);border:1px solid var(--line);padding:10px 4px;margin:12px 0;cursor:pointer}
@@ -460,6 +460,15 @@ body.has-lab #legend,body.has-lab #hint,body.has-lab #titleblock,body.has-pose #
  #component-model{margin:0;font-size:14px;padding:5px}
  #component-result{font-size:14px;padding:6px 0}
  #bench .bench-top .btn{min-width:0;padding:7px 4px;font-size:clamp(10px,2.7vw,12px);white-space:normal}
+}
+#section-toggle{position:absolute;top:10px;right:10px;background:var(--panel)}
+#bench-controls #section-row[hidden],#bench-controls #spread-row[hidden]{display:none}
+#section-axis{font:500 13px var(--body);padding:8px;border:1px solid var(--line);border-radius:var(--r);color:var(--fg);background:var(--panel);cursor:pointer}
+#section-value{min-width:4ch;text-align:right}
+@media(max-width:760px){
+ #section-toggle{top:2px;right:2px}
+ #section-axis{font-size:11px;padding:6px 2px;max-width:32%}
+ #bench-controls #section-flip{min-width:44px}
 }
 
 /* [INPUT]: 工作台主题、path-player.js 的站点与三维投影
@@ -1238,6 +1247,7 @@ body:is(.has-lab,.has-pose) #part-tools{display:none}
   <div id="bench-field">
     <div id="bench-art"></div>
     <button class="btn" id="solo-part"></button>
+    <button class="btn" id="section-toggle" hidden></button>
     <button class="btn" id="gear-focus"></button>
     <button id="bench-reset" class="btn"></button>
   </div>
@@ -6255,7 +6265,7 @@ function createDrive() {
 
 /* [INPUT]: Three.js、scene.js 的线性色彩和 drive.js 的电机分组
 [OUTPUT]: createComponentKit、buildMotor
-[POS]: 独立部件共用的轴向几何、材质及拾取层级
+[POS]: 独立部件共用的轴向几何、剖切材质及拾取层级
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
 function createComponentKit(){
   const root=new T.Group(),parts=[],rings=new Map(),materials=new Map();
@@ -6290,7 +6300,28 @@ function createComponentKit(){
     }
     return mesh(parent,rings.get(key),color,x);
   }
-  return {root,parts,part,mesh,ring};
+  function prepareSection(){
+    const materials=new Set();
+    root.traverse(o=>{if(o.isMesh)materials.add(o.material);});
+    for(const material of materials){
+      material.side=T.DoubleSide;
+      material.onBeforeCompile=markSectionEdge;
+    }
+  }
+  return {root,parts,part,mesh,ring,prepareSection};
+}
+
+// r147 computes vClipPosition after instancing and deformation. Mark only
+// the surviving surface next to the cut, without inventing solid end caps.
+function markSectionEdge(shader){
+  const output='#include <output_fragment>';
+  shader.fragmentShader=shader.fragmentShader.replace(output,`
+    #if NUM_CLIPPING_PLANES > 0
+      float gap = clippingPlanes[0].w - dot(vClipPosition, clippingPlanes[0].xyz);
+      float edge = 1.0 - smoothstep(0.0, max(0.009, 2.0*fwidth(gap)), gap);
+      outgoingLight = mix(outgoingLight, vec3(2.0, 0.38, 0.014), edge);
+    #endif
+    ${output}`);
 }
 
 function buildMotor(kit){
@@ -6734,7 +6765,7 @@ function buildForceSensor(kit){
 }
 
 /* [INPUT]: component-kit、四个传动与传感模型、workbench 共用场景
-[OUTPUT]: 部件切换、拾取、拆解、单件视角与原理播放
+[OUTPUT]: 部件切换、拾取、拆解、单件视角、动态剖切与原理播放
 [POS]: 通用教学模型与 G1 整机之间的界面边界
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
 const componentLessons=[
@@ -6786,14 +6817,67 @@ const componentLessons=[
   }
 ];
 const library={index:0,selected:0,spread:1,turns:0,axis:0,cache:new Map()};
+const section={active:false,axis:2,offset:0,flip:false,planes:[new T.Plane()]};
+function componentSpread(){
+  return section.active?0:library.spread;
+}
+function updateSectionPlane(){
+  const {axis,offset,flip,planes}=section;
+  const plane=planes[0];
+  const side=axis===0&&componentLessons[library.index].build===buildStrainWave?-1:1;
+  const sign=flip?side:-side;
+  plane.normal.set(0,0,0).setComponent(axis,sign);
+  // Use the assembly envelope, independent of turn angle and camera zoom.
+  const extent=benchState.solo?partBounds.get(library.model.parts[library.selected]).size.getComponent(axis)/2:
+    library.model.extent.getComponent(axis);
+  plane.constant=-sign*extent*offset/100;
+}
+function bindSection(){
+  const toggle=$('#section-toggle'),axis=$('#section-axis'),offset=$('#section-offset'),flip=$('#section-flip');
+  function sync(){
+    toggle.textContent=section.active?tr('退出剖切','Exit cut'):tr('动态剖切','Section');
+    toggle.setAttribute('aria-pressed',String(section.active));
+    $('#spread-row').hidden=section.active;
+    $('#section-row').hidden=!section.active;
+    axis.value=section.axis;
+    offset.value=section.offset;
+    $('#section-value').textContent=section.offset+'%';
+    flip.setAttribute('aria-pressed',String(section.flip));
+    benchState.dirty=true;
+  }
+  toggle.onclick=()=>{
+    section.active=!section.active;
+    sync();
+    resetBench(false);
+  };
+  axis.onchange=()=>{
+    Object.assign(section,{axis:+axis.value,offset:0,flip:false});
+    sync();
+  };
+  offset.oninput=()=>{section.offset=+offset.value;sync();};
+  flip.onclick=()=>{section.flip=!section.flip;sync();};
+  sync();
+}
 function mountComponent(active){
+  Object.assign(section,{active:false,axis:2,offset:0,flip:false});
   const c=library;
   if(c.model)c.model.root.visible=false;
   if(!active)return;
   const lesson=componentLessons[c.index];
   if(!c.cache.has(lesson)){
     const kit=createComponentKit();
-    c.cache.set(lesson,{...kit,...lesson.build(kit)});
+    const model={...kit,...lesson.build(kit)};
+    kit.prepareSection();
+    model.update(0,0,0);
+    model.extent=new T.Vector3();
+    for(const part of kit.parts){
+      focusRadius(part);
+      const {offset,size}=partBounds.get(part);
+      const half=size.clone().multiplyScalar(.5);
+      half.x+=Math.abs(part.position.x+offset);
+      model.extent.max(half);
+    }
+    c.cache.set(lesson,model);
     lessonScene.add(kit.root);
   }
   c.model=c.cache.get(lesson);
@@ -6806,11 +6890,13 @@ function componentFraming(ratio){
   const c=library;
   if(benchState.solo)return focusRadius(c.model.parts[c.selected])*Math.max(1,1/ratio);
   const screw=componentLessons[c.index].build===buildRollerScrew;
-  return Math.max(2.3+.6*c.spread,(screw?3.4+2.5*c.spread:2.2+3*c.spread)/ratio);
+  const spread=componentSpread();
+  return Math.max(2.3+.6*spread,(screw?3.4+2.5*spread:2.2+3*spread)/ratio);
 }
 function pickComponent(picker){
   const {root,parts}=library.model;
-  let obj=picker.intersectObjects(parts.filter(p=>p.visible),true)[0]?.object;
+  const hits=picker.intersectObjects(parts.filter(p=>p.visible),true);
+  let obj=hits.find(hit=>!section.active||section.planes[0].distanceToPoint(hit.point)>=0)?.object;
   if(!obj)return;
   while(obj.parent!==root)obj=obj.parent;
   selectPiece(obj.userData.index);
@@ -6850,10 +6936,21 @@ function renderComponent(){
     benchState.dirty=true;
   };
   $('#bench-controls').innerHTML=`
-    <div><button class="btn" id="component-assemble"></button>
+    <div id="section-row" hidden>
+      <select id="section-axis" aria-label="${tr('剖切方向','Section plane')}">
+        <option value="2">${tr('纵剖','Longitudinal')}</option>
+        <option value="1">${tr('水平剖','Horizontal')}</option>
+        <option value="0">${tr('横截面','Cross')}</option>
+      </select>
+      <input type="range" id="section-offset" min="-90" max="90" aria-label="${tr('剖面偏移','Plane offset')}">
+      <output id="section-value"></output>
+      <button class="btn" id="section-flip">${tr('反向','Flip')}</button>
+    </div>
+    <div id="spread-row"><button class="btn" id="component-assemble"></button>
     <label>${tr('拆解','Explode')} <input type="range" id="component-spread" value="${c.spread*100}"></label><output id="component-percent"></output></div>
     <div><button class="btn primary" id="component-play"></button>
     <label>${force?tr('加载周期','Cycle'):tr('输入','Input')} <input type="range" id="component-angle" max="720"></label><output id="component-position"></output></div>`;
+  bindSection();
   $('#solo-part').hidden=false;
   $('#solo-part').onclick=()=>{
     benchState.solo=!benchState.solo;
@@ -6890,7 +6987,8 @@ function stepComponent(now){
   }
   if(!s.dirty)return;
   const {parts,root,update,readout}=c.model;
-  update(c.turns,c.spread,c.axis);
+  update(c.turns,componentSpread(),c.axis);
+  if(section.active)updateSectionPlane();
   parts.forEach((part,i)=>part.visible=!s.solo||i===c.selected);
   const part=parts[c.selected];
   root.position.x=s.solo?-(part.position.x+partBounds.get(part).offset):0;
@@ -6904,7 +7002,7 @@ function stepComponent(now){
   $('#component-result').textContent=readout(c.turns,c.axis);
 }
 function projectComponent(){
-  projectParts(library.model.parts,library.selected,library.spread,benchState.solo);
+  projectParts(library.model.parts,library.selected,componentSpread(),benchState.solo);
 }
 
 /* [INPUT]: G1 网格、关节树、板卡与落地后的足底参考点
@@ -7310,7 +7408,7 @@ function drawMotionPath(){
 }
 
 /* [INPUT]: 主画布、component-library.js、drive.js 的传动模型、routes.js 的站姿路径与 path-player.js 的投影播放
-[OUTPUT]: 膝部锚点拆解、单件查看、传动角度、整机路径与部件库共用的拾取及渲染
+[OUTPUT]: 膝部锚点拆解、单件查看、传动角度、整机路径与部件库共用的拾取、剖切及渲染
 [POS]: 复用主渲染器的独立教学场景
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
 const partLessons=[
@@ -7420,7 +7518,7 @@ function focusRadius(part=drive.parts[benchState.part]){
       }
     });
     const size=bounds.getSize(new T.Vector3());
-    partBounds.set(part,{offset:bounds.getCenter(new T.Vector3()).x,half:Math.max(size.x,size.y,size.z)*.74});
+    partBounds.set(part,{offset:bounds.getCenter(new T.Vector3()).x,size,half:Math.max(size.x,size.y,size.z)*.74});
   }
   return partBounds.get(part).half;
 }
@@ -7458,6 +7556,7 @@ function populateBench(){
   $('#bench-library').setAttribute('aria-pressed',String(s.mode==='library'));
   $('#bench-art').hidden=false;
   $('#bench-art').replaceChildren();
+  $('#section-toggle').hidden=s.mode!=='library';
   $('#gear-focus').hidden=!inDrive;
   $('#solo-part').hidden=!inDrive;
   $('#bench-card').scrollTop=0;
@@ -7619,9 +7718,15 @@ function paintBench(now){
   }
   renderer.clear();
   const exposure=renderer.toneMappingExposure;
-  renderer.toneMappingExposure=.84;
-  renderer.render(lessonScene,lessonCam);
-  renderer.toneMappingExposure=exposure;
+  const planes=renderer.clippingPlanes;
+  try{
+    renderer.toneMappingExposure=.84;
+    if(s.mode==='library'&&section.active)renderer.clippingPlanes=section.planes;
+    renderer.render(lessonScene,lessonCam);
+  }finally{
+    renderer.clippingPlanes=planes;
+    renderer.toneMappingExposure=exposure;
+  }
   if(s.mode==='library')projectComponent();
   else if(s.mode==='flow')projectRoute();
   else projectParts();

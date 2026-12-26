@@ -1,5 +1,5 @@
 // [INPUT]: Playwright、Chromium、独立部件、传动模型与 docs/index.html
-// [OUTPUT]: 三栏工作台、折叠与专注还原、近景与连续拆解、检索、产业链、离线、双语、四种传动与制造、深蹲任务、部件导览、单件查看、路径播放、动作联动与闭环误差回归检查
+// [OUTPUT]: 三栏工作台、折叠与专注还原、近景与连续拆解、检索、产业链、离线、双语、四种传动与制造、深蹲任务、部件导览、单件查看、动态剖切、路径播放、动作联动与闭环误差回归检查
 // [POS]: 浏览器验收入口
 // [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
 const { chromium } = require('playwright');
@@ -73,6 +73,7 @@ async function verify(){
   try{
     const page=await browser.newPage({viewport:{width:1440,height:920},offline:true,reducedMotion:'reduce'});
     const faults=[];
+    page.on('console',msg=>{if(msg.type()==='error'&&msg.text().includes('Shader Error'))faults.push(msg.text());});
     page.on('pageerror',e=>{faults.push(e.message);console.error(e);});
     page.on('request',r=>{if(/^https?:/.test(r.url()))faults.push(r.url());});
     page.setDefaultTimeout(12000);
@@ -105,6 +106,30 @@ async function verify(){
       await page.waitForFunction(s=>document.querySelector('#component-result').textContent.includes(s),
         ['360°','-18.0°','5.0 mm','96','+100%'][i]);
       await shot('component'+i);
+      await click('#section-toggle');
+      assert(await page.isVisible('#section-axis'));
+      await page.waitForSelector('#bench-art',{state:'hidden'});
+      await shot('section'+i);
+      if(i===0){
+        await page.locator('#bench-field canvas').click();
+        assert.match(await page.innerText('#piece-info'),/转子轮毂/);
+        await click('#solo-part');
+        await click('#component-play');
+        await page.waitForFunction(()=>+document.querySelector('#component-angle').value>360);
+        await click('#component-play');
+        await click('#solo-part');
+        await setAngle(360);
+      }
+      await page.selectOption('#section-axis',String(i%2));
+      await page.locator('#section-offset').press('ArrowRight');
+      assert.equal(await page.innerText('#section-value'),'1%');
+      await click('#section-flip');
+      await click('#bench-language');
+      assert.equal(await page.getAttribute('#section-flip','aria-pressed'),'true');
+      assert.equal(await page.inputValue('#section-offset'),'1');
+      await click('#bench-language');
+      await click('#section-toggle');
+      await page.waitForSelector('#bench-art',{state:'visible'});
       await click('#solo-part');
       await page.waitForSelector('#bench-art',{state:'hidden'});
       await click('#solo-part');
@@ -505,6 +530,8 @@ async function verify(){
       await selectModel(4);
       await click('[data-axis="2"]');
       await shot('sensor'+width);
+      await click('#section-toggle');
+      await shot('section-mobile'+width);
       assert(await page.evaluate(()=>['.bench-top','#bench-controls','#bench-card'].every(s=>{
         const el=document.querySelector(s);
         return el.scrollWidth<=el.clientWidth+1;

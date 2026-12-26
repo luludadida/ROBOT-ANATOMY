@@ -1,0 +1,12 @@
+project: G1 Anatomy Lab - 双语离线机器人图鉴
+stack: Three.js r147 + JavaScript ES modules + Python 3
+directory:
+  src/: 图鉴、双语教材与动作实验
+  vendor/: Three.js 和配套渲染库
+  docs/: 离线页面和项目预览图
+config:
+  model.json: G1 29 自由度模式 15 的网格和运动学数据
+  build.py: 拼装内嵌资源并核对发布页
+  check.cjs: Playwright 离线交互回归入口
+  SOURCES.md: 原始资料与运动学假设
+  THIRD_PARTY_NOTICES.md: 依赖和模型的授权信息

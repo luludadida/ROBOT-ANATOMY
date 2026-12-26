@@ -1,0 +1,68 @@
+<!-- [INPUT]: 界面控制器
+[OUTPUT]: 模型画布和面板挂载点
+[POS]: 浏览器视图
+[PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md -->
+<div id="app">
+  <canvas id="stage" aria-label="3D model of the Unitree G1 humanoid robot"></canvas>
+  <div id="labels"></div>
+
+  <header id="top">
+    <button class="brand panel" id="home" aria-label="Learning guide"><b>G1 <em>LAB</em></b><span>UNITREE · 29 DOF</span></button>
+    <nav id="modes" class="panel" aria-label="View mode">
+      <button data-mode="real" aria-pressed="true"><kbd>1</kbd>Real</button>
+      <button data-mode="solid" aria-pressed="false"><kbd>2</kbd>3D</button>
+      <button data-mode="skeleton" aria-pressed="false"><kbd>3</kbd>Skeleton</button>
+      <button data-mode="blueprint" aria-pressed="false"><kbd>4</kbd>Blueprint</button>
+    </nav>
+    <div class="tools">
+      <button class="tool" id="guide">Guide</button>
+      <button class="tool" id="t-lab" aria-pressed="false">Motion Lab</button>
+      <button class="tool" id="language" lang="en">EN</button>
+      <button class="tool" id="t-pose" aria-pressed="false">Pose<span class="k"> (P)</span></button>
+      <button class="tool" id="t-labels" aria-pressed="false">Labels<span class="k"> (L)</span></button>
+      <button class="tool" id="t-spin" aria-pressed="false"><span class="wide">Turntable</span><span class="narrow">Spin</span><span class="k"> (T)</span></button>
+      <button class="tool" id="t-full">Full screen<span class="k"> (F)</span></button>
+      <button class="tool" id="t-about">About</button>
+    </div>
+  </header>
+
+  <div id="views" class="panel" aria-label="Camera">
+    <button data-view="persp">3/4<span class="wide"> view</span></button>
+    <button data-view="front">Front</button>
+    <button data-view="side">Side</button>
+    <button data-view="back">Back</button>
+    <button data-view="top">Top</button>
+    <hr>
+    <button id="v-ortho" aria-pressed="false">Ortho</button>
+  </div>
+
+  <aside id="lab" hidden class="panel"></aside>
+  <aside id="pose" class="panel" hidden>
+    <h2>Pose the robot</h2>
+    <div class="presets" id="presets"></div>
+    <div id="jointGroups"></div>
+  </aside>
+
+  <aside id="inspector" class="panel" aria-live="polite"></aside>
+
+  <div id="legend" class="panel"></div>
+  <div id="credit">G1 Anatomy Lab · <b>29 DOF</b><br>Based on Muhammad Haseeb’s Explorer</div>
+  <div id="hint">Drag to rotate · scroll to zoom · right-drag to pan · click any part</div>
+  <div id="titleblock" hidden>
+    <div class="tb-name">UNITREE G1 · 29-DOF MODE 15</div>
+    <div>UNITS mm</div><div>ORIGIN pelvis</div>
+    <div>SCALE n.t.s.</div><div>POSE as shown</div>
+    <div>SOURCE unitree_ros URDF</div><div>MASS 33.74 kg (URDF)</div>
+    <div class="tb-by">DRAWN BY muhammad.haseeb@iosb-ina.fraunhofer.de</div>
+    <div class="tb-by">Fraunhofer IOSB-INA</div>
+    <div class="tb-warn">Teaching drawing, not a manufacturing drawing</div>
+  </div>
+  <div id="tip" hidden></div>
+  <div id="busy" class="panel" hidden>Preparing line drawing…</div>
+
+  <div id="about" hidden role="dialog" aria-modal="true" aria-labelledby="about-h">
+    <div class="panel" id="aboutBody"></div>
+  </div>
+
+  <div id="loading"><div class="box"><b>G1 Anatomy Lab</b><span id="loadmsg">正在加载模型 · Loading G1…</span><div class="credit">宇树 G1 · 29 DOF</div></div></div>
+</div>

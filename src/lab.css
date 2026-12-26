@@ -1,0 +1,98 @@
+/* [INPUT]: 基础主题、lab.js 与观察模式
+[OUTPUT]: 时间轴、三维测点与双语布局
+[POS]: 动作实验的响应式展示层
+[PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
+:root{--accent:#68ebce;--accent-ink:#062420;--panel:rgba(13,22,31,.94);--line:#30414e;--muted:#a7b9c9;}
+.brand em{font-style:normal;color:var(--accent)}
+.brand b{font-size:19px;letter-spacing:.06em}
+.brand span{font-size:10px}
+.tool,#modes button,.btn{font-family:var(--body);white-space:nowrap}
+#modes button{font-size:14px;text-transform:none;letter-spacing:.01em}
+#t-lab{color:var(--accent);border-color:#337e70}
+#t-lab[aria-pressed=true],#lab button.btn[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
+#language{color:white;font-weight:600;min-width:42px}
+#inspector h2,#pose h2,#about h2,#lab h2{text-transform:none;font-size:22px;line-height:1.25}
+#inspector h3{line-height:1.5;letter-spacing:.04em}
+#inspector .ins-body{line-height:1.65}
+#inspector dd{overflow-wrap:anywhere}
+#lab{position:absolute;top:76px;left:16px;width:330px;max-height:calc(100% - 98px);overflow:auto;z-index:6;padding:18px}
+#lab .ins-head,.lab-row{display:flex;align-items:center;justify-content:space-between;gap:6px}
+#lab h2{font-size:18px}
+#lab .lab-row{margin-top:14px;font-size:12px}
+.lab-row input{min-width:0;flex:1}
+#lab input{accent-color:var(--accent);cursor:pointer}
+#lab small{color:var(--muted);font-size:11px}
+#lab p{margin:12px 0 6px;font-size:13px}
+#lab output,#phase{font:12px var(--mono);margin-left:auto;white-space:nowrap}
+#phase{color:var(--accent)}
+#timeline,#plot{display:block;width:100%;margin:10px 0 0}
+#timeline{height:18px;margin:0 0 0 7%;width:93%}
+#lab .btn{padding:7px 9px}
+.metric{flex:1;text-align:left;border:1px solid var(--line);background:#14212c;padding:7px;border-radius:7px;color:var(--trace);cursor:pointer;font-size:12px}
+.metric:hover{border-color:var(--trace)}
+.metric b{display:block;font:600 17px var(--mono);margin-top:4px;color:var(--fg)}
+#pins{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#pins button{position:absolute;top:0;left:0;background:#0a141c;color:var(--trace);border:2px solid currentColor;border-radius:50%;width:26px;height:26px;font:bold 13px var(--mono);pointer-events:auto;cursor:pointer;padding:0;box-shadow:0 0 0 4px #0b1c2959}
+body.has-lab #legend,body.has-lab #hint,body.has-lab #titleblock,body.has-pose #legend{display:none}
+@media(max-width:1220px){
+  .tool .k,#modes button kbd,.brand span{display:none}
+  .tool,#modes button{padding:9px 10px}
+  #top{gap:6px}
+}
+@media(max-width:1050px){
+  .wide,#t-full{display:none}.narrow{display:inline}
+  .tools{gap:4px}
+  #modes button{padding:9px 7px;font-size:13px}
+  .tool{padding:9px 7px}
+  #inspector{width:295px}
+  body.has-inspector #views{display:none}
+  #lab{width:288px;padding:12px}
+}
+@media(max-width:900px){
+  #top{left:8px;right:8px;top:8px}
+  #modes{order:3;width:100%}
+  #modes button{flex:1;justify-content:center}
+  #lab,#inspector,#pose,#views{top:100px}
+  #lab,#inspector,#pose{max-height:calc(100% - 116px)}
+  #lab .btn{padding:6px}
+}
+@media(max-width:760px){
+  .brand{padding:6px}.brand b{font-size:14px}
+  #top{gap:4px}.tools{gap:3px}
+  #pose,#inspector,#lab,#views{top:auto}
+  #pose,#inspector{max-height:51%;width:auto}
+  .tool{font-size:11px;padding:9px 6px}
+  #language{min-width:30px}
+  .tools{flex-wrap:nowrap}
+  #lab{width:auto;bottom:calc(8px + env(safe-area-inset-bottom,0px));left:10px;right:10px;max-height:40%;padding:10px 14px}
+  #lab .eyebrow,#lab p,body.has-lab #views{display:none}
+  #lab h2{font-size:15px}
+  #lab .close{height:26px;width:28px}
+  #lab .lab-row{margin-top:5px}
+  #lab #plot{height:62px;margin:3px 0 0}
+  #lab #timeline{height:21px}
+  #lab small{display:block;margin-top:4px}
+  .metric{text-align:center;padding:5px 1px;font-size:10px}
+  .metric b{display:inline;margin-left:4px;font-size:12px}
+  .lg-credit{display:none}
+  #pins button{width:22px;height:22px;font-size:11px}
+}
+
+@media(max-height:520px) and (orientation:landscape){
+  #lab{width:32%;max-height:calc(100% - 100px);left:8px;top:92px}
+  #lab .lab-row{flex-wrap:wrap}
+  #views{display:none}
+}
+#com-point{position:absolute;top:0;left:0;border-radius:50%;border:2px solid #fff;background:#e3528d;width:13px;height:13px;box-shadow:0 0 0 5px #f8659144}
+#com-point span{position:absolute;left:42px;top:-8px;background:#200f20;color:#ffb8d4;font:600 12px var(--body);white-space:nowrap;padding:4px 8px;border-radius:5px}
+#com-point span:before{content:"";position:absolute;width:35px;height:1px;background:#f58db5;right:100%;top:50%}
+.com-row span:before{display:inline-block;content:"";background:#ef6899;width:8px;height:8px;border-radius:50%;margin-right:7px}
+.lessons{display:grid;gap:5px;margin:10px 0 16px}
+.lessons button{background:#172835;color:#ccf5f0;border:1px solid #274052;text-align:left;border-radius:6px;padding:9px 11px;cursor:pointer;font:13px var(--body)}
+.lessons button:hover{border-color:var(--accent)}
+@media(max-width:760px){#lab .lab-row{margin-top:4px}#lab{max-height:41%}#lab #plot{height:66px}}
+
+.brand{cursor:pointer;text-align:left}
+#guide{display:none}
+@media(max-width:760px){.brand{display:none}#guide{display:block}.tools{width:100%;justify-content:space-between}}
+@media(max-width:365px){.tool{padding:9px 4px;font-size:10.5px}}

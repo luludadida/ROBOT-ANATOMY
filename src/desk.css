@@ -207,7 +207,7 @@ html:not([data-mode=real]) #model-caption{display:none}
 #inspector .close{position:absolute;right:16px;top:18px}
 .brief #inspector .ins-body>:not(.specs,p:first-of-type),
 .brief #inspector .sheet-tabs,.brief #inspector .actuator-sheet>section:not(#sheet-overview),
-.brief #sheet-overview .sheet-strip,.brief #app #inspector #sheet-overview h3:last-of-type,.brief #sheet-overview .sheet-action{display:none}
+.brief #sheet-overview .study-link,.brief #sheet-overview .sheet-strip,.brief #app #inspector #sheet-overview h3:last-of-type,.brief #sheet-overview .sheet-action{display:none}
 .brief #app .specs{grid-template-columns:1fr}
 .brief #app .specs span{display:flex;align-items:center;justify-content:space-between}
 .brief #app .specs b{font-size:16px}

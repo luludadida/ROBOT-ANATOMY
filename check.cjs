@@ -1,5 +1,5 @@
 // [INPUT]: Playwright、Chromium、传动模型与 docs/index.html
-// [OUTPUT]: 离线、双语、深蹲任务、部件导览、单件查看与传动路径回归检查
+// [OUTPUT]: 离线、双语、四种传动与制造、深蹲任务、部件导览、单件查看与传动路径回归检查
 // [POS]: 浏览器验收入口
 // [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
 const { chromium } = require('playwright');
@@ -52,6 +52,36 @@ async function verify(){
     await page.goto(pathToFileURL(path.resolve('docs/index.html')).href);
     await page.waitForFunction(()=>window.__g1);
     await shot('home');
+    await click('#into-comparison');
+    const outputs=()=>page.locator('.mechanism-result output').allTextContents();
+    const images=()=>page.locator('.compare-grid canvas').evaluateAll(nodes=>nodes.map(el=>el.toDataURL()));
+    const oneTurn=['+90.0°','-18.0°','-36.0°','+5.00 mm'];
+    assert.deepEqual(await outputs(),oneTurn);
+    await shot('transmissions');
+    const stills=await images();
+    await click('#cmp-zero');
+    assert.deepEqual(await outputs(),['0.0°','0.0°','0.0°','0.00 mm']);
+    (await images()).forEach((image,i)=>assert.notEqual(image===stills[i],true));
+    await click('#cmp-once');
+    await page.waitForFunction(()=>document.querySelector('#cmp-input').value==='1' && document.querySelector('#cmp-play').textContent==='播放');
+    assert.deepEqual(await outputs(),oneTurn);
+    for(let lang=0;lang<2;lang++){
+      for(let i=0;i<4;i++){
+        await click('[data-mechanism="'+i+'"]');
+        assert(await page.locator('#factory a[href^="https://"]').count()>=1);
+        for(let k=0;k<2;k++){
+          await click('[data-component="'+k+'"]');
+          const fields=await page.locator('#factory dd').allTextContents();
+          assert.equal(fields.length,4);
+          assert(fields.every(t=>t.length>5 && !t.includes('undefined')));
+        }
+        if(!lang && i===1)await shot('manufacturing');
+      }
+      await click('#cmp-language');
+    }
+    await page.locator('#cmp-input').evaluate(el=>{el.value=4;el.dispatchEvent(new Event('input'));});
+    assert.deepEqual(await outputs(),['+360.0°','-72.0°','-144.0°','+20.00 mm']);
+    await click('#cmp-exit');
     await click('#start-mission');
     await click('#next-drive');
     assert.match(await page.innerText('.mission table'),/65.9°.*114.6°/s);
@@ -81,6 +111,13 @@ async function verify(){
     await click('#home');
     await click('#into-drive');
     await shot('drive');
+    await click('#bench-compare');
+    await click('#cmp-play');
+    await page.waitForFunction(()=>Number(document.querySelector('#cmp-input').value)<4);
+    await click('#cmp-play');
+    await page.keyboard.press('Escape');
+    await page.waitForSelector('#comparison',{state:'hidden'});
+    assert(await page.isVisible('#bench'));
     await click('#solo-part');
     assert(await page.isHidden('#separation'));
     await page.locator('#turns').evaluate(el=>{el.value=360;el.dispatchEvent(new Event('input'));});
@@ -201,6 +238,14 @@ async function verify(){
       await click('#language');
       assert(await page.evaluate(()=>document.querySelector('.tools').getBoundingClientRect().right<=innerWidth));
       await shot('mobile'+width);
+      await click('#guide');
+      await click('#into-comparison');
+      await click('[data-mechanism="3"]');
+      await shot('drives'+width);
+      assert(await page.evaluate(()=>document.querySelector('#comparison').scrollWidth<=innerWidth));
+      await click('[data-component="1"]');
+      await click('#cmp-exit');
+      await click('#intro-hide');
       await click('#t-drive');
       assert(await page.evaluate(()=>document.querySelector('#bench-close').getBoundingClientRect().right<=innerWidth));
       assert(await page.evaluate(()=>document.querySelector('#transmission').getBoundingClientRect().right<=innerWidth));

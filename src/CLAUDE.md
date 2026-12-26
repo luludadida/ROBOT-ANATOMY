@@ -2,6 +2,10 @@ module: src/
 level: L2
 parent: ../CLAUDE.md
 members:
+  comparison.js: 四种传动同步输入、运动读数和零件选择
+  comparison.css: 对比实验的绘图区和工艺侧栏
+  manufacturing.js: 四类传动的双语工艺资料及来源
+  mechanisms.js: 四种传动参数及二维运动图
   drive.js: 电机与行星传动的实例几何、材质和减速比
   routes.js: 站姿快照及左腿的四条功能路径
   workbench.css: 传动窗口布局与投影标注

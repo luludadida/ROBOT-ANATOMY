@@ -1,4 +1,4 @@
-/* [INPUT]: 场景、教材、动作实验与传动窗口
+/* [INPUT]: 场景、教材、动作实验、传动窗口和对比实验
 [OUTPUT]: 界面事件、部件导览和逐帧渲染
 [POS]: 浏览器启动入口
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
@@ -47,7 +47,7 @@ function bindUI() {
   });
   canvas.addEventListener('pointerleave', () => { tip.hidden = true; });
   window.addEventListener('keydown', (e) => {
-    if (bench.open) return;
+    if (bench.open || comparison.open) return;
     if (e.target.matches('input, textarea') && !/^[1-4]$/.test(e.key)) return;
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     const k = e.key.toLowerCase();
@@ -116,6 +116,7 @@ controls.addEventListener('change', () => { needsFrame = true; });
 canvas.addEventListener('webglcontextrestored', () => { needsFrame = true; });
 function frame(now) {
   requestAnimationFrame(frame);
+  if(comparison.open){paintComparison(now);return;}
   if(bench.open){paintBench(now);return;}
   if(lab.active) stepLab(now); else stepAnim(now);
   stepCam(now);

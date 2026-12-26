@@ -1,5 +1,5 @@
 /* [INPUT]: 主画布、drive.js 的传动模型、routes.js 的站姿路径
-[OUTPUT]: 双语拆解、单件查看、传动角度和整机路径导航
+[OUTPUT]: 双语拆解、单件查看、传动角度、整机路径导航和传动对比入口
 [POS]: 复用主渲染器的独立教学场景
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
 const partLessons=[
@@ -149,7 +149,9 @@ function renderDrivePanel(){
     <p>${tr('单级行星传动原理示意。尺寸、齿数和 4∶1 速比均为教学假设，未复原 G1 实物内部。','Single-stage teaching model. Geometry, tooth counts and 4:1 ratio are illustrative, not G1 specifications.')}</p>
     <div class="bench-grid">${partLessons.map((item,i)=>`<button class="btn" data-part="${i}">${i+1}　${tr(item[0],item[1])}</button>`).join('')}</div>
     <div class="lesson-text" id="part-info"></div>
-    <div class="lesson-note">${tr('固定内齿圈 · 太阳轮输入 · 行星架输出','Fixed ring · Sun input · Carrier output')}<br>i = 1 + 36 / 12 = 4</div>`;
+    <div class="lesson-note">${tr('固定内齿圈 · 太阳轮输入 · 行星架输出','Fixed ring · Sun input · Carrier output')}<br>i = 1 + 36 / 12 = 4</div>
+    <button class="btn" id="bench-compare">${tr('对比四种传动与制造工艺 →','Compare drives and manufacturing →')}</button>`;
+  $('#bench-compare').onclick=openComparison;
   $('#bench-controls').innerHTML=`
     <div><button class="btn" id="assemble">${tr('合拢看啮合','Mesh gears')}</button>
     <label>${tr('拆解','Explode')} <input type="range" id="separation" min="0" max="100" value="${s.spread*100}"></label>

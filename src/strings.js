@@ -5,6 +5,7 @@
 window.G1_STRINGS = {
   '3D model of the Unitree G1 humanoid robot': '宇树 G1 人形机器人三维模型',
   'Learning guide':'学习导览', Guide:'导览',
+  'Systems':'结构实验', 'Trace the leg':'追踪左腿路径', 'Inside the knee':'拆开膝关节',
   'Motion Lab':'动作实验', 'Based on Muhammad Haseeb’s Explorer':'改编自 Muhammad Haseeb 的图鉴',
   'Explore a squat':'观察一次深蹲', 'Original viewer by Muhammad Haseeb':'原版作者 Muhammad Haseeb',
   'Unitree G1 Anatomy Explorer': '宇树 G1 结构图鉴',

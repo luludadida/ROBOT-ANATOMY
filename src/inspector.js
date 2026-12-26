@@ -1,5 +1,5 @@
 /* [INPUT]: 场景拾取和教学资料
-[OUTPUT]: 部件卡片、图层开关和标注
+[OUTPUT]: 部件卡片、实验入口、图层开关和标注
 [POS]: 部件交互层
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
 /* ---------------- inspector ---------------- */
@@ -26,6 +26,8 @@ function renderIntro() {
     </dl>
     <h3>Try this</h3>
     <div class="lessons">
+      <button id="into-drive">Inside the knee</button>
+      <button id="into-flow">Trace the leg</button>
       <button data-lesson="joint">${tr('膝关节能弯多大？','How far can the knee bend?')} ↗</button>
       <button data-lesson="module">${tr('关节里面是什么？','What’s inside an actuator?')} ↗</button>
       <button data-lesson="board">${tr('电池如何给全身供电？','How does power reach the limbs?')} ↗</button>
@@ -42,6 +44,8 @@ function renderIntro() {
     await setMode(mode);
     if(state.mode===mode)select({kind,id:kind==='board'?'battery':'left_knee_joint'});
   });
+  $('#into-drive').onclick=()=>showBench('drive');
+  $('#into-flow').onclick=()=>showBench('flow');
   $('#try-lab').onclick = () => openLab('squat');
 }
 function closeInspector() { state.introClosed = true; ins.hidden = true; document.body.classList.remove('has-inspector'); }
@@ -184,6 +188,14 @@ function select(sel) {
   }
   else if (sel.kind === 'path') html = pathHTML(O.pathById[sel.id]);
   document.body.classList.add('has-inspector'); ins.hidden = false; ins.innerHTML = html;
+  if(sel.id.includes('knee') || sel.kind==='board' || sel.kind==='path'){
+    const isKnee=sel.id.includes('knee');
+    const action=document.createElement('button');
+    action.className='btn primary';
+    action.textContent=isKnee?'Inside the knee':'Trace the leg';
+    action.onclick=()=>showBench(isKnee?'drive':'flow');
+    ins.querySelector('.ins-body').prepend(action);
+  }
   ins.scrollTop=0;
   localize(ins);
   $('#ins-close').addEventListener('click', () => { select(null); closeInspector(); });

@@ -1,7 +1,7 @@
 project: G1 Anatomy Lab - 双语离线机器人图鉴
 stack: Three.js r147 + JavaScript ES modules + Python 3
 directory:
-  src/: 图鉴、双语教材与动作实验
+  src/: 图鉴、双语教材、动作与结构实验
   vendor/: Three.js 和配套渲染库
   docs/: 离线页面和项目预览图
 config:

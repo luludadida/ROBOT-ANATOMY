@@ -2,6 +2,10 @@ module: src/
 level: L2
 parent: ../CLAUDE.md
 members:
+  drive.js: 单级行星减速器与电机的几何和运动关系
+  routes.js: 站姿快照及左腿的四条功能路径
+  workbench.css: 传动窗口布局与投影标注
+  workbench.js: 教学窗口、角度控制和路径切换
   app.js: 启动渲染，绑定操作和资料弹窗
   body.html: 画布、观察模式和面板挂载点
   head.html: 基础排版、主题变量与响应式布局

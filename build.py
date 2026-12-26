@@ -10,7 +10,7 @@ import sys
 ROOT = Path(__file__).resolve().parent
 VENDOR = ('three.min', 'OrbitControls', 'RoomEnvironment', 'LineSegmentsGeometry',
           'LineGeometry', 'LineMaterial', 'LineSegments2', 'Line2')
-CODE = ('locale', 'scene', 'motion', 'inspector', 'lab', 'app')
+CODE = ('locale', 'scene', 'motion', 'inspector', 'lab', 'drive', 'routes', 'workbench', 'app')
 
 
 def read(name):
@@ -37,7 +37,7 @@ def assemble():
     return '\n'.join([
         '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">',
         '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">',
-        read('src/head.html'), '<style>', read('src/lab.css'), '</style></head><body>',
+        read('src/head.html'), '<style>', read('src/lab.css'), read('src/workbench.css'), '</style></head><body>',
         read('src/body.html'), *scripts, '<!--', notices, '-->', '</body></html>\n'
     ])
 

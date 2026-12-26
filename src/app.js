@@ -1,4 +1,4 @@
-/* [INPUT]: 场景、教材与动作实验
+/* [INPUT]: 场景、教材、动作实验与传动窗口
 [OUTPUT]: 界面事件和逐帧渲染
 [POS]: 浏览器启动入口
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
@@ -24,17 +24,18 @@ function bindUI() {
   toggle($('#t-about'), () => openAbout(true));
   $('#about').addEventListener('click', (e) => { if (e.target.id === 'about') openAbout(false); });
 
+  $('#t-drive').onclick=()=>showBench('drive');
   let down = null; const tip = $('#tip');
   canvas.addEventListener('pointerdown', (e) => { down = [e.clientX, e.clientY]; });
   canvas.addEventListener('pointerup', (e) => {
-    if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5) return;
+    if (bench.open || !down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5) return;
     const ud = pickAt(e.clientX, e.clientY);
     if (ud) { anim.loop = anim.loop === 'walk' ? anim.loop : null; select({ kind: ud.kind, id: ud.id }); }
     else if (state.sel) select(null);
   });
   let hoverQ = 0;
   canvas.addEventListener('pointermove', (e) => {
-    if (e.buttons || e.pointerType === 'touch') { tip.hidden = true; return; }
+    if (bench.open || e.buttons || e.pointerType === 'touch') { tip.hidden = true; return; }
     if (++hoverQ % 2) return;
     const ud = pickAt(e.clientX, e.clientY);
     canvas.style.cursor = ud ? 'pointer' : 'grab';
@@ -46,6 +47,7 @@ function bindUI() {
   });
   canvas.addEventListener('pointerleave', () => { tip.hidden = true; });
   window.addEventListener('keydown', (e) => {
+    if (bench.open) return;
     if (e.target.matches('input, textarea') && !/^[1-4]$/.test(e.key)) return;
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     const k = e.key.toLowerCase();
@@ -113,6 +115,7 @@ controls.addEventListener('change', () => { needsFrame = true; });
 canvas.addEventListener('webglcontextrestored', () => { needsFrame = true; });
 function frame(now) {
   requestAnimationFrame(frame);
+  if(bench.open){paintBench(now);return;}
   if(lab.active) stepLab(now); else stepAnim(now);
   stepCam(now);
   if (controls.autoRotate) renderer.shadowMap.needsUpdate = true;
@@ -142,7 +145,7 @@ async function boot() {
     initGround(); buildOverlay(); buildDims(ZERO); localize($("#labels")); buildLabels(); buildPosePanel(); bindUI();
     resize();
     RJ.forEach((J) => setQ(J, sym(STAND)[J.name] || 0));
-    ground(); syncSliders();
+    ground(); syncSliders(); initBench();
     document.querySelectorAll('#presets .btn')[1].classList.add('primary');
     if (compact()) { state.introClosed = true; closeInspector(); }
     { const F = fit(); controls.target.set(0, F.ty, 0); persp.position.set(VIEWS.persp[0] * F.k, F.ty + (VIEWS.persp[1] - 0.68) * F.k, VIEWS.persp[2] * F.k); controls.update(); }

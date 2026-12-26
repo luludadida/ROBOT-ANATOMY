@@ -1,11 +1,36 @@
-// [INPUT]: Playwright、Chromium 与 docs/index.html
-// [OUTPUT]: 离线渲染、双语和运动学回归检查
+// [INPUT]: Playwright、Chromium、传动模型与 docs/index.html
+// [OUTPUT]: 离线、双语、传动和路径回归检查
 // [POS]: 浏览器验收入口
 // [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
 const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
 const {pathToFileURL} = require('node:url');
 const path = require('node:path');
+function verifyDrive(){
+  const three=require('node:fs').readFileSync(path.join(__dirname,'vendor/three.min.js'),'utf8');
+  const T=require('node:vm').runInNewContext(three+'\nTHREE');
+  const code=require('node:fs').readFileSync(path.join(__dirname,'src/drive.js'),'utf8');
+  const drive=require('node:vm').runInNewContext(code+'\ncreateDrive()',{
+    T,lin:hex=>new T.Color(hex).convertSRGBToLinear()
+  });
+  const [board,stator,rotor,sun,planets,ring,carrier]=drive.parts;
+  const near=(a,b)=>assert(Math.abs(a-b)<1e-9, a+' != '+b);
+  assert.equal(planets.children.length,3);
+  const start=planets.children[0].rotation.x;
+  for(const spread of [0,.5,1]){
+    for(const angle of [0,.9,2*Math.PI,8*Math.PI]){
+      drive.update(spread,angle,3);
+      for(const fixed of [board,stator,ring])near(fixed.rotation.x,0);
+      near(rotor.rotation.x,angle);
+      near(sun.rotation.x,angle);
+      near(carrier.rotation.x,angle/4);
+      near(planets.rotation.x,carrier.rotation.x);
+      for(const planet of planets.children)near(planet.rotation.x+planets.rotation.x-start,-angle/2);
+    }
+  }
+  process.stdout.write('Drive geometry checks passed.\n');
+}
+verifyDrive();
 async function verify(){
   const browser = await chromium.launch({args:['--enable-unsafe-swiftshader']});
   try{
@@ -26,6 +51,36 @@ async function verify(){
     await page.goto(pathToFileURL(path.resolve('docs/index.html')).href);
     await page.waitForFunction(()=>window.__g1);
     await shot('home');
+    await click('#into-drive');
+    await shot('drive');
+    for(let i=0;i<7;i++)await click('#bench-card [data-part="'+i+'"]');
+    await click('#assemble');
+    await shot('mesh');
+    await click('#gear-focus');
+    await shot('assembled');
+    await page.locator('#turns').evaluate(el=>{el.value=1440;el.dispatchEvent(new Event('input'));});
+    assert.match(await page.innerText('#transmission'),/360.0°/);
+    await click('#gear-play');
+    await page.waitForFunction(()=>document.querySelector('#turns').value!=='1440');
+    await click('#gear-play');
+    await click('#bench-language');
+    assert.match(await page.innerText('#part-info'),/sun gear/i);
+    await click('#bench-flow');
+    await shot('flow');
+    await click('#path-play');
+    await page.waitForFunction(()=>document.querySelector('#path-counter').value.startsWith('2'));
+    await click('#path-play');
+    for(let i=0;i<4;i++){
+      await click('[data-route="'+i+'"]');
+      await click('#path-next');
+      assert.match(await page.innerText('#path-counter'),/^2/);
+      assert(!/NaN/.test(await page.getAttribute('.trace-run','points')));
+    }
+    await click('#bench-language');
+    await shot('load-path');
+    await click('#bench-close');
+    await page.waitForSelector('#app > #stage');
+    await shot('return');
     await click('#t-pose');
     await click('#language');
     assert.match(await page.innerText('#pose'),/Left leg/i);
@@ -106,6 +161,14 @@ async function verify(){
       await click('#language');
       assert(await page.evaluate(()=>document.querySelector('.tools').getBoundingClientRect().right<=innerWidth));
       await shot('mobile'+width);
+      await click('#t-drive');
+      assert(await page.evaluate(()=>document.querySelector('#bench-close').getBoundingClientRect().right<=innerWidth));
+      assert(await page.evaluate(()=>document.querySelector('#transmission').getBoundingClientRect().right<=innerWidth));
+      await shot('drive'+width);
+      await click('#bench-flow');
+      await shot('flow'+width);
+      await click('#bench-close');
+      await page.waitForSelector('#app > #stage');
       await click('#t-lab');await click('#squat');await scrub(500);
       await shot('mobile-lab'+width);
       await click('#exit-lab');

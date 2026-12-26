@@ -651,6 +651,7 @@ function updateProjection(w,h){
   ortho.updateProjectionMatrix();
 }
 function resize() {
+  if(bench.open)return;
   needsFrame = true;
   const w = canvas.clientWidth, h = canvas.clientHeight;
   renderer.setSize(w, h, false);

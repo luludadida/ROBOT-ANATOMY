@@ -329,9 +329,92 @@ body.has-lab #legend,body.has-lab #hint,body.has-lab #titleblock,body.has-pose #
 @media(max-width:760px){.brand{display:none}#guide{display:block}.tools{width:100%;justify-content:space-between}}
 @media(max-width:365px){.tool{padding:9px 4px;font-size:10.5px}}
 
+/* [INPUT]: 基础主题、传动与系统路径视图
+[OUTPUT]: 桌面和手机教学面板、三维投影测点
+[POS]: 全屏教学窗口样式
+[PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
+#bench{
+  width:100%;height:100%;max-width:none;max-height:none;border:none;
+  background:var(--ink);color:var(--fg);padding:16px;overflow:hidden;
+  grid-template-columns:minmax(0,1fr) clamp(300px,27vw,400px);
+  grid-template-rows:auto minmax(0,1fr) auto;gap:12px;
+}
+#bench[open]{display:grid}
+#bench .btn{font:500 13px/1.3 var(--body);padding:9px 12px}
+.bench-top{display:flex;grid-column:1/-1;align-items:center;gap:6px}
+#bench-language{margin-left:auto}
+#bench [aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:transparent}
+#bench [data-route][aria-pressed=true],#bench [data-stop][aria-pressed=true]{background:var(--trace);color:#0b1720}
+#bench-field{position:relative;min-height:0;overflow:hidden;border-radius:var(--r);background:#0b1017}
+#bench-reset{position:absolute;top:10px;left:10px;background:var(--panel)}
+#bench-art,#bench-art svg{position:absolute;inset:0;pointer-events:none}
+#bench-art button{position:absolute;top:0;left:0;width:26px;height:26px;border-radius:50%;border:2px solid var(--trace);background:#0b1720;color:var(--trace);font:600 13px var(--mono);cursor:pointer;pointer-events:auto;padding:0}
+#bench-art [aria-pressed=true]{box-shadow:0 0 0 5px #ffffff42}
+#bench-art polyline{fill:none;stroke-linejoin:round}
+.trace-base{stroke:#091426;stroke-width:7}
+.trace-run{stroke:var(--trace);stroke-width:4;stroke-dasharray:7 4}
+@keyframes route-pulse{to{stroke-dashoffset:-44}}
+@media(prefers-reduced-motion:no-preference){.running .trace-run{animation:route-pulse 1.2s linear infinite}}
+#bench-card{grid-column:2;grid-row:2/4;overflow:auto;padding:22px}
+#bench-card h2{font-size:22px;line-height:1.35;margin:10px 0 14px}
+#bench-card p,.lesson-text{font-size:14px;line-height:1.75;color:#c5d7e0}
+#bench-card b{color:var(--fg)}
+.bench-grid,.route-list{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:18px 0}
+#bench-card .btn{white-space:normal;text-align:left}
+.route-list{grid-template-columns:1fr}
+.lesson-text{border-top:1px solid var(--line);padding:18px 0}
+.lesson-note{padding:12px;background:#172b36;border-radius:8px;color:#acccd5;font-size:13px;line-height:1.65}
+#bench-controls{width:100%;max-width:680px;justify-self:center;padding:12px}
+#bench-controls>div,#bench-controls label{display:flex;align-items:center;gap:12px;font-size:13px;white-space:nowrap}
+#bench-controls>div+div{margin-top:8px}
+#bench-controls label,#bench-controls input{min-width:0;flex:1;accent-color:var(--accent);cursor:pointer}
+#bench-controls output{font:12px var(--mono);color:var(--accent);margin-left:auto}
+#bench-controls .btn{min-width:104px}
+@media(max-width:760px){
+  #bench{padding:8px;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto minmax(0,37%);gap:6px}
+  #bench-card{grid-row:4;grid-column:1;padding:12px}
+  #bench-card h2{margin:4px 0;font-size:16px}
+  #bench .btn{font-size:11.5px;padding:7px}
+  #bench-card p,.lesson-text,.lesson-note{font-size:12px;line-height:1.5;margin:5px 0}
+  .bench-grid,.route-list{margin:6px 0;gap:4px;grid-template-columns:repeat(2,1fr)}
+  .lesson-text,.lesson-note{padding:6px}
+  #bench-card .eyebrow{display:none}
+  #bench-controls{padding:7px}
+  #bench-controls>div,#bench-controls label{gap:5px;font-size:11px}
+  #bench-controls output{font-size:10px}
+  #bench-controls .btn{min-width:65px}
+  #bench-art button{width:19px;height:19px;font-size:10px;border-width:1px}
+  #bench-reset{top:2px;left:2px}
+  .bench-top{gap:3px}
+}
+@media(max-height:510px) and (orientation:landscape){
+  #bench{padding:6px;grid-template-columns:minmax(0,1fr) 32%;grid-template-rows:auto minmax(0,1fr) auto;gap:5px}
+  #bench-card{grid-column:2;grid-row:2/4;padding:8px}
+  #bench-controls{padding:4px}
+  #bench .btn{padding:5px}
+}
+#t-drive{color:var(--accent);border-color:#337e70}
+@media(max-width:1330px){.tool .k{display:none}}
+@media(max-width:1140px){#t-full{display:none}.tools .tool{padding:9px 6px}}
+@media(max-width:1000px){.tools .tool{font-size:11px;padding:8px 5px}}
+@media(max-width:760px){.tools .tool{padding:9px 4px;font-size:10.5px}}
+@media(max-width:380px){.tools .tool{padding:9px 3px;font-size:9.5px}}
+#gear-focus{position:absolute;top:10px;right:10px;background:var(--panel)}
+#bench-art .part-tag{font:12px var(--body);height:auto;width:auto;padding:5px 9px;white-space:nowrap;border:1px solid #4a6478;border-radius:6px;color:var(--fg)}
+#bench-art .part-tag[aria-pressed=true]{background:#11383d;border-color:var(--accent);color:var(--accent)}
+@media(max-width:1050px){#bench-art .part-tag span{display:none}}
+@media(max-width:760px){#gear-focus{top:2px;right:2px}}
+
+#bench>*{min-width:0}
+@media(max-width:365px){
+  #bench .bench-top .btn{font-size:10px;padding:7px 5px}
+  #bench-controls>div{gap:4px}
+  #bench-controls input{width:40px}
+}
+
 </style></head><body>
 <!-- [INPUT]: 界面控制器
-[OUTPUT]: 模型画布和面板挂载点
+[OUTPUT]: 模型画布、教学窗口和面板挂载点
 [POS]: 浏览器视图
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md -->
 <div id="app">
@@ -348,6 +431,7 @@ body.has-lab #legend,body.has-lab #hint,body.has-lab #titleblock,body.has-pose #
     </nav>
     <div class="tools">
       <button class="tool" id="guide">Guide</button>
+      <button class="tool" id="t-drive">Systems</button>
       <button class="tool" id="t-lab" aria-pressed="false">Motion Lab</button>
       <button class="tool" id="language" lang="en">EN</button>
       <button class="tool" id="t-pose" aria-pressed="false">Pose<span class="k"> (P)</span></button>
@@ -398,6 +482,21 @@ body.has-lab #legend,body.has-lab #hint,body.has-lab #titleblock,body.has-pose #
 
   <div id="loading"><div class="box"><b>G1 Anatomy Lab</b><span id="loadmsg">正在加载模型 · Loading G1…</span><div class="credit">宇树 G1 · 29 DOF</div></div></div>
 </div>
+<dialog id="bench" aria-label="G1 · 传动与路径 / Drive and system paths">
+  <div class="bench-top">
+    <button class="btn" id="bench-drive"></button>
+    <button class="btn" id="bench-flow"></button>
+    <button class="btn" id="bench-language"></button>
+    <button class="btn" id="bench-close"></button>
+  </div>
+  <div id="bench-field">
+    <div id="bench-art"></div>
+    <button class="btn" id="gear-focus"></button>
+    <button id="bench-reset" class="btn"></button>
+  </div>
+  <div id="bench-controls" class="panel"></div>
+  <aside id="bench-card" class="panel"></aside>
+</dialog>
 
 <script>/**
  * @license
@@ -3358,6 +3457,7 @@ window.G1_INFO_ZH = (() => {
 window.G1_STRINGS = {
   '3D model of the Unitree G1 humanoid robot': '宇树 G1 人形机器人三维模型',
   'Learning guide':'学习导览', Guide:'导览',
+  'Systems':'结构实验', 'Trace the leg':'追踪左腿路径', 'Inside the knee':'拆开膝关节',
   'Motion Lab':'动作实验', 'Based on Muhammad Haseeb’s Explorer':'改编自 Muhammad Haseeb 的图鉴',
   'Explore a squat':'观察一次深蹲', 'Original viewer by Muhammad Haseeb':'原版作者 Muhammad Haseeb',
   'Unitree G1 Anatomy Explorer': '宇树 G1 结构图鉴',
@@ -4214,6 +4314,7 @@ function updateProjection(w,h){
   ortho.updateProjectionMatrix();
 }
 function resize() {
+  if(bench.open)return;
   needsFrame = true;
   const w = canvas.clientWidth, h = canvas.clientHeight;
   renderer.setSize(w, h, false);
@@ -4404,7 +4505,7 @@ function syncSliders() {
 }
 
 /* [INPUT]: 场景拾取和教学资料
-[OUTPUT]: 部件卡片、图层开关和标注
+[OUTPUT]: 部件卡片、实验入口、图层开关和标注
 [POS]: 部件交互层
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
 /* ---------------- inspector ---------------- */
@@ -4431,6 +4532,8 @@ function renderIntro() {
     </dl>
     <h3>Try this</h3>
     <div class="lessons">
+      <button id="into-drive">Inside the knee</button>
+      <button id="into-flow">Trace the leg</button>
       <button data-lesson="joint">${tr('膝关节能弯多大？','How far can the knee bend?')} ↗</button>
       <button data-lesson="module">${tr('关节里面是什么？','What’s inside an actuator?')} ↗</button>
       <button data-lesson="board">${tr('电池如何给全身供电？','How does power reach the limbs?')} ↗</button>
@@ -4447,6 +4550,8 @@ function renderIntro() {
     await setMode(mode);
     if(state.mode===mode)select({kind,id:kind==='board'?'battery':'left_knee_joint'});
   });
+  $('#into-drive').onclick=()=>showBench('drive');
+  $('#into-flow').onclick=()=>showBench('flow');
   $('#try-lab').onclick = () => openLab('squat');
 }
 function closeInspector() { state.introClosed = true; ins.hidden = true; document.body.classList.remove('has-inspector'); }
@@ -4589,6 +4694,14 @@ function select(sel) {
   }
   else if (sel.kind === 'path') html = pathHTML(O.pathById[sel.id]);
   document.body.classList.add('has-inspector'); ins.hidden = false; ins.innerHTML = html;
+  if(sel.id.includes('knee') || sel.kind==='board' || sel.kind==='path'){
+    const isKnee=sel.id.includes('knee');
+    const action=document.createElement('button');
+    action.className='btn primary';
+    action.textContent=isKnee?'Inside the knee':'Trace the leg';
+    action.onclick=()=>showBench(isKnee?'drive':'flow');
+    ins.querySelector('.ins-body').prepend(action);
+  }
   ins.scrollTop=0;
   localize(ins);
   $('#ins-close').addEventListener('click', () => { select(null); closeInspector(); });
@@ -4839,7 +4952,567 @@ function placePins(){
   });
 }
 
-/* [INPUT]: 场景、教材与动作实验
+/* [INPUT]: scene.js 的 Three.js、线性色彩和外部输入轴角度
+[OUTPUT]: createDrive 返回可拾取的七组零件和拆解、传动、高亮控制
+[POS]: 膝关节教学场景的单级行星传动几何与运动学
+[PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
+function createDrive() {
+  const tau = 2 * Math.PI;
+  const root = new T.Group();
+  const parts = ['driver', 'stator', 'rotor', 'sun', 'planets', 'ring', 'carrier'].map((name,index)=>{
+    const p = new T.Group();
+    p.name = name;
+    p.userData.index = index;
+    root.add(p);
+    return p;
+  });
+  const [board, stator, rotor, sun, planets, ring, carrier] = parts;
+  const steel=0xadc1d2, bright=0xe6eff6, gunmetal=0x49627a, black=0x162436;
+  const amber=0xffb347, mint=0x5dedd1, copper=0xda702d, pcb=0x126855;
+  const materials = parts.map(()=>new Map());
+  const boxes = new Map();
+  const cylinders = new Map();
+  const each = (count, fn) => {
+    for(let i=0; i<count; i++) fn(i*tau/count,i);
+  };
+  // All profiles live in the YZ plane. Positive X points toward the output.
+  function shapeGeometry(profile, depth, bevel=.005){
+    const geo = new T.ExtrudeGeometry(profile,{
+      depth:depth-2*bevel, curveSegments:40,
+      bevelEnabled:bevel>0, bevelSegments:2, bevelSize:bevel, bevelThickness:bevel
+    });
+    return geo.translate(0,0,bevel-depth/2).rotateY(Math.PI/2).rotateX(Math.PI/2);
+  }
+  function circle(r, y=0, z=0){
+    const shape = new T.Shape();
+    shape.absarc(y,z,r,0,tau,false);
+    return shape;
+  }
+  function mount(group, geometry, color, x, y=0, z=0, angle=0){
+    const index = group.userData.index;
+    const palette = materials[index];
+    if(!palette.has(color)){
+      const metal = color!==pcb && color!==black && color!==mint;
+      palette.set(color,new T.MeshStandardMaterial({
+        color:lin(color), metalness:metal ? .55 : .15, roughness:metal ? .32 : .48
+      }));
+    }
+    const m = new T.Mesh(geometry, palette.get(color));
+    m.position.set(x,y,z);
+    m.rotation.x = angle;
+    m.userData.index = index;
+    group.add(m);
+    return m;
+  }
+  function box(group,color,x,r,a,depth,height,width){
+    const key = [depth,height,width].join();
+    if(!boxes.has(key)) boxes.set(key, new T.BoxGeometry(depth,height,width));
+    return mount(group,boxes.get(key),color,x,r*Math.cos(a),r*Math.sin(a),a);
+  }
+  function cylinder(group,color,x,r,depth,y=0,z=0,sides=48){
+    const key = [r,depth,sides].join();
+    if(!cylinders.has(key)) cylinders.set(key,new T.CylinderGeometry(r,r,depth,sides).rotateZ(Math.PI/2));
+    return mount(group,cylinders.get(key),color,x,y,z);
+  }
+  function sleeve(group,color,x,outer,inner,depth,bevel=.005){
+    const profile=circle(outer);
+    profile.holes.push(circle(inner));
+    return mount(group,shapeGeometry(profile,depth,bevel),color,x);
+  }
+  function bolts(group,x,r,count,radius){
+    each(count,a=>{
+      const y=r*Math.cos(a), z=r*Math.sin(a);
+      cylinder(group,steel,x,radius,.038,y,z,20);
+      cylinder(group,black,x+.020,radius*.56,.006,y,z,6);
+    });
+  }
+
+  // Driver board, annular sensor trace, switching devices and connector pins.
+  const boardShape=circle(1.36);
+  boardShape.holes.push(circle(.255));
+  each(6,a=>boardShape.holes.push(circle(.061,1.245*Math.cos(a),1.245*Math.sin(a))));
+  mount(board,shapeGeometry(boardShape,.084),pcb,0);
+  sleeve(board,amber,.046,.389,.356,.008,0);
+  sleeve(board,mint,.046,1.16,1.15,.007,0);
+  each(6,a=>{
+    const b=a+tau/12;
+    box(board,black,.115,.87,b,.14,.36,.285);
+    for(const offset of [-.13, .13]) box(board,steel,.187,.87+offset,b,.012,.034,.225);
+    box(board,amber,.048,.555,b,.008,.31,.035);
+    box(board,black,.108,.62,a,.128,.22,.22);
+    box(board,bright,.073,1.01,a,.062,.13,.19);
+  });
+  for(const a of [0,Math.PI]){
+    box(board,amber,.135,1.23,a+.28,.205,.21,.34);
+    for(const dz of [-.08,.08]){
+      cylinder(board,black,.241,.057,.015,1.23*Math.cos(a+.28),1.23*Math.sin(a+.28)+dz,16);
+    }
+  }
+
+  // Tooth windings loop around radial iron cores. The rotor fits inside the stator.
+  sleeve(stator,gunmetal,0,1.48,1.26,1.15);
+  for(const x of [-.54,.54]) sleeve(stator,steel,x,1.51,1.27,.082);
+  for(const x of [-.29,-.12,.05,.22]) sleeve(stator,black,x,1.49,1.471,.037);
+  const turnPath = new T.CurvePath();
+  const corners = [[-.465,-.177],[.465,-.177],[.555,-.085],[.555,.085],
+    [.465,.177],[-.465,.177],[-.555,.085],[-.555,-.085]].map(([x,z])=>new T.Vector3(x,0,z));
+  corners.forEach((p,i)=>turnPath.add(new T.LineCurve3(p,corners[(i+1)%corners.length])));
+  const turn = new T.TubeGeometry(turnPath,48,.029,8,true);
+  each(12,a=>{
+    box(stator,steel,0,1.046,a,1.025,.457,.267);
+    box(stator,gunmetal,0,.832,a,1.044,.073,.384);
+    for(let i=0;i<6;i++){
+      const r=.905+i*.061;
+      mount(stator,turn,i%2?copper:0xf39449,0,r*Math.cos(a),r*Math.sin(a),a);
+    }
+  });
+  sleeve(rotor,gunmetal,0,.64,.195,1.005);
+  sleeve(rotor,steel,.48,.578,.196,.084);
+  sleeve(rotor,bright,.43,.19,.105,2.12);
+  sleeve(rotor,black,.53,.449,.218,.022);
+  each(14,(a,i)=>{
+    box(rotor,i%2?0x357eba:0xcc5446,0,.688,a,.983,.104,.276);
+  });
+  bolts(rotor,.556,.34,6,.049);
+  box(rotor,mint,.529,.53,0,.02,.07,.135);
+
+  // Involute sections share a module and a pressure angle; the tooth roots are simplified.
+  const teeth=12, ringTeeth=36, modulePitch=.07, pressure=Math.PI/9;
+  const orbit = teeth*modulePitch;
+  const reduction=1+ringTeeth/teeth;
+  function gearProfile(count,internal){
+    const profile=new T.Shape();
+    const pitch=count*modulePitch/2;
+    const base=pitch*Math.cos(pressure);
+    const sign=internal?-1:1;
+    const tip=pitch+sign*modulePitch;
+    const foot=pitch-sign*1.25*modulePitch;
+    const involute=phi=>Math.tan(phi)-phi;
+    const edge=r=>Math.PI/(2*count)-.002/pitch+
+      sign*(involute(pressure)-involute(Math.acos(Math.min(1,base/r))));
+    const start=internal?foot:Math.max(base,foot);
+    const flank=Array.from({length:7},(_,j)=>start+(tip-start)*j/6);
+    const step=(a,r)=>profile.lineTo(r*Math.cos(a),r*Math.sin(a));
+    profile.moveTo(foot*Math.cos(-edge(foot)),foot*Math.sin(-edge(foot)));
+    each(count,(center,i)=>{
+      if(i)step(center-edge(foot),foot);
+      for(const r of flank) if(r!==foot)step(center-edge(r),r);
+      step(center,tip);
+      for(const r of flank.slice().reverse())step(center+edge(r),r);
+      if(start!==foot)step(center+edge(foot),foot);
+      step(center+Math.PI/count,foot);
+    });
+    profile.closePath();
+    return profile;
+  }
+  function pinion(hole){
+    const shape=gearProfile(teeth,false);
+    shape.holes.push(circle(hole));
+    return shapeGeometry(shape,.48,0);
+  }
+  mount(sun,pinion(.194),amber,0);
+  sleeve(sun,gunmetal,.25,.271,.194,.025);
+  box(sun,mint,.265,.236,0,.009,.059,.048);
+  const planetGeometry=pinion(.129);
+  const wheels=[];
+  each(3,a=>{
+    const wheel=new T.Group();
+    wheel.userData.index=planets.userData.index;
+    wheel.position.set(0,orbit*Math.cos(a),orbit*Math.sin(a));
+    planets.add(wheel);
+    wheels.push(wheel);
+    mount(wheel,planetGeometry,steel,0);
+    sleeve(wheel,gunmetal,.246,.198,.127,.022);
+    box(wheel,0x195b86,.246,.259,0,.014,.114,.057);
+    each(3,b=>cylinder(wheel,gunmetal,.242,.037,.01,.255*Math.cos(b+Math.PI/3),.255*Math.sin(b+Math.PI/3),16));
+  });
+  const internal=circle(1.627);
+  internal.holes.push(gearProfile(ringTeeth,true));
+  each(12,a=>internal.holes.push(circle(.055,1.494*Math.cos(a),1.494*Math.sin(a))));
+  mount(ring,shapeGeometry(internal,.575,0),gunmetal,0);
+  for(const x of [-.263,.263])sleeve(ring,steel,x,1.66,1.59,.059);
+  sleeve(ring,black,.295,1.418,1.383,.018);
+  box(ring,mint,.292,1.505,Math.PI/12,.014,.135,.042);
+
+  // A narrow, open spider leaves the tooth engagement visible in axial view.
+  sleeve(carrier,steel,0,.46,.19,.18);
+  sleeve(carrier,bright,.145,.39,.19,.136);
+  sleeve(carrier,gunmetal,.224,.34,.194,.026);
+  bolts(carrier,.247,.271,6,.042);
+  each(3,a=>{
+    const y=orbit*Math.cos(a),z=orbit*Math.sin(a);
+    box(carrier,steel,0,.608,a,.176,.502,.21);
+    box(carrier,gunmetal,.092,.621,a,.008,.29,.059);
+    cylinder(carrier,steel,0,.169,.18,y,z);
+    cylinder(carrier,gunmetal,-.28,.118,.79,y,z);
+    cylinder(carrier,bright,.122,.092,.032,y,z);
+    cylinder(carrier,black,.142,.051,.015,y,z,6);
+  });
+  box(carrier,mint,.102,.595,0,.014,.20,.055);
+
+  const assembled=[-1.39,-.534,-.534,.7,.7,.7,1.123];
+  const exploded=[-5.25,-3.48,-1.48,.27,1.66,3.3,5.08];
+  let lastSelection=-1;
+  function update(spread,angle,selected=-1){
+    const output=angle/reduction;
+    parts.forEach((part,i)=>{
+      part.position.x=assembled[i]+spread*(exploded[i]-assembled[i]);
+      if(lastSelection!==selected){
+        for(const mat of materials[i].values())mat.emissive.copy(lin(i===selected?0x007f75:0));
+      }
+    });
+    lastSelection=selected;
+    rotor.rotation.x=sun.rotation.x=angle;
+    planets.rotation.x=carrier.rotation.x=output;
+    // Opposite spin in the carrier frame, with half a tooth of initial phase offset.
+    for(const wheel of wheels)wheel.rotation.x=Math.PI/teeth-(angle-output);
+  }
+  update(0,0);
+  return {root,parts,update};
+}
+
+/* [INPUT]: 站立姿态下的 G1 网格、关节树、板卡与足底参考点
+[OUTPUT]: 四条教学路径及其三维位置
+[POS]: 从主场景提取静态副本，供系统视图独立旋转
+[PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
+function captureRoutes(){
+  const body=new T.Group();
+  const shell=new T.MeshStandardMaterial({color:lin(0x536579),metalness:.68,roughness:.52,envMapIntensity:.48});
+  const limb=new T.MeshStandardMaterial({color:lin(0x899db1),metalness:.68,roughness:.52,envMapIntensity:.55});
+  for(const source of allMeshes){
+    const mesh=new T.Mesh(source.geometry,source.userData.mat==='dark'?MAT.real.dark:source.userData.id.startsWith('left_')?limb:shell);
+    mesh.matrixAutoUpdate=false;
+    mesh.matrix.copy(source.matrixWorld);
+    body.add(mesh);
+  }
+  const at=obj=>obj.getWorldPosition(new T.Vector3());
+  const board=id=>at(O.boards.find(g=>g.userData.id===id));
+  const joint=id=>at(jointByName['left_'+id+'_joint'].frame);
+  const foot=new T.Vector3();
+  const pads=solePts.filter(([id])=>id.startsWith('left_'));
+  for(const [id,point] of pads)foot.add(point.clone().applyMatrix4(linkObj[id].matrixWorld));
+  foot.divideScalar(pads.length);
+  const knee=joint('knee'),hip=joint('hip_pitch'),ankle=joint('ankle_pitch');
+  const pc=board('loco'),pelvis=at(linkObj.pelvis);
+  const routes=[
+    {
+      title:['能量流','Power'],color:'#ffb25e',
+      note:['以左膝用电为例。电源为驱动器供电，转子产生机械运动。','For the left knee, electrical power reaches the drive and the motor produces motion.'],
+      stops:[
+        [board('battery'),'电池组','Battery','储存电能。电池管理系统监测电压、电流和温度。','Cells store energy. The BMS monitors voltage, current and temperature.'],
+        [board('power'),'配电板','Distribution','把电能分配到各支路。这里仅跟随左腿支路。','The board distributes power across branches. Follow the left leg branch.'],
+        [hip,'左腿支路','Leg supply','线束从躯干经髋部进入腿部。该标记表示经过位置。','The harness enters the leg through the hip. This marker denotes a waypoint.'],
+        [knee,'膝关节驱动器','Knee drive','功率开关调节绕组电流。电机产生转矩，带动减速器。','Power switches regulate winding current. Motor torque drives the reduction stage.']
+      ]
+    },{
+      title:['信息流','Feedback'],color:'#6cd7ff',
+      note:['跟随膝关节角度反馈，观察信息如何从关节回到控制器。','Follow measured joint position back to the controller.'],
+      stops:[
+        [knee,'膝部编码器','Encoder','编码器测量转角，驱动板读取并整理反馈。','An encoder senses rotation. The driver board reads and packages feedback.'],
+        [hip,'电机总线','Motor bus','状态数据通过通信链路回传。髋部是路径示意点。','The bus carries state data upstream. The hip marks a waypoint.'],
+        [pc,'运动控制器','Controller','控制器结合关节状态与惯性数据估计身体姿态。','The controller combines joint state and inertial readings to estimate posture.']
+      ]
+    },{
+      title:['控制流','Commands'],color:'#c7a2ff',
+      note:['以一次屈膝指令为例。控制目标和状态反馈可以共用通信链路。','A knee command travels toward the leg. Feedback can share the same bus.'],
+      stops:[
+        [pc,'运动控制器','Controller','控制器依据动作目标与当前姿态生成关节指令。','The controller computes joint commands from a movement goal and current posture.'],
+        [hip,'电机总线','Motor bus','通信链路传递指令。这里没有把髋关节当作计算节点。','The bus carries commands. The hip is a waypoint, not a required computation stage.'],
+        [knee,'膝部驱动板','Knee driver','驱动板结合反馈调节相电流，让电机输出转矩。','Local feedback helps the driver regulate phase currents and produce torque.']
+      ]
+    },{
+      title:['力传递','Load path'],color:'#68ebce',
+      note:['站立时，地面支撑力经左脚传入身体。另一条腿也参与承重。','During stance, support from the ground reaches the trunk via both legs. Trace the left side.'],
+      stops:[
+        [foot,'足底接触','Sole contact','地面向脚施加接触力。标记仅表示足底区域。','The ground applies contact forces to the foot. This point only locates the sole.'],
+        [ankle,'踝关节','Ankle','踝部传递载荷，关节力矩参与调节脚掌姿态。','The ankle carries loads and applies moments to orient the foot.'],
+        [knee,'膝关节','Knee','小腿将载荷传向膝部，轴承支撑转动。','The shank transfers loads to the knee, where bearings support rotation.'],
+        [hip,'髋关节','Hip','大腿与髋部把载荷传给骨盆。','The thigh and hip carry loads into the pelvis.'],
+        [pelvis,'骨盆','Pelvis','骨盆连接下肢与躯干。此处没有计算各关节的实际受力。','The pelvis connects legs to trunk. Actual joint forces are not computed.']
+      ]
+    }
+  ];
+  body.position.y=-.66;
+  for(const route of routes)for(const stop of route.stops)stop[0]=stop[0].clone().add(body.position);
+  return {body,routes};
+}
+
+/* [INPUT]: 主画布、drive.js 的传动模型、routes.js 的站姿路径
+[OUTPUT]: 双语拆解实验、传动角度和整机路径导航
+[POS]: 复用主渲染器的独立教学场景
+[PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
+const partLessons=[
+ ['驱动板','Driver board','功率开关按控制指令调节三相电流。电路板与定子保持静止。','Power switches regulate three-phase current. The board and stator stay still.'],
+ ['定子与绕组','Stator','铜线绕组通入多相电流，产生旋转磁场。观察铜色线圈本身是否转动。','Phase currents produce a rotating magnetic field. Watch the copper coils stay in place.'],
+ ['永磁转子','Rotor','永磁体与磁场相互作用，带动转轴和太阳轮。观察两者的转速。','Permanent magnets interact with the field. The rotor shaft and sun gear turn together.'],
+ ['太阳轮','Sun gear','中央的 12 齿太阳轮是输入端，驱动三颗行星轮。','The 12-tooth central sun is the input. It drives all three planet gears.'],
+ ['行星轮组','Planets','三颗 12 齿行星轮同时自转和公转。合拢后，从输出端看它们沿内齿圈滚动。','Each 12-tooth planet spins while orbiting the sun. View the assembled stage end-on to see the wheels roll inside the ring.'],
+ ['内齿圈','Ring gear','36 齿的内齿圈固定在壳体上，约束行星轮的运动。播放时留意它始终静止。','The fixed 36-tooth ring constrains the planets. Notice that the ring stays still during playback.'],
+ ['行星架与法兰','Output carrier','行星架连接三颗行星轮的轴心。太阳轮转 4 圈，行星架同向转 1 圈。','The carrier connects the three planet centers. It turns once for every four turns of the sun, in the same direction.']
+];
+const bench=$('#bench'), field=$('#bench-field');
+const benchState={mode:'drive', part:4, route:0, stop:0, spread:1, turns:0, playing:false, endOn:false, gearsOnly:false, dirty:true};
+let lessonScene, lessonCam, orbit, drive, mapData;
+function initBench(){
+  mapData=captureRoutes();
+  lessonScene=new T.Scene();
+  lessonScene.environment=envTex;
+  lessonScene.background=BG.skeleton;
+  lessonCam=new T.OrthographicCamera(-1,1,1,-1,.01,100);
+  const main=new T.DirectionalLight(0xfffaf2,.88);
+  main.position.set(5,7,4);
+  const rim=new T.DirectionalLight(0x83ccff,.8);
+  rim.position.set(-3,1,-5);
+  lessonScene.add(main,rim,new T.HemisphereLight(0xe7f3ff,0x53637b,.48),mapData.body);
+  orbit=new T.OrbitControls(lessonCam,canvas);
+  orbit.enablePan=false;
+  orbit.enabled=false;
+  orbit.minZoom=.6;
+  orbit.maxZoom=5;
+  orbit.addEventListener('change',()=>benchState.dirty=true);
+  new ResizeObserver(()=>{if(bench.open)sizeBench();}).observe(field);
+  bench.onclose=()=>{
+    benchState.playing=false;
+    orbit.enabled=false;
+    controls.enabled=true;
+    $('#app').prepend(canvas);
+    resize();
+    needsFrame=true;
+  };
+  $('#bench-close').onclick=()=>bench.close();
+  $('#bench-language').onclick=()=>{switchLanguage(); populateBench();};
+  $('#bench-reset').onclick=()=>resetBench(false);
+  $('#bench-drive').onclick=()=>showBench('drive');
+  $('#bench-flow').onclick=()=>showBench('flow');
+  let press;
+  canvas.addEventListener('pointerdown',e=>{if(bench.open)press=[e.clientX,e.clientY];});
+  canvas.addEventListener('pointerup',e=>{
+    if(!bench.open||!press||benchState.mode!=='drive'||Math.hypot(e.clientX-press[0],e.clientY-press[1])>5)return;
+    const box=canvas.getBoundingClientRect();
+    const pointer={x:(e.clientX-box.left)*2/box.width-1,y:1-(e.clientY-box.top)*2/box.height};
+    const picker=new T.Raycaster();
+    picker.setFromCamera(pointer,lessonCam);
+    const hit=picker.intersectObjects(drive.parts.filter(g=>g.visible),true)[0];
+    if(hit && Number.isInteger(hit.object.userData.index))choosePart(hit.object.userData.index);
+  });
+}
+function showBench(mode){
+  if(!drive){
+    drive=createDrive();
+    lessonScene.add(drive.root);
+  }
+  if(!bench.open){
+    $('#tip').hidden=true;
+    pauseLab();
+    anim.loop=anim.tween=anim.sweep=null;
+    controls.enabled=false;
+    orbit.enabled=true;
+    field.prepend(canvas);
+    bench.showModal();
+  }
+  benchState.mode=mode;
+  benchState.playing=false;
+  drive.root.visible=mode==='drive';
+  mapData.body.visible=!drive.root.visible;
+  populateBench();
+  resetBench(false);
+}
+function sizeBench(){
+  const w=field.clientWidth,h=field.clientHeight;
+  if(!w||!h)return;
+  renderer.setSize(w,h,false);
+  const ratio=w/h;
+  const half=benchState.mode==='flow'?Math.max(.79,.49/ratio):
+    Math.max(2.38,(2.45+3.95*benchState.spread)/ratio);
+  Object.assign(lessonCam,{left:-half*ratio,right:half*ratio,top:half,bottom:-half});
+  lessonCam.updateProjectionMatrix();
+  benchState.dirty=true;
+}
+function resetBench(end){
+  benchState.endOn=end;
+  lessonCam.position.set(...(benchState.mode==='flow'?[14,1,6]:end?[20,0,0]:[11,5,18]));
+  lessonCam.zoom=1;
+  orbit.update();
+  sizeBench();
+}
+function populateBench(){
+  const s=benchState, inDrive=s.mode==='drive';
+  $('#bench-drive').textContent=tr('拆开膝关节','Knee drive');
+  $('#bench-flow').textContent=tr('四条路径','System paths');
+  $('#bench-close').textContent=tr('返回整机','Back to G1');
+  $('#bench-reset').textContent=tr('复位视角','Reset view');
+  $('#bench-language').textContent=tr('EN','简中');
+  $('#bench-drive').setAttribute('aria-pressed',String(inDrive));
+  $('#bench-flow').setAttribute('aria-pressed',String(!inDrive));
+  $('#bench-art').hidden=false;
+  $('#bench-art').replaceChildren();
+  $('#gear-focus').hidden=!inDrive;
+  $('#bench-card').scrollTop=0;
+  if(inDrive)renderDrivePanel();else renderPathPanel();
+  s.dirty=true;
+}
+function renderDrivePanel(){
+  const s=benchState;
+  $('#bench-card').innerHTML=`
+    <div class="eyebrow">01　/　PLANETARY DRIVE</div>
+    <h2>${tr('电机如何带动小腿？','How does a motor move a leg?')}</h2>
+    <p>${tr('单级行星传动原理示意。尺寸、齿数和 4∶1 速比均为教学假设，未复原 G1 实物内部。','Single-stage teaching model. Geometry, tooth counts and 4:1 ratio are illustrative, not G1 specifications.')}</p>
+    <div class="bench-grid">${partLessons.map((item,i)=>`<button class="btn" data-part="${i}">${i+1}　${tr(item[0],item[1])}</button>`).join('')}</div>
+    <div class="lesson-text" id="part-info"></div>
+    <div class="lesson-note">${tr('固定内齿圈 · 太阳轮输入 · 行星架输出','Fixed ring · Sun input · Carrier output')}<br>i = 1 + 36 / 12 = 4</div>`;
+  $('#bench-controls').innerHTML=`
+    <div><button class="btn" id="assemble">${tr('合拢看啮合','Mesh gears')}</button>
+    <label>${tr('拆解','Explode')} <input type="range" id="separation" min="0" max="100" value="${s.spread*100}"></label>
+    <output id="spread-val"></output></div>
+    <div><button class="btn primary" id="gear-play"></button><label>${tr('输入','Input')} <input id="turns" type="range" min="0" max="1440" step="1"></label>
+    <output id="transmission"></output></div>`;
+  $('#bench-art').innerHTML='<svg width="100%" height="100%">'+partLessons.map(()=>'<line/>').join('')+'</svg>'+
+    partLessons.map(([cn,en],i)=>`<button class="part-tag" data-part="${i}">${i+1}<span>　${tr(cn,en)}</span></button>`).join('');
+  $('#gear-focus').onclick=()=>{
+    s.gearsOnly=!s.gearsOnly;
+    if(s.gearsOnly){
+      s.spread=0;
+      $('#separation').value=0;
+      if(![3,4,5].includes(s.part))choosePart(3);
+      resetBench(true);
+    }
+    updateDriveReadout();
+  };
+  for(const b of bench.querySelectorAll('[data-part]'))b.onclick=()=>choosePart(+b.dataset.part);
+  $('#assemble').onclick=()=>{
+    const close=s.spread>.01;
+    s.gearsOnly=close;
+    if(close && ![3,4,5].includes(s.part))choosePart(3);
+    s.spread=close?0:1;
+    $('#separation').value=s.spread*100;
+    resetBench(close);
+    updateDriveReadout();
+  };
+  $('#separation').oninput=e=>{
+    s.spread=+e.target.value/100;
+    s.gearsOnly=false;
+    if(s.endOn && s.spread>0)resetBench(false);else sizeBench();
+    updateDriveReadout();
+  };
+  $('#turns').oninput=e=>{
+    s.playing=false;
+    s.turns=+e.target.value/360;
+    updateDriveReadout();
+  };
+  $('#gear-play').onclick=()=>{
+    s.playing=!s.playing;
+    s.last=performance.now();
+    updateDriveReadout();
+  };
+  choosePart(s.part);
+  updateDriveReadout();
+}
+function choosePart(index){
+  if(benchState.gearsOnly && ![3,4,5].includes(index)){
+    benchState.gearsOnly=false;
+    updateDriveReadout();
+  }
+  benchState.part=index;
+  for(const b of bench.querySelectorAll('[data-part]'))b.setAttribute('aria-pressed',String(+b.dataset.part===index));
+  const [cn,en,zhNote,enNote]=partLessons[index];
+  $('#part-info').innerHTML=`<b>${tr(cn,en)}</b>　${tr(zhNote,enNote)}`;
+  benchState.dirty=true;
+}
+function updateDriveReadout(){
+  const s=benchState;
+  $('#gear-focus').textContent=s.gearsOnly?tr('显示全部','Show all'):tr('只看齿轮','Gears only');
+  drive.parts.forEach((part,i)=>part.visible=!s.gearsOnly||[3,4,5].includes(i));
+  $('#gear-play').textContent=s.playing?tr('暂停','Pause'):tr('播放','Play');
+  $('#turns').value=s.turns*360;
+  $('#spread-val').value=Math.round(s.spread*100)+'%';
+  $('#assemble').textContent=s.spread>.01?tr('合拢看啮合','Mesh gears'):tr('展开零件','Separate');
+  $('#transmission').value=Math.round(s.turns*360)+'° → '+tr('输出 ','Out ')+(s.turns*90).toFixed(1)+'°';
+  s.dirty=true;
+}
+function renderPathPanel(){
+  const s=benchState,route=mapData.routes[s.route];
+  bench.style.setProperty('--trace',route.color);
+  $('#bench-card').innerHTML=`<div class="eyebrow">02　/　SYSTEM PATHS</div>
+    <h2>${tr('左腿与全身如何协作？','How does the left leg connect?')}</h2>
+    <div class="bench-grid">${mapData.routes.map((r,i)=>`<button class="btn" data-route="${i}" style="--trace:${r.color}" aria-pressed="${i===s.route}">${tr(...r.title)}</button>`).join('')}</div>
+    <p>${tr(...route.note)}</p>
+    <div class="route-list">${route.stops.map(([,cn,en],i)=>`<button class="btn" data-stop="${i}">${i+1}　${tr(cn,en)}</button>`).join('')}</div>
+    <div class="lesson-text" id="path-info"></div>
+    <div class="lesson-note">${tr('站姿示意。动线只表示传递顺序，不代表精确布线、速度或受力大小。','Standing reference. Lines show sequence only, without measured routing, speed or force.')}</div>`;
+  $('#bench-controls').innerHTML=`<div><button class="btn" id="path-play"></button><button class="btn primary" id="path-next">${tr('下一站','Next stop')} →</button><output id="path-counter"></output></div>`;
+  $('#bench-art').innerHTML=`<svg width="100%" height="100%"><polyline class="trace-base"/><polyline class="trace-run"/></svg>`+
+    route.stops.map((_,i)=>`<button data-stop="${i}">${i+1}</button>`).join('');
+  for(const b of bench.querySelectorAll('[data-route]'))b.onclick=()=>{
+    s.route=+b.dataset.route; s.stop=0; renderPathPanel();
+  };
+  for(const b of bench.querySelectorAll('[data-stop]'))b.onclick=()=>setStop(+b.dataset.stop);
+  $('#path-next').onclick=()=>setStop((s.stop+1)%route.stops.length);
+  $('#path-play').onclick=()=>{s.playing=!s.playing;setStop(s.stop,true);};
+  setStop(s.stop,s.playing);
+  s.dirty=true;
+}
+function setStop(i,autoplay=false){
+  const s=benchState,stops=mapData.routes[s.route].stops;
+  s.stop=i; s.playing=autoplay; s.last=performance.now();
+  const [,cn,en,cnNote,enNote]=stops[i];
+  for(const b of bench.querySelectorAll('[data-stop]'))b.setAttribute('aria-pressed',String(+b.dataset.stop===i));
+  $('#path-info').innerHTML=`<b>${tr(cn,en)}</b>　${tr(cnNote,enNote)}`;
+  $('#path-counter').value=(i+1)+' / '+stops.length;
+  $('#path-play').textContent=autoplay?tr('暂停','Pause'):tr('逐站播放','Auto tour');
+  $('#bench-art').classList.toggle('running',autoplay);
+}
+function projectParts(){
+  const art=$('#bench-art');
+  art.hidden=benchState.spread<.62;
+  if(art.hidden)return;
+  const w=field.clientWidth,h=field.clientHeight;
+  const lines=art.querySelectorAll('line');
+  const tags=art.querySelectorAll('.part-tag');
+  const reversed=lessonCam.position.z<0;
+  drive.parts.forEach((part,i)=>{
+    const v=part.getWorldPosition(_v).project(lessonCam);
+    const x=(1+v.x)*w/2,y=(1-v.y)*h/2;
+    const a=w*((reversed?6-i:i)+.65)/7.3,b=h*(i%2?.83:.17);
+    const line=lines[i];
+    line.setAttribute('x1',x);
+    line.setAttribute('y1',y);
+    line.setAttribute('x2',a);
+    line.setAttribute('y2',b);
+    line.setAttribute('stroke',i===benchState.part?'#68ebce':'#7992aa');
+    tags[i].style.transform=`translate(${a}px,${b}px) translate(-50%,-50%)`;
+  });
+}
+function projectRoute(){
+  const art=$('#bench-art');
+  const points=mapData.routes[benchState.route].stops.map(([pos],i)=>{
+    const v=pos.clone().project(lessonCam);
+    const x=(1+v.x)*field.clientWidth/2,y=(1-v.y)*field.clientHeight/2;
+    art.querySelector('[data-stop="'+i+'"]').style.transform=`translate(${x}px,${y}px) translate(-50%,-50%)`;
+    return x+','+y;
+  });
+  for(const line of art.querySelectorAll('polyline'))line.setAttribute('points',points.join(' '));
+}
+function paintBench(now){
+  const s=benchState;
+  if(s.playing && s.mode==='drive'){
+    s.turns=(s.turns+Math.max(0,now-s.last)/3000)%4;
+    s.last=now;
+    updateDriveReadout();
+  }else if(s.playing && now-s.last>=3200){
+    setStop((s.stop+1)%mapData.routes[s.route].stops.length,true);
+  }
+  if(!s.dirty)return;
+  s.dirty=false;
+  if(s.mode==='drive')drive.update(s.spread,s.turns*2*Math.PI,s.part);
+  renderer.clear();
+  const exposure=renderer.toneMappingExposure;
+  renderer.toneMappingExposure=.69;
+  renderer.render(lessonScene,lessonCam);
+  renderer.toneMappingExposure=exposure;
+  if(s.mode==='flow')projectRoute();else projectParts();
+}
+
+/* [INPUT]: 场景、教材、动作实验与传动窗口
 [OUTPUT]: 界面事件和逐帧渲染
 [POS]: 浏览器启动入口
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
@@ -4865,17 +5538,18 @@ function bindUI() {
   toggle($('#t-about'), () => openAbout(true));
   $('#about').addEventListener('click', (e) => { if (e.target.id === 'about') openAbout(false); });
 
+  $('#t-drive').onclick=()=>showBench('drive');
   let down = null; const tip = $('#tip');
   canvas.addEventListener('pointerdown', (e) => { down = [e.clientX, e.clientY]; });
   canvas.addEventListener('pointerup', (e) => {
-    if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5) return;
+    if (bench.open || !down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5) return;
     const ud = pickAt(e.clientX, e.clientY);
     if (ud) { anim.loop = anim.loop === 'walk' ? anim.loop : null; select({ kind: ud.kind, id: ud.id }); }
     else if (state.sel) select(null);
   });
   let hoverQ = 0;
   canvas.addEventListener('pointermove', (e) => {
-    if (e.buttons || e.pointerType === 'touch') { tip.hidden = true; return; }
+    if (bench.open || e.buttons || e.pointerType === 'touch') { tip.hidden = true; return; }
     if (++hoverQ % 2) return;
     const ud = pickAt(e.clientX, e.clientY);
     canvas.style.cursor = ud ? 'pointer' : 'grab';
@@ -4887,6 +5561,7 @@ function bindUI() {
   });
   canvas.addEventListener('pointerleave', () => { tip.hidden = true; });
   window.addEventListener('keydown', (e) => {
+    if (bench.open) return;
     if (e.target.matches('input, textarea') && !/^[1-4]$/.test(e.key)) return;
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     const k = e.key.toLowerCase();
@@ -4954,6 +5629,7 @@ controls.addEventListener('change', () => { needsFrame = true; });
 canvas.addEventListener('webglcontextrestored', () => { needsFrame = true; });
 function frame(now) {
   requestAnimationFrame(frame);
+  if(bench.open){paintBench(now);return;}
   if(lab.active) stepLab(now); else stepAnim(now);
   stepCam(now);
   if (controls.autoRotate) renderer.shadowMap.needsUpdate = true;
@@ -4983,7 +5659,7 @@ async function boot() {
     initGround(); buildOverlay(); buildDims(ZERO); localize($("#labels")); buildLabels(); buildPosePanel(); bindUI();
     resize();
     RJ.forEach((J) => setQ(J, sym(STAND)[J.name] || 0));
-    ground(); syncSliders();
+    ground(); syncSliders(); initBench();
     document.querySelectorAll('#presets .btn')[1].classList.add('primary');
     if (compact()) { state.introClosed = true; closeInspector(); }
     { const F = fit(); controls.target.set(0, F.ty, 0); persp.position.set(VIEWS.persp[0] * F.k, F.ty + (VIEWS.persp[1] - 0.68) * F.k, VIEWS.persp[2] * F.k); controls.update(); }

@@ -1,5 +1,5 @@
 <!-- [INPUT]: 界面控制器
-[OUTPUT]: 模型画布和面板挂载点
+[OUTPUT]: 模型画布、教学窗口和面板挂载点
 [POS]: 浏览器视图
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md -->
 <div id="app">
@@ -16,6 +16,7 @@
     </nav>
     <div class="tools">
       <button class="tool" id="guide">Guide</button>
+      <button class="tool" id="t-drive">Systems</button>
       <button class="tool" id="t-lab" aria-pressed="false">Motion Lab</button>
       <button class="tool" id="language" lang="en">EN</button>
       <button class="tool" id="t-pose" aria-pressed="false">Pose<span class="k"> (P)</span></button>
@@ -66,3 +67,18 @@
 
   <div id="loading"><div class="box"><b>G1 Anatomy Lab</b><span id="loadmsg">正在加载模型 · Loading G1…</span><div class="credit">宇树 G1 · 29 DOF</div></div></div>
 </div>
+<dialog id="bench" aria-label="G1 · 传动与路径 / Drive and system paths">
+  <div class="bench-top">
+    <button class="btn" id="bench-drive"></button>
+    <button class="btn" id="bench-flow"></button>
+    <button class="btn" id="bench-language"></button>
+    <button class="btn" id="bench-close"></button>
+  </div>
+  <div id="bench-field">
+    <div id="bench-art"></div>
+    <button class="btn" id="gear-focus"></button>
+    <button id="bench-reset" class="btn"></button>
+  </div>
+  <div id="bench-controls" class="panel"></div>
+  <aside id="bench-card" class="panel"></aside>
+</dialog>

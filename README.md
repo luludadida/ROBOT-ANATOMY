@@ -74,6 +74,17 @@
 
 以上为通用教学模型，参数和尺寸不代表 G1 实装配置。滚柱运动为近似示意，传感器形变已放大。二维对照实验中的滚珠丝杠采用滚珠，三维模型采用螺纹滚柱。
 
+## 动态剖切，观察装配状态下的运动
+
+在「核心部件拆解」选择无框力矩电机，点画布右上角的「动态剖切」。模型自动合拢。点「播放」，观察铜绕组保持静止，磁体随轮毂旋转。点剖面中央的轴，选「单件查看」，可以单独观察轮毂。
+
+![电机纵剖 / Motor longitudinal section](docs/motor-section.png)
+
+- 纵剖沿轴线打开前侧，水平剖从上方打开，横截面垂直于轴线。
+- 拖动滑块移动剖面。0% 经过模型原点，偏移按该方向的参考半尺寸计算。点「反向」保留另一侧。
+- 橙线标记表面切边，剖面不封口。偏移百分比不表示去除的体积或实际壁厚。
+- 退出剖切可恢复先前的拆解距离。切换部件会重置剖切。
+
 ## 同样转一圈，为什么输出不同？
 
 在整机导览中选「05 对比四种传动」，或从膝关节实验的零件说明下方进入。按「转一圈」从零同步播放。琥珀色标输入，薄荷绿标输出，灰色标固定件。拖动滑块可对照 0 至 4 圈内任意时刻。
@@ -162,6 +173,8 @@ Open **Guide → Experiments → Component lab**. Choose a frameless motor, stra
 
 
 The workspace uses the two buttons flanking **Focus** to fold the catalog and hide the inspector. Select the left knee and choose **Summary**. Double-click the canvas or press **Focus** for a wider view. Escape restores the layout. On mobile use the target icon. Arrow keys move the separation slider by 1% per step.
+
+In **Component lab**, choose **Section** to assemble the model and expose its interior. Select **Longitudinal**, **Horizontal** or **Cross**, drag the offset slider, or **Flip** the retained side. The offset is relative to the reference half-size along the plane normal. Orange edges mark open cuts. Select exposed parts while playing or use **Isolate**. **Exit cut** restores the previous spacing.
 
 Select the left knee, then choose **Zoom to part** or **Inside the knee**. Seven groups separate along the drive axis. **Back to G1** returns to the close-up. **Previous view** restores the camera. The drive is illustrative. Contact shading conveys proximity to the floor.
 

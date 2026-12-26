@@ -6,7 +6,7 @@
 
 A bilingual 3D workbench for robotics product managers, engineers and students.
 
-[**Download the workbench ↓**](https://github.com/luludadida/ROBOT-ANATOMY/archive/refs/heads/main.zip) · [**简体中文**](README.zh-CN.md) · [Field guide](GUIDE.md#english) · [Sources](SOURCES.md)
+[**Live demo ↗**](https://luludadida.github.io/ROBOT-ANATOMY/) · [**Download the workbench ↓**](https://github.com/luludadida/ROBOT-ANATOMY/archive/refs/heads/main.zip) · [**简体中文**](README.zh-CN.md) · [Field guide](GUIDE.md#english) · [Sources](SOURCES.md)
 
 </div>
 

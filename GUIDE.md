@@ -238,7 +238,9 @@ npx playwright install chromium
 node check.cjs
 ```
 
-For GitHub Pages, publish the **main** branch and **/docs** directory using **Settings → Pages → Deploy from a branch**. The checked-in page also works directly from disk.
+[Live demo · 在线体验](https://luludadida.github.io/ROBOT-ANATOMY/)
+
+GitHub Pages serves the checked-in **/docs** directory on **main**. After editing source files, rebuild and commit `docs/index.html` with the changes. The same file works offline.
 
 ## 开源与署名 · Attribution
 

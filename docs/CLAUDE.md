@@ -2,6 +2,7 @@ module: docs/
 level: L2
 parent: ../CLAUDE.md
 members:
+  .nojekyll: GitHub Pages 直接发布静态文件
   rise-en.png: 英文低位起身研究与关节角差
   cut-en.png: 英文无框电机动态纵剖
   reducer-en.png: 英文谐波减速器拆解与输出读数

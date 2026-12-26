@@ -6,7 +6,7 @@
 
 为机器人产品经理、工程师和跨专业学习者制作的双语 3D 工作台。
 
-[**下载离线版 ↓**](https://github.com/luludadida/ROBOT-ANATOMY/archive/refs/heads/main.zip) · [English](README.md) · [完整操作手册](GUIDE.md) · [资料来源](SOURCES.md)
+[**在线体验 ↗**](https://luludadida.github.io/ROBOT-ANATOMY/) · [**下载离线版 ↓**](https://github.com/luludadida/ROBOT-ANATOMY/archive/refs/heads/main.zip) · [English](README.md) · [完整操作手册](GUIDE.md) · [资料来源](SOURCES.md)
 
 </div>
 

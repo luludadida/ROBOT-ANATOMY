@@ -2,6 +2,9 @@ module: docs/
 level: L2
 parent: ../CLAUDE.md
 members:
+  rise-en.png: 英文低位起身研究与关节角差
+  cut-en.png: 英文无框电机动态纵剖
+  reducer-en.png: 英文谐波减速器拆解与输出读数
   index.html: 离线单文件和 GitHub Pages 入口
   closeup.png: 左膝关节侧面近景与原视角入口
   brief.png: 五系统图标栏与左膝关节摘要

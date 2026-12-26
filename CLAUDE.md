@@ -5,6 +5,9 @@ directory:
   vendor/: Three.js 和配套渲染库
   docs/: 离线页面和项目预览图
 config:
+  README.md: 英文项目首页与快速体验
+  README.zh-CN.md: 简体中文项目首页与评审案例
+  GUIDE.md: 双语操作手册、构建与测试
   model.json: G1 29 自由度模式 15 的网格和运动学数据
   build.py: 拼装内嵌资源并核对发布页
   check.cjs: Playwright 离线交互回归入口

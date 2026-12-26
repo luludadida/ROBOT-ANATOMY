@@ -1,0 +1,247 @@
+# G1 Anatomy Lab · 使用手册 / Field guide
+
+[项目首页](README.zh-CN.md) · [Project home](README.md) · [English guide](#english)　|　29 自由度　|　单文件离线运行
+
+观察宇树 G1 的机械结构、传感器和内部线路。暂停一次深蹲，拖动时间轴，看左髋、膝、踝如何协同运动。
+
+本项目改编自 Muhammad Haseeb 的 [Unitree G1 Anatomy Explorer](https://github.com/haseeb-engr/unitree-g1-anatomy-explorer)。双语版新增中文教材、问题导览、动作时间轴、质心标记、五个独立部件模型、膝关节传动实验和五条系统路径。项目独立维护，与宇树及上游作者无官方隶属关系。
+
+![整机与部件导览 / G1 overview](docs/home.png)
+
+## 产品研究 · 低位起身
+
+从整机概览选择「低位起身，膝关节够用吗？」。也可以在左膝执行器概览进入选型页。研究对象为 G1 29 自由度 Mode 15 的左膝。
+
+![起身动作与三关节对照 / Rise study](docs/knee-study.png)
+
+1. **场景**　切换半蹲和深蹲，拖动第 2 至 4 秒的起身轨迹。点髋、膝、踝三行定位对应关节。表格固定比较第 2 秒的起始角度。承载路径使用站姿示意。
+2. **选型**　查看行程、扭矩缺口和速比假设。打开膝部拆解和传动对照，退出弹窗后继续研究。
+3. **证据**　A 表示官方文件，B 表示可复核的实测或拆解，C 表示模型计算，D 表示教学假设，? 表示待核验。此样板没有 B 类实测数据。左膝角差 48.7° 不能证明起身扭矩充足。
+4. **评审**　填写目标负载、目标用时与验收条件，记录四组问题的讨论状态，导出 Markdown。输入只用于记录产品要求，不改变模型或推算实机能力。
+
+![膝关节选型与证据 / Knee design review](docs/knee-profile.png)
+
+草稿保存在当前浏览器。浏览器禁用存储时可在离开前导出。切换设备、文件路径或浏览器前也建议先导出。查看外部原文需要联网。
+
+## 工作台布局
+
+打开 `docs/index.html`。顶栏「专注」两侧的按钮分别控制目录和资料。选中左膝，点「收为摘要」，再收起目录。点击左侧任一系统图标可展开对应分组。
+
+![目录图标与关节摘要](docs/brief.png)
+
+双击画布或点击「专注」，保留选中的零件并扩展画布。按 Esc 或再次点击可还原。手机使用顶栏准星按钮。底部拆解滑轨支持方向键，每步 1%。
+
+![专注模式](docs/focus.png)
+
+## 从整机到膝部传动
+
+选中左膝后，点击「近看部件」查看侧面，或点击「拆开膝关节」直接进入装配演示。七组零件沿轴向展开。拖动拆解滑轨可接管进度。「返回整机」回到膝部近景，再按 Esc 或点击「返回原视角」还原镜头。
+
+![左膝近景 / Knee close-up](docs/closeup.png)
+
+内部传动采用教学示意。足底阴影随模型姿态变化，仅用于提示地面距离。
+
+## 研究工作台
+
+工业白工作台把零件目录、三维模型与数据图放在同一屏。首页按模型转轴统计自由度，双臂 14 个、双腿 12 个、腰部 3 个。关节数量不代表动作幅度。
+
+在性能实验中，曲线上的圆点显示当前角度。标题比较左髋、膝、踝在一个周期内的俯仰角变化范围。每条曲线取 101 个等间隔样本，用最大角度减去最小角度。结果来自预设动作，未经实机测量。
+
+左侧目录列出感知、执行、计算与通信、能源和结构五类部件。手机点击左上角菜单展开目录。在外观视图选中左膝关节，模型标出关节位置。右侧可切换概览、结构、参数与来源。也可以直接点击模型，目录会展开到对应条目。
+
+按 **⌘K / Ctrl+K**，输入「膝关节」、`knee` 或 `left_knee_joint`。用上下键选择，回车定位，Esc 关闭搜索。
+
+| 入口 | 可以研究的问题 |
+| --- | --- |
+| 结构解剖 | 部件装在哪里？拆开后如何连接？ |
+| 系统原理 | 电机如何带动小腿？能量、信号与支撑力如何传递？ |
+| 性能实验 | 深蹲时髋、膝、踝怎样协同？曲线只反映预设运动学。 |
+| 制造工艺 | 同样输入一圈，四种机构如何输出？关键精度怎样检验？ |
+| 产业链 | 八个零件分别需要哪些加工设备？用于哪些场景？ |
+
+![传动产业链 / Transmission supply chain](docs/chain.png)
+
+顶部 Unitree G1 打开当前模型资料。GitHub 链接指向上游项目。产业链展示通用工艺及应用示例，未确认 G1 量产供应商。
+
+## 第一次使用，建议从一次深蹲开始
+
+在首页选择「跟着一次深蹲，拆懂膝关节」。手机先点「导览」。在第 2 秒切换 50% 和 100%，比较三个关节的角度。随后拆开膝关节，让输入轴转一圈，回答两道题。点「回到深蹲对照」可继续观察当前姿态。
+
+![两次下蹲的关节角度对照 / Compare two squat depths](docs/compare.png)
+
+[产品取舍与学习效果验证方案](PRODUCT.md)
+
+## 拆开五个核心部件
+
+从「整机导览 → 动手实验 → 01 核心部件拆解」进入。右侧下拉菜单切换模型。拖动模型旋转，点编号查看零件，选「单件查看」观察细节。点「合拢」再播放，比较输入与输出。
+
+![谐波减速器拆解 / Strain wave reducer](docs/strain-wave.png)
+
+| 模型 | 动手观察 |
+| --- | --- |
+| 无框力矩电机 | 找到静止的铜绕组与随轴旋转的永磁体。 |
+| 谐波减速器 | 输入 360°，观察 40 齿柔轮相对 42 齿刚轮反转 18°。 |
+| 行星滚柱丝杠 | 透过螺母剖面观察滚柱。输入一圈，螺母前进 5 mm。 |
+| 增量式编码器 | 慢拖输入角，观察 A、B 交替切换。24 槽码盘每圈计数 96 次。 |
+| 六维力传感器 | 拖到 0.25 周期，比较 Fx 和 Mx 的形变，再切换其他四个方向。 |
+
+![行星滚柱丝杠 / Planetary roller screw](docs/roller-screw.png)
+
+以上为通用教学模型，参数和尺寸不代表 G1 实装配置。滚柱运动为近似示意，传感器形变已放大。二维对照实验中的滚珠丝杠采用滚珠，三维模型采用螺纹滚柱。
+
+## 动态剖切，观察装配状态下的运动
+
+在「核心部件拆解」选择无框力矩电机，点画布右上角的「动态剖切」。模型自动合拢。点「播放」，观察铜绕组保持静止，磁体随轮毂旋转。点剖面中央的轴，选「单件查看」，可以单独观察轮毂。
+
+![电机纵剖 / Motor longitudinal section](docs/motor-section.png)
+
+- 纵剖沿轴线打开前侧，水平剖从上方打开，横截面垂直于轴线。
+- 拖动滑块移动剖面。0% 经过模型原点，偏移按该方向的参考半尺寸计算。点「反向」保留另一侧。
+- 橙线标记表面切边，剖面不封口。偏移百分比不表示去除的体积或实际壁厚。
+- 退出剖切可恢复先前的拆解距离。切换部件会重置剖切。
+
+## 同样转一圈，为什么输出不同？
+
+在整机导览中选「05 对比四种传动」，或从膝关节实验的零件说明下方进入。按「转一圈」从零同步播放。琥珀色标输入，薄荷绿标输出，灰色标固定件。拖动滑块可对照 0 至 4 圈内任意时刻。
+
+![四种传动同步对照 / Synchronized drive comparison](docs/transmissions.png)
+
+| 教学机构 | 输入和约束 | 输入一圈的输出 |
+| --- | --- | --- |
+| 行星减速器 | 太阳轮 12 齿，固定内齿圈 36 齿 | 行星架同向 90° |
+| 谐波减速器 | 波发生器输入，柔轮 40 齿，固定刚轮 42 齿 | 柔轮反向 18° |
+| 单盘摆线针轮减速器 | 偏心轴输入，10 瓣摆线盘，11 根固定针齿 | 输出销盘反向 36° |
+| 滚珠丝杠 | 导程 5 mm，导轨限制螺母转动 | 螺母向右 5 mm |
+
+点任一图，再切换两个部件，查看加工路线、关键精度、量产难点及检验示例。窄屏向下滚动查看详情。展开「参考资料」可联网查看原文。四图是通用二维原理示意，采用简化齿形与滚珠回流路径。丝杠示例为滚珠丝杠。以上参数不代表 G1 真机配置。
+
+![零件制造与检验 / Manufacturing and inspection](docs/manufacturing.png)
+
+## 打开图鉴
+
+下载仓库并解压，用支持 WebGL 和 DecompressionStream 的现代浏览器直接打开 [docs/index.html](docs/index.html)。全部模型和脚本均在文件内。首次打开默认为简体中文，点击顶部 EN 切换英文。浏览器允许本地存储时会记住语言。
+
+- **外观、分区、骨架、透视** 通过底部按钮或数字键 1–4 切换。底栏可调节拆解程度或单独隐藏图层。
+- **学习导览** 桌面端点击左上角 ROBOT ANATOMY，手机端点击「导览」。宽屏外观视图可点选五个标注，依次找到深度相机、肩、肘、髋和膝。
+- **姿态** 可独立调整 29 个电驱关节，尝试挥手、伸手、行走等预设。拖动旋转，滚轮或双指缩放。
+- **性能实验** 在深蹲、步行间切换。拖动进度条或以 0.25×、0.5×、1× 播放。点击图中的 1、2、3 查看左髋、膝、踝。手机打开详情会退出实验并保留当前姿态。
+
+![左膝执行器与传动路径 / Knee actuator](docs/anatomy.png)
+
+![深蹲时的左腿角度曲线与整机质心 / Motion Lab](docs/motion.png)
+
+## 拆开膝关节
+
+打开「系统原理」或在膝关节详情中选择「拆开膝关节」。点击零件或编号，辨认驱动板、定子、转子、太阳轮、行星轮、内齿圈和输出行星架。拖动拆解滑块，观察转子如何嵌入定子。
+
+![传动拆解 / Drive components](docs/drive.png)
+
+选「定子与绕组」→「单件查看」，拖动输入轴，观察铜线圈是否转动。保持单件视图，切到「行星轮组」。输入 360° 时，行星轮绕中心公转 90°，相对固定壳体反向自转 180°。点击「返回装配」查看它们与内齿圈的位置关系。
+
+![铜线绕组与定子 / Isolated stator](docs/stator.png)
+
+点击「合拢看啮合」并播放。固定内齿圈，太阳轮输入，行星架输出。将输入角拖到 1440°，输出为 360°。点击「显示全部」，观察行星架怎样连接三颗行星轮。齿数、比例和单级结构仅用于讲解传动原理，不能据此推断 G1 的减速比或制造尺寸。
+
+![齿轮啮合 / Planetary stage](docs/mesh.png)
+
+## 追踪左腿的五条路径
+
+从整机概览选择「追踪左腿路径」，也可打开「系统原理 → 系统路径」。点击模型标注或站点列表，查看这一站传递的物理量。播放时可以暂停、拖动进度或切换 0.5×、1×、2×。虚线显示路径，实线标出已走过的部分。播放时间只用于讲解顺序。
+
+| 路径 | 观察重点 |
+| --- | --- |
+| 能量流 | 电池组供电，驱动器调节绕组电流，电机产生转矩。 |
+| 信息流 | 膝部编码器将角度反馈给控制器。 |
+| 控制流 | 控制器把目标转矩指令发往膝部驱动板。 |
+| 力传递 | 站立时，从左脚接触区域追踪载荷到骨盆。 |
+| 闭环控制 | 读角度、算误差、驱动电机、再读角度。 |
+
+**试一试**　选择「闭环控制」，拖动模拟读数。目标为 40°，将读数从 30° 调到 40°、55°，误差依次为 +10°、0°、−15°。这是独立的教学算例，站姿保持不变。仅凭角度误差无法推断实际电流或关节力矩。
+
+![膝角误差算例 / Knee feedback loop](docs/loop.png)
+
+![承载路径 / Ground to pelvis](docs/paths.png)
+
+## 把路径叠加到动作上
+
+从「性能实验」打开「路径联动」，也可在「系统路径」选一条路径，再点「跟随动作观察」。深蹲和步行共用同一套播放、倍速和拖动控件。每次显示一条路径，切换路径保留动作进度。点击模型旁的站点可暂停并跳到对应讲解段。
+
+**深蹲与闭环**　选「闭环控制」，把深蹲幅度设为 100%，拖到 2 秒。左膝模型角度约 114.6°。保持时间不变，切换到「信息流」和「控制流」，比较两组箭头的方向。
+
+![动作联动与左膝闭环 / Knee feedback during a squat](docs/motion-loop.png)
+
+**步行与支撑**　切换到「步行 → 力传递」。左足四个参考点全部离地时，支撑路径隐藏。拖到周期后半段，观察模型左脚回到地面，路径重新出现。高度是模型几何估算，接地不代表测得载荷。
+
+![步态中的左腿支撑路径 / Left leg support during a walk](docs/motion-load.png)
+
+讲解按站点数等分一个动作周期。各站依次高亮，便于追踪方向。实际控制和供电过程可同时发生。开启联动时模型保持装配状态，手机竖屏暂时收起底部视图工具。再次点「路径联动」恢复。
+
+## 一个两分钟实验
+
+打开「性能实验」，在深蹲时间轴的 2 秒处停下，将下蹲幅度从 100% 调到 50%。左膝应从约 114.6° 变为 65.9°。起始站姿膝角约 17.2°，幅度控制的是从站姿到下蹲姿态的变化量。观察橙色质心标记随之升高，再切到骨架模式看各转轴的位置。
+
+**适用范围**　外形和运动学来自 G1 的 `g1_29dof_mode_15` 描述。拆机资料、推测接线和示意几何在界面中分别标注。动作由预设轨迹驱动，角度由模型计算，质心按连杆质量加权，地面高度由脚部包围盒近似。没有真实遥测、接触力求解或平衡验证。数值仅用于教学。详见 [资料与计算方法](SOURCES.md)。
+
+## English
+
+Choose **Can the knee handle a low rise?** from the overview. Compare the three left pitch joints at 2 s, scrub the rising motion, then inspect the knee and compare transmissions. **Evidence** separates official model limits, calculated angles, illustrative assumptions and missing hardware data. In **Review**, define the payload, rise time and acceptance criteria. These targets document requirements only. Save the discussion as Markdown before changing devices or if local storage is unavailable.
+
+
+Open **Guide → Experiments → Component lab**. Choose a frameless motor, strain wave reducer, planetary roller screw, incremental encoder or six-axis force/torque sensor. Rotate the model, select a numbered group, then **Isolate** or **Assemble**. Scrub one turn to see −18° at the flexspline, 5 mm of nut travel or 96 counts. Compare force and moment at a quarter cycle. These generic models use illustrative dimensions, approximate roller motion and exaggerated flexure. They do not establish the installed G1 hardware.
+
+
+The workspace uses the two buttons flanking **Focus** to fold the catalog and hide the inspector. Select the left knee and choose **Summary**. Double-click the canvas or press **Focus** for a wider view. Escape restores the layout. On mobile use the target icon. Arrow keys move the separation slider by 1% per step.
+
+In **Component lab**, choose **Section** to assemble the model and expose its interior. Select **Longitudinal**, **Horizontal** or **Cross**, drag the offset slider, or **Flip** the retained side. The offset is relative to the reference half-size along the plane normal. Orange edges mark open cuts. Select exposed parts while playing or use **Isolate**. **Exit cut** restores the previous spacing.
+
+Select the left knee, then choose **Zoom to part** or **Inside the knee**. Seven groups separate along the drive axis. **Back to G1** returns to the close-up. **Previous view** restores the camera. The drive is illustrative. Contact shading conveys proximity to the floor.
+
+Explore the 29-DOF Unitree G1 in a self-contained bilingual 3D viewer. This independent adaptation of [Muhammad Haseeb’s Unitree G1 Anatomy Explorer](https://github.com/haseeb-engr/unitree-g1-anatomy-explorer) adds Simplified Chinese content, guided questions and a motion timeline with linked joint plots and a center-of-mass marker.
+
+Download and extract the repository. Open **docs/index.html** in a modern browser with WebGL and DecompressionStream. Select **EN** in the top bar. No server or runtime download is required.
+
+In **Motion → Paths**, choose a route and scrub the squat or walk. **Systems → System paths → View in motion** opens the selected route. Select a station to pause and seek. Route changes preserve the phase. During a walk the support path disappears when every left sole reference point is above ground. Station highlights divide each cycle into equal teaching intervals. The sequence does not measure signal latency, torque or contact force.
+
+The industrial white workspace groups 29 modeled degrees of freedom by region, with 14 in the arms, 12 in the legs and 3 in the waist. Motion charts mark the current pitch of the left hip, knee and ankle. The headline compares peak-to-peak ranges across 101 evenly spaced samples of a preset cycle. These are model results, not hardware measurements.
+
+Select a part in the catalog to locate it on the model and open its details. On phones, use the top-left menu. Press **⌘K / Ctrl+K** to search both languages or a URDF identifier. Use the arrow keys and Enter to select a result. **Supply chain** connects manufacturing equipment to parts, inspection and application examples. These examples do not establish G1 supplier relationships.
+
+Start with **Guided tour · From squat to gears**. On mobile, open **Guide** first. Compare 50% and 100% squat depth at two seconds, inspect the drive, then decide which conclusions the model supports.
+
+1. Select Real, 3D, Skeleton or Blueprint with keys 1–4. Use the bottom controls to separate links and toggle layers.
+2. Click **ROBOT ANATOMY** on desktop or **Guide** on mobile for guided questions and experiments. Select a joint, board or wire to inspect it.
+3. In **Motion**, scrub the squat to 2 seconds and reduce depth from 100% to 50%. The knee angle changes from about 114.6° to 65.9° because the starting pose already has 17.2° of flexion. Observe the orange center-of-mass marker. Select a numbered joint to inspect it.
+
+4. Open **Systems → Knee drive**. Select **Stator → Isolate**. Drag the input to 360°. The coils stay fixed. Switch to **Planets** to see a 90° orbit and a −180° spin relative to the housing. Return to **Assembly**, use **Mesh gears** and scrub the input to 1440°. Select **Show all** to see the output carrier turn. The 12-tooth sun, three 12-tooth planets and fixed 36-tooth ring demonstrate a 4:1 ratio. These values and the single stage are teaching assumptions, not measured G1 internals.
+5. Open **Systems → System paths**. Follow power, feedback, commands, load transfer or a closed control loop across 19 stops. Play, pause, scrub or select a station. The standing reference shows functional order only. In **Closed loop**, move the sample angle from 30° to 55° with a fixed 40° target. The signed error changes from +10° to −15°. This arithmetic example is independent of the standing pose. **Back to G1** returns to the main pose.
+
+6. Select **Compare four drives → One turn**. A shared input turns the carrier +90°, flexspline −18° and cycloidal output flange −36°, while the guided ball nut travels +5 mm. Select a drawing and then a part to explore production methods, geometry, manufacturing risks and inspection. On mobile, scroll down for details. The 2D profiles and ball return are schematic. These examples do not identify the hardware installed on the G1.
+
+The trajectories illustrate kinematics. The center of mass is computed from URDF link masses and local centers, with approximate foot grounding. The viewer does not simulate contact dynamics or verify balance. Internal layouts and cable routes are illustrative. See [sources and assumptions](SOURCES.md).
+
+## Build and test
+
+构建与验证
+
+Python 3.9+ standard library. Run from the repository root. The generated page is tracked for GitHub Pages.
+
+```sh
+python3 build.py
+python3 build.py --check
+```
+
+Optional browser regression tests require Node.js 22 and Playwright. Install the test dependencies once. The page runs with networking disabled during the tests.
+
+```sh
+npm install --no-save --package-lock=false playwright
+npx playwright install chromium
+node check.cjs
+```
+
+For GitHub Pages, publish the **main** branch and **/docs** directory using **Settings → Pages → Deploy from a branch**. The checked-in page also works directly from disk.
+
+## 开源与署名 · Attribution
+
+- Original viewer by Muhammad Haseeb, Fraunhofer IOSB-INA. [Pinned source](https://github.com/haseeb-engr/unitree-g1-anatomy-explorer/tree/ef18623c5552c47144b60e39b91b958a7421b390). Application code, including bilingual adaptations, uses the [MIT License](LICENSE).
+- G1 mesh and URDF data © Unitree Robotics, BSD-3-Clause. Three.js r147 and its controls use MIT. See [third-party notices](THIRD_PARTY_NOTICES.md).
+- This project is independent and makes no claim of endorsement by Unitree Robotics or the original developers.

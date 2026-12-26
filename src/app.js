@@ -59,8 +59,9 @@ function bindUI() {
   });
   canvas.addEventListener('pointerleave', () => { tip.hidden = true; });
   window.addEventListener('keydown', (e) => {
+    if(e.target.matches('textarea, .review-targets input'))return;
     if (deskShortcut(e)) return;
-    if (e.target.matches('input, textarea') && !/^[1-4]$/.test(e.key)) return;
+    if (e.target.matches('input') && !/^[1-4]$/.test(e.key)) return;
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     const k = e.key.toLowerCase();
     if (/^[1-4]$/.test(k)) setMode(['real', 'solid', 'skeleton', 'blueprint'][+k - 1]);

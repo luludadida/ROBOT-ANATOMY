@@ -1,0 +1,68 @@
+/* [INPUT]: 工业白主题、执行器页签与膝关节研究视图
+[OUTPUT]: 场景入口、角差对照图、证据类型和评审清单
+[POS]: 工作台右栏与移动端研究面板
+[PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
+#inspector .study-entry{display:grid;width:100%;gap:5px;padding:12px 13px;text-align:left;cursor:pointer;background:var(--wash);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:4px;font:13px/1.5 var(--body);color:var(--fg)}
+.study-entry small,.knee-study a,#review-progress,.study-entry:hover strong{color:var(--accent)}
+.study-entry strong{font-size:16px}
+.study-entry span,.knee-study small,#review-save,.ev-list p{font-size:12px;color:var(--muted)}
+.study-link{margin-bottom:14px;width:100%}
+.knee-study{font:13px/1.65 var(--body);color:var(--fg);overflow-wrap:anywhere}
+#app #inspector .knee-study h2{font:650 23px/1.25 var(--display);margin:13px 0 0;text-transform:none;letter-spacing:-.02em}
+#app #inspector .knee-study h3{font:620 15px/1.45 var(--body);margin:16px 0 6px;text-transform:none;letter-spacing:0}
+.knee-study .sheet-tabs{margin:8px 0 15px}
+.knee-study .sheet-tabs button{flex:1}
+.knee-study .sheet-tabs [aria-current=step]{border-color:var(--accent);color:var(--accent);font-weight:650}
+.knee-study p{margin:6px 0 12px}
+.knee-study button{cursor:pointer}
+#app #inspector .knee-study .btn{white-space:normal;line-height:1.4;font-size:13px;min-height:36px}
+#study-next,#review-export,#study-path{width:100%;margin-top:9px}
+#study-sheet{display:block;background:none;border:0;color:var(--accent);padding:12px 0;font:12px var(--body)}
+.study-finding{display:grid;grid-template-columns:auto 1fr;gap:3px 8px;align-items:center}
+.study-finding strong{font-size:14px}
+.study-finding b,.study-finding small{grid-column:1/-1}
+.study-finding b{font:600 32px/1.15 var(--mono);color:var(--accent)}
+.study-depth{display:flex;gap:6px;margin:14px 0 10px}
+.study-depth button{flex:1}
+.study-depth [aria-pressed=true]{color:var(--accent);border-color:var(--accent);background:var(--select)}
+.study-time{display:flex;align-items:center;gap:8px}
+.study-time input{flex:1;min-width:0;accent-color:var(--accent)}
+.study-time output{font:12px var(--mono)}
+.study-chart{margin:14px 0 10px}
+.study-chart>*{display:grid;grid-template-columns:1fr 1fr 1fr 1.1fr;align-items:center;text-align:right;width:100%;padding:6px;font:12px/1.5 var(--mono);font-variant-numeric:tabular-nums;color:var(--muted)}
+.study-chart button{border:0;border-top:1px solid var(--line);background:transparent;color:var(--fg)}
+.study-chart button:hover,.study-chart button[aria-pressed=true],.ev-target,.study-spec:hover{background:var(--select)}
+.study-chart div span:first-child,.study-chart strong{text-align:left;font-family:var(--body)}
+.study-chart div span{font-family:var(--body)}
+.study-chart strong{color:var(--trace)}
+.study-chart b{padding:4px 0;background:linear-gradient(var(--trace),var(--trace)) left bottom/var(--bar) 2px no-repeat}
+.study-role,.review-summary{background:var(--wash);padding:10px 12px;border-left:2px solid var(--accent)}
+.ev-grade{display:inline-grid;place-items:center;width:20px;height:20px;background:var(--wash);color:var(--muted);font:600 12px var(--mono);border:1px solid var(--line);border-radius:4px}
+.ev-grade[data-grade=A]{background:var(--accent);color:var(--accent-ink)}
+.ev-grade[data-grade=B]{border-color:var(--accent);color:var(--accent)}
+.ev-grade[data-grade=C]{background:#e0f5ef;color:#006454}
+.ev-grade[data-grade=D]{background:#fff1d7;color:#855000}
+.ev-list header,.study-spec,.ev-legend div{display:flex;gap:7px;align-items:center}
+.ev-list header strong,.study-spec b{margin-left:auto;text-align:right;font:600 12px var(--mono)}
+.study-spec{width:100%;border:0;background:transparent;color:var(--fg);text-align:left;font:13px var(--body)}
+.ev-list article,.study-spec,.review-item{padding:10px 3px;border-top:1px solid var(--line)}
+.ev-list article p{margin:5px 0 0}
+.ev-legend{padding:8px 0}
+.ev-legend summary{cursor:pointer;color:var(--accent)}
+.ev-legend div{margin-top:6px}
+.review-item{display:flex;gap:7px;align-items:baseline;cursor:pointer}
+.review-item input{accent-color:var(--accent);margin:0;flex:none}
+.knee-review textarea,.review-targets input{display:block;box-sizing:border-box;width:100%;padding:8px;margin:5px 0;resize:vertical;font:13px/1.5 var(--body);color:var(--fg);background:var(--wash);border:1px solid var(--line);border-radius:5px}
+@media(max-width:760px){
+ #app #inspector .knee-study h2{font-size:18px;margin:4px 0}
+ .knee-study .sheet-tabs{margin:3px 0 8px}
+ .knee-study .sheet-tabs button{min-height:32px}
+ .study-depth{margin:8px 0}
+ .study-finding b{font-size:24px}
+}
+
+.review-targets{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;min-width:0;margin:12px 0;border:1px solid var(--line);padding:9px}
+.review-targets label{min-width:0;font-size:12px}
+.review-targets label:last-child{grid-column:1/-1}
+.review-targets legend{padding:0 5px;color:var(--accent);font-weight:600}
+#inspector .knee-study .close{position:static;float:right}

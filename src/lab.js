@@ -1,5 +1,5 @@
 /* [INPUT]: icons.js 的线性图标、关节树、预设姿态、步态函数、相机和动作路径叠层
-[OUTPUT]: 深蹲与步行的角度曲线、极差、测点和质量加权质心
+[OUTPUT]: 独立深蹲采样、深蹲与步行的角度曲线、极差、测点和质量加权质心
 [POS]: 与姿态编辑器互斥的运动学教学控制器
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
 const lab = {active:false, playing:false, action:'squat', phase:0.36, rate:0.5, depth:1, last:0};
@@ -30,6 +30,9 @@ const squatPose = PRESETS[3][2]();
 const duration = () => lab.action==='walk' ? 1/STEP_HZ : 4;
 function sampleLab(phase,depth=lab.depth) {
   if(lab.action==='walk') return walkAt(phase / STEP_HZ);
+  return sampleSquat(phase,depth);
+}
+function sampleSquat(phase,depth){
   const mix = (1 - Math.cos(phase * 2 * Math.PI)) * depth / 2;
   const q = {};
   for(const J of RJ){

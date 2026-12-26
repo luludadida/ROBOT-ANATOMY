@@ -1,5 +1,5 @@
 // [INPUT]: Playwright、Chromium、独立部件、传动模型与 docs/index.html
-// [OUTPUT]: 三栏工作台、线性图标、折叠与专注还原、近景与连续拆解、检索、产业链、离线、双语、四种传动与制造、深蹲任务、部件导览、单件查看、动态剖切、路径播放、动作联动与闭环误差回归检查
+// [OUTPUT]: 三栏工作台、线性图标、折叠与专注还原、近景与连续拆解、检索、产业链、离线、双语、四种传动与制造、低位起身评审、深蹲任务、部件导览、单件查看、动态剖切、路径播放、动作联动与闭环误差回归检查
 // [POS]: 浏览器验收入口
 // [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
 const { chromium } = require('playwright');
@@ -103,6 +103,73 @@ async function verify(){
     await page.waitForFunction(()=>document.querySelector('#stage-tools').getBoundingClientRect().right<=
       document.querySelector('#inspector').getBoundingClientRect().left);
     await page.setViewportSize({width:1440,height:920});
+    await click('#start-study');
+    assert.equal(await page.innerText('.study-finding b'),'48.7°');
+    const kneeDeg=()=>page.evaluate(()=>+(window.__g1.RJ.find(j=>j.name==='left_knee_joint').q*180/Math.PI).toFixed(1));
+    await click('[data-start-depth="0.5"]');
+    assert.equal(await kneeDeg(),65.9);
+    await click('[data-start-depth="1"]');
+    assert.equal(await kneeDeg(),114.6);
+    await shot('study');
+    await page.locator('#rise-time').press('End');
+    assert.equal(await kneeDeg(),17.2);
+    await page.locator('#rise-time').press('Home');
+    await click('[data-study-joint="2"]');
+    assert.equal(await page.evaluate(()=>window.__g1.state.sel.id),'left_ankle_pitch_joint');
+    await click('#study-path');
+    assert.equal(await page.getAttribute('[data-route="3"]','aria-pressed'),'true');
+    await click('#bench-close');
+    await page.waitForSelector('#app canvas');
+    await click('#study-next');
+    assert.equal(await page.evaluate(()=>window.__g1.state.sel.id),'left_knee_joint');
+    assert.equal(await page.innerText('#angle-now'),'114.6°');
+    await shot('profile');
+    await click('#study-drive');
+    await page.waitForSelector('#bench[open]');
+    await click('#bench-close');
+    await page.waitForSelector('#app canvas');
+    await click('#study-compare');
+    await click('#cmp-exit');
+    await click('[data-verify="torque"]');
+    assert.deepEqual(await page.locator('.ev-list [data-grade]').evaluateAll(nodes=>nodes.map(n=>n.dataset.grade)),['A','C','D','?','?']);
+    assert.match(await page.getAttribute('.ev-list a','href'),/deeb607f3a8945/);
+    await shot('evidence-study');
+    await click('#study-next');
+    await page.fill('#review-payload','2.5');
+    await page.fill('#review-seconds','1.8');
+    await page.fill('#review-criteria','Repeat x 5');
+    await click('[data-review-id="scenario"]');
+    await page.locator('#review-notes').pressSequentially('G1 1234');
+    assert.equal(await page.evaluate(()=>window.__g1.state.mode),'real');
+    await shot('review');
+    await click('#language');
+    assert.equal(await page.inputValue('#review-notes'),'G1 1234');
+    assert.match(await page.innerText('#review-progress'),/Discussed 1/);
+    const downloaded=page.waitForEvent('download');
+    await click('#review-export');
+    const report=require('node:fs').readFileSync(await (await downloaded).path(),'utf8');
+    for(const value of ['G1 1234','2.5','1.8','Repeat x 5','48.7°','4:1','Unknown','[x]','deeb607f3a8945'])assert(report.includes(value),value);
+    assert.equal(await page.inputValue('#review-seconds'),'1.8');
+    await click('#study-sheet');
+    await click('#knee-study-link');
+    await click('[data-study-step=scene]');
+    await page.setViewportSize({width:320,height:760});
+    for(const step of ['scene','profile','evidence','review']){
+      await click('[data-study-step='+step+']');
+      assert(await page.evaluate(()=>document.querySelector('#inspector').scrollWidth<=document.querySelector('#inspector').clientWidth+1),step);
+      await shot('study-mobile-'+step);
+    }
+    await page.setViewportSize({width:1440,height:920});
+    await click('#language');
+    await click('#study-close');
+    await click('#reset-view');
+    await page.reload();
+    await page.waitForFunction(()=>window.__g1);
+    await click('#start-study');
+    await click('[data-study-step=review]');
+    assert.equal(await page.inputValue('#review-notes'),'G1 1234');
+    await click('#study-close');
+    await click('#reset-view');
     await click('#into-library');
     const selectModel=i=>page.selectOption('#component-model',String(i));
     const setAngle=async degrees=>{

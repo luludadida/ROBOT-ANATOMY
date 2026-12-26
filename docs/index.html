@@ -1041,6 +1041,75 @@ body:is(.has-lab,.has-pose) #part-tools{display:none}
 .dist-plot b{padding-left:7px;font:600 13px var(--mono)}
 .dist-row:nth-last-child(2) i{background:#95a8be}
 
+/* [INPUT]: 工业白主题、执行器页签与膝关节研究视图
+[OUTPUT]: 场景入口、角差对照图、证据类型和评审清单
+[POS]: 工作台右栏与移动端研究面板
+[PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
+#inspector .study-entry{display:grid;width:100%;gap:5px;padding:12px 13px;text-align:left;cursor:pointer;background:var(--wash);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:4px;font:13px/1.5 var(--body);color:var(--fg)}
+.study-entry small,.knee-study a,#review-progress,.study-entry:hover strong{color:var(--accent)}
+.study-entry strong{font-size:16px}
+.study-entry span,.knee-study small,#review-save,.ev-list p{font-size:12px;color:var(--muted)}
+.study-link{margin-bottom:14px;width:100%}
+.knee-study{font:13px/1.65 var(--body);color:var(--fg);overflow-wrap:anywhere}
+#app #inspector .knee-study h2{font:650 23px/1.25 var(--display);margin:13px 0 0;text-transform:none;letter-spacing:-.02em}
+#app #inspector .knee-study h3{font:620 15px/1.45 var(--body);margin:16px 0 6px;text-transform:none;letter-spacing:0}
+.knee-study .sheet-tabs{margin:8px 0 15px}
+.knee-study .sheet-tabs button{flex:1}
+.knee-study .sheet-tabs [aria-current=step]{border-color:var(--accent);color:var(--accent);font-weight:650}
+.knee-study p{margin:6px 0 12px}
+.knee-study button{cursor:pointer}
+#app #inspector .knee-study .btn{white-space:normal;line-height:1.4;font-size:13px;min-height:36px}
+#study-next,#review-export,#study-path{width:100%;margin-top:9px}
+#study-sheet{display:block;background:none;border:0;color:var(--accent);padding:12px 0;font:12px var(--body)}
+.study-finding{display:grid;grid-template-columns:auto 1fr;gap:3px 8px;align-items:center}
+.study-finding strong{font-size:14px}
+.study-finding b,.study-finding small{grid-column:1/-1}
+.study-finding b{font:600 32px/1.15 var(--mono);color:var(--accent)}
+.study-depth{display:flex;gap:6px;margin:14px 0 10px}
+.study-depth button{flex:1}
+.study-depth [aria-pressed=true]{color:var(--accent);border-color:var(--accent);background:var(--select)}
+.study-time{display:flex;align-items:center;gap:8px}
+.study-time input{flex:1;min-width:0;accent-color:var(--accent)}
+.study-time output{font:12px var(--mono)}
+.study-chart{margin:14px 0 10px}
+.study-chart>*{display:grid;grid-template-columns:1fr 1fr 1fr 1.1fr;align-items:center;text-align:right;width:100%;padding:6px;font:12px/1.5 var(--mono);font-variant-numeric:tabular-nums;color:var(--muted)}
+.study-chart button{border:0;border-top:1px solid var(--line);background:transparent;color:var(--fg)}
+.study-chart button:hover,.study-chart button[aria-pressed=true],.ev-target,.study-spec:hover{background:var(--select)}
+.study-chart div span:first-child,.study-chart strong{text-align:left;font-family:var(--body)}
+.study-chart div span{font-family:var(--body)}
+.study-chart strong{color:var(--trace)}
+.study-chart b{padding:4px 0;background:linear-gradient(var(--trace),var(--trace)) left bottom/var(--bar) 2px no-repeat}
+.study-role,.review-summary{background:var(--wash);padding:10px 12px;border-left:2px solid var(--accent)}
+.ev-grade{display:inline-grid;place-items:center;width:20px;height:20px;background:var(--wash);color:var(--muted);font:600 12px var(--mono);border:1px solid var(--line);border-radius:4px}
+.ev-grade[data-grade=A]{background:var(--accent);color:var(--accent-ink)}
+.ev-grade[data-grade=B]{border-color:var(--accent);color:var(--accent)}
+.ev-grade[data-grade=C]{background:#e0f5ef;color:#006454}
+.ev-grade[data-grade=D]{background:#fff1d7;color:#855000}
+.ev-list header,.study-spec,.ev-legend div{display:flex;gap:7px;align-items:center}
+.ev-list header strong,.study-spec b{margin-left:auto;text-align:right;font:600 12px var(--mono)}
+.study-spec{width:100%;border:0;background:transparent;color:var(--fg);text-align:left;font:13px var(--body)}
+.ev-list article,.study-spec,.review-item{padding:10px 3px;border-top:1px solid var(--line)}
+.ev-list article p{margin:5px 0 0}
+.ev-legend{padding:8px 0}
+.ev-legend summary{cursor:pointer;color:var(--accent)}
+.ev-legend div{margin-top:6px}
+.review-item{display:flex;gap:7px;align-items:baseline;cursor:pointer}
+.review-item input{accent-color:var(--accent);margin:0;flex:none}
+.knee-review textarea,.review-targets input{display:block;box-sizing:border-box;width:100%;padding:8px;margin:5px 0;resize:vertical;font:13px/1.5 var(--body);color:var(--fg);background:var(--wash);border:1px solid var(--line);border-radius:5px}
+@media(max-width:760px){
+ #app #inspector .knee-study h2{font-size:18px;margin:4px 0}
+ .knee-study .sheet-tabs{margin:3px 0 8px}
+ .knee-study .sheet-tabs button{min-height:32px}
+ .study-depth{margin:8px 0}
+ .study-finding b{font-size:24px}
+}
+
+.review-targets{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;min-width:0;margin:12px 0;border:1px solid var(--line);padding:9px}
+.review-targets label{min-width:0;font-size:12px}
+.review-targets label:last-child{grid-column:1/-1}
+.review-targets legend{padding:0 5px;color:var(--accent);font-weight:600}
+#inspector .knee-study .close{position:static;float:right}
+
 /* [INPUT]: lab.js 的关节读数与曲线、mission.js 的动作对照和问答
 [OUTPUT]: 俯仰角折线、随动测点、角度差条形图与任务面板
 [POS]: 工业白工作台的运动数据展示层
@@ -5482,7 +5551,7 @@ function syncSliders() {
   }
 }
 
-/* [INPUT]: icons.js 的线性图标、场景拾取、执行器档案、部件目录和教学资料
+/* [INPUT]: icons.js 的线性图标、knee-study 的场景研究、场景拾取、执行器档案、部件目录和教学资料
 [OUTPUT]: 部件卡片、实验入口、图层开关和标注
 [POS]: 部件交互层
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
@@ -5523,6 +5592,11 @@ function renderIntro() {
       <span>${tr('驱动关节','Joints')}<b>${RJ.length}</b></span>
     </div>
     ${distributionExhibit()}
+    <button id="start-study" class="study-entry">
+      <small>${tr('产品研究　/　场景 01','PRODUCT STUDY　/　01')}</small>
+      <strong>${tr('低位起身，膝关节够用吗？','Can the knee handle a low rise?')}</strong>
+      <span>${tr('比较动作 · 评估选型 · 导出评审清单','Compare poses · Evaluate options · Export review')}</span>
+    </button>
     <button class="btn primary" id="start-mission">${tr('跟着一次深蹲，拆懂膝关节 →','Guided tour · From squat to gears →')}</button>
     <h3>${tr('动手实验','Experiments')}</h3>
     <div class="lessons experiments">
@@ -5552,6 +5626,7 @@ function renderIntro() {
     await setMode(mode);
     if(state.mode===mode)select({kind,id:kind==='board'?'battery':'left_knee_joint'});
   });
+  $('#start-study').onclick=()=>openKneeStudy();
   $('#start-mission').onclick=startMission;
   $('#into-library').onclick=()=>showBench('library');
   $('#into-drive').onclick=()=>showBench('drive');
@@ -5688,6 +5763,11 @@ function select(sel) {
   syncCatalog(sel);
   $('#locator span').textContent=partCatalog.querySelector('[aria-current=true]')?.textContent||translate(labelFor(sel));
   if (!sel) { refreshMaterials(); if (state.introClosed) closeInspector(); else renderIntro(); return; }
+  if(sel.study){
+    renderKneeStudy(sel);
+    refreshMaterials();
+    return;
+  }
   let html;
   if (sel.kind === 'joint') html = jointHTML(jointByName[sel.id]);
   else if (sel.kind === 'link') html = linkHTML(sel.id);
@@ -5737,6 +5817,14 @@ function select(sel) {
     $('#ins-zero').addEventListener('click', () => { if(lab.active) closeLab(); const t = {}; RJ.forEach((j) => { t[j.name] = j === J ? 0 : j.q; }); poseTo(t, 500); });
   }
   if(sel.kind==='module')enhanceSheet(sel);
+  if(sel.id==='left_knee_joint' && (sel.kind==='module'||sel.kind==='joint')){
+    const study=document.createElement('button');
+    study.className='btn study-link';
+    study.id='knee-study-link';
+    study.textContent=tr('产品研究 · 低位起身与膝关节选型 →','Study · Rising and knee selection →');
+    study.onclick=()=>openKneeStudy('profile');
+    ins.querySelector('#sheet-overview,.ins-body').prepend(study);
+  }
   installDensityControl();
   refreshMaterials();
 }
@@ -5826,7 +5914,7 @@ function labelFor(ud) {
 }
 
 /* [INPUT]: icons.js 的线性图标、关节树、预设姿态、步态函数、相机和动作路径叠层
-[OUTPUT]: 深蹲与步行的角度曲线、极差、测点和质量加权质心
+[OUTPUT]: 独立深蹲采样、深蹲与步行的角度曲线、极差、测点和质量加权质心
 [POS]: 与姿态编辑器互斥的运动学教学控制器
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
 const lab = {active:false, playing:false, action:'squat', phase:0.36, rate:0.5, depth:1, last:0};
@@ -5857,6 +5945,9 @@ const squatPose = PRESETS[3][2]();
 const duration = () => lab.action==='walk' ? 1/STEP_HZ : 4;
 function sampleLab(phase,depth=lab.depth) {
   if(lab.action==='walk') return walkAt(phase / STEP_HZ);
+  return sampleSquat(phase,depth);
+}
+function sampleSquat(phase,depth){
   const mix = (1 - Math.cos(phase * 2 * Math.PI)) * depth / 2;
   const q = {};
   for(const J of RJ){
@@ -7864,7 +7955,7 @@ function stepUnfold(now){
 }
 
 /* [INPUT]: lab.js 的深蹲采样和限位角度、workbench.js 的传动视图与双语词条
-[OUTPUT]: startMission、renderComparison、renderCheckpoint 和任务状态
+[OUTPUT]: squatComparison、startMission、renderComparison、renderCheckpoint 和任务状态
 [POS]: 串联姿态对照、传动实验与证据判断
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
 let mission=null;
@@ -7875,15 +7966,18 @@ function startMission(){
   openLab('squat');
   labPanel.scrollTop=0;
 }
+function squatComparison(){
+  const half=sampleSquat(.5,.5),full=sampleSquat(.5,1);
+  return traces.map(([id,color,cn,en])=>{
+    const low=pitchDegrees(half,id),high=pitchDegrees(full,id);
+    return {id,color,label:tr(cn,en),low,high,delta:Math.abs(high-low)};
+  });
+}
 function renderComparison(){
   const lesson=document.createElement('section');
   lesson.className='mission';
   labPanel.querySelector('.ins-head').after(lesson);
-  const half=sampleLab(.5,.5),full=sampleLab(.5,1);
-  const changes=traces.map(([id,color,cn,en])=>{
-    const low=pitchDegrees(half,id),high=pitchDegrees(full,id);
-    return {color,label:tr(cn,en),low,high,delta:Math.abs(high-low)};
-  });
+  const changes=squatComparison();
   const largest=changes.reduce((a,b)=>a.delta>b.delta?a:b);
   const rows=changes.map(({color,label,low,high,delta})=>{
     const width=largest.delta?100*delta/largest.delta:0;
@@ -7963,6 +8057,321 @@ function renderCheckpoint(){
     if(!mission.retry)mission.stage++;
     renderCheckpoint();
   };
+}
+
+/* [INPUT]: scene.js 的关节限位、mission.js 的深蹲对照、mechanisms.js 的齿数与 INFO 的来源
+[OUTPUT]: kneeEvidence、evidenceBadge 和 evidencePanel
+[POS]: 左膝评审共用的双语数据、证据类型与核验依据
+[PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
+const evidenceTypes={
+  A:['官方文件','Official document'],
+  B:['可复核的实测或拆解','Documented measurement or teardown'],
+  C:['模型计算','Model calculation'],
+  D:['教学假设','Teaching assumption'],
+  '?':['待核验','Unverified']
+};
+function evidenceBadge(grade){
+  const title=tr(...evidenceTypes[grade]);
+  return `<span class="ev-grade" data-grade="${grade}" title="${title}" aria-label="${grade} · ${title}">${grade}</span>`;
+}
+function kneeEvidence(){
+  const knee=jointByName.left_knee_joint;
+  const [lower,upper]=[knee.lower,knee.upper].map(q=>(q*DEG).toFixed(1)+'°');
+  const {low,high,delta}=squatComparison()[1];
+  const {sun,ring}=mechanismSpecs[0];
+  const revision='deeb607f3a8945a394f53068c28b3a88dde7ff06';
+  const unknown=tr('未知','Unknown');
+  return [
+    {
+      id:'range',grade:'A',label:tr('左膝模型限位','Left knee model limits'),
+      value:`${lower} – ${upper}`,
+      basis:tr('G1 29 自由度模式 15 的 left_knee_joint。将 URDF 上下限从弧度换算为角度。实机带载行程需另测。',
+        'G1 29 DOF mode 15, left_knee_joint. URDF limits converted from radians to degrees. Loaded travel needs hardware testing.'),
+      url:INFO.refs.urdf[1].replace('/blob/master/',`/blob/${revision}/`)
+    },
+    {
+      id:'delta',grade:'C',label:tr('左膝俯仰角差','Knee pitch difference'),
+      value:delta.toFixed(1)+'°',
+      basis:tr(`预设动作第 2 秒，半蹲为 ${low.toFixed(1)}°，深蹲为 ${high.toFixed(1)}°。角度差无法说明起身需要多大扭矩。`,
+        `At 2 s, the half and full squat presets give ${low.toFixed(1)}° and ${high.toFixed(1)}°. The difference cannot establish the torque needed to stand.`),
+      url:''
+    },
+    {
+      id:'ratio',grade:'D',label:tr('教学减速比','Example reduction'),
+      value:`${1+ring/sun}:1`,
+      basis:tr(`固定内齿圈，太阳轮输入，行星架输出。示例齿数给出 1 + ${ring} / ${sun}。仅用于解释传动原理。`,
+        `Fixed ring, sun input, carrier output. Illustrative tooth counts give 1 + ${ring} / ${sun}. This describes the teaching model only.`),
+      url:''
+    },
+    {
+      id:'actualRatio',grade:'?',label:tr('实机减速比','Hardware reduction'),
+      value:unknown,
+      basis:tr('索取对应批次的传动规格书，或同步记录电机轴与输出轴的转角，核对转角比。',
+        'Request the drive specification for this batch or compare synchronized motor and output shaft angles.'),
+      url:''
+    },
+    {
+      id:'torque',grade:'?',label:tr('持续输出扭矩','Continuous torque'),
+      value:unknown,
+      basis:tr('URDF 的 effort 限值无法证明持续输出。需核对转速、环境温度和散热条件下的热稳态测试。',
+        'The URDF effort limit does not establish continuous torque. Request thermal steady-state tests with speed, ambient temperature and cooling conditions.'),
+      url:''
+    }
+  ];
+}
+function evidencePanel(){
+  const items=kneeEvidence().map(({id,grade,label,value,basis,url})=>
+    `<article data-evidence="${id}">
+      <header>${evidenceBadge(grade)}<span>${esc(label)}</span><strong>${esc(value)}</strong></header>
+      <p>${esc(basis)}</p>
+      ${url?`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${tr('宇树 URDF 原文','Unitree URDF')} ↗</a>`:''}
+    </article>`).join('');
+  const legend=Object.entries(evidenceTypes).map(([grade,names])=>
+    `<div>${evidenceBadge(grade)}<span>${tr(...names)}</span></div>`).join('');
+  return `<div class="ev-list">${items}</div>
+    <details class="ev-legend"><summary>${tr('证据类型说明','Evidence key')}</summary>${legend}
+    <p>${tr('字母标记来源类型。判断是否适用，还需核对版本和工况。','Letters identify source types. Check the hardware version and operating conditions before applying a claim.')}</p></details>`;
+}
+
+/* [INPUT]: locale.js 的 tr、knee-evidence.js 的 kneeEvidence 与浏览器本地存储
+[OUTPUT]: renderKneeReview 在右栏呈现评审清单、记录目标工况和讨论并导出 Markdown
+[POS]: G1 低位起身场景的研发评审记录，复用膝关节档案的证据条目
+[PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
+const kneeReviewKey='g1-lab:29dof-mode15:left-knee:rise:v1';
+const kneeQuestions=[
+  ['scenario','产品｜起身前的膝角、负载和目标用时是多少？怎样判定起身成功？',
+    'Product · What starting knee angle, payload and rise time define the task? What counts as success?'],
+  ['motion','控制｜同一工况下，髋、膝、踝的实测角度、速度与力矩曲线在哪里？',
+    'Controls · Where are the measured hip, knee and ankle angle, speed and torque traces for this task?'],
+  ['thermal','电驱｜连续起身时，膝关节的温升、持续扭矩与降额条件如何验证？',
+    'Drives · How will we verify temperature rise, continuous torque and derating during repeated rises?'],
+  ['hardware','机械｜哪个版本的规格书或拆检记录能确认减速机构与实际速比？',
+    'Mechanical · Which revision of the specification or teardown confirms the reducer and its ratio?']
+];
+function readKneeReview(){
+  const draft={discussed:[],notes:'',payload:'',seconds:'',criteria:'',saved:null};
+  try{
+    const data=JSON.parse(localStorage.getItem(kneeReviewKey));
+    if(Array.isArray(data?.discussed)&&typeof data.notes==='string'){
+      draft.discussed=kneeQuestions.map(([id])=>id).filter(id=>data.discussed.includes(id));
+      for(const field of ['notes','payload','seconds','criteria']){
+        if(typeof data[field]==='string')draft[field]=data[field];
+      }
+      draft.saved=true;
+    }
+  }catch{draft.saved=false;}
+  return draft;
+}
+const kneeDraft=readKneeReview();
+
+function renderKneeReview(host){
+  const summary=tr('优先核对膝关节行程。仅凭预设动作的角度差，无法确定扭矩余量或真机起身能力。',
+    'Check knee travel first. Preset angles alone cannot establish torque margin or real-world rise capability.');
+  const rule=tr('勾选表示已讨论，验证仍需证据。','Checks record discussion. Verification requires evidence.');
+  const questions=kneeQuestions.map(([id,cn,en])=>({id,label:tr(cn,en)}));
+  const notesTitle=tr('评审备注','Review notes');
+  const targetsTitle=tr('目标工况 · 用户输入','Targets · User input');
+  const payloadLabel=tr('负载 (kg)','Payload (kg)');
+  const timeLabel=tr('目标用时 (s)','Rise time (s)');
+  const criteriaLabel=tr('验收条件','Success criteria');
+  const pending=tr('待定义','To define');
+  host.innerHTML=`<section class="knee-review">
+    <p class="review-summary">${summary}</p>
+    <fieldset class="review-targets">
+      <legend>${targetsTitle}</legend>
+      <label>${payloadLabel}<input type="number" min="0" step="any" id="review-payload" placeholder="${pending}"></label>
+      <label>${timeLabel}<input type="number" min="0" step="any" id="review-seconds" placeholder="${pending}"></label>
+      <label>${criteriaLabel}<textarea rows="2" id="review-criteria" placeholder="${tr('起始姿态、负载位置、完成姿态和重复次数','Start pose, load position, end pose and repetitions')}"></textarea></label>
+    </fieldset>
+    <strong id="review-progress"></strong>
+    <p>${rule}</p>
+    ${questions.map(({id,label})=>`<label class="review-item"><input type="checkbox" data-review-id="${id}"><span>${label}</span></label>`).join('')}
+    <label for="review-notes">${notesTitle}</label>
+    <textarea id="review-notes" rows="4" placeholder="${tr('记录结论、责任人和补证日期','Decision, owner and evidence due date')}"></textarea>
+    <div id="review-save" role="status"></div>
+    <button type="button" class="btn primary" id="review-export">${tr('导出评审清单 · Markdown','Export review · Markdown')}</button>
+  </section>`;
+  const fields=['payload','seconds','criteria','notes'];
+  const controls=Object.fromEntries(fields.map(id=>[id,host.querySelector('#review-'+id)]));
+  const {payload,seconds,criteria,notes}=controls;
+  const boxes=[...host.querySelectorAll('[data-review-id]')];
+  for(const id of fields){
+    controls[id].value=kneeDraft[id];
+    controls[id].oninput=save;
+  }
+  for(const box of boxes)box.checked=kneeDraft.discussed.includes(box.dataset.reviewId);
+  function status(){
+    host.querySelector('#review-progress').textContent=tr('已讨论','Discussed')+' '+kneeDraft.discussed.length+' / '+questions.length;
+    host.querySelector('#review-save').textContent=kneeDraft.saved===false?
+      tr('本地存储不可用，请在离开前导出。','Storage unavailable. Export before leaving.'):
+      kneeDraft.saved?tr('已保存在此浏览器','Saved in this browser'):tr('仅在此浏览器保存','Stored in this browser only');
+  }
+  function save(){
+    const discussed=boxes.filter(b=>b.checked).map(b=>b.dataset.reviewId);
+    const entries=Object.fromEntries(fields.map(id=>[id,controls[id].value]));
+    Object.assign(kneeDraft,{discussed,...entries});
+    try{
+      localStorage.setItem(kneeReviewKey,JSON.stringify({discussed,...entries}));
+      kneeDraft.saved=true;
+    }catch{kneeDraft.saved=false;}
+    status();
+  }
+  status();
+  for(const box of boxes)box.onchange=save;
+
+  host.querySelector('#review-export').onclick=()=>{
+    seconds.setCustomValidity(seconds.value!==''&&seconds.valueAsNumber<=0?tr('用时应大于零','Enter a positive duration'):'');
+    if(!payload.reportValidity()||!seconds.reportValidity())return;
+    const evidence=kneeEvidence().map(({grade,label,value,basis,url})=>
+      `- **${grade} · ${tr(...evidenceTypes[grade])} · ${label}**　${value} — ${basis}${url?' <'+url+'>':''}`);
+    // Keep free text literal, including Markdown links, HTML and task markers.
+    const literal=text=>text.trim().split('\n').map(line=>'    '+line).join('\n');
+    const lines=[
+      '# G1 · 29 DOF · Mode 15 · '+tr('低位起身与左膝评审','Rise from a low squat · Left knee review'),
+      '',summary,'','## '+targetsTitle,'',
+      '- '+payloadLabel+' · '+(payload.value||pending),
+      '- '+timeLabel+' · '+(seconds.value||pending),'',criteriaLabel,'',literal(criteria.value||pending),
+      '','## '+tr('研发问题','Engineering questions'),'',rule,'',
+      ...questions.map(({id,label})=>`- [${kneeDraft.discussed.includes(id)?'x':' '}] ${label}`),
+      '','## '+notesTitle,'',notes.value.trim()?literal(notes.value):'—','','## '+tr('证据与待核项','Evidence and open items'),'',...evidence,''
+    ];
+    const link=document.createElement('a');
+    link.href=URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/markdown;charset=utf-8'}));
+    link.download='g1-knee-review.md';
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+  };
+}
+
+/* [INPUT]: mission 的角差、lab 的深蹲轨迹、sheet 的角度标尺、执行器选取、证据与评审记录
+[OUTPUT]: openKneeStudy、renderKneeStudy 与低位起身研究导航
+[POS]: 通过当前关节选择保留研究步骤，连接整机、传动和评审
+[PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
+const studySteps=[
+  ['scene','场景','Task'],['profile','选型','Options'],
+  ['evidence','证据','Evidence'],['review','评审','Review']
+];
+function openKneeStudy(step='scene'){
+  if(lab.active)closeLab();
+  if(!$('#pose').hidden)togglePose();
+  if(controls.autoRotate)toggleSpin();
+  if(nearView)leaveNear(true);
+  revealDetails();
+  document.body.classList.remove('brief');
+  if(explode)setExplode(0);
+  const study={step,depth:1,phase:.5};
+  select({kind:'module',id:traces[1][0],study});
+  resize();
+  goView('side');
+  poseTo(sampleSquat(study.phase,study.depth));
+}
+function studyScene(sel){
+  const {study}=sel;
+  const rows=squatComparison(),knee=rows[1];
+  const max=Math.max(...rows.map(r=>r.delta));
+  const roles=[
+    tr('髋关节协调躯干前倾与伸展。检查起身时的躯干姿态和负载位置。','The hip controls trunk inclination. Check the trunk posture and payload location.'),
+    tr('膝关节从屈曲转向伸展。先查起始膝角，再查对应速度下的输出扭矩。','The knee extends from flexion. Check its starting angle, then torque at the required speed.'),
+    tr('踝关节调整小腿与足部的夹角。检查脚跟是否离地，并核对足底接触。','The ankle sets the shin angle relative to the foot. Check heel lift and foot contact.')
+  ];
+  return `<div class="study-finding">${evidenceBadge('C')}
+    <strong>${tr('两种起身姿态，左膝角度差最大','The knee has the largest starting angle gap')}</strong>
+    <b>${knee.delta.toFixed(1)}°</b>
+    <small>${tr('预设第 2 秒 · 仅比较左侧三个俯仰关节','Preset at 2 s · Three left pitch joints only')}</small></div>
+    <div class="study-depth">${[.5,1].map(d=>`<button class="btn" data-start-depth="${d}" aria-pressed="${study.depth===d}">${d===1?tr('深蹲','Full'):tr('半蹲','Half')} · ${d*100}%</button>`).join('')}</div>
+    <label class="study-time">${tr('起身进度','Rise')}<input id="rise-time" type="range" min="200" max="400" value="${study.phase*400}"><output></output></label>
+    <div class="study-chart">
+      <div><span>${tr('定位','Locate')}</span><span>50%</span><span>100%</span><span>${tr('角度差','Gap')}</span></div>
+      ${rows.map((r,i)=>`<button data-study-joint="${i}" aria-pressed="${sel.id===r.id}" style="--bar:${100*r.delta/max}%;--trace:${r.color}">
+        <strong>${r.label}</strong><span>${r.low.toFixed(1)}°</span><span>${r.high.toFixed(1)}°</span><b>${r.delta.toFixed(1)}°</b></button>`).join('')}
+    </div>
+    <p class="study-role">${roles[rows.findIndex(r=>r.id===sel.id)]}</p>
+    <p>${tr('角差只反映姿态变化。判断能否起身，还要看负载、起身时间、各关节力矩和足底接触。','Angle gaps describe posture. Assess payload, rise time, joint torques and foot contact before judging feasibility.')}</p>
+    <button class="btn" id="study-path">${lineIcon('path')}${tr('追踪足底到骨盆的承载路径','Trace load from foot to pelvis')}</button>`;
+}
+function bindStudyScene(sel){
+  const s=sel.study,slider=$('#rise-time');
+  function update(){
+    const pose=sampleSquat(s.phase,s.depth);
+    slider.value=Math.round(s.phase*400);
+    slider.nextElementSibling.textContent=(s.phase*4).toFixed(2)+' s';
+    for(const b of ins.querySelectorAll('[data-start-depth]'))b.setAttribute('aria-pressed',String(+b.dataset.startDepth===s.depth));
+    anim.tween=anim.loop=anim.sweep=null;
+    if(nearView)leaveNear(true);
+    RJ.forEach(j=>setQ(j,pose[j.name]??0));
+    ground();syncSliders();needsFrame=true;
+  }
+  slider.nextElementSibling.textContent=(s.phase*4).toFixed(2)+' s';
+  slider.oninput=()=>{s.phase=+slider.value/400;update();};
+  for(const b of ins.querySelectorAll('[data-start-depth]'))b.onclick=()=>{
+    s.depth=+b.dataset.startDepth;s.phase=.5;update();
+  };
+  for(const b of ins.querySelectorAll('[data-study-joint]'))b.onclick=()=>{
+    const scroll=ins.scrollTop;
+    select({...sel,id:traces[+b.dataset.studyJoint][0]});
+    ins.scrollTop=scroll;
+    ins.querySelector('[data-study-joint][aria-pressed=true]').focus({preventScroll:true});
+  };
+  $('#study-path').onclick=()=>{
+    Object.assign(benchState,{route:mapData.routes.findIndex(r=>r.groundedOnly),stop:0});
+    pathPlayback.fraction=0;
+    showBench('flow');
+  };
+}
+function studyProfile(){
+  const {range,delta,ratio,actualRatio,torque}=Object.fromEntries(kneeEvidence().map(r=>[r.id,r]));
+  return `<h3>${tr('左膝执行器 · 先看行程，再查扭矩','Left knee · Check travel, then torque')}</h3>
+    <p>${tr('目标是在给定负载和时间内从深蹲站起。模型能摆出起始姿态，带载能力尚待验证。','The task is to rise from a squat within a target time under load. The model shows the pose. Loaded performance remains open.')}</p>
+    ${angleBand(jointByName.left_knee_joint)}
+    ${[range,delta,torque,actualRatio].map(r=>`<button class="study-spec" data-verify="${r.id}">${evidenceBadge(r.grade)}<span>${r.label}</span><b>${r.value}</b></button>`).join('')}
+    <h3>${tr('选型取舍','Design trade-offs')}</h3>
+    <p>${tr('同一电机、相同效率下，增大减速比能提高理论输出扭矩，也会降低输出转速。先把目标起身时间换成关节速度需求。','At fixed motor torque, speed and efficiency, greater reduction increases ideal torque but reduces output speed. Derive the speed requirement from the target rise time.')}</p>
+    <div class="study-role">${evidenceBadge(ratio.grade)} ${tr('教学行星传动','Teaching planetary drive')} · ${ratio.value}<br>${tr('连续起身还需核对温升和降额。实际速比待核验。','Check heat and derating for repeated rises. Hardware reduction is unknown.')}</div>
+    <div class="study-depth"><button class="btn" id="study-drive">${tr('拆开左膝','Knee drive')}</button><button class="btn" id="study-compare">${tr('对比传动','Compare drives')}</button></div>
+    <p>${tr('旋转方案比较关节扭矩与转速。直线方案需先按安装几何把推力换算为关节扭矩。','Compare rotary drives by joint torque and speed. Convert linear thrust using the linkage geometry first.')}</p>`;
+}
+function renderKneeStudy(sel){
+  const {study}=sel;
+  const index=studySteps.findIndex(([id])=>id===study.step);
+  ins.hidden=false;
+  document.body.classList.add('has-inspector');
+  ins.innerHTML=`<div class="knee-study">
+    <button class="close" id="study-close" aria-label="${tr('返回整机概览','Back to overview')}">${lineIcon('close')}</button>
+    <div class="sheet-code">G1　 /　 29 DOF　 /　 MODE 15</div>
+    <h2>${tr('低位起身','Rising from a squat')}</h2>
+    <nav class="sheet-tabs" aria-label="${tr('研究步骤','Study steps')}">${studySteps.map(([id,cn,en],i)=>`<button data-study-step="${id}" aria-current="${i===index?'step':'false'}">${tr(cn,en)}</button>`).join('')}</nav>
+    <section id="study-body"></section>
+    ${index<3?`<button class="btn primary" id="study-next">${[tr('评估左膝选型','Evaluate knee options'),tr('核对证据与缺口','Check evidence gaps'),tr('准备研发评审','Prepare review')][index]} →</button>`:''}
+    <button id="study-sheet">${tr('查看左膝执行器原始档案','Open left knee actuator details')} ↗</button>
+  </div>`;
+  const host=$('#study-body');
+  function visit(step){
+    select({kind:'module',id:traces[1][0],study:{...study,step}});
+  }
+  if(study.step==='scene'){
+    host.innerHTML=studyScene(sel);
+    bindStudyScene(sel);
+  }else if(study.step==='profile'){
+    host.innerHTML=studyProfile();
+    syncAngleScale(jointByName.left_knee_joint);
+    $('#study-drive').onclick=openKnee;
+    $('#study-compare').onclick=openComparison;
+    for(const b of host.querySelectorAll('[data-verify]'))b.onclick=()=>{
+      visit('evidence');
+      const row=ins.querySelector('[data-evidence="'+b.dataset.verify+'"]');
+      row.classList.add('ev-target');
+      row.scrollIntoView({block:'nearest'});
+    };
+  }else if(study.step==='evidence')host.innerHTML=evidencePanel();
+  else renderKneeReview(host);
+  for(const b of ins.querySelectorAll('[data-study-step]'))b.onclick=()=>visit(b.dataset.studyStep);
+  if(index<3)$('#study-next').onclick=()=>visit(studySteps[index+1][0]);
+  $('#study-close').onclick=()=>$('#home').click();
+  $('#study-sheet').onclick=()=>select({kind:'module',id:traces[1][0]});
+  ins.scrollTop=0;
+  labelLayout();
 }
 
 /* [INPUT]: 320 × 240 逻辑画布、机构序号和输入圈数
@@ -8882,7 +9291,7 @@ function leaveNear(immediate=false){
 controls.addEventListener('start',()=>{camTween=null;});
 
 /* [INPUT]: inspector.js 的执行器详情、已绑定的操作、双语教材与关节模型
-[OUTPUT]: 执行器档案及随姿态更新的角度标尺
+[OUTPUT]: 执行器档案及与选型页共用的 angleBand 标尺
 [POS]: 研究工作台右栏。沿用检视器的选择和动作入口
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
 function transmissionStrip(){
@@ -8909,13 +9318,20 @@ function transmissionStrip(){
     ${labels.map((label,i)=>`<text x="${44+i*106}" y="75" text-anchor="middle" fill="currentColor">${label}</text>`).join('')}
   </svg>`;
 }
+function angleBand(joint){
+  const degree=q=>(q*DEG).toFixed(1)+'°';
+  return `<div class="angle-band">
+      <div>${tr('当前模型角度','Current model angle')}<output id="angle-now"></output></div>
+      <div class="travel"><i id="angle-pin"></i></div>
+      <div><span>${degree(joint.lower)}</span><span>${degree(joint.upper)}</span></div>
+    </div>`;
+}
 function enhanceSheet(sel){
   if(sel?.kind!=='module')return;
   const joint=jointByName[sel.id], key=joint.key;
   const family=INFO.motorOf[key], motor=INFO.motorFamilies[family];
   const cn=(joint.side==='Left'?'左':joint.side==='Right'?'右':'')+window.G1_INFO_ZH.joints[key].title+'执行器';
   const en=(joint.side?joint.side+' ':'')+window.G1_INFO.joints[key].title+' Actuator';
-  const degree=q=>(q*DEG).toFixed(1)+'°';
   const body=ins.querySelector('.ins-body');
   const find=selector=>body.querySelector(selector);
   const close=ins.querySelector('#ins-close');
@@ -8938,11 +9354,7 @@ function enhanceSheet(sel){
   const overview=panel('overview');
   overview.innerHTML=`<p>${esc(INFO.joints[key].does)}</p>
     <h3>${tr('关节参数','Joint limits')}<small>URDF</small></h3>
-    <div class="angle-band">
-      <div>${tr('当前模型角度','Current model angle')}<output id="angle-now"></output></div>
-      <div class="travel"><i id="angle-pin"></i></div>
-      <div><span>${degree(joint.lower)}</span><span>${degree(joint.upper)}</span></div>
-    </div>
+    ${angleBand(joint)}
     <dl class="sheet-values">
       <dt>${tr('力矩限值','Torque limit')}</dt><dd>${joint.effort} N·m</dd>
       <dt>${tr('速度限值','Speed limit')}</dt><dd>${joint.velocity} rad/s</dd>
@@ -9067,8 +9479,9 @@ function bindUI() {
   });
   canvas.addEventListener('pointerleave', () => { tip.hidden = true; });
   window.addEventListener('keydown', (e) => {
+    if(e.target.matches('textarea, .review-targets input'))return;
     if (deskShortcut(e)) return;
-    if (e.target.matches('input, textarea') && !/^[1-4]$/.test(e.key)) return;
+    if (e.target.matches('input') && !/^[1-4]$/.test(e.key)) return;
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     const k = e.key.toLowerCase();
     if (/^[1-4]$/.test(k)) setMode(['real', 'solid', 'skeleton', 'blueprint'][+k - 1]);

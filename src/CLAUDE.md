@@ -2,8 +2,12 @@ module: src/
 level: L2
 parent: ../CLAUDE.md
 members:
+  knee-study.js: 低位起身研究流程、关节定位和选型档案
+  knee-study.css: 研究面板、角差图、证据与评审表单
+  knee-evidence.js: 左膝证据条目、分级标记与来源图例
+  knee-review.js: 双语评审问题、本地记录与 Markdown 导出
   icons.js: 线性图标、工具栏与播放状态渲染
-  sheet.js: 执行器知识页签、运动范围和传动示意
+  sheet.js: 执行器知识页签、共用角度标尺和传动示意
   sheet.css: 执行器参数与传动图排版
   motion-chart.css: 关节曲线、标注和深蹲对照图
   catalog.js: 双语零部件目录、搜索及三维选取
@@ -38,7 +42,7 @@ members:
   lab.css: 双语界面、曲线和测点布局
   lab.js: 采样动作，同步关节曲线、质心和路径
   locale.js: 切换语言并重建当前视图的文本
-  mission.js: 深蹲幅度对照、传动问答和真机证据判断
+  mission.js: 共享深蹲对照采样、传动问答和真机证据判断
   motion.js: 预设姿态、步态函数、关节滑杆和标尺同步
   studio.js: 棚拍反射、足底接触阴影与整机投影标注
   scene.js: 构建关节树、图层与可还原的相机运动

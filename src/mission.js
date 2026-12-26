@@ -1,5 +1,5 @@
 /* [INPUT]: lab.js 的深蹲采样和限位角度、workbench.js 的传动视图与双语词条
-[OUTPUT]: startMission、renderComparison、renderCheckpoint 和任务状态
+[OUTPUT]: squatComparison、startMission、renderComparison、renderCheckpoint 和任务状态
 [POS]: 串联姿态对照、传动实验与证据判断
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
 let mission=null;
@@ -10,15 +10,18 @@ function startMission(){
   openLab('squat');
   labPanel.scrollTop=0;
 }
+function squatComparison(){
+  const half=sampleSquat(.5,.5),full=sampleSquat(.5,1);
+  return traces.map(([id,color,cn,en])=>{
+    const low=pitchDegrees(half,id),high=pitchDegrees(full,id);
+    return {id,color,label:tr(cn,en),low,high,delta:Math.abs(high-low)};
+  });
+}
 function renderComparison(){
   const lesson=document.createElement('section');
   lesson.className='mission';
   labPanel.querySelector('.ins-head').after(lesson);
-  const half=sampleLab(.5,.5),full=sampleLab(.5,1);
-  const changes=traces.map(([id,color,cn,en])=>{
-    const low=pitchDegrees(half,id),high=pitchDegrees(full,id);
-    return {color,label:tr(cn,en),low,high,delta:Math.abs(high-low)};
-  });
+  const changes=squatComparison();
   const largest=changes.reduce((a,b)=>a.delta>b.delta?a:b);
   const rows=changes.map(({color,label,low,high,delta})=>{
     const width=largest.delta?100*delta/largest.delta:0;

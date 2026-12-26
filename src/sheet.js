@@ -1,5 +1,5 @@
 /* [INPUT]: inspector.js 的执行器详情、已绑定的操作、双语教材与关节模型
-[OUTPUT]: 执行器档案及随姿态更新的角度标尺
+[OUTPUT]: 执行器档案及与选型页共用的 angleBand 标尺
 [POS]: 研究工作台右栏。沿用检视器的选择和动作入口
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
 function transmissionStrip(){
@@ -26,13 +26,20 @@ function transmissionStrip(){
     ${labels.map((label,i)=>`<text x="${44+i*106}" y="75" text-anchor="middle" fill="currentColor">${label}</text>`).join('')}
   </svg>`;
 }
+function angleBand(joint){
+  const degree=q=>(q*DEG).toFixed(1)+'°';
+  return `<div class="angle-band">
+      <div>${tr('当前模型角度','Current model angle')}<output id="angle-now"></output></div>
+      <div class="travel"><i id="angle-pin"></i></div>
+      <div><span>${degree(joint.lower)}</span><span>${degree(joint.upper)}</span></div>
+    </div>`;
+}
 function enhanceSheet(sel){
   if(sel?.kind!=='module')return;
   const joint=jointByName[sel.id], key=joint.key;
   const family=INFO.motorOf[key], motor=INFO.motorFamilies[family];
   const cn=(joint.side==='Left'?'左':joint.side==='Right'?'右':'')+window.G1_INFO_ZH.joints[key].title+'执行器';
   const en=(joint.side?joint.side+' ':'')+window.G1_INFO.joints[key].title+' Actuator';
-  const degree=q=>(q*DEG).toFixed(1)+'°';
   const body=ins.querySelector('.ins-body');
   const find=selector=>body.querySelector(selector);
   const close=ins.querySelector('#ins-close');
@@ -55,11 +62,7 @@ function enhanceSheet(sel){
   const overview=panel('overview');
   overview.innerHTML=`<p>${esc(INFO.joints[key].does)}</p>
     <h3>${tr('关节参数','Joint limits')}<small>URDF</small></h3>
-    <div class="angle-band">
-      <div>${tr('当前模型角度','Current model angle')}<output id="angle-now"></output></div>
-      <div class="travel"><i id="angle-pin"></i></div>
-      <div><span>${degree(joint.lower)}</span><span>${degree(joint.upper)}</span></div>
-    </div>
+    ${angleBand(joint)}
     <dl class="sheet-values">
       <dt>${tr('力矩限值','Torque limit')}</dt><dd>${joint.effort} N·m</dd>
       <dt>${tr('速度限值','Speed limit')}</dt><dd>${joint.velocity} rad/s</dd>

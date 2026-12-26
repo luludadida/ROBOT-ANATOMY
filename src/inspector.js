@@ -1,4 +1,4 @@
-/* [INPUT]: icons.js 的线性图标、场景拾取、执行器档案、部件目录和教学资料
+/* [INPUT]: icons.js 的线性图标、knee-study 的场景研究、场景拾取、执行器档案、部件目录和教学资料
 [OUTPUT]: 部件卡片、实验入口、图层开关和标注
 [POS]: 部件交互层
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
@@ -39,6 +39,11 @@ function renderIntro() {
       <span>${tr('驱动关节','Joints')}<b>${RJ.length}</b></span>
     </div>
     ${distributionExhibit()}
+    <button id="start-study" class="study-entry">
+      <small>${tr('产品研究　/　场景 01','PRODUCT STUDY　/　01')}</small>
+      <strong>${tr('低位起身，膝关节够用吗？','Can the knee handle a low rise?')}</strong>
+      <span>${tr('比较动作 · 评估选型 · 导出评审清单','Compare poses · Evaluate options · Export review')}</span>
+    </button>
     <button class="btn primary" id="start-mission">${tr('跟着一次深蹲，拆懂膝关节 →','Guided tour · From squat to gears →')}</button>
     <h3>${tr('动手实验','Experiments')}</h3>
     <div class="lessons experiments">
@@ -68,6 +73,7 @@ function renderIntro() {
     await setMode(mode);
     if(state.mode===mode)select({kind,id:kind==='board'?'battery':'left_knee_joint'});
   });
+  $('#start-study').onclick=()=>openKneeStudy();
   $('#start-mission').onclick=startMission;
   $('#into-library').onclick=()=>showBench('library');
   $('#into-drive').onclick=()=>showBench('drive');
@@ -204,6 +210,11 @@ function select(sel) {
   syncCatalog(sel);
   $('#locator span').textContent=partCatalog.querySelector('[aria-current=true]')?.textContent||translate(labelFor(sel));
   if (!sel) { refreshMaterials(); if (state.introClosed) closeInspector(); else renderIntro(); return; }
+  if(sel.study){
+    renderKneeStudy(sel);
+    refreshMaterials();
+    return;
+  }
   let html;
   if (sel.kind === 'joint') html = jointHTML(jointByName[sel.id]);
   else if (sel.kind === 'link') html = linkHTML(sel.id);
@@ -253,6 +264,14 @@ function select(sel) {
     $('#ins-zero').addEventListener('click', () => { if(lab.active) closeLab(); const t = {}; RJ.forEach((j) => { t[j.name] = j === J ? 0 : j.q; }); poseTo(t, 500); });
   }
   if(sel.kind==='module')enhanceSheet(sel);
+  if(sel.id==='left_knee_joint' && (sel.kind==='module'||sel.kind==='joint')){
+    const study=document.createElement('button');
+    study.className='btn study-link';
+    study.id='knee-study-link';
+    study.textContent=tr('产品研究 · 低位起身与膝关节选型 →','Study · Rising and knee selection →');
+    study.onclick=()=>openKneeStudy('profile');
+    ins.querySelector('#sheet-overview,.ins-body').prepend(study);
+  }
   installDensityControl();
   refreshMaterials();
 }

@@ -6,7 +6,7 @@
 
 A bilingual 3D workbench for robotics product managers, engineers and students.
 
-[**Download the workbench ↓**](https://github.com/luludadida/g1-anatomy-lab/archive/refs/heads/main.zip) · [**简体中文**](README.zh-CN.md) · [Field guide](GUIDE.md#english) · [Sources](SOURCES.md)
+[**Download the workbench ↓**](https://github.com/luludadida/ROBOT-ANATOMY/archive/refs/heads/main.zip) · [**简体中文**](README.zh-CN.md) · [Field guide](GUIDE.md#english) · [Sources](SOURCES.md)
 
 </div>
 
@@ -18,7 +18,7 @@ A 3D model can show you how far the knee bends. A product review needs to go fur
 
 **ROBOT ANATOMY** puts the model, the measurements you still need and the review notes in one place. Explore the **29-DOF Unitree G1**, inspect working cutaways and export a Markdown checklist for the next conversation with your hardware and controls teams.
 
-> **Run it offline** — [Download the ZIP](https://github.com/luludadida/g1-anatomy-lab/archive/refs/heads/main.zip), extract it and open **`docs/index.html`** in a modern browser with WebGL and DecompressionStream. Choose **EN** in the top bar. The viewer, models and lessons live in that single HTML file. No server, account or installation required.
+> **Run it offline** — [Download the ZIP](https://github.com/luludadida/ROBOT-ANATOMY/archive/refs/heads/main.zip), extract it and open **`docs/index.html`** in a modern browser with WebGL and DecompressionStream. Choose **EN** in the top bar. The viewer, models and lessons live in that single HTML file. No server, account or installation required.
 
 ## Your first investigation
 
@@ -67,13 +67,13 @@ The viewer uses prescribed motion and approximate foot grounding. It does not so
 The checked-in viewer runs as downloaded. To change it, edit `src/` and rebuild with Python 3.9+.
 
 ```sh
-git clone https://github.com/luludadida/g1-anatomy-lab.git
-cd g1-anatomy-lab
+git clone https://github.com/luludadida/ROBOT-ANATOMY.git
+cd ROBOT-ANATOMY
 python3 build.py
 python3 build.py --check
 ```
 
-[Browser tests](GUIDE.md#build-and-test) · [Product research plan](PRODUCT.md) · [Open an issue](https://github.com/luludadida/g1-anatomy-lab/issues/new)
+[Browser tests](GUIDE.md#build-and-test) · [Product research plan](PRODUCT.md) · [Open an issue](https://github.com/luludadida/ROBOT-ANATOMY/issues/new)
 
 Especially welcome are reproducible hardware measurements, bilingual corrections and new questions from real design reviews. For a hardware claim, include the robot revision, test conditions and a source others can inspect.
 

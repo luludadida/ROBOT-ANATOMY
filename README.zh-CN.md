@@ -6,7 +6,7 @@
 
 为机器人产品经理、工程师和跨专业学习者制作的双语 3D 工作台。
 
-[**下载离线版 ↓**](https://github.com/luludadida/g1-anatomy-lab/archive/refs/heads/main.zip) · [English](README.md) · [完整操作手册](GUIDE.md) · [资料来源](SOURCES.md)
+[**下载离线版 ↓**](https://github.com/luludadida/ROBOT-ANATOMY/archive/refs/heads/main.zip) · [English](README.md) · [完整操作手册](GUIDE.md) · [资料来源](SOURCES.md)
 
 </div>
 
@@ -18,7 +18,7 @@
 
 从这一个问题出发，你可以转动 **29 自由度的宇树 G1**，找到参与动作的关节，拆开传动机构，再把缺少的测试数据和下一步要问的问题整理成一份研发评审清单。
 
-> **打开就能用**　[下载 ZIP](https://github.com/luludadida/g1-anatomy-lab/archive/refs/heads/main.zip)，解压后用支持 WebGL 和 DecompressionStream 的现代浏览器打开 **`docs/index.html`**。模型、程序和课程都在这一个文件里。无需账号、安装或启动服务。查阅外部原文时才需要联网。
+> **打开就能用**　[下载 ZIP](https://github.com/luludadida/ROBOT-ANATOMY/archive/refs/heads/main.zip)，解压后用支持 WebGL 和 DecompressionStream 的现代浏览器打开 **`docs/index.html`**。模型、程序和课程都在这一个文件里。无需账号、安装或启动服务。查阅外部原文时才需要联网。
 
 ## 第一次打开，试试「低位起身」
 
@@ -68,7 +68,7 @@
 
 欢迎提交带工况和硬件版本的实测资料、双语纠错，以及你在真实评审会上遇到的问题。
 
-[构建与测试](GUIDE.md#build-and-test) · [产品研究计划](PRODUCT.md) · [提交问题](https://github.com/luludadida/g1-anatomy-lab/issues/new)
+[构建与测试](GUIDE.md#build-and-test) · [产品研究计划](PRODUCT.md) · [提交问题](https://github.com/luludadida/ROBOT-ANATOMY/issues/new)
 
 ## 致谢与许可
 

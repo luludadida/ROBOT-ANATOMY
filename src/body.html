@@ -1,33 +1,49 @@
 <!-- [INPUT]: 界面控制器
-[OUTPUT]: 模型画布、教学窗口和面板挂载点
+[OUTPUT]: 研究工作台、教学窗口和模型画布
 [POS]: 浏览器视图
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md -->
 <div id="app">
   <canvas id="stage" aria-label="3D model of the Unitree G1 humanoid robot"></canvas>
   <div id="labels"></div>
+  <div id="locator" hidden aria-hidden="true"><span></span></div>
   <div id="tour" hidden></div>
 
   <header id="top">
-    <button class="brand panel" id="home" aria-label="Learning guide"><b>G1 <em>LAB</em></b><span>UNITREE · 29 DOF</span></button>
+    <button id="catalog-toggle" aria-controls="catalog" aria-expanded="false">☰</button>
+    <button class="brand" id="home" aria-label="Robot Anatomy"><b>ROBOT <em>ANATOMY</em></b></button>
+    <button id="spec-menu" aria-haspopup="dialog">Unitree G1 <small>ⓘ</small></button>
+    <button id="search-trigger"><span data-zh="搜索零件" data-en="Search parts"></span><kbd>⌘ K</kbd></button>
+    <button id="language"></button>
+    <a href="https://github.com/haseeb-engr/unitree-g1-anatomy-explorer" target="_blank" rel="noopener noreferrer" data-zh="上游 GitHub ↗" data-en="Upstream GitHub ↗"></a>
+  </header>
+  <nav id="sections" class="tools">
+    <button id="anatomy" data-zh="结构解剖" data-en="Anatomy"></button>
+    <button id="t-drive" data-zh="系统原理" data-en="Systems"></button>
+    <button id="t-lab" aria-pressed="false" data-zh="性能实验" data-en="Motion"></button>
+    <button id="factory-nav" data-zh="制造工艺" data-en="Processes"></button>
+    <button id="chain-nav" data-zh="产业链" data-en="Supply chain"></button>
+  </nav>
+  <div id="catalog-shade"></div>
+  <aside id="catalog"></aside>
+  <footer id="dock">
     <nav id="modes" class="panel" aria-label="View mode">
       <button data-mode="real" aria-pressed="true"><kbd>1</kbd>Real</button>
       <button data-mode="solid" aria-pressed="false"><kbd>2</kbd>3D</button>
       <button data-mode="skeleton" aria-pressed="false"><kbd>3</kbd>Skeleton</button>
       <button data-mode="blueprint" aria-pressed="false"><kbd>4</kbd>Blueprint</button>
     </nav>
-    <div class="tools">
-      <button class="tool" id="guide">Guide</button>
-      <button class="tool" id="t-drive">Systems</button>
-      <button class="tool" id="t-lab" aria-pressed="false">Motion Lab</button>
-      <button class="tool" id="language" lang="en">EN</button>
-      <button class="tool" id="t-pose" aria-pressed="false">Pose<span class="k"> (P)</span></button>
-      <button class="tool" id="t-labels" aria-pressed="false">Labels<span class="k"> (L)</span></button>
-      <button class="tool" id="t-spin" aria-pressed="false"><span class="wide">Turntable</span><span class="narrow">Spin</span><span class="k"> (T)</span></button>
-      <button class="tool" id="t-full">Full screen<span class="k"> (F)</span></button>
-      <button class="tool" id="t-about">About</button>
-    </div>
-  </header>
-
+    <div id="separate"></div>
+    <button id="layers-toggle" aria-expanded="false" data-zh="图层" data-en="Layers"></button>
+    <button id="reset-view" data-zh="复位" data-en="Reset"></button>
+    <button id="t-full" data-zh="全屏" data-en="Full screen"></button>
+  </footer>
+  <div id="stage-tools">
+    <button id="guide" data-zh="导览" data-en="Guide"></button>
+    <button id="t-pose" aria-pressed="false" data-zh="姿态" data-en="Pose"></button>
+    <button id="t-labels" aria-pressed="false" data-zh="标注" data-en="Labels"></button>
+    <button id="t-spin" aria-pressed="false" data-zh="旋转" data-en="Spin"></button>
+    <button id="t-about" data-zh="资料" data-en="Sources"></button>
+  </div>
   <div id="views" class="panel" aria-label="Camera">
     <button data-view="persp">3/4<span class="wide"> view</span></button>
     <button data-view="front">Front</button>
@@ -47,7 +63,7 @@
 
   <aside id="inspector" class="panel" aria-live="polite"></aside>
 
-  <div id="legend" class="panel"></div>
+  <div id="legend" hidden class="panel"></div>
   <div id="credit">G1 Anatomy Lab · <b>29 DOF</b><br>Based on Muhammad Haseeb’s Explorer</div>
   <div id="hint">Drag to rotate · scroll to zoom · right-drag to pan · click any part</div>
   <div id="titleblock" hidden>
@@ -85,3 +101,5 @@
   <aside id="bench-card" class="panel"></aside>
 </dialog>
 <dialog id="comparison" aria-labelledby="compare-title"></dialog>
+<dialog id="part-search" aria-label="搜索零件 / Search parts"></dialog>
+<dialog id="chain" aria-label="产业链 / Supply chain"></dialog>

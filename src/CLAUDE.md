@@ -2,6 +2,11 @@ module: src/
 level: L2
 parent: ../CLAUDE.md
 members:
+  catalog.js: 双语零部件目录、搜索及三维选取
+  chain.js: 工艺与下游用途的产业链导航
+  chain.css: 产业链视图的布局
+  desk.js: 工作台导航、模型定位、复位和快捷键
+  desk.css: 工作台分栏、底栏、搜索与手机抽屉
   comparison.js: 四种传动同步输入、运动读数和零件选择
   comparison.css: 对比实验的绘图区和工艺侧栏
   manufacturing.js: 四类传动的双语工艺资料及来源

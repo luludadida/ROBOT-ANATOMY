@@ -681,14 +681,15 @@ const VIEWS = { persp: [2.28, 1.18, 1.24], front: [1, 0, 0], side: [0, 0, -1], b
 const compact = () => window.innerWidth <= 760 || window.innerHeight <= 520;
 // phones: panels cover the top and bottom of the screen, so pull the camera back and aim a bit lower
 function fit(){
-  const aspect = window.innerWidth/window.innerHeight;
+  const aspect = canvas.clientWidth/Math.max(1,canvas.clientHeight);
+  if(window.innerWidth<=760 && !ins.hidden)return {k:1.23,ty:.72,hh:1.03};
   if(window.innerWidth<=760 && aspect<1){
     // Allow space for outstretched arms in a side view on narrow phones.
     const k=Math.max(lab.active?1.9:1.5, .82/aspect);
     return {k,ty:lab.active ? .29 : .57,hh:Math.max(lab.active?1.47:1.14,.67/aspect)};
   }
   if(window.innerHeight<=520) return {k:1.25,ty:.64,hh:1};
-  return {k:1.12,ty:.68,hh:.91};
+  return {k:Math.max(1.12,.62/aspect),ty:.68,hh:Math.max(.91,.5/aspect)};
 }
 function goView(name) {
   const F = fit(), tgt = new T.Vector3(0, F.ty, 0);

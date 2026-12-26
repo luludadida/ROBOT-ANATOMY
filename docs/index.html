@@ -6,7 +6,7 @@
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md -->
 <title>G1 Anatomy Lab · 宇树 G1 解剖实验室</title>
 <style>
-/* Layout: full-bleed 3D stage; floating instrument panels (mode bar top, pose drawer left, inspector right, legend bottom-left). One dark control-room look. */
+/* Shared typography and viewer controls. The workspace layout lives in desk.css. */
 :root {
   --ink: #0c1116;
   --panel: rgba(16, 22, 29, 0.88);
@@ -527,37 +527,228 @@ body.has-lab #legend,body.has-lab #hint,body.has-lab #titleblock,body.has-pose #
  #factory dl div{grid-template-columns:5em 1fr;font-size:13px}
 }
 
+/* [INPUT]: 工作台主题变量与 chain.js 的机构、零件和流程节点
+[OUTPUT]: 横向三段产业链与窄屏纵向流程
+[POS]: 产业链对话框的响应式布局
+[PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
+#chain{margin:0;padding:clamp(14px,3vw,44px);width:100%;height:100%;max-width:none;max-height:none;border:0;background:var(--ink);color:var(--fg);overflow:auto}
+.chain-wrap{max-width:1350px;margin:auto}
+.chain-head,.chain-parts,.chain-links,.chain-question{display:flex;align-items:center;gap:12px}
+.chain-head h2{font-size:clamp(18px,2vw,28px);margin:4px 0 0}
+#chain-language{margin-left:auto}
+#chain .btn{font:500 14px/1.45 var(--body);padding:8px 14px}
+#chain .btn:hover{border-color:var(--accent)}
+.chain-note,.chain-parts span,.chain-links{color:var(--muted)}
+.chain-note{margin:12px 0 22px}
+.chain-families,.chain-route{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.chain-families .btn{display:flex;align-items:center;justify-content:center;gap:8px;background:var(--panel);white-space:normal}
+.chain-families canvas{width:34%;max-width:104px}
+.chain-families .btn[aria-pressed=true]{color:var(--accent);border-color:var(--accent);background:color-mix(in srgb,var(--accent) 9%,var(--ink))}
+.chain-parts{margin:20px 0}
+.chain-parts [aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
+.chain-route{grid-template-columns:repeat(3,minmax(0,1fr));gap:36px}
+.chain-route section{position:relative;padding:clamp(16px,1.8vw,28px)}
+.chain-route section+section:before{position:absolute;content:'→';left:-37px;width:36px;text-align:center;top:50%;transform:translateY(-50%);color:var(--accent);font-size:22px}
+.chain-route h3{margin:10px 0 16px;font-size:19px}
+.chain-route dl{border-top:1px solid var(--line);margin:0;line-height:1.65}
+.chain-route dt{color:var(--accent);font-weight:600;margin:14px 0 4px}
+.chain-route dd{margin:0}
+.chain-question{margin-top:18px;padding:16px 20px;border-left:3px solid var(--accent);background:var(--panel)}
+.chain-question b{color:var(--accent);flex:none}
+.chain-links{margin:18px 0;font-size:13px;flex-wrap:wrap}
+.chain-links a{color:var(--fg)}
+@media(max-width:920px){
+  .chain-families{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .chain-families canvas{max-width:76px}
+  .chain-route{grid-template-columns:1fr;gap:28px}
+  .chain-route section+section:before{content:'↓';left:50%;top:-16px;transform:translate(-50%,-50%)}
+  .chain-route h3{font-size:17px;margin:6px 0 10px}
+  .chain-route dt{margin-top:8px}
+}
+@media(max-width:540px){
+  #chain .btn{font-size:12px;padding:7px 8px}
+  .chain-head,.chain-parts,.chain-links,.chain-question{gap:6px}
+  .chain-head .eyebrow{display:none}
+  .chain-head h2{line-height:1.25}
+  .chain-families .btn{flex-direction:column;gap:4px}
+  .chain-families canvas{width:72px}
+  .chain-parts,.chain-question{flex-wrap:wrap}
+  .chain-note,.chain-parts{margin:12px 0;font-size:13px}
+}
+
+/* [INPUT]: 工作台挂载点、部件树、主题与模型浮层
+[OUTPUT]: 三栏桌面工作区、底部操作栏与移动端抽屉
+[POS]: 研究工作台的响应式布局
+[PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
+body{--mast:60px;--tabs:47px;--roof:calc(var(--mast) + var(--tabs));--foot:60px;--left:clamp(220px,18vw,310px);--right:0px;--rail:#101922;--rule:1px solid #283744}
+body.has-inspector{--right:clamp(310px,25vw,425px)}
+body.has-lab,body.has-pose{--left:330px}
+#app{position:absolute;left:var(--left);top:var(--roof);width:calc(100% - var(--left) - var(--right));height:calc(100% - var(--roof) - var(--foot))}
+#top,#sections,#dock{position:fixed;left:0;right:0;display:flex;flex-wrap:nowrap;align-items:center;border-bottom:var(--rule);background:#0e161f;z-index:10;pointer-events:auto}
+#top{top:0;height:var(--mast);padding:0 24px;gap:18px}
+#top button,#sections button,#dock button,#stage-tools button,#top a{font:500 14px var(--body);background:transparent;border:0;cursor:pointer;color:#c0ceda;padding:8px 12px;text-decoration:none;white-space:nowrap}
+#top #home{padding:0;display:block}
+#home b{color:white;font-size:18px;font-weight:750}
+#top #spec-menu{border-left:var(--rule);padding-left:22px}
+#top #search-trigger{margin-left:auto;display:flex;gap:15px;justify-content:space-between;align-items:center;border:var(--rule);background:#17232e;border-radius:7px;color:#a8bacb;width:clamp(175px,21vw,340px);text-align:left;padding:7px 12px;font-size:13px}
+#top kbd{font:12px var(--mono);color:#bccfdb}
+#top a{font-size:12px;padding:0}
+#top #language{font:600 13px var(--mono)}
+#top :is(button,a):hover,#sections button:hover,#dock button:hover,#stage-tools button:hover,#stage-tools [aria-pressed=true]{color:var(--accent)}
+#sections{top:var(--mast);height:var(--tabs);justify-content:center;gap:clamp(10px,5vw,90px)}
+#sections button{border-bottom:2px solid transparent;height:100%;font-size:15px;letter-spacing:.035em}
+body:not(.has-lab) #anatomy,#sections #t-lab[aria-pressed=true]{color:var(--accent);border-color:var(--accent);background:transparent}
+#catalog,#app :is(#pose,#lab,#inspector){position:fixed;top:var(--roof);bottom:var(--foot);height:auto;max-height:none;width:var(--left);left:0;right:auto;z-index:6;background:var(--rail);border:0;border-radius:0;border-right:var(--rule);overflow:auto;scrollbar-width:thin}
+#app #inspector{left:auto;right:0;width:var(--right);border-left:var(--rule);border-right:none;padding:22px}
+#catalog{z-index:5}
+#catalog-toggle,#catalog-close,#catalog-shade{display:none}
+.catalog-head{display:flex;align-items:center;justify-content:space-between;padding:22px 20px 15px}
+.catalog-head h2{font-size:17px;margin:0;letter-spacing:.03em}
+.catalog-tree{padding:0 12px 24px}
+.catalog-tree summary{font-size:14px;font-weight:600;padding:11px 8px;cursor:pointer}
+.catalog-tree summary::marker{color:#80a2b7;font-size:11px}
+.catalog-tree small{float:right;font:12px var(--mono);color:#91a6b8}
+.catalog-tree>details{border-top:var(--rule);padding:4px 0}
+.catalog-tree details details{padding-left:13px}
+.catalog-tree details details summary{font-weight:500;padding-block:7px;color:#bdcddc}
+.catalog-tree button,#part-results button{display:flex;width:100%;cursor:pointer;font:13px/1.45 var(--body);text-align:left;background:transparent;color:#b2c5d7;border:none;border-radius:5px;padding:7px 9px 7px 24px;align-items:center;gap:8px}
+.catalog-tree button:before{content:'';width:5px;height:5px;background:#536c82;border-radius:50%;flex:none}
+.catalog-tree button:hover,.catalog-tree summary:hover,#part-results button:hover{background:#203142}
+.catalog-tree button[aria-current=true],#part-results [aria-selected=true]{color:var(--accent);background:#173a3f}
+.catalog-tree button[aria-current=true]:before{background:currentColor}
+#part-search{background:#111e29;border:var(--rule);color:var(--fg);border-radius:14px;padding:14px;width:min(540px,94vw);margin:12vh auto auto}
+#part-search::backdrop{background:#040c15ad;backdrop-filter:blur(6px)}
+.search-head{display:flex;align-items:center;border-bottom:var(--rule);padding-bottom:10px;gap:10px}
+#part-query{flex:1;min-width:0;background:none;border:0;font:17px var(--body);padding:10px;color:white}
+#search-close,#catalog-close{background:transparent;color:var(--muted);border:var(--rule);cursor:pointer;padding:6px 10px;border-radius:6px}
+#part-results{max-height:55vh;overflow:auto;margin-top:10px}
+#part-results button{justify-content:space-between;padding:11px 12px;font-size:14px}
+#part-results small{font-size:11px;color:var(--muted)}
+#app #views{top:55px;right:12px;display:flex;flex-direction:column;left:auto;bottom:auto}
+#stage-tools{position:absolute;right:12px;top:12px;display:flex;gap:3px;z-index:4;border:var(--rule);border-radius:7px;background:var(--panel)}
+#stage-tools button{font-size:12px;padding:7px 10px}
+#app #legend{bottom:12px;left:12px;right:auto;max-width:min(330px,94%);max-height:75%;overflow:auto;display:block}
+#credit,#titleblock{display:none}
+#app #hint{font:11px var(--body);background:none;border:0;padding:0;bottom:10px}
+#app #about,#app #loading{position:fixed}
+#app #about{z-index:30}
+#app #loading{z-index:35}
+#dock{bottom:0;top:auto;height:var(--foot);justify-content:center;gap:12px;border-top:var(--rule);border-bottom:0}
+#dock #modes{order:0;background:transparent;border:none;padding:0;width:auto}
+#dock #t-full{display:block}
+#dock button{font-size:13px;border-radius:5px}
+#dock [aria-pressed=true],#dock [aria-expanded=true]{background:#193d40;color:var(--accent)}
+#separate{padding-inline:24px;border-inline:var(--rule);width:clamp(215px,25vw,380px)}
+#dock .explode{margin:0;font-size:13px}
+#explode{width:100%}
+#app .part-links{border-block:var(--rule);margin:15px 0;padding:12px 0;font-size:13px}
+.part-links div{margin:7px 0 10px;color:var(--muted)}
+.part-links button{margin:0 5px 4px 0}
+@media(max-width:1100px){
+ body{--left:204px}
+ body.has-inspector{--right:288px}
+ body.has-lab,body.has-pose{--left:280px}
+ #app #inspector{padding:15px}
+ #top{gap:10px;padding-inline:14px}
+ #dock{gap:4px}
+ #dock button{padding-inline:8px}
+ #separate{padding-inline:10px}
+ #app #views{display:none}
+}
+@media(max-width:960px),(max-height:520px){
+ body,body.has-inspector,body.has-pose,body.has-lab{--left:0px;--right:0px}
+ #catalog{display:none}
+ #top #catalog-toggle,#catalog-close{display:block}
+ .catalog-open #catalog{display:block;z-index:19;width:min(310px,90vw);top:0;bottom:0}
+ .catalog-open #catalog-shade{position:fixed;inset:0;display:block;background:#040912ad;z-index:18}
+ #app #inspector,#app #lab,#app #pose{width:min(310px,45vw);max-height:100%;padding:14px}
+ #top #spec-menu,#top a{display:none}
+ #sections{gap:0;justify-content:space-around}
+ #app #hint{display:none}
+}
+@media(max-width:760px),(max-height:520px){
+ body{--mast:48px;--tabs:40px;--foot:78px}
+ #top{padding:0 8px;gap:6px}
+ #top #catalog-toggle,#top #language{padding:6px 2px;font-size:12px}
+ #top #catalog-toggle{font-size:18px}
+ #top #search-trigger{padding:6px;width:auto;font-size:11px;gap:0}
+ #top kbd{display:none}
+ #home b{font-size:clamp(11px,3.2vw,15px)}
+ #sections button{font-size:clamp(10px,2.7vw,14px);padding:3px;letter-spacing:0}
+ #app #inspector,#app #lab,#app #pose{width:100%;max-height:48%;top:auto;bottom:var(--foot);padding:12px;border-top:var(--rule)}
+ #app #lab{max-height:39%}
+ #app #inspector{z-index:7}
+ #dock{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;grid-template-rows:1fr 1fr;gap:1px;padding:3px 6px}
+ #dock #modes{grid-column:1/-1;width:100%}
+ #dock button{font-size:11px;padding:6px}
+ #separate{padding:0 6px;border:0;width:auto}
+ #dock .explode{font-size:10px;grid-template-columns:auto minmax(30px,1fr) 28px;gap:3px}
+ #stage-tools{top:6px;left:50%;right:auto;transform:translateX(-50%)}
+ #stage-tools button{font-size:11px;padding:6px 9px}
+ #app #legend{z-index:9}
+}
+#locator{position:absolute;left:0;top:0;pointer-events:none;z-index:2}
+#locator:before{content:'';position:absolute;inset:-18px;border:2px solid var(--accent);border-radius:50%;box-shadow:0 0 0 3px #081b28a6,0 0 12px #57fed571}
+#locator:after{content:'';position:absolute;left:18px;width:44px;border-top:1px solid var(--accent)}
+#locator span{position:absolute;left:62px;top:0;transform:translateY(-50%);padding:6px 10px;background:#0e2631;color:var(--accent);border:1px solid #41887f;border-radius:4px;white-space:nowrap;font-size:13px}
+#locator.flip:after{left:auto;right:18px}
+#locator.flip span{left:auto;right:62px}
+@media(max-width:760px) and (min-height:521px){
+ body.has-inspector #app{height:calc(54% - var(--roof))}
+ #app #inspector{height:calc(46% - var(--foot));max-height:none}
+}
+@media(max-width:960px){
+ #locator span,#locator:after{display:none}
+ #locator:before{inset:-11px}
+}
+
 </style></head><body>
 <!-- [INPUT]: 界面控制器
-[OUTPUT]: 模型画布、教学窗口和面板挂载点
+[OUTPUT]: 研究工作台、教学窗口和模型画布
 [POS]: 浏览器视图
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md -->
 <div id="app">
   <canvas id="stage" aria-label="3D model of the Unitree G1 humanoid robot"></canvas>
   <div id="labels"></div>
+  <div id="locator" hidden aria-hidden="true"><span></span></div>
   <div id="tour" hidden></div>
 
   <header id="top">
-    <button class="brand panel" id="home" aria-label="Learning guide"><b>G1 <em>LAB</em></b><span>UNITREE · 29 DOF</span></button>
+    <button id="catalog-toggle" aria-controls="catalog" aria-expanded="false">☰</button>
+    <button class="brand" id="home" aria-label="Robot Anatomy"><b>ROBOT <em>ANATOMY</em></b></button>
+    <button id="spec-menu" aria-haspopup="dialog">Unitree G1 <small>ⓘ</small></button>
+    <button id="search-trigger"><span data-zh="搜索零件" data-en="Search parts"></span><kbd>⌘ K</kbd></button>
+    <button id="language"></button>
+    <a href="https://github.com/haseeb-engr/unitree-g1-anatomy-explorer" target="_blank" rel="noopener noreferrer" data-zh="上游 GitHub ↗" data-en="Upstream GitHub ↗"></a>
+  </header>
+  <nav id="sections" class="tools">
+    <button id="anatomy" data-zh="结构解剖" data-en="Anatomy"></button>
+    <button id="t-drive" data-zh="系统原理" data-en="Systems"></button>
+    <button id="t-lab" aria-pressed="false" data-zh="性能实验" data-en="Motion"></button>
+    <button id="factory-nav" data-zh="制造工艺" data-en="Processes"></button>
+    <button id="chain-nav" data-zh="产业链" data-en="Supply chain"></button>
+  </nav>
+  <div id="catalog-shade"></div>
+  <aside id="catalog"></aside>
+  <footer id="dock">
     <nav id="modes" class="panel" aria-label="View mode">
       <button data-mode="real" aria-pressed="true"><kbd>1</kbd>Real</button>
       <button data-mode="solid" aria-pressed="false"><kbd>2</kbd>3D</button>
       <button data-mode="skeleton" aria-pressed="false"><kbd>3</kbd>Skeleton</button>
       <button data-mode="blueprint" aria-pressed="false"><kbd>4</kbd>Blueprint</button>
     </nav>
-    <div class="tools">
-      <button class="tool" id="guide">Guide</button>
-      <button class="tool" id="t-drive">Systems</button>
-      <button class="tool" id="t-lab" aria-pressed="false">Motion Lab</button>
-      <button class="tool" id="language" lang="en">EN</button>
-      <button class="tool" id="t-pose" aria-pressed="false">Pose<span class="k"> (P)</span></button>
-      <button class="tool" id="t-labels" aria-pressed="false">Labels<span class="k"> (L)</span></button>
-      <button class="tool" id="t-spin" aria-pressed="false"><span class="wide">Turntable</span><span class="narrow">Spin</span><span class="k"> (T)</span></button>
-      <button class="tool" id="t-full">Full screen<span class="k"> (F)</span></button>
-      <button class="tool" id="t-about">About</button>
-    </div>
-  </header>
-
+    <div id="separate"></div>
+    <button id="layers-toggle" aria-expanded="false" data-zh="图层" data-en="Layers"></button>
+    <button id="reset-view" data-zh="复位" data-en="Reset"></button>
+    <button id="t-full" data-zh="全屏" data-en="Full screen"></button>
+  </footer>
+  <div id="stage-tools">
+    <button id="guide" data-zh="导览" data-en="Guide"></button>
+    <button id="t-pose" aria-pressed="false" data-zh="姿态" data-en="Pose"></button>
+    <button id="t-labels" aria-pressed="false" data-zh="标注" data-en="Labels"></button>
+    <button id="t-spin" aria-pressed="false" data-zh="旋转" data-en="Spin"></button>
+    <button id="t-about" data-zh="资料" data-en="Sources"></button>
+  </div>
   <div id="views" class="panel" aria-label="Camera">
     <button data-view="persp">3/4<span class="wide"> view</span></button>
     <button data-view="front">Front</button>
@@ -577,7 +768,7 @@ body.has-lab #legend,body.has-lab #hint,body.has-lab #titleblock,body.has-pose #
 
   <aside id="inspector" class="panel" aria-live="polite"></aside>
 
-  <div id="legend" class="panel"></div>
+  <div id="legend" hidden class="panel"></div>
   <div id="credit">G1 Anatomy Lab · <b>29 DOF</b><br>Based on Muhammad Haseeb’s Explorer</div>
   <div id="hint">Drag to rotate · scroll to zoom · right-drag to pan · click any part</div>
   <div id="titleblock" hidden>
@@ -615,6 +806,8 @@ body.has-lab #legend,body.has-lab #hint,body.has-lab #titleblock,body.has-pose #
   <aside id="bench-card" class="panel"></aside>
 </dialog>
 <dialog id="comparison" aria-labelledby="compare-title"></dialog>
+<dialog id="part-search" aria-label="搜索零件 / Search parts"></dialog>
+<dialog id="chain" aria-label="产业链 / Supply chain"></dialog>
 
 <script>/**
  * @license
@@ -3712,7 +3905,7 @@ window.G1_PATTERNS = [
   [/^([\d.]+) shank$/, '小腿长 $1'], [/^([\d.]+) upper arm$/, '上臂长 $1']
 ]
 </script>
-<script type="module">/* [INPUT]: 双语教材、界面词表和部件导览
+<script type="module">/* [INPUT]: 双语教材、工作台、界面词表和部件导览
 [OUTPUT]: 文本翻译及无刷新语言切换
 [POS]: 单页模块的本地化入口
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
@@ -3753,11 +3946,12 @@ function localize(root) {
 function localizeShell(){
   document.documentElement.lang = tr('zh-CN','en');
   document.title = tr('宇树 G1 解剖实验室 · G1 Anatomy Lab','G1 Anatomy Lab · Unitree G1');
-  for(const id of ['top','views','credit','hint','titleblock','busy']) localize($('#'+id));
+  for(const id of ['top','modes','views','credit','hint','titleblock','busy']) localize($('#'+id));
   $('#stage').setAttribute('aria-label',translate('3D model of the Unitree G1 humanoid robot'));
   $('#language').textContent=tr('EN','简中');
   $('#language').lang=tr('en','zh-CN');
   $('#language').title=tr('English','简体中文');
+  labelDesk();
 }
 function switchLanguage(){
   zh = !zh;
@@ -3893,9 +4087,9 @@ function drawTour(){
   const host=$('#tour');
   const w=canvas.clientWidth,h=canvas.clientHeight;
   host.hidden=state.mode!=='real'||!!state.sel||ins.hidden||lab.active||state.labels||
-    !$('#pose').hidden||w<1050||h<660||controls.autoRotate||explode>0;
+    !$('#pose').hidden||w<590||h<510||controls.autoRotate||explode>0;
   if(host.hidden)return;
-  const x0=Math.max(165,w*.23);
+  const x0=Math.max(137,w*.22);
   const buttons=host.querySelectorAll('button');
   const marks=host.querySelectorAll('g');
   tourPoints.forEach(([kind,id],i)=>{
@@ -4597,14 +4791,15 @@ const VIEWS = { persp: [2.28, 1.18, 1.24], front: [1, 0, 0], side: [0, 0, -1], b
 const compact = () => window.innerWidth <= 760 || window.innerHeight <= 520;
 // phones: panels cover the top and bottom of the screen, so pull the camera back and aim a bit lower
 function fit(){
-  const aspect = window.innerWidth/window.innerHeight;
+  const aspect = canvas.clientWidth/Math.max(1,canvas.clientHeight);
+  if(window.innerWidth<=760 && !ins.hidden)return {k:1.23,ty:.72,hh:1.03};
   if(window.innerWidth<=760 && aspect<1){
     // Allow space for outstretched arms in a side view on narrow phones.
     const k=Math.max(lab.active?1.9:1.5, .82/aspect);
     return {k,ty:lab.active ? .29 : .57,hh:Math.max(lab.active?1.47:1.14,.67/aspect)};
   }
   if(window.innerHeight<=520) return {k:1.25,ty:.64,hh:1};
-  return {k:1.12,ty:.68,hh:.91};
+  return {k:Math.max(1.12,.62/aspect),ty:.68,hh:Math.max(.91,.5/aspect)};
 }
 function goView(name) {
   const F = fit(), tgt = new T.Vector3(0, F.ty, 0);
@@ -4758,7 +4953,7 @@ function syncSliders() {
   }
 }
 
-/* [INPUT]: 场景拾取和教学资料
+/* [INPUT]: 场景拾取、部件目录和教学资料
 [OUTPUT]: 部件卡片、实验入口、图层开关和标注
 [POS]: 部件交互层
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
@@ -4799,6 +4994,7 @@ function renderIntro() {
     </div>
     <button class="close" id="intro-hide" aria-label="${tr('隐藏面板','Hide panel')}">✕</button>
   </div>`;
+  ins.scrollTop=0;
   localize(ins);
   $('#intro-hide').addEventListener('click', closeInspector);
   ins.querySelectorAll('[data-lesson]').forEach(button=>button.onclick=async()=>{
@@ -4939,6 +5135,8 @@ function select(sel) {
   if(sel && lab.active && compact()) closeLab();
   if(sel && lab.active && state.sel!==sel) pauseLab();
   state.sel = sel;
+  syncCatalog(sel);
+  $('#locator span').textContent=partCatalog.querySelector('[aria-current=true]')?.textContent||translate(labelFor(sel));
   if (!sel) { refreshMaterials(); if (state.introClosed) closeInspector(); else renderIntro(); return; }
   let html;
   if (sel.kind === 'joint') html = jointHTML(jointByName[sel.id]);
@@ -4962,6 +5160,19 @@ function select(sel) {
     action.textContent=isKnee?'Inside the knee':'Trace the leg';
     action.onclick=()=>showBench(isKnee?'drive':'flow');
     ins.querySelector('.ins-body').prepend(action);
+  }
+  if(sel.kind==='module'||sel.kind==='joint'){
+    const related=document.createElement('div');
+    related.className='part-links';
+    related.innerHTML=`<b>${tr('关联部件','Related parts')}</b>
+      <div>${tr('驱动板 → 电机 → 减速器','Driver → Motor → Reducer')}<br>${tr('编码器 → 控制器','Encoder → Controller')}</div>
+      <button class="btn" data-route-drive>${tr('对比技术方案','Compare drives')} ↗</button>
+      <button class="btn" data-refs>${tr('资料来源','Sources')} ↗</button>`;
+    related.querySelector('[data-route-drive]').onclick=openComparison;
+    related.querySelector('[data-refs]').onclick=()=>openAbout(true);
+    const body=ins.querySelector('.ins-body');
+    const summary=body.querySelector('p');
+    if(summary)summary.after(related);else body.prepend(related);
   }
   ins.scrollTop=0;
   localize(ins);
@@ -4992,17 +5203,13 @@ function renderLegend() {
     <div class="src" style="margin-top:6px">Solid line: documented connection. Dashed: inferred. All routes and layouts are illustrative.</div>
     <div class="layers">${tog('outline', 'Outline')}${tog('modules', 'Actuators')}${tog('boards', 'Circuits')}${tog('power', 'Power')}${tog('bus', 'Motor bus')}${tog('data', 'Network + sensors')}${tog('linkage', 'Ankle linkage')}${tog('dims', 'Dimensions')}${tog('skeleton', 'Skeleton')}</div>`;
   const explodeRow = `<div class="explode"><label for="explode">Explode</label><input type="range" id="explode" min="0" max="1" step="0.01" value="${explode}"><output>${Math.round(explode * 100)}%</output></div>`;
-  // on small screens the layer switches and explode slider fold away under one summary line
-  const m = h.match(/<div class="layers">[\s\S]*$/);
-  const opts = (m ? m[0] : '') + explodeRow;
-  if (m) h = h.slice(0, m.index);
-  const open = state.legendOpen ?? !compact();
-  h += `<details class="lg-more"${open ? ' open' : ''}><summary>${m ? 'Layers and explode' : 'Explode'}</summary>${opts}</details>`;
+  const dock=$('#separate');
+  dock.innerHTML=explodeRow;
+  localize(dock);
   h += '<div class="lg-credit">Original viewer by Muhammad Haseeb</div>';
   lg.innerHTML = h;
   localize(lg);
-  $('details.lg-more', lg).addEventListener('toggle', (e) => { state.legendOpen = e.target.open; });
-  const ex = $('#explode', lg);
+  const ex = $('#explode', dock);
   ex.addEventListener('input', () => { setExplode(+ex.value); ex.nextElementSibling.textContent = Math.round(explode * 100) + '%'; });
   lg.querySelectorAll('[data-layer]').forEach((c) => c.addEventListener('change', () => { L[c.dataset.layer] = c.checked; refreshMaterials(); }));
 }
@@ -6486,16 +6693,335 @@ function renderFactory(){
   panel.dataset.selected=selected;
 }
 
-/* [INPUT]: 场景、教材、动作实验、传动窗口和对比实验
+/* [INPUT]: 双语教材、模型关节和连杆，工作台的 closeCatalog 与检视器的 select
+[OUTPUT]: renderCatalog、syncCatalog 和 openPartSearch
+[POS]: 从同一组部件生成目录和搜索结果，将选中项映射到三维图层
+[PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
+const partCatalog=$('#catalog');
+const partSearch=$('#part-search');
+let catalogEntries=[];
+
+function catalogGroups(){
+  const cn=window.G1_INFO_ZH,en=window.G1_INFO;
+  const jointGroups=[
+    ['shoulder','肩关节','Shoulder'],['elbow','肘关节','Elbow'],['wrist','腕关节','Wrist'],
+    ['waist','腰关节','Waist'],['hip','髋关节','Hip'],['knee','膝关节','Knee'],['ankle','踝关节','Ankle']
+  ];
+  function entry(kind,id,zhTitle,enTitle,aliases=''){
+    const side=sideOf(id);
+    const leftRight=side==='Left'?'左':side==='Right'?'右':'';
+    const chinese=leftRight+zhTitle;
+    const english=(side?side+' ':'')+enTitle;
+    const name=tr(chinese,english).replace(/[（(].*$/,'').trim().replace('惯性测量单元',' IMU');
+    return {kind,id,name,search:[id,chinese,english,aliases].join(' ')};
+  }
+  const boards=Object.keys(en.boards).map(id=>entry('board',id,cn.boards[id].title,en.boards[id].title));
+  const energy=new Set(['battery','bms','power','caps']);
+  const groups=[
+    {key:'sensors',title:tr('感知系统','Perception'),open:true,items:
+      Object.keys(en.sensors).map(id=>entry('sensor',id,cn.sensors[id].title,en.sensors[id].title))},
+    {key:'actuators',title:tr('执行系统','Actuation'),open:true,items:RJ.map(j=>{
+      const [axis,zhGroup,enGroup]=jointGroups.find(([key])=>j.key.startsWith(key));
+      return {...entry('module',j.name,cn.joints[j.key].title,en.joints[j.key].title,
+        `${zhGroup} ${enGroup} 执行器 电机 actuator motor ${en.motorOf[j.key]}`),axis};
+    }),jointGroups},
+    {key:'computing',title:tr('计算与通信','Compute & I/O'),items:boards.filter(b=>!energy.has(b.id))},
+    {key:'energy',title:tr('能源系统','Power'),items:boards.filter(b=>energy.has(b.id))},
+    {key:'structure',title:tr('结构系统','Structure'),items:D.links.filter(l=>l.visuals.length).map(l=>{
+      const key=l.name.replace(/^(left|right)_/,'');
+      return entry('link',l.name,cn.links[key]?.title||l.name,en.links[key]?.title||l.name);
+    })}
+  ];
+  for(const group of groups)for(const item of group.items)item.category=group.title;
+  return groups;
+}
+
+function catalogButton(item,result=false){
+  return `<button data-kind="${item.kind}" data-id="${esc(item.id)}"><span>${esc(item.name)}</span>${result?`<small>${esc(item.category)}</small>`:''}</button>`;
+}
+function renderCatalog(){
+  const groups=catalogGroups();
+  catalogEntries=groups.flatMap(group=>group.items);
+  const expanded=new Map([...partCatalog.querySelectorAll('details')].map(el=>[el.dataset.group,el.open]));
+  function branch(key,title,items,open=false,children=''){
+    return `<details data-group="${key}" ${(expanded.get(key)??open)?'open':''}>
+      <summary>${esc(title)}<small>${items.length}</small></summary>
+      ${children||items.map(item=>catalogButton(item)).join('')}</details>`;
+  }
+  partCatalog.innerHTML=`<div class="catalog-head"><h2>${tr('零部件目录','Parts catalog')}</h2>
+    <button id="catalog-close" aria-label="${tr('关闭目录','Close catalog')}">×</button></div>
+    <div class="catalog-tree">${groups.map(group=>{
+      const nested=group.jointGroups?.map(([axis,cn,en])=>branch(axis,tr(cn,en),
+        group.items.filter(item=>item.axis===axis),axis==='knee')).join('');
+      return branch(group.key,group.title,group.items,group.open,nested);
+    }).join('')}</div>`;
+  $('#catalog-close').onclick=closeCatalog;
+  $('.catalog-tree').onclick=activateCatalogItem;
+  syncCatalog(state.sel);
+}
+function syncCatalog(sel){
+  partCatalog.querySelector('[aria-current]')?.removeAttribute('aria-current');
+  if(!sel)return;
+  const kind=sel.kind==='joint'?'module':sel.kind;
+  const active=partCatalog.querySelector(`[data-kind="${kind}"][data-id="${CSS.escape(sel.id)}"]`);
+  if(!active)return;
+  active.setAttribute('aria-current','true');
+  for(let group=active.closest('details');group;group=group.parentElement.closest('details'))group.open=true;
+  if(partCatalog.clientWidth)active.scrollIntoView({block:'nearest',inline:'nearest'});
+}
+async function activateCatalogItem(event){
+  const button=event.target.closest('button[data-id]');
+  if(!button)return;
+  const {kind,id}=button.dataset;
+  if(partSearch.open)partSearch.close();
+  closeCatalog();
+  if(lab.active)closeLab();
+  if(!$('#pose').hidden)togglePose();
+  const mode=kind==='link'?(state.mode==='solid'?'solid':'real'):'blueprint';
+  if(mode==='blueprint')state.layers.blueprint[kind==='module'?'modules':'boards']=true;
+  await setMode(mode);
+  if(state.mode===mode)select({kind,id});
+}
+function openPartSearch(){
+  if(partSearch.open)return;
+  const label=tr('搜索零件','Search parts');
+  partSearch.setAttribute('aria-label',label);
+  partSearch.innerHTML=`<div class="search-head"><input type="search" autocomplete="off" id="part-query"
+      aria-label="${label}" placeholder="${tr('名称、型号或 URDF 标识','Name, model or URDF ID')}">
+    <button id="search-close" aria-label="${tr('关闭搜索','Close search')}">Esc</button></div>
+    <div id="part-results"></div>`;
+  const input=$('#part-query'),results=$('#part-results');
+  const normalize=text=>text.toLowerCase().replace(/[\s_-]+/g,'');
+  let index=0;
+  function highlight(next){
+    const items=results.children;
+    if(!items.length||!items[0].matches('button'))return;
+    items[index].removeAttribute('aria-selected');
+    index=(next+items.length)%items.length;
+    items[index].setAttribute('aria-selected','true');
+    items[index].scrollIntoView({block:'nearest'});
+  }
+  function filter(){
+    const terms=input.value.trim().split(/\s+/).map(normalize);
+    const matches=catalogEntries.filter(item=>terms.every(term=>normalize(item.search+' '+item.category).includes(term)));
+    results.innerHTML=matches.map(item=>catalogButton(item,true)).join('')||
+      `<p>${tr('未找到零件，请试试膝关节或 IMU。','No matches. Try knee or IMU.')}</p>`;
+    index=0;
+    highlight(0);
+  }
+  input.oninput=filter;
+  input.onkeydown=e=>{
+    if(e.isComposing)return;
+    if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+      e.preventDefault();
+      highlight(index+(e.key==='ArrowDown'?1:-1));
+    }else if(e.key==='Enter'){
+      e.preventDefault();
+      results.querySelector('[aria-selected=true]')?.click();
+    }else if(e.key==='Escape'){
+      e.preventDefault();
+      partSearch.close();
+    }
+  };
+  results.onclick=activateCatalogItem;
+  $('#search-close').onclick=()=>partSearch.close();
+  partSearch.showModal();
+  input.focus();
+  filter();
+}
+
+/* [INPUT]: manufacturingData 的双语零件资料、drawMechanism 的机构图与 locale.js 的语言选择
+[OUTPUT]: openChain 打开产业链，按机构及零件切换工艺、检验和应用示例
+[POS]: 工作台产业链导航的独立对话框
+[PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
+const chainState={family:0,part:0};
+
+// The family and part order follows the mechanism drawings and manufacturingData.
+function chainRoutes(){
+  return [
+    {
+      equipment:[tr('滚齿机、磨齿机','Gear hobber and gear grinder'),tr('精镗加工中心','Precision boring center')],
+      application:tr('旋转关节 · 多轮分担载荷','Rotary joint · Load sharing'),
+      question:tr('装成一组后，各行星轮能否同时接触并分担载荷？','Once assembled, do all planets engage together and share the load?')
+    },
+    {
+      equipment:[tr('车床、胀套与滚齿机','Lathe, expanding mandrel and gear hobber'),tr('铣床、轮廓磨床','Mill and profile grinder')],
+      application:tr('旋转关节 · 单级大减速比','Rotary joint · High single-stage reduction'),
+      question:tr('在关节反复运动的工况下，如何验证柔轮的疲劳寿命？','How would you verify flexspline fatigue life over repeated joint cycles?')
+    },
+    {
+      equipment:[tr('成形磨床与砂轮修整器','Form grinder and wheel dresser'),tr('带分度装置的加工中心','Machining center with indexing fixture')],
+      application:tr('旋转关节 · 多齿接触','Rotary joint · Multi-pin contact'),
+      question:tr('在负载变化时，针齿与摆线盘的实际接触分布怎样变化？','How does load change the contact pattern between the pins and disc?')
+    },
+    {
+      equipment:[tr('螺纹磨床、外圆磨床','Thread and cylindrical grinders'),tr('内滚道加工与滚珠分选设备','Raceway machining and ball sorting equipment')],
+      application:tr('直线执行器 · 轴向定位','Linear actuator · Axial positioning'),
+      question:tr('执行器连续往复后，温升和换向间隙会怎样影响定位？','How do thermal growth and reversal play affect positioning over repeated strokes?')
+    }
+  ];
+}
+
+function openChain(){
+  pauseLab();
+  const dialog=$('#chain');
+  dialog.setAttribute('aria-labelledby','chain-heading');
+  renderChain();
+  dialog.showModal();
+  dialog.scrollTop=0;
+}
+function renderChain(){
+  const dialog=$('#chain');
+  const {family,part}=chainState;
+  const catalog=manufacturingData();
+  const drive=catalog[family], item=drive.parts[part], route=chainRoutes()[family];
+  const choice=(key,i,label,active)=>`<button class="btn" data-chain-${key}="${i}" aria-pressed="${i===active}">${label}</button>`;
+  const field=(label,value)=>`<dt>${label}</dt><dd>${value}</dd>`;
+  dialog.innerHTML=`
+    <div class="chain-wrap">
+      <div class="chain-head">
+        <div><div class="eyebrow">ROBOT ANATOMY　/　SUPPLY CHAIN</div>
+          <h2 id="chain-heading">${tr('传动产业链','Transmission supply chain')}</h2></div>
+        <button class="btn" id="chain-language">${tr('EN','简中')}</button>
+        <button class="btn" id="chain-exit" autofocus>${tr('返回','Back')} ×</button>
+      </div>
+      <p class="chain-note">${tr('选择一种传动和一个零件，追踪加工、检验与应用。以下为通用工艺示例，不能据此判断 G1 的实际供应商或配置。','Choose a drive and part to trace machining, inspection and application. These examples do not identify G1 suppliers or installed hardware.')}</p>
+      <div class="chain-families">${catalog.map((model,i)=>choice('family',i,`<canvas width="320" height="240" aria-hidden="true"></canvas>${model.name}`,family)).join('')}</div>
+      <div class="chain-parts"><span>${tr('关键零件','Part')}</span>${drive.parts.map((p,i)=>choice('part',i,p.name,part)).join('')}</div>
+      <div class="chain-route" aria-live="polite">
+        <section class="panel">
+          <div class="eyebrow">01　${tr('上游 · 加工设备','UPSTREAM · MACHINING')}</div>
+          <h3>${route.equipment[part]}</h3>
+          <dl>${field(tr('加工路线','Process'),item.process)}${field(tr('量产难点','Production risk'),item.risk)}</dl>
+        </section>
+        <section class="panel">
+          <div class="eyebrow">02　${tr('中游 · 零件检测','COMPONENT · INSPECTION')}</div>
+          <h3>${item.name}</h3>
+          <dl>${field(tr('关键精度','Precision'),item.precision)}${field(tr('检验方法','Inspection'),item.check)}</dl>
+        </section>
+        <section class="panel">
+          <div class="eyebrow">03　${tr('下游 · 应用场景','DOWNSTREAM · APPLICATION')}</div>
+          <h3>${route.application}</h3>
+          <dl>${field(drive.name,drive.principle)}${field(tr('选型取舍','Trade-off'),drive.tradeoff)}</dl>
+        </section>
+      </div>
+      <div class="chain-question"><b>${tr('验证问题','Validation question')}</b>${route.question}</div>
+      <div class="chain-links"><span>${tr('参考资料 · 联网查看','References · Online')}</span>
+        ${drive.sources.map(s=>`<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.title)} ↗</a>`).join('')}
+      </div>
+    </div>`;
+  dialog.querySelectorAll('canvas').forEach((canvas,i)=>drawMechanism(canvas.getContext('2d'),i,.125));
+  function redraw(selector){
+    renderChain();
+    dialog.querySelector(selector).focus({preventScroll:true});
+  }
+  dialog.querySelectorAll('[data-chain-family]').forEach((button,i)=>button.onclick=()=>{
+    if(chainState.family===i)return;
+    chainState.family=i;
+    chainState.part=0;
+    redraw('[data-chain-family][aria-pressed=true]');
+  });
+  dialog.querySelectorAll('[data-chain-part]').forEach((button,i)=>button.onclick=()=>{
+    chainState.part=i;
+    redraw('[data-chain-part][aria-pressed=true]');
+  });
+  $('#chain-language').onclick=()=>{switchLanguage();redraw('#chain-language');};
+  $('#chain-exit').onclick=()=>dialog.close();
+}
+
+/* [INPUT]: 部件目录、视图控制、动作实验、传动对比与产业链
+[OUTPUT]: 工作台导航绑定、双语文案、抽屉关闭与部件定位
+[POS]: 研究工作台的导航、快捷键与跨面板操作
+[PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
+function closeCatalog(){
+  document.body.classList.remove('catalog-open');
+  $('#catalog-toggle').setAttribute('aria-expanded','false');
+}
+function labelDesk(){
+  for(const node of document.querySelectorAll('[data-zh]'))node.textContent=tr(node.dataset.zh,node.dataset.en);
+  $('#catalog-toggle').setAttribute('aria-label',tr('零部件目录','Parts catalog'));
+  $('#search-trigger').setAttribute('aria-label',tr('搜索零件','Search parts'));
+  $('#language').textContent=tr('中 / EN','EN / 中');
+  renderCatalog();
+}
+function bindDesk(){
+  $('#catalog-toggle').onclick=()=>{
+    if(document.body.classList.contains('catalog-open'))return closeCatalog();
+    document.body.classList.add('catalog-open');
+    $('#catalog-toggle').setAttribute('aria-expanded','true');
+  };
+  $('#catalog-shade').onclick=closeCatalog;
+  $('#search-trigger').onclick=openPartSearch;
+  $('#spec-menu').onclick=()=>openAbout(true);
+  $('#anatomy').onclick=()=>$('#home').click();
+  $('#factory-nav').onclick=openComparison;
+  $('#chain-nav').onclick=openChain;
+  $('#reset-view').onclick=async()=>{
+    closeCatalog();
+    if(controls.autoRotate)toggleSpin();
+    $('#home').click();
+    anim.loop=anim.tween=anim.sweep=null;
+    setExplode(0);
+    const q=sym(STAND);
+    for(const j of RJ)setQ(j,q[j.name]??0);
+    ground(); syncSliders();
+    document.querySelectorAll('#presets .btn').forEach((el,i)=>el.classList.toggle('primary',i===1));
+    await setMode('real');
+    if(state.ortho)setOrtho(false);
+    goView('persp');
+  };
+  $('#layers-toggle').onclick=()=>{
+    const panel=$('#legend');
+    panel.hidden=!panel.hidden;
+    $('#layers-toggle').setAttribute('aria-expanded',String(!panel.hidden));
+  };
+  $('#app').addEventListener('pointerdown',e=>{
+    if(!e.target.closest('#legend,#layers-toggle')){
+      $('#legend').hidden=true;
+      $('#layers-toggle').setAttribute('aria-expanded','false');
+    }
+  });
+}
+function deskShortcut(event){
+  if(document.querySelector('dialog[open]'))return true;
+  if((event.metaKey||event.ctrlKey)&&event.key.toLowerCase()==='k'){
+    event.preventDefault();
+    if($('#about').hidden)openPartSearch();
+    return true;
+  }
+  if(event.key==='Escape' && document.body.classList.contains('catalog-open')){
+    closeCatalog();
+    return true;
+  }
+  return false;
+}
+
+// Keep the marker on the selected frame as the camera or robot moves.
+function locatePart(){
+  const pin=$('#locator'),sel=state.sel;
+  pin.hidden=true;
+  if(!sel||ins.hidden||lab.active||sel.kind==='path')return;
+  const joint=jointByName[sel.id];
+  const part=joint?.frame||linkObj[sel.id]||O.boards.find(o=>o.userData.id===sel.id);
+  if(!part)return;
+  const p=part.getWorldPosition(_v).project(camera);
+  if(Math.max(Math.abs(p.x),Math.abs(p.y),Math.abs(p.z))>1)return;
+  pin.hidden=false;
+  pin.style.transform=`translate(${(1+p.x)*canvas.clientWidth/2}px,${(1-p.y)*canvas.clientHeight/2}px)`;
+  pin.classList.toggle('flip',p.x>.38);
+}
+
+/* [INPUT]: 工作台、场景、部件目录与教学实验
 [OUTPUT]: 界面事件、部件导览和逐帧渲染
 [POS]: 浏览器启动入口
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
 /* ---------------- UI wiring ---------------- */
 function bindUI() {
-  localizeShell();
+  bindDesk(); localizeShell();
   $('#home').onclick = $('#guide').onclick = ()=>{
     if (lab.active) closeLab();
     if (!$('#pose').hidden) togglePose();
+    closeCatalog();
     state.introClosed=false;
     select(null);
   };
@@ -6535,7 +7061,7 @@ function bindUI() {
   });
   canvas.addEventListener('pointerleave', () => { tip.hidden = true; });
   window.addEventListener('keydown', (e) => {
-    if (bench.open || comparison.open) return;
+    if (deskShortcut(e)) return;
     if (e.target.matches('input, textarea') && !/^[1-4]$/.test(e.key)) return;
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     const k = e.key.toLowerCase();
@@ -6604,6 +7130,7 @@ controls.addEventListener('change', () => { needsFrame = true; });
 canvas.addEventListener('webglcontextrestored', () => { needsFrame = true; });
 function frame(now) {
   requestAnimationFrame(frame);
+  if($('#chain').open)return;
   if(comparison.open){paintComparison(now);return;}
   if(bench.open){paintBench(now);return;}
   if(lab.active) stepLab(now); else stepAnim(now);
@@ -6614,7 +7141,7 @@ function frame(now) {
   needsFrame=false;
   updateDynamic();
   render();
-  updateLabels(); placePins(); drawTour();
+  updateLabels(); placePins(); drawTour(); locatePart();
 }
 
 async function boot() {

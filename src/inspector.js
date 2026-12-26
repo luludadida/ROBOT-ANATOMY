@@ -1,4 +1,4 @@
-/* [INPUT]: 场景拾取和教学资料
+/* [INPUT]: 场景拾取、部件目录和教学资料
 [OUTPUT]: 部件卡片、实验入口、图层开关和标注
 [POS]: 部件交互层
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
@@ -39,6 +39,7 @@ function renderIntro() {
     </div>
     <button class="close" id="intro-hide" aria-label="${tr('隐藏面板','Hide panel')}">✕</button>
   </div>`;
+  ins.scrollTop=0;
   localize(ins);
   $('#intro-hide').addEventListener('click', closeInspector);
   ins.querySelectorAll('[data-lesson]').forEach(button=>button.onclick=async()=>{
@@ -179,6 +180,8 @@ function select(sel) {
   if(sel && lab.active && compact()) closeLab();
   if(sel && lab.active && state.sel!==sel) pauseLab();
   state.sel = sel;
+  syncCatalog(sel);
+  $('#locator span').textContent=partCatalog.querySelector('[aria-current=true]')?.textContent||translate(labelFor(sel));
   if (!sel) { refreshMaterials(); if (state.introClosed) closeInspector(); else renderIntro(); return; }
   let html;
   if (sel.kind === 'joint') html = jointHTML(jointByName[sel.id]);
@@ -202,6 +205,19 @@ function select(sel) {
     action.textContent=isKnee?'Inside the knee':'Trace the leg';
     action.onclick=()=>showBench(isKnee?'drive':'flow');
     ins.querySelector('.ins-body').prepend(action);
+  }
+  if(sel.kind==='module'||sel.kind==='joint'){
+    const related=document.createElement('div');
+    related.className='part-links';
+    related.innerHTML=`<b>${tr('关联部件','Related parts')}</b>
+      <div>${tr('驱动板 → 电机 → 减速器','Driver → Motor → Reducer')}<br>${tr('编码器 → 控制器','Encoder → Controller')}</div>
+      <button class="btn" data-route-drive>${tr('对比技术方案','Compare drives')} ↗</button>
+      <button class="btn" data-refs>${tr('资料来源','Sources')} ↗</button>`;
+    related.querySelector('[data-route-drive]').onclick=openComparison;
+    related.querySelector('[data-refs]').onclick=()=>openAbout(true);
+    const body=ins.querySelector('.ins-body');
+    const summary=body.querySelector('p');
+    if(summary)summary.after(related);else body.prepend(related);
   }
   ins.scrollTop=0;
   localize(ins);
@@ -232,17 +248,13 @@ function renderLegend() {
     <div class="src" style="margin-top:6px">Solid line: documented connection. Dashed: inferred. All routes and layouts are illustrative.</div>
     <div class="layers">${tog('outline', 'Outline')}${tog('modules', 'Actuators')}${tog('boards', 'Circuits')}${tog('power', 'Power')}${tog('bus', 'Motor bus')}${tog('data', 'Network + sensors')}${tog('linkage', 'Ankle linkage')}${tog('dims', 'Dimensions')}${tog('skeleton', 'Skeleton')}</div>`;
   const explodeRow = `<div class="explode"><label for="explode">Explode</label><input type="range" id="explode" min="0" max="1" step="0.01" value="${explode}"><output>${Math.round(explode * 100)}%</output></div>`;
-  // on small screens the layer switches and explode slider fold away under one summary line
-  const m = h.match(/<div class="layers">[\s\S]*$/);
-  const opts = (m ? m[0] : '') + explodeRow;
-  if (m) h = h.slice(0, m.index);
-  const open = state.legendOpen ?? !compact();
-  h += `<details class="lg-more"${open ? ' open' : ''}><summary>${m ? 'Layers and explode' : 'Explode'}</summary>${opts}</details>`;
+  const dock=$('#separate');
+  dock.innerHTML=explodeRow;
+  localize(dock);
   h += '<div class="lg-credit">Original viewer by Muhammad Haseeb</div>';
   lg.innerHTML = h;
   localize(lg);
-  $('details.lg-more', lg).addEventListener('toggle', (e) => { state.legendOpen = e.target.open; });
-  const ex = $('#explode', lg);
+  const ex = $('#explode', dock);
   ex.addEventListener('input', () => { setExplode(+ex.value); ex.nextElementSibling.textContent = Math.round(explode * 100) + '%'; });
   lg.querySelectorAll('[data-layer]').forEach((c) => c.addEventListener('change', () => { L[c.dataset.layer] = c.checked; refreshMaterials(); }));
 }

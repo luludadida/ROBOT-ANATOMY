@@ -1,13 +1,14 @@
-/* [INPUT]: 场景、教材、动作实验、传动窗口和对比实验
+/* [INPUT]: 工作台、场景、部件目录与教学实验
 [OUTPUT]: 界面事件、部件导览和逐帧渲染
 [POS]: 浏览器启动入口
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
 /* ---------------- UI wiring ---------------- */
 function bindUI() {
-  localizeShell();
+  bindDesk(); localizeShell();
   $('#home').onclick = $('#guide').onclick = ()=>{
     if (lab.active) closeLab();
     if (!$('#pose').hidden) togglePose();
+    closeCatalog();
     state.introClosed=false;
     select(null);
   };
@@ -47,7 +48,7 @@ function bindUI() {
   });
   canvas.addEventListener('pointerleave', () => { tip.hidden = true; });
   window.addEventListener('keydown', (e) => {
-    if (bench.open || comparison.open) return;
+    if (deskShortcut(e)) return;
     if (e.target.matches('input, textarea') && !/^[1-4]$/.test(e.key)) return;
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     const k = e.key.toLowerCase();
@@ -116,6 +117,7 @@ controls.addEventListener('change', () => { needsFrame = true; });
 canvas.addEventListener('webglcontextrestored', () => { needsFrame = true; });
 function frame(now) {
   requestAnimationFrame(frame);
+  if($('#chain').open)return;
   if(comparison.open){paintComparison(now);return;}
   if(bench.open){paintBench(now);return;}
   if(lab.active) stepLab(now); else stepAnim(now);
@@ -126,7 +128,7 @@ function frame(now) {
   needsFrame=false;
   updateDynamic();
   render();
-  updateLabels(); placePins(); drawTour();
+  updateLabels(); placePins(); drawTour(); locatePart();
 }
 
 async function boot() {

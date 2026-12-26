@@ -1,5 +1,5 @@
 // [INPUT]: Playwright、Chromium、传动模型与 docs/index.html
-// [OUTPUT]: 离线、双语、四种传动与制造、深蹲任务、部件导览、单件查看与传动路径回归检查
+// [OUTPUT]: 三栏工作台、检索、产业链、离线、双语、四种传动与制造、深蹲任务、部件导览、单件查看与传动路径回归检查
 // [POS]: 浏览器验收入口
 // [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
 const { chromium } = require('playwright');
@@ -52,6 +52,34 @@ async function verify(){
     await page.goto(pathToFileURL(path.resolve('docs/index.html')).href);
     await page.waitForFunction(()=>window.__g1);
     await shot('home');
+    assert.equal(await page.locator('#catalog [data-kind=module]').count(),29);
+    assert(await page.evaluate(()=>{
+      const [left,stage,right]=['catalog','stage','inspector'].map(id=>document.getElementById(id).getBoundingClientRect());
+      return left.right<=stage.left+1 && stage.right<=right.left+1 && stage.width>600;
+    }));
+    await click('#catalog [data-id=left_knee_joint]');
+    await page.waitForSelector('#inspector .foc');
+    await page.waitForSelector('#locator span');
+    await shot('desk');
+    await page.keyboard.press('Control+k');
+    await page.fill('#part-query','battery');
+    await shot('search');
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('#catalog [data-id=battery][aria-current=true]');
+    await click('#reset-view');
+    await click('#chain-nav');
+    for(let i=0;i<4;i++){
+      await click('[data-chain-family="'+i+'"]');
+      await click('[data-chain-part="1"]');
+    }
+    await shot('chain');
+    await click('#chain-language');
+    await click('#chain-language');
+    await click('#chain-exit');
+    await click('#factory-nav');
+    await click('#cmp-exit');
+    await page.reload();
+    await page.waitForFunction(()=>window.__g1);
     await click('#into-comparison');
     const outputs=()=>page.locator('.mechanism-result output').allTextContents();
     const images=()=>page.locator('.compare-grid canvas').evaluateAll(nodes=>nodes.map(el=>el.toDataURL()));
@@ -238,6 +266,15 @@ async function verify(){
       await click('#language');
       assert(await page.evaluate(()=>document.querySelector('.tools').getBoundingClientRect().right<=innerWidth));
       await shot('mobile'+width);
+      await click('#catalog-toggle');
+      await shot('catalog'+width);
+      await click('#catalog-close');
+      await click('#search-trigger');
+      await page.fill('#part-query','left_knee_joint');
+      await page.keyboard.press('Enter');
+      await page.waitForSelector('#inspector .foc');
+      await shot('knee'+width);
+      await click('#ins-close');
       await click('#guide');
       await click('#into-comparison');
       await click('[data-mechanism="3"]');

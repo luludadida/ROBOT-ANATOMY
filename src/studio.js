@@ -112,9 +112,9 @@ function drawTour(){
   const host=$('#tour');
   const w=canvas.clientWidth,h=canvas.clientHeight;
   host.hidden=state.mode!=='real'||!!state.sel||ins.hidden||lab.active||state.labels||
-    !$('#pose').hidden||w<1050||h<660||controls.autoRotate||explode>0;
+    !$('#pose').hidden||w<590||h<510||controls.autoRotate||explode>0;
   if(host.hidden)return;
-  const x0=Math.max(165,w*.23);
+  const x0=Math.max(137,w*.22);
   const buttons=host.querySelectorAll('button');
   const marks=host.querySelectorAll('g');
   tourPoints.forEach(([kind,id],i)=>{

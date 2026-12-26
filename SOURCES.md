@@ -36,3 +36,6 @@ The squat interpolates between two upstream poses with a cosine envelope over fo
 The drive geometry is original teaching geometry. Gear tooth flanks are sampled involutes with simplified roots. The single fixed-ring stage has a 12-tooth sun, three 12-tooth planets and a 36-tooth internal gear. The kinematic constraint is (sun speed − carrier speed) × 12 + (ring speed − carrier speed) × 36 = 0. With the ring fixed the carrier rotates at one quarter of sun speed. A planet spins at minus half the sun speed in the fixed frame. The exploded state retains this angular relationship even when components are separate. No mesh contact, friction, load capacity, or exact G1 dimensions are inferred.
 
 The four routes reuse the viewer's standing joint locations and illustrative board positions. Intermediate markers represent functional waypoints. The sole marker averages the four reference corners of the left foot mesh bounds. It is not a center-of-pressure estimate.
+
+## Visual interpretation
+Surface finishes, studio lighting, winding layout, PCB details and fasteners illustrate functional groups. The studio floor markings are decorative. Planet spin is measured relative to the housing from the initial pose, excluding the tooth alignment offset.

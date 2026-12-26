@@ -3,6 +3,8 @@ level: L2
 parent: ../CLAUDE.md
 members:
   index.html: 离线单文件和 GitHub Pages 入口
+  home.png: 整机导览与五个部件标注
+  stator.png: 单件视图中的定子与绕组
   anatomy.png: 透视视图和左膝执行器卡片
   drive.png: 膝关节传动的七组零件
   mesh.png: 单级行星齿轮端面视图

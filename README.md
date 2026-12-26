@@ -6,16 +6,18 @@
 
 本项目改编自 Muhammad Haseeb 的 [Unitree G1 Anatomy Explorer](https://github.com/haseeb-engr/unitree-g1-anatomy-explorer)。双语版新增中文教材、问题导览、动作时间轴、质心标记、膝关节传动实验和四条系统路径。项目独立维护，与宇树及上游作者无官方隶属关系。
 
-![左膝执行器与内部布线 / Actuator cutaway](docs/anatomy.png)
+![整机与部件导览 / G1 overview](docs/home.png)
 
 ## 打开图鉴
 
 下载仓库并解压，用支持 WebGL 和 DecompressionStream 的现代浏览器直接打开 [docs/index.html](docs/index.html)。全部模型和脚本均在文件内。首次打开默认为简体中文，点击顶部 EN 切换英文。浏览器允许本地存储时会记住语言。
 
 - **外观、分区、骨架、透视** 通过顶部按钮或数字键 1–4 切换。左下角可调节拆解程度或单独隐藏图层。
-- **学习导览** 桌面端点击左上角 G1 LAB，手机端点击「导览」。从膝关节限位、执行器结构、电池供电三个问题出发，点击部件继续探索。
+- **学习导览** 桌面端点击左上角 G1 LAB，手机端点击「导览」。宽屏外观视图可点选五个标注，依次找到深度相机、肩、肘、髋和膝。
 - **姿态** 可独立调整 29 个电驱关节，尝试挥手、伸手、行走等预设。拖动旋转，滚轮或双指缩放。
 - **动作实验** 在深蹲、步行间切换。拖动进度条或以 0.25×、0.5×、1× 播放。点击图中的 1、2、3 查看左髋、膝、踝。手机打开详情会退出实验并保留当前姿态。
+
+![左膝执行器与内部布线 / Actuator cutaway](docs/anatomy.png)
 
 ![深蹲时的左腿角度曲线与整机质心 / Motion Lab](docs/motion.png)
 
@@ -24,6 +26,10 @@
 打开「结构实验」或在膝关节详情中选择「拆开膝关节」。点击零件或编号，辨认驱动板、定子、转子、太阳轮、行星轮、内齿圈和输出行星架。拖动拆解滑块，观察转子如何嵌入定子。
 
 ![传动拆解 / Drive components](docs/drive.png)
+
+选「定子与绕组」→「单件查看」，拖动输入轴，观察铜线圈是否转动。保持单件视图，切到「行星轮组」。输入 360° 时，行星轮绕中心公转 90°，相对固定壳体反向自转 180°。点击「返回装配」查看它们与内齿圈的位置关系。
+
+![铜线绕组与定子 / Isolated stator](docs/stator.png)
 
 点击「合拢看啮合」并播放。固定内齿圈，太阳轮输入，行星架输出。将输入角拖到 1440°，输出为 360°。点击「显示全部」，观察行星架怎样连接三颗行星轮。齿数、比例和单级结构仅用于讲解传动原理，不能据此推断 G1 的减速比或制造尺寸。
 
@@ -51,7 +57,7 @@ Download and extract the repository. Open **docs/index.html** in a modern browse
 2. Click **G1 LAB** on desktop or **Guide** on mobile for guided questions and experiments. Select a joint, board or wire to inspect it.
 3. In **Motion Lab**, scrub the squat to 2 seconds and reduce depth from 100% to 50%. The knee angle changes from about 114.6° to 65.9° because the starting pose already has 17.2° of flexion. Observe the pink center-of-mass marker. Select a numbered joint to inspect it.
 
-4. Open **Systems → Knee drive**. Select the seven groups, use **Mesh gears** and scrub the input to 1440°. Select **Show all** to see the output carrier turn. The 12-tooth sun, three 12-tooth planets and fixed 36-tooth ring demonstrate a 4:1 ratio. These values and the single stage are teaching assumptions, not measured G1 internals.
+4. Open **Systems → Knee drive**. Select **Stator → Isolate**. Drag the input to 360°. The coils stay fixed. Switch to **Planets** to see a 90° orbit and a −180° spin relative to the housing. Return to **Assembly**, use **Mesh gears** and scrub the input to 1440°. Select **Show all** to see the output carrier turn. The 12-tooth sun, three 12-tooth planets and fixed 36-tooth ring demonstrate a 4:1 ratio. These values and the single stage are teaching assumptions, not measured G1 internals.
 5. Open **Systems → System paths**. Follow power, feedback, commands and load transfer on a standing reference. Markers show functional order only. **Back to G1** returns to the main pose.
 
 The trajectories illustrate kinematics. The center of mass is computed from URDF link masses and local centers, with approximate foot grounding. The viewer does not simulate contact dynamics or verify balance. Internal layouts and cable routes are illustrative. See [sources and assumptions](SOURCES.md).

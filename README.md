@@ -18,6 +18,14 @@
 
 ![专注模式](docs/focus.png)
 
+## 从整机到膝部传动
+
+选中左膝后，点击「近看部件」查看侧面，或点击「拆开膝关节」直接进入装配演示。七组零件沿轴向展开。拖动拆解滑轨可接管进度。「返回整机」回到膝部近景，再按 Esc 或点击「返回原视角」还原镜头。
+
+![左膝近景 / Knee close-up](docs/closeup.png)
+
+内部传动采用教学示意。足底阴影随模型姿态变化，仅用于提示地面距离。
+
 ## 研究工作台
 
 工业白工作台把零件目录、三维模型与数据图放在同一屏。首页按模型转轴统计自由度，双臂 14 个、双腿 12 个、腰部 3 个。关节数量不代表动作幅度。
@@ -107,6 +115,8 @@
 ## English
 
 This standalone demo uses the two buttons flanking **Focus** to fold the catalog and hide the inspector. Select the left knee and choose **Summary**. Double-click the canvas or press **Focus** for a wider view. Escape restores the layout. On mobile use the target icon. Arrow keys move the separation slider by 1% per step.
+
+Select the left knee, then choose **Zoom to part** or **Inside the knee**. Seven groups separate along the drive axis. **Back to G1** returns to the close-up. **Previous view** restores the camera. The drive is illustrative. Contact shading conveys proximity to the floor.
 
 Explore the 29-DOF Unitree G1 in a self-contained bilingual 3D viewer. This independent adaptation of [Muhammad Haseeb’s Unitree G1 Anatomy Explorer](https://github.com/haseeb-engr/unitree-g1-anatomy-explorer) adds Simplified Chinese content, guided questions and a motion timeline with linked joint plots and a center-of-mass marker.
 

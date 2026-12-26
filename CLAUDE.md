@@ -8,5 +8,6 @@ config:
   model.json: G1 29 自由度模式 15 的网格和运动学数据
   build.py: 拼装内嵌资源并核对发布页
   check.cjs: Playwright 离线交互回归入口
+  PRODUCT.md: 用户假设、产品取舍和学习效果验证方案
   SOURCES.md: 原始资料与运动学假设
   THIRD_PARTY_NOTICES.md: 依赖和模型的授权信息

@@ -8,6 +8,14 @@
 
 ![整机与部件导览 / G1 overview](docs/home.png)
 
+## 第一次使用，建议从一次深蹲开始
+
+在首页选择「跟着一次深蹲，拆懂膝关节」。手机先点「导览」。在第 2 秒切换 50% 和 100%，比较三个关节的角度。随后拆开膝关节，让输入轴转一圈，回答两道题。点「回到深蹲对照」可继续观察当前姿态。
+
+![两次下蹲的关节角度对照 / Compare two squat depths](docs/compare.png)
+
+[产品取舍与学习效果验证方案](PRODUCT.md)
+
 ## 打开图鉴
 
 下载仓库并解压，用支持 WebGL 和 DecompressionStream 的现代浏览器直接打开 [docs/index.html](docs/index.html)。全部模型和脚本均在文件内。首次打开默认为简体中文，点击顶部 EN 切换英文。浏览器允许本地存储时会记住语言。
@@ -52,6 +60,8 @@
 Explore the 29-DOF Unitree G1 in a self-contained bilingual 3D viewer. This independent adaptation of [Muhammad Haseeb’s Unitree G1 Anatomy Explorer](https://github.com/haseeb-engr/unitree-g1-anatomy-explorer) adds Simplified Chinese content, guided questions and a motion timeline with linked joint plots and a center-of-mass marker.
 
 Download and extract the repository. Open **docs/index.html** in a modern browser with WebGL and DecompressionStream. Select **EN** in the top bar. No server or runtime download is required.
+
+Start with **Guided tour · From squat to gears**. On mobile, open **Guide** first. Compare 50% and 100% squat depth at two seconds, inspect the drive, then decide which conclusions the model supports.
 
 1. Select Real, 3D, Skeleton or Blueprint with keys 1–4. Use the lower-left controls to separate links and toggle layers.
 2. Click **G1 LAB** on desktop or **Guide** on mobile for guided questions and experiments. Select a joint, board or wire to inspect it.

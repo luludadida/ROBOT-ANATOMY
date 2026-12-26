@@ -57,6 +57,7 @@ function renderIntro() {
   </div>`;
   ins.scrollTop=0;
   localize(ins);
+  installDensityControl();
   $('#intro-hide').addEventListener('click', closeInspector);
   ins.querySelectorAll('[data-lesson]').forEach(button=>button.onclick=async()=>{
     const kind=button.dataset.lesson;
@@ -72,7 +73,7 @@ function renderIntro() {
   $('#into-flow').onclick=()=>showBench('flow');
   $('#try-lab').onclick = () => openLab('squat');
 }
-function closeInspector() { needsFrame=true; state.introClosed = true; ins.hidden = true; document.body.classList.remove('has-inspector'); }
+function closeInspector() { needsFrame=true; state.introClosed = true; ins.hidden = true; document.body.classList.remove('has-inspector'); labelLayout(); }
 
 function jointHTML(J) {
   const I = INFO.joints[J.key], fam = INFO.motorOf[J.key], F = INFO.motorFamilies[fam];
@@ -248,6 +249,7 @@ function select(sel) {
     $('#ins-zero').addEventListener('click', () => { if(lab.active) closeLab(); const t = {}; RJ.forEach((j) => { t[j.name] = j === J ? 0 : j.q; }); poseTo(t, 500); });
   }
   if(sel.kind==='module')enhanceSheet(sel);
+  installDensityControl();
   refreshMaterials();
 }
 
@@ -267,12 +269,18 @@ function renderLegend() {
   const explodeRow = `<div class="explode"><label for="explode">Explode</label><input type="range" id="explode" min="0" max="1" step="0.01" value="${explode}"><output>${Math.round(explode * 100)}%</output></div>`;
   const dock=$('#separate');
   dock.innerHTML=explodeRow;
+  const scale=document.createElement('div');
+  scale.className='scale';
+  scale.setAttribute('aria-hidden','true');
+  scale.innerHTML=[0,25,50,75,100].map(n=>`<span>${n}</span>`).join('');
+  dock.querySelector('.explode').append(scale);
+  dock.style.setProperty('--progress',explode*100+'%');
   localize(dock);
   h += '<div class="lg-credit">Original viewer by Muhammad Haseeb</div>';
   lg.innerHTML = h;
   localize(lg);
   const ex = $('#explode', dock);
-  ex.addEventListener('input', () => { setExplode(+ex.value); ex.nextElementSibling.textContent = Math.round(explode * 100) + '%'; });
+  ex.addEventListener('input', () => { setExplode(+ex.value); dock.style.setProperty('--progress',explode*100+'%'); ex.nextElementSibling.textContent = Math.round(explode * 100) + '%'; });
   lg.querySelectorAll('[data-layer]').forEach((c) => c.addEventListener('change', () => { L[c.dataset.layer] = c.checked; refreshMaterials(); }));
 }
 

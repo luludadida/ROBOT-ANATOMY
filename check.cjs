@@ -1,5 +1,5 @@
 // [INPUT]: Playwright、Chromium、传动模型与 docs/index.html
-// [OUTPUT]: 三栏工作台、检索、产业链、离线、双语、四种传动与制造、深蹲任务、部件导览、单件查看与传动路径回归检查
+// [OUTPUT]: 三栏工作台、折叠与专注还原、检索、产业链、离线、双语、四种传动与制造、深蹲任务、部件导览、单件查看与传动路径回归检查
 // [POS]: 浏览器验收入口
 // [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
 const { chromium } = require('playwright');
@@ -64,6 +64,25 @@ async function verify(){
     await page.waitForSelector('#angle-now');
     await page.waitForSelector('#locator span');
     await shot('desk');
+    await click('#density');
+    await click('#fold-left');
+    await shot('brief');
+    assert.equal((await page.locator('#catalog').boundingBox()).width,50);
+    await click('#fold-right');
+    assert(!(await page.isVisible('#inspector')));
+    await page.locator('#stage').dblclick({position:{x:155,y:230}});
+    await page.waitForSelector('body.focused');
+    await shot('focus');
+    assert.equal((await page.locator('#stage').boundingBox()).width,1440);
+    await page.keyboard.press('Escape');
+    await page.waitForSelector('body.left-folded.right-folded.brief:not(.focused)');
+    await click('#fold-right');
+    await click('.part-rail button:nth-child(2)');
+    await click('#density');
+    await page.waitForSelector('#catalog [aria-current=true][data-id=left_knee_joint]');
+    await page.locator('#explode').press('ArrowRight');
+    assert.equal(await page.innerText('#separate output'),'1%');
+    await page.locator('#explode').press('Home');
     assert.match(await page.innerText('#angle-now'),/17.2°/);
     for(const tab of ['structure','specs','sources','overview']){
       await click('[data-sheet="'+tab+'"]');
@@ -287,6 +306,15 @@ async function verify(){
       await page.keyboard.press('Enter');
       await page.waitForSelector('#angle-now');
       await shot('knee'+width);
+      await click('#density');
+      await shot('mobile-brief'+width);
+      assert(await page.evaluate(()=>document.querySelector('#angle-now').getBoundingClientRect().bottom<document.querySelector('#dock').getBoundingClientRect().top));
+      await click('#focus-view');
+      assert(!(await page.isVisible('#inspector')));
+      assert(await page.evaluate(()=>Math.abs(document.querySelector('#stage').getBoundingClientRect().bottom-document.querySelector('#dock').getBoundingClientRect().top)<1));
+      await click('#focus-view');
+      await click('#density');
+      assert(await page.evaluate(()=>['#top','#dock'].every(s=>document.querySelector(s).scrollWidth<=innerWidth)));
       await click('#ins-close');
       await click('#guide');
       await click('#into-comparison');

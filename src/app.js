@@ -9,6 +9,8 @@ function bindUI() {
     if (lab.active) closeLab();
     if (!$('#pose').hidden) togglePose();
     closeCatalog();
+    revealDetails();
+    document.body.classList.remove('brief');
     state.introClosed=false;
     select(null);
   };
@@ -26,13 +28,22 @@ function bindUI() {
   $('#about').addEventListener('click', (e) => { if (e.target.id === 'about') openAbout(false); });
 
   $('#t-drive').onclick=()=>showBench('drive');
-  let down = null; const tip = $('#tip');
+  let pendingPick, down = null; const tip = $('#tip');
   canvas.addEventListener('pointerdown', (e) => { down = [e.clientX, e.clientY]; });
   canvas.addEventListener('pointerup', (e) => {
     if (bench.open || !down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5) return;
     const ud = pickAt(e.clientX, e.clientY);
-    if (ud) { anim.loop = anim.loop === 'walk' ? anim.loop : null; select({ kind: ud.kind, id: ud.id }); }
-    else if (state.sel) select(null);
+    const pick=()=>{
+      if (ud) { anim.loop = anim.loop === 'walk' ? anim.loop : null; select({ kind: ud.kind, id: ud.id }); }
+      else if (state.sel) select(null);
+    };
+    if(e.pointerType!=='mouse')return pick();
+    clearTimeout(pendingPick);
+    pendingPick=setTimeout(pick,230);
+  });
+  canvas.addEventListener('dblclick',()=>{
+    clearTimeout(pendingPick);
+    if(!bench.open)toggleFocusMode();
   });
   let hoverQ = 0;
   canvas.addEventListener('pointermove', (e) => {
@@ -64,6 +75,7 @@ function bindUI() {
   if (window.ResizeObserver) new ResizeObserver(resize).observe(canvas);
 }
 function togglePose() {
+  if(document.body.classList.contains('focused'))setFocusMode(false);
   needsFrame=true;
   if (lab.active) closeLab();
   if ($('#pose').hidden && compact()) {select(null); closeInspector();}

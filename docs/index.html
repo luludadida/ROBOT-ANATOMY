@@ -12,13 +12,13 @@
   --paper: #fff;
   --panel: var(--paper);
   --panel-solid: var(--paper);
-  --wash: #f0f5fa;
-  --line: #d9e1ea;
-  --fg: #10233e;
-  --muted: #526478;
-  --accent: #0057b8;
+  --wash: #f3f5f7;
+  --line: #e3e6ea;
+  --fg: #181b20;
+  --muted: #596575;
+  --accent: #1662ce;
   --accent-ink: #fff;
-  --select: #e3efff;
+  --select: #e9f1ff;
   --x: #e5574f;
   --y: #5cb85f;
   --z: #4f97f0;
@@ -699,7 +699,7 @@ body:not(.has-lab) #anatomy,#sections #t-lab[aria-pressed=true]{color:var(--acce
 }
 /* Industrial white */
 #app,#part-search{font-variant-numeric:tabular-nums}
-#app #catalog{background:#f8fafc}
+#app #catalog{background:#f7f8fa}
 #app .panel{box-shadow:none;backdrop-filter:none}
 #top #home,#top #search-trigger,#app #stage-tools button:not(#guide),#dock>button:not(#t-full),#dock #t-full{display:flex;align-items:center;gap:7px}
 #top #home{flex-direction:row}
@@ -754,6 +754,109 @@ html:not([data-mode=real]) #model-caption{display:none}
  #home svg{height:17px;width:17px}
  #top #home{gap:4px}
  #app #sections button{font-size:clamp(10px,2.7vw,14px)}
+}
+
+/* Layout controls and component rail */
+#layout-tools{display:flex;align-items:center;background:var(--wash);border:var(--rule);border-radius:9px;padding:3px;gap:2px}
+#layout-tools button,.part-rail button{display:flex;align-items:center;justify-content:center;gap:6px;border-radius:6px;padding:7px;font-size:12px;line-height:16px}
+#layout-tools button:hover,.part-rail button:hover{background:var(--paper);box-shadow:0 1px 3px #15213020;color:var(--accent)}
+#layout-tools [aria-pressed=true],#layout-tools [aria-expanded=false]{color:var(--accent);background:var(--paper)}
+.part-rail{display:none}
+.part-rail button{border:0;background:transparent;cursor:pointer;color:var(--muted);padding:10px 8px}
+#app #stage-tools,#app #views{box-shadow:0 2px 5px #18223009,0 6px 18px #18223006;border:var(--rule)}
+#app #stage-tools{padding:3px;border-radius:10px}
+#app #stage-tools button{border-radius:7px}
+#app #tour button{font-weight:500;border-color:#a7b0bd}
+#app #model-caption strong{font-weight:550;color:var(--fg)}
+#app #inspector .btn.primary{border-radius:8px;box-shadow:inset 0 1px #ffffff40,0 2px 4px #1639691c}
+#density{border:0;padding:5px 9px;border-radius:6px;background:var(--wash);color:var(--muted);font:500 12px var(--body);cursor:pointer;margin:0 0 14px}
+#density:hover{color:var(--accent)}
+#inspector .close{position:absolute;right:16px;top:18px}
+.brief #inspector .ins-body>:not(.specs,p:first-of-type),
+.brief #inspector .sheet-tabs,.brief #inspector .actuator-sheet>section:not(#sheet-overview),
+.brief #sheet-overview .sheet-strip,.brief #app #inspector #sheet-overview h3:last-of-type,.brief #sheet-overview .sheet-action{display:none}
+.brief #app .specs{grid-template-columns:1fr}
+.brief #app .specs span{display:flex;align-items:center;justify-content:space-between}
+.brief #app .specs b{font-size:16px}
+.brief #app #inspector :is(.sheet-heading,.ins-head) h2{font-size:19px}
+.brief #app #sheet-overview p{margin-top:14px;font-size:13px}
+.brief #app .sheet-values{font-size:12px}
+body:is(.has-pose,.has-lab) #layout-tools,body.focused #layout-tools button:not(#focus-view){display:none}
+@media(min-width:961px) and (min-height:521px){
+ body.left-folded:not(.has-lab,.has-pose){--left:50px}
+ .left-folded :is(.catalog-head,.catalog-tree){display:none}
+ .left-folded .part-rail{display:grid;justify-content:center;gap:9px;padding-top:14px}
+ body.brief.has-inspector{--right:244px}
+ .brief #app #inspector{padding:18px 15px}
+ body.right-folded.has-inspector{--right:0px}
+ .right-folded #app #inspector{display:none}
+}
+@media(max-width:960px),(max-height:520px){
+ #layout-tools button:not(#focus-view),#focus-view span{display:none}
+ #layout-tools{background:transparent;padding:0;border:0}
+ #layout-tools #focus-view{padding:6px}
+ #inspector .close{top:8px;right:12px}
+}
+@media(max-width:760px) and (min-height:521px){
+ body.brief.has-inspector #app{height:calc(100% - var(--roof) - var(--foot) - 156px)}
+ .brief #app #inspector{height:156px}
+ .brief #app #inspector .sheet-heading h2{margin:4px 0}
+ .brief #app #inspector :is(.sheet-alt,.sheet-code,#sheet-overview p,#sheet-overview h3,.sheet-values){display:none}
+ .brief #app #inspector .angle-band{padding:4px 0}
+ .brief #app #inspector .specs{display:flex;justify-content:space-between;margin:4px 0;padding:5px 0}
+ .brief #app #inspector .specs span{display:block}
+ #density{margin-bottom:7px}
+ #app #inspector{border-radius:15px 15px 0 0;box-shadow:0 -5px 20px #14263c0a}
+}
+body.focused:not(.has-lab,.has-pose){--left:0px;--right:0px;--tabs:0px}
+.focused #sections{display:none}
+body.focused.has-inspector #app,body.focused #app{height:calc(100% - var(--roof) - var(--foot))}
+.focused #app :is(#catalog,#inspector,#hint){display:none}
+
+/* Calibrated separation control */
+#app #dock{background:linear-gradient(#fff,#f9fafb);box-shadow:0 -3px 12px #18253705}
+#app #dock #modes{gap:2px;padding:4px;background:#edf0f4;border:1px solid #dce1e8;box-shadow:inset 0 1px 2px #1522330d;border-radius:11px}
+#app #dock #modes button{align-items:center;border:1px solid transparent;border-radius:7px;font-weight:550}
+#app #dock #modes button[aria-pressed=true]{background:linear-gradient(white,#fcfdff);border-color:#d6dce5;color:var(--accent);box-shadow:0 1px 3px #17273920}
+#app #dock>button{border:1px solid var(--line);border-radius:8px;background:linear-gradient(#fff,#f6f8fa);box-shadow:0 1px 2px #18253812;color:var(--fg)}
+#app #dock>button:is(:hover,[aria-expanded=true]){background:var(--select);color:var(--accent);border-color:#b7d0f4}
+#app #dock button:active,#app #stage-tools button:active{transform:translateY(1px);box-shadow:inset 0 1px 3px #13203620}
+#app #explode{appearance:none;cursor:pointer;margin:0;height:22px;border:0;background:linear-gradient(to right,var(--accent) var(--progress),#d2d9e3 var(--progress)) center/100% 4px no-repeat}
+#explode::-webkit-slider-thumb{appearance:none;width:16px;height:16px;border-radius:50%;border:1px solid #9aa9bb;background:radial-gradient(circle,var(--accent) 2px,white 3px,#e8ecf1);box-shadow:0 1px 3px #0b172745}
+#explode::-moz-range-thumb{width:15px;height:15px;border-radius:50%;background:white;border:1px solid var(--accent)}
+#dock .explode output{color:var(--accent);font:600 12px var(--mono)}
+.scale{display:none}
+@media(min-width:961px) and (min-height:521px){
+ body{--foot:72px}
+ #dock .explode{row-gap:0}
+ .explode :is(label,output){grid-row:1/3;align-self:center}
+ .explode output{grid-column:3}
+ .scale{display:flex;justify-content:space-between;grid-column:2;font:10px var(--mono);color:var(--muted);padding-top:7px;background:repeating-linear-gradient(to right,#b5becc 0 1px,transparent 1px 5%) top/100% 4px no-repeat}
+ .scale span{width:0;display:flex;justify-content:center}
+}
+@media(max-width:1180px){
+ #dock{gap:5px}
+ #app #dock button{padding:8px}
+ #dock #modes kbd{display:none}
+ #separate{padding-inline:14px}
+}
+@media(max-width:960px){
+ #app #dock button{padding:7px 5px}
+ #app #dock #modes{padding:2px}
+ #dock #separate{padding-inline:5px}
+}
+@media(max-width:760px),(max-height:520px){
+ #app #dock #modes button{flex:1;justify-content:center}
+ #dock .explode output{font-size:10px}
+ #app #dock button{font-size:11px;padding:6px 4px}
+ #top{gap:3px}
+ #top #search-trigger{margin-left:auto}
+ #top #home b{white-space:nowrap}
+}
+@media(prefers-reduced-motion:no-preference){
+ #app :is(#layout-tools,#dock,#stage-tools) button{transition:background-color .14s,color .14s,box-shadow .14s,transform .1s}
+ #inspector:not([hidden]) .ins-body,.actuator-sheet{animation:detail-in .18s ease-out}
+ @keyframes detail-in{from{opacity:.45;transform:translateY(4px)}}
 }
 
 /* [INPUT]: 工作台主题变量和 sheet.js 的执行器知识面板
@@ -867,6 +970,11 @@ html:not([data-mode=real]) #model-caption{display:none}
     <button class="brand" id="home" aria-label="Robot Anatomy"><b>ROBOT <em>ANATOMY</em></b></button>
     <button id="spec-menu" aria-haspopup="dialog">Unitree G1 <small>ⓘ</small></button>
     <button id="search-trigger"><span data-zh="搜索零件" data-en="Search parts"></span><kbd>⌘ K</kbd></button>
+    <div id="layout-tools">
+      <button id="fold-left" aria-controls="catalog"></button>
+      <button id="focus-view"><span></span></button>
+      <button id="fold-right" aria-controls="inspector"></button>
+    </div>
     <button id="language"></button>
     <a href="https://github.com/haseeb-engr/unitree-g1-anatomy-explorer" target="_blank" rel="noopener noreferrer" data-zh="上游 GitHub ↗" data-en="Upstream GitHub ↗"></a>
   </header>
@@ -4059,7 +4167,7 @@ window.G1_PATTERNS = [
 [OUTPUT]: 文本翻译及无刷新语言切换
 [POS]: 单页模块的本地化入口
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
-const languageKey = 'g1-lab-language';
+const languageKey = 'g1-demo-language';
 let zh = true;
 try { zh = localStorage.getItem(languageKey) !== 'en'; } catch {}
 let INFO = zh ? window.G1_INFO_ZH : window.G1_INFO;
@@ -4095,7 +4203,7 @@ function localize(root) {
 }
 function localizeShell(){
   document.documentElement.lang = tr('zh-CN','en');
-  document.title = tr('宇树 G1 解剖实验室 · G1 Anatomy Lab','G1 Anatomy Lab · Unitree G1');
+  document.title = "Demo · " + tr('宇树 G1 解剖实验室 · G1 Anatomy Lab','G1 Anatomy Lab · Unitree G1');
   for(const id of ['top','modes','views','credit','hint','titleblock','busy']) localize($('#'+id));
   $('#stage').setAttribute('aria-label',translate('3D model of the Unitree G1 humanoid robot'));
   $('#language').textContent=tr('EN','简中');
@@ -4154,18 +4262,8 @@ function studioLightMap(){
 }
 
 function studioBackdrop(){
-  const c=document.createElement('canvas');
-  c.width=1536; c.height=1024;
-  const ctx=c.getContext('2d');
-  const wash=ctx.createRadialGradient(755,420,30,755,420,840);
-  wash.addColorStop(0,'#ffffff');
-  wash.addColorStop(.7,'#ecf0f6');
-  wash.addColorStop(1,'#e1e7ee');
-  ctx.fillStyle=wash;
-  ctx.fillRect(0,0,c.width,c.height);
-  const texture=new T.CanvasTexture(c);
-  texture.encoding=T.sRGBEncoding;
-  return texture;
+  // A solid clear colour bypasses the exposure curve used for metallic surfaces.
+  return new T.Color(0xf0f2f5);
 }
 
 const tourPoints=[
@@ -5111,6 +5209,7 @@ function renderIntro() {
   </div>`;
   ins.scrollTop=0;
   localize(ins);
+  installDensityControl();
   $('#intro-hide').addEventListener('click', closeInspector);
   ins.querySelectorAll('[data-lesson]').forEach(button=>button.onclick=async()=>{
     const kind=button.dataset.lesson;
@@ -5126,7 +5225,7 @@ function renderIntro() {
   $('#into-flow').onclick=()=>showBench('flow');
   $('#try-lab').onclick = () => openLab('squat');
 }
-function closeInspector() { needsFrame=true; state.introClosed = true; ins.hidden = true; document.body.classList.remove('has-inspector'); }
+function closeInspector() { needsFrame=true; state.introClosed = true; ins.hidden = true; document.body.classList.remove('has-inspector'); labelLayout(); }
 
 function jointHTML(J) {
   const I = INFO.joints[J.key], fam = INFO.motorOf[J.key], F = INFO.motorFamilies[fam];
@@ -5302,6 +5401,7 @@ function select(sel) {
     $('#ins-zero').addEventListener('click', () => { if(lab.active) closeLab(); const t = {}; RJ.forEach((j) => { t[j.name] = j === J ? 0 : j.q; }); poseTo(t, 500); });
   }
   if(sel.kind==='module')enhanceSheet(sel);
+  installDensityControl();
   refreshMaterials();
 }
 
@@ -5321,12 +5421,18 @@ function renderLegend() {
   const explodeRow = `<div class="explode"><label for="explode">Explode</label><input type="range" id="explode" min="0" max="1" step="0.01" value="${explode}"><output>${Math.round(explode * 100)}%</output></div>`;
   const dock=$('#separate');
   dock.innerHTML=explodeRow;
+  const scale=document.createElement('div');
+  scale.className='scale';
+  scale.setAttribute('aria-hidden','true');
+  scale.innerHTML=[0,25,50,75,100].map(n=>`<span>${n}</span>`).join('');
+  dock.querySelector('.explode').append(scale);
+  dock.style.setProperty('--progress',explode*100+'%');
   localize(dock);
   h += '<div class="lg-credit">Original viewer by Muhammad Haseeb</div>';
   lg.innerHTML = h;
   localize(lg);
   const ex = $('#explode', dock);
-  ex.addEventListener('input', () => { setExplode(+ex.value); ex.nextElementSibling.textContent = Math.round(explode * 100) + '%'; });
+  ex.addEventListener('input', () => { setExplode(+ex.value); dock.style.setProperty('--progress',explode*100+'%'); ex.nextElementSibling.textContent = Math.round(explode * 100) + '%'; });
   lg.querySelectorAll('[data-layer]').forEach((c) => c.addEventListener('change', () => { L[c.dataset.layer] = c.checked; refreshMaterials(); }));
 }
 
@@ -6913,6 +7019,7 @@ function renderCatalog(){
         group.items.filter(item=>item.axis===axis),axis==='knee')).join('');
       return branch(group.key,group.title,group.items,group.open,nested);
     }).join('')}</div>`;
+  buildRail(groups);
   $('#catalog-close').onclick=closeCatalog;
   $('.catalog-tree').onclick=activateCatalogItem;
   syncCatalog(state.sel);
@@ -6931,6 +7038,7 @@ async function activateCatalogItem(event){
   const button=event.target.closest('button[data-id]');
   if(!button)return;
   const {kind,id}=button.dataset;
+  revealDetails();
   if(partSearch.open)partSearch.close();
   closeCatalog();
   if(lab.active)closeLab();
@@ -7092,7 +7200,7 @@ function renderChain(){
 }
 
 /* [INPUT]: 部件目录、视图控制、动作实验、传动对比与产业链
-[OUTPUT]: 工作台导航绑定、双语文案、抽屉关闭与部件定位
+[OUTPUT]: 工作台布局切换、导航绑定、双语文案与部件定位
 [POS]: 研究工作台的导航、快捷键与跨面板操作
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
 function closeCatalog(){
@@ -7106,8 +7214,10 @@ function labelDesk(){
   $('#language').textContent=tr('中 / EN','EN / 中');
   renderCatalog();
   decorateDesk();
+  labelLayout();
 }
 function bindDesk(){
+  bindLayout();
   $('#catalog-toggle').onclick=()=>{
     if(document.body.classList.contains('catalog-open'))return closeCatalog();
     document.body.classList.add('catalog-open');
@@ -7156,6 +7266,10 @@ function deskShortcut(event){
     closeCatalog();
     return true;
   }
+  if(event.key==='Escape' && document.body.classList.contains('focused') && $('#about').hidden && !bench.open){
+    setFocusMode(false);
+    return true;
+  }
   return false;
 }
 
@@ -7175,6 +7289,9 @@ function locatePart(){
 }
 
 const toolGlyphs={
+  'fold-left':'M3 4H21V20H3ZM9 4V20',
+  'fold-right':'M3 4H21V20H3ZM15 4V20',
+  'focus-view':'M9 3H4V8M15 3H20V8M9 21H4V16M15 21H20V16M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
   'search-trigger':'M16 16l5 5M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0',
   't-pose':'M9 5a3 3 0 1 0 6 0 3 3 0 1 0-6 0M3 9l9 2 9-2M12 11v4l-5 7m5-7 5 7',
   't-labels':'M3 4h9l9 9-8 8-10-10ZM7 8h1',
@@ -7190,6 +7307,104 @@ function decorateDesk(){
     const button=$('#'+id);
     if(!button.querySelector('svg'))button.insertAdjacentHTML('afterbegin',`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`);
   }
+}
+
+const railGlyphs={
+  sensors:'M2 12Q12-3 22 12Q12 27 2 12ZM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+  actuators:'M4 18l5-10 10 8M7 18a3 3 0 1 1-6 0 3 3 0 1 1 6 0M12 6a3 3 0 1 1-6 0 3 3 0 1 1 6 0M22 16a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+  computing:'M5 5H19V19H5ZM9 9H15V15H9ZM9 2V5M15 2V5M9 19V22M15 19V22M2 9H5M2 15H5M19 9H22M19 15H22',
+  energy:'M14 2L4 14H11L10 22L20 10H13Z',
+  structure:toolGlyphs.home
+};
+function buildRail(groups){
+  const rail=document.createElement('div');
+  rail.className='part-rail';
+  for(const {key,title} of groups){
+    const b=document.createElement('button');
+    b.title=title;
+    b.setAttribute('aria-label',title);
+    b.innerHTML=`<svg viewBox="0 0 24 24" width="19" height="19" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linejoin="round" aria-hidden="true"><path d="${railGlyphs[key]}"/></svg>`;
+    b.onclick=()=>{
+      $('#fold-left').click();
+      const group=partCatalog.querySelector(`[data-group="${key}"]`);
+      group.open=true;
+      group.querySelector('summary').focus();
+      group.scrollIntoView({block:'start'});
+    };
+    rail.append(b);
+  }
+  partCatalog.append(rail);
+}
+function labelLayout(){
+  const cls=document.body.classList;
+  const focused=cls.contains('focused');
+  const left=!cls.contains('left-folded'),right=!cls.contains('right-folded')&&!ins.hidden;
+  for(const [id,open,title] of [
+    ['fold-left',left,left?tr('收起目录','Collapse catalog'):tr('展开目录','Expand catalog')],
+    ['fold-right',right,right?tr('收起资料','Hide details'):tr('展开资料','Show details')],
+    ['focus-view',focused,focused?tr('退出专注','Exit focus'):tr('专注','Focus')]
+  ]){
+    const b=$('#'+id);
+    b.title=title;
+    b.setAttribute('aria-label',title);
+    b.setAttribute(id==='focus-view'?'aria-pressed':'aria-expanded',String(open));
+  }
+  $('#focus-view span').textContent=$('#focus-view').title;
+}
+function setFocusMode(on){
+  closeCatalog();
+  document.body.classList.toggle('focused',on);
+  $('#tip').hidden=true;
+  labelLayout();
+}
+function toggleFocusMode(){
+  if(!lab.active && $('#pose').hidden)setFocusMode(!document.body.classList.contains('focused'));
+}
+function revealDetails(){
+  setFocusMode(false);
+  document.body.classList.remove('right-folded');
+  labelLayout();
+}
+function bindLayout(){
+  const cls=document.body.classList;
+  $('#fold-left').onclick=()=>{
+    cls.toggle('left-folded');
+    labelLayout();
+    syncCatalog(state.sel);
+  };
+  $('#fold-right').onclick=()=>{
+    if(ins.hidden){
+      revealDetails();
+      state.introClosed=false;
+      select(state.sel);
+    }else cls.toggle('right-folded');
+    labelLayout();
+  };
+  $('#focus-view').onclick=toggleFocusMode;
+  for(const id of ['t-lab','catalog-toggle']){
+    $('#'+id).addEventListener('click',()=>{if(cls.contains('focused'))setFocusMode(false);},true);
+  }
+}
+function installDensityControl(){
+  const b=document.createElement('button');
+  b.id='density';
+  const refresh=()=>{
+    const brief=document.body.classList.contains('brief');
+    for(const tab of ins.querySelectorAll('[data-sheet]')){
+      const current=brief?tab.dataset.sheet==='overview':tab.getAttribute('aria-selected')==='true';
+      $('#sheet-'+tab.dataset.sheet).hidden=!current;
+    }
+    b.textContent=brief?tr('展开详情  ↓','Full details  ↓'):tr('收为摘要  ↑','Summary  ↑');
+    b.setAttribute('aria-expanded',String(!brief));
+  };
+  b.onclick=()=>{
+    document.body.classList.toggle('brief');
+    ins.scrollTop=0;
+    refresh();
+  };
+  refresh();
+  ins.prepend(b);
+  labelLayout();
 }
 
 /* [INPUT]: inspector.js 的执行器详情、已绑定的操作、双语教材与关节模型
@@ -7328,6 +7543,8 @@ function bindUI() {
     if (lab.active) closeLab();
     if (!$('#pose').hidden) togglePose();
     closeCatalog();
+    revealDetails();
+    document.body.classList.remove('brief');
     state.introClosed=false;
     select(null);
   };
@@ -7345,13 +7562,22 @@ function bindUI() {
   $('#about').addEventListener('click', (e) => { if (e.target.id === 'about') openAbout(false); });
 
   $('#t-drive').onclick=()=>showBench('drive');
-  let down = null; const tip = $('#tip');
+  let pendingPick, down = null; const tip = $('#tip');
   canvas.addEventListener('pointerdown', (e) => { down = [e.clientX, e.clientY]; });
   canvas.addEventListener('pointerup', (e) => {
     if (bench.open || !down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5) return;
     const ud = pickAt(e.clientX, e.clientY);
-    if (ud) { anim.loop = anim.loop === 'walk' ? anim.loop : null; select({ kind: ud.kind, id: ud.id }); }
-    else if (state.sel) select(null);
+    const pick=()=>{
+      if (ud) { anim.loop = anim.loop === 'walk' ? anim.loop : null; select({ kind: ud.kind, id: ud.id }); }
+      else if (state.sel) select(null);
+    };
+    if(e.pointerType!=='mouse')return pick();
+    clearTimeout(pendingPick);
+    pendingPick=setTimeout(pick,230);
+  });
+  canvas.addEventListener('dblclick',()=>{
+    clearTimeout(pendingPick);
+    if(!bench.open)toggleFocusMode();
   });
   let hoverQ = 0;
   canvas.addEventListener('pointermove', (e) => {
@@ -7383,6 +7609,7 @@ function bindUI() {
   if (window.ResizeObserver) new ResizeObserver(resize).observe(canvas);
 }
 function togglePose() {
+  if(document.body.classList.contains('focused'))setFocusMode(false);
   needsFrame=true;
   if (lab.active) closeLab();
   if ($('#pose').hidden && compact()) {select(null); closeInspector();}

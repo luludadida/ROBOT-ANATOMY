@@ -60,6 +60,7 @@ function renderCatalog(){
         group.items.filter(item=>item.axis===axis),axis==='knee')).join('');
       return branch(group.key,group.title,group.items,group.open,nested);
     }).join('')}</div>`;
+  buildRail(groups);
   $('#catalog-close').onclick=closeCatalog;
   $('.catalog-tree').onclick=activateCatalogItem;
   syncCatalog(state.sel);
@@ -78,6 +79,7 @@ async function activateCatalogItem(event){
   const button=event.target.closest('button[data-id]');
   if(!button)return;
   const {kind,id}=button.dataset;
+  revealDetails();
   if(partSearch.open)partSearch.close();
   closeCatalog();
   if(lab.active)closeLab();

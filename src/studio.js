@@ -29,18 +29,8 @@ function studioLightMap(){
 }
 
 function studioBackdrop(){
-  const c=document.createElement('canvas');
-  c.width=1536; c.height=1024;
-  const ctx=c.getContext('2d');
-  const wash=ctx.createRadialGradient(755,420,30,755,420,840);
-  wash.addColorStop(0,'#ffffff');
-  wash.addColorStop(.7,'#ecf0f6');
-  wash.addColorStop(1,'#e1e7ee');
-  ctx.fillStyle=wash;
-  ctx.fillRect(0,0,c.width,c.height);
-  const texture=new T.CanvasTexture(c);
-  texture.encoding=T.sRGBEncoding;
-  return texture;
+  // A solid clear colour bypasses the exposure curve used for metallic surfaces.
+  return new T.Color(0xf0f2f5);
 }
 
 const tourPoints=[

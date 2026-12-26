@@ -129,7 +129,7 @@ body:not(.has-lab) #anatomy,#sections #t-lab[aria-pressed=true]{color:var(--acce
 }
 /* Industrial white */
 #app,#part-search{font-variant-numeric:tabular-nums}
-#app #catalog{background:#f8fafc}
+#app #catalog{background:#f7f8fa}
 #app .panel{box-shadow:none;backdrop-filter:none}
 #top #home,#top #search-trigger,#app #stage-tools button:not(#guide),#dock>button:not(#t-full),#dock #t-full{display:flex;align-items:center;gap:7px}
 #top #home{flex-direction:row}
@@ -184,4 +184,107 @@ html:not([data-mode=real]) #model-caption{display:none}
  #home svg{height:17px;width:17px}
  #top #home{gap:4px}
  #app #sections button{font-size:clamp(10px,2.7vw,14px)}
+}
+
+/* Layout controls and component rail */
+#layout-tools{display:flex;align-items:center;background:var(--wash);border:var(--rule);border-radius:9px;padding:3px;gap:2px}
+#layout-tools button,.part-rail button{display:flex;align-items:center;justify-content:center;gap:6px;border-radius:6px;padding:7px;font-size:12px;line-height:16px}
+#layout-tools button:hover,.part-rail button:hover{background:var(--paper);box-shadow:0 1px 3px #15213020;color:var(--accent)}
+#layout-tools [aria-pressed=true],#layout-tools [aria-expanded=false]{color:var(--accent);background:var(--paper)}
+.part-rail{display:none}
+.part-rail button{border:0;background:transparent;cursor:pointer;color:var(--muted);padding:10px 8px}
+#app #stage-tools,#app #views{box-shadow:0 2px 5px #18223009,0 6px 18px #18223006;border:var(--rule)}
+#app #stage-tools{padding:3px;border-radius:10px}
+#app #stage-tools button{border-radius:7px}
+#app #tour button{font-weight:500;border-color:#a7b0bd}
+#app #model-caption strong{font-weight:550;color:var(--fg)}
+#app #inspector .btn.primary{border-radius:8px;box-shadow:inset 0 1px #ffffff40,0 2px 4px #1639691c}
+#density{border:0;padding:5px 9px;border-radius:6px;background:var(--wash);color:var(--muted);font:500 12px var(--body);cursor:pointer;margin:0 0 14px}
+#density:hover{color:var(--accent)}
+#inspector .close{position:absolute;right:16px;top:18px}
+.brief #inspector .ins-body>:not(.specs,p:first-of-type),
+.brief #inspector .sheet-tabs,.brief #inspector .actuator-sheet>section:not(#sheet-overview),
+.brief #sheet-overview .sheet-strip,.brief #app #inspector #sheet-overview h3:last-of-type,.brief #sheet-overview .sheet-action{display:none}
+.brief #app .specs{grid-template-columns:1fr}
+.brief #app .specs span{display:flex;align-items:center;justify-content:space-between}
+.brief #app .specs b{font-size:16px}
+.brief #app #inspector :is(.sheet-heading,.ins-head) h2{font-size:19px}
+.brief #app #sheet-overview p{margin-top:14px;font-size:13px}
+.brief #app .sheet-values{font-size:12px}
+body:is(.has-pose,.has-lab) #layout-tools,body.focused #layout-tools button:not(#focus-view){display:none}
+@media(min-width:961px) and (min-height:521px){
+ body.left-folded:not(.has-lab,.has-pose){--left:50px}
+ .left-folded :is(.catalog-head,.catalog-tree){display:none}
+ .left-folded .part-rail{display:grid;justify-content:center;gap:9px;padding-top:14px}
+ body.brief.has-inspector{--right:244px}
+ .brief #app #inspector{padding:18px 15px}
+ body.right-folded.has-inspector{--right:0px}
+ .right-folded #app #inspector{display:none}
+}
+@media(max-width:960px),(max-height:520px){
+ #layout-tools button:not(#focus-view),#focus-view span{display:none}
+ #layout-tools{background:transparent;padding:0;border:0}
+ #layout-tools #focus-view{padding:6px}
+ #inspector .close{top:8px;right:12px}
+}
+@media(max-width:760px) and (min-height:521px){
+ body.brief.has-inspector #app{height:calc(100% - var(--roof) - var(--foot) - 156px)}
+ .brief #app #inspector{height:156px}
+ .brief #app #inspector .sheet-heading h2{margin:4px 0}
+ .brief #app #inspector :is(.sheet-alt,.sheet-code,#sheet-overview p,#sheet-overview h3,.sheet-values){display:none}
+ .brief #app #inspector .angle-band{padding:4px 0}
+ .brief #app #inspector .specs{display:flex;justify-content:space-between;margin:4px 0;padding:5px 0}
+ .brief #app #inspector .specs span{display:block}
+ #density{margin-bottom:7px}
+ #app #inspector{border-radius:15px 15px 0 0;box-shadow:0 -5px 20px #14263c0a}
+}
+body.focused:not(.has-lab,.has-pose){--left:0px;--right:0px;--tabs:0px}
+.focused #sections{display:none}
+body.focused.has-inspector #app,body.focused #app{height:calc(100% - var(--roof) - var(--foot))}
+.focused #app :is(#catalog,#inspector,#hint){display:none}
+
+/* Calibrated separation control */
+#app #dock{background:linear-gradient(#fff,#f9fafb);box-shadow:0 -3px 12px #18253705}
+#app #dock #modes{gap:2px;padding:4px;background:#edf0f4;border:1px solid #dce1e8;box-shadow:inset 0 1px 2px #1522330d;border-radius:11px}
+#app #dock #modes button{align-items:center;border:1px solid transparent;border-radius:7px;font-weight:550}
+#app #dock #modes button[aria-pressed=true]{background:linear-gradient(white,#fcfdff);border-color:#d6dce5;color:var(--accent);box-shadow:0 1px 3px #17273920}
+#app #dock>button{border:1px solid var(--line);border-radius:8px;background:linear-gradient(#fff,#f6f8fa);box-shadow:0 1px 2px #18253812;color:var(--fg)}
+#app #dock>button:is(:hover,[aria-expanded=true]){background:var(--select);color:var(--accent);border-color:#b7d0f4}
+#app #dock button:active,#app #stage-tools button:active{transform:translateY(1px);box-shadow:inset 0 1px 3px #13203620}
+#app #explode{appearance:none;cursor:pointer;margin:0;height:22px;border:0;background:linear-gradient(to right,var(--accent) var(--progress),#d2d9e3 var(--progress)) center/100% 4px no-repeat}
+#explode::-webkit-slider-thumb{appearance:none;width:16px;height:16px;border-radius:50%;border:1px solid #9aa9bb;background:radial-gradient(circle,var(--accent) 2px,white 3px,#e8ecf1);box-shadow:0 1px 3px #0b172745}
+#explode::-moz-range-thumb{width:15px;height:15px;border-radius:50%;background:white;border:1px solid var(--accent)}
+#dock .explode output{color:var(--accent);font:600 12px var(--mono)}
+.scale{display:none}
+@media(min-width:961px) and (min-height:521px){
+ body{--foot:72px}
+ #dock .explode{row-gap:0}
+ .explode :is(label,output){grid-row:1/3;align-self:center}
+ .explode output{grid-column:3}
+ .scale{display:flex;justify-content:space-between;grid-column:2;font:10px var(--mono);color:var(--muted);padding-top:7px;background:repeating-linear-gradient(to right,#b5becc 0 1px,transparent 1px 5%) top/100% 4px no-repeat}
+ .scale span{width:0;display:flex;justify-content:center}
+}
+@media(max-width:1180px){
+ #dock{gap:5px}
+ #app #dock button{padding:8px}
+ #dock #modes kbd{display:none}
+ #separate{padding-inline:14px}
+}
+@media(max-width:960px){
+ #app #dock button{padding:7px 5px}
+ #app #dock #modes{padding:2px}
+ #dock #separate{padding-inline:5px}
+}
+@media(max-width:760px),(max-height:520px){
+ #app #dock #modes button{flex:1;justify-content:center}
+ #dock .explode output{font-size:10px}
+ #app #dock button{font-size:11px;padding:6px 4px}
+ #top{gap:3px}
+ #top #search-trigger{margin-left:auto}
+ #top #home b{white-space:nowrap}
+}
+@media(prefers-reduced-motion:no-preference){
+ #app :is(#layout-tools,#dock,#stage-tools) button{transition:background-color .14s,color .14s,box-shadow .14s,transform .1s}
+ #inspector:not([hidden]) .ins-body,.actuator-sheet{animation:detail-in .18s ease-out}
+ @keyframes detail-in{from{opacity:.45;transform:translateY(4px)}}
 }

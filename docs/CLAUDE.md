@@ -11,6 +11,8 @@ members:
   roller-screw.png: 行星滚柱丝杠剖视与螺母行程
   transmissions.png: 同一输入下的四种传动输出
   manufacturing.png: 波发生器凸轮的制造和检验示例
+  knee-profile.png: 左膝选型档案、当前角度和证据入口
+  knee-study.png: 低位起身与三关节角差研究视图
   home.png: 工业白三栏工作台与自由度分布图
   chain.png: 传动部件的加工、检验与应用示例
   compare.png: 半蹲与深蹲的三处俯仰角对照

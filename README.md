@@ -8,6 +8,21 @@
 
 ![整机与部件导览 / G1 overview](docs/home.png)
 
+## 产品研究 · 低位起身
+
+从整机概览选择「低位起身，膝关节够用吗？」。也可以在左膝执行器概览进入选型页。研究对象为 G1 29 自由度 Mode 15 的左膝。
+
+![起身动作与三关节对照 / Rise study](docs/knee-study.png)
+
+1. **场景**　切换半蹲和深蹲，拖动第 2 至 4 秒的起身轨迹。点髋、膝、踝三行定位对应关节。表格固定比较第 2 秒的起始角度。承载路径使用站姿示意。
+2. **选型**　查看行程、扭矩缺口和速比假设。打开膝部拆解和传动对照，退出弹窗后继续研究。
+3. **证据**　A 表示官方文件，B 表示可复核的实测或拆解，C 表示模型计算，D 表示教学假设，? 表示待核验。此样板没有 B 类实测数据。左膝角差 48.7° 不能证明起身扭矩充足。
+4. **评审**　填写目标负载、目标用时与验收条件，记录四组问题的讨论状态，导出 Markdown。输入只用于记录产品要求，不改变模型或推算实机能力。
+
+![膝关节选型与证据 / Knee design review](docs/knee-profile.png)
+
+草稿保存在当前浏览器。浏览器禁用存储时可在离开前导出。切换设备、文件路径或浏览器前也建议先导出。查看外部原文需要联网。
+
 ## 工作台布局
 
 打开 `docs/index.html`。顶栏「专注」两侧的按钮分别控制目录和资料。选中左膝，点「收为摘要」，再收起目录。点击左侧任一系统图标可展开对应分组。
@@ -168,6 +183,9 @@
 **适用范围**　外形和运动学来自 G1 的 `g1_29dof_mode_15` 描述。拆机资料、推测接线和示意几何在界面中分别标注。动作由预设轨迹驱动，角度由模型计算，质心按连杆质量加权，地面高度由脚部包围盒近似。没有真实遥测、接触力求解或平衡验证。数值仅用于教学。详见 [资料与计算方法](SOURCES.md)。
 
 ## English
+
+Choose **Can the knee handle a low rise?** from the overview. Compare the three left pitch joints at 2 s, scrub the rising motion, then inspect the knee and compare transmissions. **Evidence** separates official model limits, calculated angles, illustrative assumptions and missing hardware data. In **Review**, define the payload, rise time and acceptance criteria. These targets document requirements only. Save the discussion as Markdown before changing devices or if local storage is unavailable.
+
 
 Open **Guide → Experiments → Component lab**. Choose a frameless motor, strain wave reducer, planetary roller screw, incremental encoder or six-axis force/torque sensor. Rotate the model, select a numbered group, then **Isolate** or **Assemble**. Scrub one turn to see −18° at the flexspline, 5 mm of nut travel or 96 counts. Compare force and moment at a quarter cycle. These generic models use illustrative dimensions, approximate roller motion and exaggerated flexure. They do not establish the installed G1 hardware.
 

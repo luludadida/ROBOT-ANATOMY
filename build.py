@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parent
 VENDOR = ('three.min', 'OrbitControls', 'RoomEnvironment', 'LineSegmentsGeometry',
           'LineGeometry', 'LineMaterial', 'LineSegments2', 'Line2')
 CODE = ('locale', 'icons', 'studio', 'scene', 'motion', 'inspector', 'lab', 'drive', 'component-kit', 'strain-wave', 'roller-screw', 'transducers', 'component-library', 'routes', 'path-player', 'motion-path', 'workbench', 'mission', 'knee-evidence', 'knee-review', 'knee-study',
-        'mechanisms', 'manufacturing', 'comparison', 'catalog', 'supply-gear', 'supply-linear', 'supply-motor', 'supply-map', 'market-gear', 'market-motor', 'market-linear', 'sourcing', 'market', 'supply', 'bom', 'loads', 'engineering', 'robot-cost', 'selection', 'budget', 'frontier', 'risk', 'projects', 'history', 'chain', 'desk', 'sheet', 'app')
+        'mechanisms', 'manufacturing', 'comparison', 'catalog', 'supply-gear', 'supply-linear', 'supply-motor', 'supply-map', 'market-gear', 'market-motor', 'market-linear', 'sourcing', 'supplier-facts', 'market', 'supply-art', 'supply-review', 'supply', 'bom', 'loads', 'engineering', 'robot-cost', 'selection', 'budget', 'frontier', 'risk', 'projects', 'history', 'chain', 'desk', 'sheet', 'app')
 
 
 def read(name):

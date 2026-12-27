@@ -1,5 +1,5 @@
-/* [INPUT]: supplyMap、market.js 的企业评审、工艺案例、模型目录、教学场景、负载谱、多目标预算与前沿、性能选型、总成、整机成本、供应风险与本地项目
-[OUTPUT]: openChain、supplyButton、supplyNav、supplyPicker、visitMarket 与 supplyReport
+/* [INPUT]: supplyMap、supply-art.js 的部件图、supply-review.js 的会议记录、market.js 的企业评审、工艺案例、模型目录、教学场景、负载谱、多目标预算与前沿、性能选型、总成、整机成本、供应风险与本地项目
+[OUTPUT]: openChain、supplyButton、supplyNav、supplyPicker、visitMarket
 [POS]: 执行器评审问题与分层导航，联动三维场景、工序来源和项目评审清单
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
 const supplyModels=['motor','harmonic','roller','encoder'];
@@ -118,9 +118,8 @@ function supplyDetail(p,parts){
   return `${supplyPicker(parts,p)}
     <div class="supply-lesson">
       <section class="supply-part">
-        <span>${supplyUse(p.id)}</span>
-        <canvas width="640" height="480" data-diagram="${family}" aria-hidden="true"></canvas>
-        <h3>${p.name}</h3>
+        <canvas width="640" height="480" data-diagram="${p.id}" aria-hidden="true"></canvas>
+        <h3>${p.name}</h3><span>${supplyCaption(p.id)}</span>
         <div class="supply-actions">
           ${model?`<button class="btn" id="supply-model">${lineIcon('explode')}${tr('3D 拆解','3D model')}</button>`:''}
           ${family>=0?`<button class="btn" data-process="${family}">${lineIcon('factory')}${tr('加工案例','Process')}</button>`:''}
@@ -146,23 +145,6 @@ function supplyDetail(p,parts){
       <div class="supply-actions">${supplyLocate(joint)}<button class="btn" id="supply-knee">${tr('左膝选型与证据','Left knee evidence')} →</button></div>
     </details>`;
 }
-function supplyReview(parts){
-  const saved=parts.filter(p=>supply.saved.has(p.id));
-  if(!saved.length)return `<p class="chain-note">${tr('在「看懂部件」中加入评审清单，即可导出问题和资料。','Add a part from Parts to export questions and sources.')}</p>`;
-  return `<button id="supply-export" class="btn">${tr('导出评审清单','Export review')} ↓ Markdown</button>`+saved.map(p=>
-    `<section class="supply-overview"><button class="btn" data-supply-part="${p.id}">${p.name} →</button><p>${p.risk}</p><b>${p.ask}</b>
-    <div class="chain-links">${p.refs.map(supplySource).join('')}<button class="btn" data-remove="${p.id}">${tr('移除','Remove')}</button></div></section>`).join('');
-}
-function supplyReport(parts){
-  const labels=supplyStages();
-  const lines=['# '+tr('执行器供应链评审','Actuator supply review'),'',supplyScope()];
-  for(const p of parts.filter(x=>supply.saved.has(x.id))){
-    lines.push('','## '+p.name+' · '+supplyUse(p.id),'',p.role,'');
-    p.stages.forEach((s,i)=>lines.push('- '+labels[i]+' · '+s.name+' — '+s.detail+' '+(s.ref==null?tr('待核','Unverified'):'['+(s.ref+1)+']')));
-    lines.push('',tr('量产风险 · 待验证','Risk to verify')+' · '+p.risk,'','- [ ] '+p.ask,'',...p.refs.map((r,i)=>(i+1)+'. '+r.title+' <'+r.url+'>'));
-  }
-  return lines;
-}
 function renderSupply(view='map'){
   if(view==='cases')return renderChain();
   const dialog=$('#chain'),{parts,modules}=supplyMap();
@@ -187,6 +169,7 @@ function renderSupply(view='map'){
     ${map||view==='review'?`<p class="chain-note">${supplyScope()}</p>`:''}
     </div>`;
   bindSupplyNav(view);
+  if(view==='review')bindMinutes();
   if(!basic)bindResearchBar(parts);
   if(view==='budget')return renderBudget(studyFrame($('#research-panel'),view),parts);
   if(research)return ({loads:renderLoads,frontier:renderFrontier,performance:renderEngineering,decision:renderDecision,robot:renderRobotStudy,bom:renderAssembly,risk:renderRisk,history:renderHistory})[view]($('#research-panel'),parts);
@@ -201,10 +184,9 @@ function renderSupply(view='map'){
   if(market)return;
   const diagram=dialog.querySelector('[data-diagram]');
   if(diagram){
-    const ctx=diagram.getContext('2d'),family=+diagram.dataset.diagram;
+    const ctx=diagram.getContext('2d');
     ctx.scale(2,2);
-    if(family>=0)drawMechanism(ctx,family,.125);
-    else drawSupplyPart(ctx,p.id);
+    drawSupplyArt(ctx,p.id);
   }
   function redraw(selector,next=view){
     const traceOpen=$('#supply-trace')?.open;

@@ -1,13 +1,10 @@
 /* [INPUT]: 工作台配色与 market.js 的企业列、报价和评审结果
-[OUTPUT]: 产业链企业对照列与单件成本构成图
+[OUTPUT]: 产业链三项规格对照与单件成本构成图
 [POS]: 复用 chain.css 导航并适配窄屏
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
 #market{font:400 14px/1.65 var(--body);overflow-wrap:anywhere}
 #market .supply-parts{margin:10px 0 18px}
-.market-flow,.market-cards,.market-config,.market-inputs,.market-weights{display:grid;gap:16px}
-.market-flow{grid-template-columns:1fr 1.5fr 1.6fr;background:var(--wash);padding:16px 20px;gap:24px;border-left:3px solid var(--accent)}
-.market-flow strong{font-size:18px}
-.market-flow .eyebrow{margin-bottom:4px}
+.market-cards,.market-config,.market-inputs,.market-weights{display:grid;gap:16px}
 .market-cards{grid-template-columns:repeat(var(--columns),minmax(0,1fr));gap:30px;margin-top:20px}
 .market-cards article{border-top:2px solid var(--accent);padding-top:14px;display:flex;flex-direction:column;align-items:stretch}
 .market-cards h3{margin:6px 0 0;font-size:20px}
@@ -36,12 +33,11 @@
 .market-key{display:flex;justify-content:space-between;font-size:13px}
 .market-key span:before{content:'';display:inline-block;width:8px;height:8px;margin-right:6px}
 #market .supply-actions{margin-top:16px}
-#chain #market-next{background:var(--accent);color:var(--accent-ink)}
+#chain #market-review,#chain #market:not(:has(.supplier-matrix)) #market-next{background:var(--accent);color:var(--accent-ink)}
 @media(max-width:900px){
- .market-cards,.market-flow,.market-config:has(.market-weights){grid-template-columns:1fr}
+ .market-cards,.market-config:has(.market-weights){grid-template-columns:1fr}
  .market-config,.market-weights{grid-template-columns:repeat(2,minmax(0,1fr))}
  .market-config p{grid-column:1/-1}
- .market-flow{gap:10px}
  #market .chain-question{display:block}
  #market .chain-question b{display:block}
 }
@@ -66,4 +62,31 @@
  .market-branch{grid-template-columns:1fr;gap:4px}
  .market-branch strong:after{content:'↓'}
  .market-branch div{grid-template-columns:1fr}
+}
+.supplier-matrix h3{margin:26px 0 20px;font:650 21px/1.5 var(--body);text-wrap:balance}
+.supplier-columns{display:grid;grid-template-columns:minmax(110px,.6fr) repeat(var(--columns),minmax(0,1fr));border-top:2px solid var(--fg);font-variant-numeric:tabular-nums}
+.supplier-columns article,.supplier-key{display:grid;grid-row:span 5;grid-template-rows:subgrid;min-width:0}
+.supplier-key,.supplier-columns small,.supplier-columns article span{font:500 13px/1.5 var(--body);color:var(--muted)}
+.supplier-columns :is(header,article>div,.supplier-key>*){display:flex;flex-direction:column;justify-content:center;border-bottom:1px solid var(--line);padding:12px 14px}
+.supplier-columns strong{font-size:17px}
+.supplier-columns header{gap:3px}
+.supplier-columns article>div b{font-weight:450}
+.supplier-columns article>div:first-of-type b{font-size:17px;font-weight:600;color:var(--accent)}
+.supplier-columns article span{display:none}
+.supplier-columns article:hover{background:var(--ink)}
+.supplier-columns a{color:var(--accent);text-decoration:none;font-size:13px;padding:10px 14px}
+.supplier-columns a:hover{text-decoration:underline}
+.supplier-notes summary{padding:12px 0}
+#market .supplier-notes summary{color:var(--muted)}
+#market .market-network{margin:24px 0 0;border-top:1px solid var(--line);padding:14px 0}
+#market .market-files{margin:0}
+@media(max-width:760px){
+ .supplier-columns{display:block;border:none}
+ .supplier-key{display:none}
+ .supplier-columns article{display:block;border-top:2px solid var(--fg);margin-bottom:10px}
+ .supplier-columns article span{display:block}
+ .supplier-columns article>div{display:grid;grid-template-columns:38% 1fr;gap:10px;align-items:center;padding:9px 4px}
+ .supplier-columns article header,.supplier-columns a{padding:10px 4px}
+ .supplier-columns a{display:block}
+ .supplier-matrix h3{font-size:17px}
 }

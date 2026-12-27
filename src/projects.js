@@ -1,4 +1,4 @@
-/* [INPUT]: sourcingStudy、supply.saved、BOM、任务谱与整机预算情景及浏览器本地存储
+/* [INPUT]: sourcingStudy、supply.saved、会议纪要、BOM、任务谱与整机预算情景及浏览器本地存储
 [OUTPUT]: assembly、saveResearch、researchBook、captureResearch 与项目切换、版本恢复、备份导入
 [POS]: 产业研究的本地存储边界。按产品型号核对候选顺序，快照独立于工作副本
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
@@ -6,11 +6,12 @@ const researchKey='robot-anatomy:actuator-projects:v1';
 const researchParts=supplyMap().parts.map(p=>p.id);
 const researchCatalog=researchParts.map(id=>[id,...marketRows(id).map(r=>r.model)]);
 let assembly=newAssembly();
+supply.minutes=newMinutes();
 function copyResearch(value){
   return JSON.parse(JSON.stringify(value));
 }
 function captureResearch(){
-  return copyResearch({assembly,plans:Object.fromEntries(researchParts.map(id=>[id,sourcingPlan(id)])),saved:[...supply.saved]});
+  return copyResearch({assembly,plans:Object.fromEntries(researchParts.map(id=>[id,sourcingPlan(id)])),saved:[...supply.saved],minutes:supply.minutes});
 }
 const blankResearch=captureResearch();
 function loadDraft(draft){
@@ -19,6 +20,7 @@ function loadDraft(draft){
   sourcingStudy.clear();
   for(const id of researchParts)sourcingStudy.set(id,snapshot.plans[id]);
   supply.saved=new Set(snapshot.saved);
+  supply.minutes=snapshot.minutes;
 }
 function newResearchProject(name,draft=blankResearch){
   return {name,draft:copyResearch(draft),versions:[]};
@@ -34,7 +36,7 @@ function matchesResearchShape(value,shape,key=''){
 }
 function validResearchDraft(d){
   if(!d||!matchesResearchShape(d.plans,blankResearch.plans)||!matchesResearchShape(d.assembly,blankResearch.assembly)||!validAssembly(d.assembly))return false;
-  if(!Array.isArray(d.saved)||d.saved.length>researchParts.length||!d.saved.every(id=>researchParts.includes(id)))return false;
+  if(!validMinutes(d.minutes)||!Array.isArray(d.saved)||d.saved.length>researchParts.length||!d.saved.every(id=>researchParts.includes(id)))return false;
   const number=v=>v===''||(/^[0-9.eE+-]+$/.test(v)&&Number.isFinite(+v));
   return Object.values(d.plans).every(p=>number(p.volume)&&number(p.deadline)&&p.weights.every(number)&&p.entries.every(e=>
     ['','pass','fail'].includes(e.gate)&&['price','freight','days','yield','moq','setup'].every(k=>number(e[k]))&&e.scores.every(number)));
@@ -64,14 +66,18 @@ function validateResearchFile(data){
     }
     data.schema=3;
   }
-  if(data?.schema!==3||JSON.stringify(data.catalog)!==JSON.stringify(researchCatalog)||
+  if(data?.schema===3){
+    for(const project of data.projects)for(const {draft} of [project,...project.versions])draft.minutes=newMinutes();
+    data.schema=4;
+  }
+  if(data?.schema!==4||JSON.stringify(data.catalog)!==JSON.stringify(researchCatalog)||
     !Array.isArray(data.projects)||!Number.isInteger(data.active)||!data.projects[data.active]||
     !data.projects.every(p=>title(p.name)&&validResearchDraft(p.draft)&&Array.isArray(p.versions)&&
       p.versions.every(v=>title(v.label)&&typeof v.time==='string'&&Number.isFinite(new Date(v.time).getTime())&&validResearchDraft(v.draft))))throw Error('Invalid project');
   return data;
 }
 function researchFile(projects=researchBook.projects,active=researchBook.active){
-  return {schema:3,catalog:researchCatalog,projects,active};
+  return {schema:4,catalog:researchCatalog,projects,active};
 }
 function startResearch(){
   try{

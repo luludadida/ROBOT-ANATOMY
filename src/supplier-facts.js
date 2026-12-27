@@ -1,0 +1,73 @@
+/* [INPUT]: sourcing.js 的 marketRows 型号与顺序、三组 market 资料、locale.js 的 tr
+[OUTPUT]: supplierFacts 按部件返回三项比较维度、候选值与可比性判断
+[POS]: 产业链供方对照摘要。型号键关联原始规格和适用边界
+[PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
+function supplierFacts(id){
+  const pending=tr('待核','Verify');
+  const dynamic=tr('额定动载','Dynamic rating');
+  const staticLoad=tr('额定静载','Static rating');
+  const facts={
+    planetary:{
+      axes:[tr('输出扭矩','Output torque'),tr('短时工况','Short duty'),tr('复核条件','Check')],
+      values:{
+        '60ZDWF':[tr('额定 16 N·m','Rated 16 N·m'),tr('瞬停为额定的 2 倍','Instant stop 2× rated'),tr('反转占空比与温升','Reversal duty and heating')],
+        'PLE060':[tr('连续 24 N·m','Continuous 24 N·m'),tr('循环 40 N·m','Cyclic 40 N·m'),tr('加减速与停歇时间','Ramps and rest time')],
+        'AB060':[tr('额定 60 N·m','Nominal 60 N·m'),pending,tr('轴端与质量预算','Shaft and mass budget')]
+      },
+      takeaway:tr('同为单级 5∶1，先核对连续工作条件，再比较输出扭矩。','All three are single-stage 5:1 drives. Match continuous duty before comparing output torque.')
+    },
+    harmonic:{
+      axes:[tr('额定扭矩','Rated torque'),tr('峰值及工况','Peak and duty'),tr('平均负载上限','Mean load limit')],
+      values:{
+        'LCS-20':['38 N·m',tr('启停 78 N·m','Start/stop 78 N·m'),'47 N·m'],
+        'FSG-20':['52 N·m',tr('启停 107 N·m','Start/stop 107 N·m'),'64 N·m'],
+        'CSG-20':['52 N·m',tr('重复 107 N·m','Repeated 107 N·m'),pending]
+      },
+      takeaway:tr('速比 100∶1、输入 2,000 rpm 时可比较额定扭矩。峰值还需区分启停和重复工况。','Compare rated torque at 100:1 and 2,000 rpm input. Distinguish start/stop peaks from repeated peaks.')
+    },
+    motor:{
+      axes:[tr('扭矩及工况','Torque and duty'),tr('额定转速','Rated speed'),tr('峰值扭矩','Peak torque')],
+      values:{
+        'RO80 KV105':[tr('额定 1.3 N·m','Rated 1.3 N·m'),'3,600 rpm','4 N·m'],
+        'TBM2G-09413':[tr('持续堵转 2.05 N·m','Continuous stall 2.05 N·m'),'5,800 rpm',pending]
+      },
+      takeaway:tr('堵转时转速为零。请在相同转速和散热条件下比较连续扭矩。','Stall occurs at zero speed. Compare continuous torque at matching speed and cooling.')
+    },
+    encoder:{
+      axes:[tr('安装形式','Assembly'),tr('分辨率','Resolution'),tr('角度指标','Angle metric')],
+      values:{
+        'EAS-010B':[tr('一体式','Integrated'),tr('24 位','24 bits'),tr('重复精度 0.0017°','Repeatability 0.0017°')],
+        'AksIM-2':[tr('分体式','Separate ring and head'),tr('最高 20 位','Up to 20 bits'),tr('校准后系统精度 ±0.004° 至 ±0.020°','Calibrated accuracy ±0.004° to ±0.020°')]
+      },
+      takeaway:tr('分辨率高不代表测角更准。请索取同等安装条件下的整圈绝对误差曲线。','More bits do not guarantee accuracy. Request full-turn absolute error curves under matching installation conditions.')
+    },
+    bearing:{
+      axes:[tr('套圈结构','Ring design'),dynamic,staticLoad],
+      values:{
+        'RB4010':[tr('外圈分体','Split outer ring'),'8.33 kN','10.6 kN'],
+        'RBU 4010':[tr('内外圈均为一体式','Both rings unsplit'),'8.33 kN','10.6 kN']
+      },
+      takeaway:tr('两款尺寸同为 40 × 65 × 10 mm。套圈结构不同，替换前需复核预紧与倾覆刚度。','Both measure 40 × 65 × 10 mm. Ring designs differ, so verify preload and tilting stiffness before substitution.')
+    },
+    roller:{
+      axes:[tr('螺母形式','Nut type'),dynamic,staticLoad],
+      values:{
+        'Φ8–24 mm':[tr('系列，具体配置待核','Series only · verify variant'),pending,pending],
+        'RV 8 × 2':[tr('单螺母','Single nut'),'10.0 kN','20.3 kN'],
+        'NRS S NW 8x2':[tr('分体圆柱螺母','Split cylindrical nut'),'4.19 kN','8.90 kN']
+      },
+      takeaway:tr('选 8 × 2 mm 规格时，先确认图号与螺母形式。单螺母和分体螺母的载荷不可直接比较。','For 8 × 2 mm, confirm the drawing and nut type. Single and split nut ratings are not directly comparable.')
+    },
+    ball:{
+      axes:[tr('导程','Lead'),dynamic,staticLoad],
+      values:{
+        'JF0802-4':['2 mm','2.9 kN','3.7 kN'],
+        'BS 0802 B (2)':['2 mm',tr('间隙 2.40 kN / 预压 1.55 kN','Clearance 2.40 kN / preloaded 1.55 kN'),pending],
+        'BNK 0802-3RRG0+125LC5Y':['2 mm',pending,pending]
+      },
+      takeaway:tr('导程均为 2 mm。比较动载前先锁定预压状态与完整订货号。','All have a 2 mm lead. Confirm preload and the full order code before comparing dynamic ratings.')
+    }
+  };
+  const {axes,values,takeaway}=facts[id];
+  return {axes,rows:marketRows(id).map(({model})=>values[model]),takeaway};
+}

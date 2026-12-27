@@ -1,6 +1,6 @@
 /* [INPUT]: 320 × 240 逻辑画布、机构序号和输入圈数
-[OUTPUT]: mechanismSpecs 提供教学参数。drawMechanism 绘制行星、谐波、摆线和滚珠丝杠的运动截面。drawSupplyPart 绘制执行器配套件与滚柱丝杠
-[POS]: 传动对比与产业链视图的无状态绘图层，齿廓与滚珠回流为示意
+[OUTPUT]: mechanismSpecs 提供教学参数。drawMechanism 绘制行星、谐波、摆线和滚珠丝杠的运动截面
+[POS]: 传动对比与工艺案例的无状态绘图层，齿廓与滚珠回流为示意
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
 const mechanismSpecs=[{sun:12,ring:36},{flex:40,rigid:42},{lobes:10,pins:11},{lead:5}];
 function drawMechanism(ctx,index,turns){
@@ -192,56 +192,5 @@ function drawMechanism(ctx,index,turns){
     c.restore();
   }
   [planetary,strainWave,cycloidal,screw][index]();
-  c.restore();
-}
-
-// Radial cross sections illustrate the part category, without a dimensional scale.
-function drawSupplyPart(c,id){
-  const navy='#122b40',rim='#8199ac',silver='#d4e2eb',gold='#ffbc55',mint='#61f4cd';
-  const disk=(radius,fill,x=0,y=0)=>{
-    c.beginPath();c.arc(x,y,radius,0,Math.PI*2);
-    c.fillStyle=fill;c.fill();c.stroke();
-  };
-  function repeat(count,paint){
-    c.save();
-    for(let i=0;i<count;i++){paint(i);c.rotate(Math.PI*2/count);}
-    c.restore();
-  }
-  c.save();
-  c.translate(160,120);
-  c.lineWidth=2;
-  c.strokeStyle=navy;
-  disk(111,rim);
-  disk(103,silver);
-  disk(95,navy);
-  if(id==='motor'){
-    repeat(18,()=>{
-      c.fillStyle=gold;c.fillRect(-10,-94,20,27);
-      c.fillStyle=rim;c.fillRect(-3,-96,6,31);
-    });
-    disk(59,rim);
-    repeat(16,i=>{
-      c.fillStyle=i%2?mint:silver;c.fillRect(-9,-58,18,12);
-    });
-    disk(42,navy);
-  }else if(id==='encoder'){
-    repeat(72,()=>{c.fillStyle=silver;c.fillRect(-1.6,-94,3.2,26);});
-    disk(63,rim);
-    disk(48,navy);
-    c.fillStyle=gold;c.fillRect(-5,-62,10,13);
-    c.fillStyle=mint;c.fillRect(-13,-112,26,47);c.strokeRect(-13,-112,26,47);
-  }else if(id==='bearing'){
-    disk(87,rim);disk(80,navy);
-    repeat(12,()=>{disk(16,silver,0,-66);disk(5,'white',-5,-71);});
-    disk(50,rim);disk(42,silver);
-  }else if(id==='roller'){
-    disk(90,mint);disk(83,navy);
-    repeat(10,()=>{
-      disk(18,gold,0,-64);
-      for(let y=-75;y<=-53;y+=5){c.beginPath();c.moveTo(-11,y);c.lineTo(11,y-3);c.stroke();}
-    });
-    disk(45,gold);disk(37,rim);
-  }
-  disk(30,'white');
   c.restore();
 }

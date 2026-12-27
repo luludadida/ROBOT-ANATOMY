@@ -1,4 +1,4 @@
-/* [INPUT]: projects.js 项目与版本、任务谱、前沿、总成、性能与整机预算、partRisk、candidateResult、双语部件名称
+/* [INPUT]: projects.js 项目与版本、会议纪要、任务谱、前沿、总成、性能与整机预算、partRisk、candidateResult、双语部件名称
 [OUTPUT]: renderHistory、comparisonLines、researchBar 和 bindResearchBar
 [POS]: 产业研究的项目操作、版本对照与本地数据状态
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
@@ -12,7 +12,7 @@ function bindResearchBar(parts){
   $('#research-export').onclick=()=>{
     const lines=['# '+tr('执行器项目','Actuator project'),'','    '+activeProject().name,'',
       ...loadReport(assembly[assembly.mode]),'',...budgetReport(parts),'',...frontierReport(assembly[assembly.mode],bomPlans()),'',...selectionReport(parts),'',...assemblyReport(parts),'',...robotCostReport(parts),'',...riskReport(parts),'',...parts.flatMap(p=>[...marketReport(p),''])];
-    if(supply.saved.size)lines.push(...supplyReport(parts));
+    if(supply.saved.size)lines.push(...supplyReport(parts,true));
     downloadReview(lines,'actuator-project.md');
   };
 }
@@ -97,7 +97,13 @@ function comparisonRows(a,b,parts){
       for(const key of Object.keys(l.entries[i]))add(label+(fields[key]||attrs[key]),String(l.entries[i][key]),String(r.entries[i][key]));
     });
   }
-  add(tr('研究清单','Review list'),a.saved.map(id=>names[id]).join(' · '),b.saved.map(id=>names[id]).join(' · '));
+  add(tr('评审清单','Review list'),a.saved.map(id=>names[id]).join(' · '),b.saved.map(id=>names[id]).join(' · '));
+  for(const {id,name} of parts){
+    for(const [key,label] of Object.entries(minuteFields())){
+      const value=d=>key==='status'?minuteStates()[d.minutes[id][key]]:d.minutes[id][key];
+      add(name+' · '+label,value(a),value(b));
+    }
+  }
   return rows;
 }
 function comparisonLines(left,right,rows){

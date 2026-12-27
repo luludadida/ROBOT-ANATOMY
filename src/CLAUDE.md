@@ -11,8 +11,8 @@ members:
   sheet.css: 执行器参数与传动图排版
   motion-chart.css: 关节曲线、标注和深蹲对照图
   catalog.js: 双语零部件目录、搜索及产业链共用的三维选取
-  projects.js: 项目自动保存、版本恢复、备份与导入校验
-  history.js: 项目与版本操作、成本与风险差异对照和汇总报告
+  projects.js: 项目与会议记录自动保存、版本恢复、备份与导入校验
+  history.js: 项目与版本操作、纪要、成本与风险差异对照和汇总报告
   history.css: 本地数据状态栏、版本列表与差异布局
   loads.js: 同步关节记录导入、时长加权统计与波形
   budget.js: 整机质量、功耗、发热与续航约束计算
@@ -28,8 +28,11 @@ members:
   bom.css: 双路线物料表、成本构成与批量模拟布局
   risk.js: 国产替代进度、供应瓶颈与证据核对
   risk.css: 风险热力图、状态图例与窄屏布局
+  supplier-facts.js: 供应商三维度规格、型号映射与可比条件
+  supply-art.js: 七类部件的工业剖面示意图与部位提示
+  supply-review.js: 部件会议记录、状态汇总和纪要导出
   market.js: 供应商对照、上游回查、报价、选型与报告导出
-  market.css: 企业对照、成本构成图与评审表布局
+  market.css: 供应商三项对照、成本构成与评审布局
   sourcing.js: 部件替代验证、批量成本计算与评分准入
   market-gear.js: 行星与谐波厂商型号及资料
   market-motor.js: 电机、编码器与轴承厂商型号及资料
@@ -46,7 +49,7 @@ members:
   comparison.js: 四种传动同步输入、运动读数和零件选择
   comparison.css: 对比实验的绘图区和工艺侧栏
   manufacturing.js: 四类传动的双语工艺资料及来源
-  mechanisms.js: 四种传动参数、运动图与产业链部件示意
+  mechanisms.js: 四种传动参数与运动图
   drive.js: 行星传动与共享电机几何、材质和减速比
   component-kit.js: 部件组、剖切边缘材质、环体几何及无框电机
   strain-wave.js: 波发生器、柔轮形变与刚轮啮合示意

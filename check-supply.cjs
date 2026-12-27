@@ -1,5 +1,5 @@
 // [INPUT]: 负载谱、帕累托支配与工程筛选公式与 check.cjs 的离线页面、点击与截图工具
-// [OUTPUT]: verifySupply 核验分层导航、报价、性能选型、路线、整机与总成预算、替代风险、项目恢复和三维往返
+// [OUTPUT]: verifySupply 核验部件插图、会议纪要、三项供方对照、分层导航、报价、性能选型、路线、整机与总成预算、替代风险、项目恢复和三维往返
 // [POS]: 产业链回归模块，复用主测试的浏览器会话
 // [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
 const assert=require('node:assert/strict');
@@ -50,6 +50,7 @@ module.exports=async function verifySupply(page,click,shot){
     await shot('suppliers');
     await click('.market-network summary');
     assert.equal(await page.locator('[data-network-part]').count(),18);
+    await page.locator('.market-network').evaluate(n=>n.scrollIntoView({block:'center'}));
     await shot('supplier-network');
     await click('[data-network-part=roller][data-network-index="1"]');
     assert.match(await page.innerText('.market-highlight'),/Rollvis/);
@@ -64,6 +65,8 @@ module.exports=async function verifySupply(page,click,shot){
       await click('[data-market-part='+key+']');
       const sources=await page.locator('#market article a').evaluateAll(links=>links.map(a=>a.href));
       assert(sources.length>=2&&sources.every(url=>url.startsWith('https://')));
+      assert.equal(await page.locator('.supplier-columns article>div>b').count(),3*sources.length);
+      assert.equal(await page.locator('.supplier-key span').count(),3);
       marketCount+=sources.length;
       assert(!/undefined|null/.test(await page.innerText('#market')));
     }
@@ -267,6 +270,8 @@ module.exports=async function verifySupply(page,click,shot){
     assert(await page.locator('.supply-evidence').isVisible());
     for(const id of ['planetary','harmonic','motor','encoder','bearing','roller','ball']){
       await click('#chain [data-supply-part='+id+']');
+      assert.equal(await page.getAttribute('[data-diagram]','data-diagram'),id);
+      if(process.env.G1_SHOTS)await page.locator('[data-diagram]').screenshot({path:path.join(process.env.G1_SHOTS,'art-'+id+'.png')});
       for(let i=0;i<4;i++){
         await click('[data-stage="'+i+'"]');
         assert.match(await page.getAttribute('.supply-evidence a','href'),/^https:\/\//);
@@ -287,10 +292,48 @@ module.exports=async function verifySupply(page,click,shot){
     assert(await page.locator('.supply-evidence').isVisible());
     await page.setViewportSize({width:1440,height:920});
     await click('[data-supply-view=review]');
+    const minute=k=>'[data-minutes=planetary] [data-minute='+k+']';
+    await page.fill(minute('supplier'),'60ZDWF');
+    await page.fill(minute('owner'),'PM');
+    await page.fill(minute('due'),'2027-01-08');
+    await page.fill(minute('note'),'教学示例 · 已核对报告 A12，下一步复测样件。');
+    await page.selectOption(minute('status'),'done');
+    await tab('vendors');
+    await click('[data-market-part=bearing]');
+    await click('#market-review');
+    assert.equal(await page.inputValue(minute('owner')),'PM');
+    assert.match(await page.innerText('#minutes-count'),/1 \/ 3/);
+    await click('[data-remove=bearing]');
+    await page.setViewportSize({width:320,height:740});
+    assert(await page.evaluate(()=>document.querySelector('#chain').scrollWidth<=320));
+    await page.setViewportSize({width:1440,height:920});
+    await click('#chain-language');
+    await page.locator('#chain').evaluate(d=>d.scrollTop=0);
+    await shot('minutes');
+    await click('#chain-language');
     const [file]=await Promise.all([page.waitForEvent('download'),click('#supply-export')]);
     const supplyReport=require('node:fs').readFileSync(await file.path(),'utf8');
-    assert.equal(supplyReport.match(/^- \[ \]/gm).length,2);
+    assert.equal(supplyReport.match(/^- \[ \]/gm).length,1);
+    assert.match(supplyReport,/^- \[x\]/m);
+    assert(supplyReport.includes('A12')&&supplyReport.includes('2027-01-08'));
+    if(process.env.G1_SHOTS)await file.saveAs(path.join(process.env.G1_SHOTS,'minutes.md'));
     assert.match(supplyReport,/https:\/\/www.emag.com/);
+    await tab('history');
+    const [meetingBackup]=await Promise.all([page.waitForEvent('download'),click('#backup-file')]);
+    await tab('review');
+    await page.fill(minute('note'),'Changed');
+    await page.reload();
+    await page.waitForFunction(()=>window.__g1);
+    await click('#chain-nav');
+    await tab('review');
+    assert.equal(await page.inputValue(minute('note')),'Changed');
+    await tab('history');
+    const before=await page.locator('#project-select option').count();
+    await page.setInputFiles('#research-file',await meetingBackup.path());
+    await page.waitForFunction(n=>document.querySelector('#project-select').value===String(n),before);
+    await tab('review');
+    assert.match(await page.inputValue(minute('note')),/A12/);
+    assert.equal(await page.inputValue(minute('status')),'done');
     await click('[data-remove=motor]');
     await click('#chain [data-supply-part=planetary]');
     await click('#chain-language');
@@ -317,5 +360,9 @@ module.exports=async function verifySupply(page,click,shot){
 
     await click('#chain-language');
     await click('#chain-language');
+    await tab('history');
+    const previous=await page.locator('#project-select option').count();
+    await page.setInputFiles('#research-file',path.join(__dirname,'docs','tradeoff-example.json'));
+    await page.waitForFunction(n=>document.querySelector('#project-select').value===String(n),previous);
     await click('#chain-exit');
 };

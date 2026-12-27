@@ -1,9 +1,9 @@
-/* [INPUT]: sourcing.js 的研究情景、supply.js 的导航、部件选择与下载清单、项目保存
-[OUTPUT]: marketTabs、renderMarket 和 marketReport
+/* [INPUT]: supplier-facts.js 的三个对照维度、sourcing.js 的研究情景、supply.js 的导航、部件选择与下载清单、项目保存
+[OUTPUT]: marketTabs、renderMarket、marketLiteral 和 marketReport
 [POS]: 企业关系、成本与选型共用同一部件上下文及候选顺序
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
 function marketTabs(){
-  return [['vendors',tr('企业图谱','Suppliers')],['cost',tr('成本与风险','Cost & risk')],['rating',tr('选型评分','Scorecard')]];
+  return [['vendors',tr('供应商对照','Supplier comparison')],['cost',tr('成本与风险','Cost & risk')],['rating',tr('选型评分','Scorecard')]];
 }
 function marketCriteria(){
   return [tr('性能余量','Performance'),tr('质量一致性','Quality'),tr('落地成本','Cost'),tr('供应保障','Supply')];
@@ -35,8 +35,6 @@ function marketCard(row,i,view,plan){
   const e=plan.entries[i];
   const fields=marketFields();
   const body={
-    vendors:()=>`<h4>${tr('公开规格','Published data')}</h4><p>${row.spec}</p>
-      <h4>${tr('可比性边界','Comparison limits')}</h4><p>${row.limit}</p>`,
     cost:()=>`<div class="market-inputs">${['price','moq','yield','days','freight','setup'].map(k=>marketNumber(k,e[k],fields[k])).join('')}</div>`,
     rating:()=>`${marketChoice('gate',e.gate,tr('接口、工况与寿命验证','Interface, duty and life tests'),[['pass',tr('通过','Passed')],['fail',tr('不通过','Failed')]])}
       <div class="market-inputs">${marketCriteria().map((c,j)=>marketChoice('scores',e.scores[j],c,[1,2,3,4,5].map(n=>[String(n),n]))).join('')}</div>
@@ -50,14 +48,8 @@ function marketCard(row,i,view,plan){
     <a href="${esc(row.url)}" target="_blank" rel="noopener noreferrer">${tr('查看厂商原文','Manufacturer source')} ↗</a>
   </article>`;
 }
-function marketSetup(view,plan,p){
-  const [driver,match,test]=sourcingNotes(p.id);
+function marketSetup(view,plan){
   const fields=marketFields();
-  if(view==='vendors')return `<div class="market-flow">
-    <div><div class="eyebrow">${tr('上游关注点','UPSTREAM CHECK')}</div><strong>${driver}</strong></div>
-    <div><div class="eyebrow">${tr('可比条件','MATCH CONDITIONS')}</div>${match}</div>
-    <div><div class="eyebrow">${tr('国产替代验证','LOCAL ALTERNATIVE TEST')}</div>${test}</div>
-  </div>`;
   if(view==='cost')return `<div class="market-config">${['volume','deadline'].map(k=>marketNumber(k,plan[k],fields[k])).join('')}
       <p>${tr('统一含税人民币、同一批量和交付地点。可用率指到货后可用比例，损耗由买方承担。无费用请填 0。','Use tax-inclusive CNY, one lot and destination. Yield applies after receipt, with buyer-funded losses. Enter 0 for waived fees.')}</p></div>
     <details><summary>${tr('计算口径与限制','Formula and limits')}</summary><p>${tr('采购量取起订量与需求量除以可用率向上取整的较大值。单件成本为采购、物流和验证总额除以需求量。多购不计残值。倍量情景只改变需求量，单价、物流及验证费保持不变。','Order the larger of MOQ and demand divided by yield rounded up. Divide purchasing, freight and qualification by demand. Excess has no residual value. Double volume holds price, lot freight and qualification fixed.')}</p></details>`;
@@ -68,7 +60,6 @@ function marketSetup(view,plan,p){
 function marketOutput(plan,e,view){
   const {delivery,cost,status,score}=candidateResult(plan,e);
   const timing=delivery===null?tr('交期待核','Lead time missing'):delivery<0?tr('延期 ','Late by ')+(-delivery)+tr(' 天',' d'):tr('余量 ','Buffer ')+delivery+tr(' 天',' d');
-  if(view==='vendors')return '';
   const price=cost?marketMoney(cost.unit):tr('成本待补','Cost missing');
   if(view==='rating')return `<strong>${score===null?'—':score.toFixed(1)+' / 100'}</strong><b>${status}</b><p>${price} · ${timing}</p>`;
   if(!cost)return `<b>${price} · ${timing}</b>`;
@@ -86,19 +77,39 @@ function sourcingSummary(plan,rows){
   const rank=ready.map(r=>r.model+' · '+r.score.toFixed(1)).join('　/　');
   return [risk,tr('可评分','Scorable')+' '+ready.length+' / '+rows.length,rank].filter(Boolean).join('　');
 }
+function supplierMatrix(p,rows){
+  const facts=supplierFacts(p.id);
+  return `<section class="supplier-matrix">
+    <h3>${facts.takeaway}</h3>
+    ${['bearing','encoder'].includes(p.id)?`<p class="market-limit">${marketBoundary(p.id)}</p>`:''}
+    <div class="supplier-columns" style="--columns:${rows.length}">
+      <div class="supplier-key" aria-hidden="true"><b>${tr('候选型号','Candidate')}</b>${facts.axes.map(axis=>`<span>${axis}</span>`).join('')}</div>
+      ${rows.map((r,i)=>`<article data-vendor="${i}">
+        <header><strong>${esc(r.company)}</strong><small>${esc(r.model)}</small></header>
+        ${facts.rows[i].map((value,j)=>`<div><span>${facts.axes[j]}</span><b>${esc(value)}</b></div>`).join('')}
+        <a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">${tr('厂商原文','Source')} ↗</a>
+      </article>`).join('')}
+    </div>
+    <details class="supplier-notes"><summary>${tr('核对原始规格与适用条件','Check specifications and conditions')}</summary>
+      ${rows.map(r=>`<p><b>${esc(r.model)}</b> · ${r.spec} ${r.limit}</p>`).join('')}
+      <p>${sourcingNotes(p.id).join(' · ')}</p>
+    </details>
+  </section>`;
+}
 function renderMarket(view,p,parts){
   const rows=marketRows(p.id),plan=sourcingPlan(p.id);
   const root=$('#market');
   root.innerHTML=`${supplyPicker(parts,p,true)}
-    ${view==='vendors'?marketNetwork(parts):''}
-    ${marketSetup(view,plan,p)}
-    <div class="market-cards" style="--columns:${rows.length}">${rows.map((r,i)=>marketCard(r,i,view,plan)).join('')}</div>
+    ${view==='vendors'?supplierMatrix(p,rows):marketSetup(view,plan)+
+      `<div class="market-cards" style="--columns:${rows.length}">${rows.map((r,i)=>marketCard(r,i,view,plan)).join('')}</div>`}
     <div class="chain-question" aria-live="polite"></div>
-    <p class="market-limit">${marketBoundary(p.id)}</p>
+    ${view==='vendors'&&['bearing','encoder'].includes(p.id)?'':`<p class="market-limit">${marketBoundary(p.id)}</p>`}
     <div class="supply-actions">
+      ${view==='vendors'?`<button class="btn" id="market-review">${tr('带着问题去评审','Review this question')} →</button>`:''}
       <button class="btn" id="market-next">${view==='vendors'?tr('核算成本与交期','Check cost and delivery'):view==='cost'?tr('进入选型评分','Rate candidates'):tr('复核公开规格','Revisit specifications')} →</button>
       <button class="btn" id="market-map">${tr('追溯工艺与来源','Trace processes')}</button>
     </div>
+    ${view==='vendors'?marketNetwork(parts):''}
     <details class="supply-deeper market-files"><summary>${tr('导出供应商评审','Export supplier reviews')}</summary>
     <div class="supply-actions">
       <button class="btn" id="market-export">${tr('导出本部件评审','Export part review')} ↓ Markdown</button>
@@ -128,6 +139,7 @@ function renderMarket(view,p,parts){
     renderSupply('vendors');
     const target=$('#market [data-vendor="'+node.dataset.networkIndex+'"]');
     target.classList.add('market-highlight');
+    root.querySelector('.supplier-notes').open=true;
     target.querySelector('a').focus({preventScroll:true});
     target.scrollIntoView({block:'center'});
   };
@@ -135,6 +147,14 @@ function renderMarket(view,p,parts){
     Object.assign(supply,{module:0,id:b.dataset.marketPart});
     renderSupply(view);
     $('#market [aria-pressed=true]').focus({preventScroll:true});
+  };
+  if($('#market-review'))$('#market-review').onclick=()=>{
+    supply.saved.add(p.id);
+    saveResearch();
+    visitMarket(p.id,'review');
+    const item=$('#chain [data-minutes="'+p.id+'"]');
+    item.scrollIntoView({block:'nearest'});
+    item.querySelector('input').focus({preventScroll:true});
   };
   $('#market-next').onclick=()=>$('#chain [data-supply-view='+({vendors:'cost',cost:'rating',rating:'vendors'})[view]+']').click();
   $('#market-map').onclick=()=>{
@@ -147,11 +167,14 @@ function renderMarket(view,p,parts){
   $('#market-export').onclick=()=>downloadReview(marketReport(p),'actuator-'+p.id+'.md');
   refresh();
 }
+function marketLiteral(value){
+  return '    '+(value||'—').replace(/\r\n?|\n/g,'\n    ');
+}
 function marketReport(p){
   const rows=marketRows(p.id),plan=sourcingPlan(p.id),fields=marketFields();
-  const literal=s=>'    '+(s||'—').replaceAll('\n','\n    ');
+
   const lines=['# '+p.name+' · '+tr('候选评审','Supplier review'),'',marketDisclaimer(),'',
-    ...sourcingNotes(p.id).map(n=>'- '+n),marketBoundary(p.id),'- [ ] '+p.ask,'',tr('目标工况','Target duty'),'',literal(plan.task),'',
+    ...sourcingNotes(p.id).map(n=>'- '+n),marketBoundary(p.id),'- [ ] '+p.ask,'',tr('目标工况','Target duty'),'',marketLiteral(plan.task),'',
     fields.volume+' · '+(plan.volume||'—')+' / '+fields.deadline+' · '+(plan.deadline||'—'),
     tr('权重','Weights')+' · '+marketCriteria().map((c,j)=>c+' '+(plan.weights[j]||'—')).join(' / '),
     tr('评分为人工 1–5 分的加权均值乘 20。单件成本含多购、物流和验证摊销。','Score = weighted reviewer mean (1–5) × 20. Unit cost includes excess, freight and qualification.'),
@@ -164,7 +187,7 @@ function marketReport(p){
       '- '+marketCriteria().map((c,j)=>c+' '+(e.scores[j]||'—')).join(' / '),
       '- '+result.status+' · '+(result.score===null?'—':result.score.toFixed(1)+'/100'));
     if(result.cost)lines.push('- '+tr('采购量','Order')+' '+result.cost.qty+' · '+marketMoney(result.cost.total)+' / '+marketMoney(result.cost.unit)+tr(' 每件',' per unit'));
-    lines.push('',tr('评审依据','Evidence'),'',literal(e.notes));
+    lines.push('',tr('评审依据','Evidence'),'',marketLiteral(e.notes));
   });
   return lines;
 }

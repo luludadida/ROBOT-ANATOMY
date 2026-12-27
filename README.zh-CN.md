@@ -2,7 +2,7 @@
 
 # ROBOT-ANATOMY（机器人解剖图鉴）
 
-面向机器人产品经理的双语 3D 工作台，以宇树 G1 为例，分析关节运动与执行器选型。
+面向机器人产品经理的双语 3D 工作台，以宇树 G1 为例，直观了解具身本体结构，分析关节运动与执行器选型。
 
 [**在线体验 ↗**](https://luludadida.github.io/ROBOT-ANATOMY/) · [下载离线版 ↓](https://github.com/luludadida/ROBOT-ANATOMY/archive/refs/heads/main.zip) · [English](README.md) · [操作手册](GUIDE.md) · [资料来源](SOURCES.md)
 

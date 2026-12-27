@@ -2,7 +2,7 @@
 
 # ROBOT-ANATOMY（机器人解剖图鉴）
 
-A bilingual 3D workbench for robotics product managers to study joint motion and actuator selection using the Unitree G1.
+A bilingual 3D workbench for robotics product managers to explore how the Unitree G1 is built, analyze joint motion and evaluate actuator options.
 
 [**Live demo ↗**](https://luludadida.github.io/ROBOT-ANATOMY/) · [Download ZIP ↓](https://github.com/luludadida/ROBOT-ANATOMY/archive/refs/heads/main.zip) · [**简体中文**](README.zh-CN.md) · [Field guide](GUIDE.md#english) · [Sources](SOURCES.md)
 

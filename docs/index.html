@@ -613,8 +613,8 @@ body.has-lab #legend,body.has-lab #hint,body.has-lab #titleblock,body.has-pose #
  #factory dl div{grid-template-columns:5em 1fr;font-size:13px}
 }
 
-/* [INPUT]: 工作台主题变量与 chain.js 的机构、零件和流程节点
-[OUTPUT]: 横向三段产业链与窄屏纵向流程
+/* [INPUT]: 工作台主题变量与 supply.js、chain.js 的机构、零件和流程节点
+[OUTPUT]: 全景、依赖图、工艺案例与评审清单布局
 [POS]: 产业链对话框的响应式布局
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
 #chain{margin:0;padding:clamp(14px,3vw,44px);width:100%;height:100%;max-width:none;max-height:none;border:0;background:var(--paper);color:var(--fg);overflow:auto}
@@ -660,6 +660,62 @@ body.has-lab #legend,body.has-lab #hint,body.has-lab #titleblock,body.has-pose #
   .chain-families canvas{width:72px}
   .chain-parts,.chain-question{flex-wrap:wrap}
   .chain-note,.chain-parts{margin:12px 0;font-size:13px}
+}
+.supply-nav,.supply-actions,.supply-parts{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.supply-nav{border-bottom:1px solid var(--line);margin-top:12px;gap:24px}
+.supply-nav button,.supply-modules button,.supply-inputs button{background:transparent;color:var(--muted);font:550 14px/1.4 var(--body);border:none;cursor:pointer;padding:12px 0}
+.supply-nav button{border-bottom:2px solid transparent}
+.supply-nav button[aria-pressed=true],.supply-nav button:hover{border-color:var(--accent);color:var(--accent)}
+.supply-modules{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));border:1px solid var(--line);background:var(--line);gap:1px}
+.supply-modules button{display:flex;align-items:center;justify-content:center;gap:6px;padding:16px 4px;background:var(--panel);font-size:13px}
+.supply-modules button[aria-pressed=true],.supply-modules button:hover,.supply-inputs button:hover,.supply-inputs button[aria-pressed=true]{background:var(--select);color:var(--accent)}
+.supply-modules button[aria-pressed=true]{box-shadow:inset 0 -3px var(--accent)}
+.supply-parts{margin:18px 0 24px}
+#chain .supply-parts button,#chain .supply-actions button{white-space:normal;font-size:13px;padding:7px 10px}
+#chain .supply-parts button[aria-pressed=true],#chain #supply-save[aria-pressed=false],#chain #supply-export{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.supply-grid{display:grid;grid-template-columns:1fr 1.18fr 1.24fr;gap:52px}
+.supply-grid section,.supply-overview{border-top:2px solid var(--accent);padding-top:14px;line-height:1.65}
+.supply-grid p,.supply-overview p{margin:5px 0 14px;font-size:14px}
+.supply-grid h4{margin:16px 0 0;font-size:15px}
+.supply-inputs{display:grid;gap:8px;margin:14px 0 0;position:relative}
+.supply-inputs button{position:relative;display:grid;text-align:left;border:1px solid var(--line);padding:8px 14px;color:var(--fg);border-radius:4px;gap:2px}
+.supply-inputs button[aria-pressed=true]{border-color:var(--accent)}
+.supply-inputs small{font:400 12px/1.4 var(--body);color:var(--muted)}
+.supply-inputs:after,.supply-inputs button:after,.supply-inputs:before{content:"";position:absolute;top:50%;right:-24px;width:23px;border-top:1px solid var(--line)}
+.supply-inputs:after{top:calc(12.5% - 3px);bottom:calc(12.5% - 3px);border-right:1px solid var(--line);border-top:none;pointer-events:none}
+.supply-inputs:before{right:-52px;width:28px}
+.supply-inputs button[aria-pressed=true]:after{border-color:var(--accent)}
+.supply-part{text-align:center}
+.supply-part canvas{display:block;margin:auto;width:175px;max-width:100%}
+.supply-part h3,.supply-evidence h3{margin:0;font-size:19px}
+.supply-part b,.supply-evidence a{font-size:13px;color:var(--accent)}
+.supply-actions{font-size:13px;color:var(--muted)}
+.supply-part .supply-actions{justify-content:center}
+.supply-evidence{display:grid;grid-template-columns:30% 1fr;gap:16px;align-items:center;background:var(--wash);border-left:3px solid var(--accent);margin-top:18px;padding:16px 20px;font-size:14px;line-height:1.75}
+.supply-overview{margin:24px 0}
+#chain .supply-overview button{white-space:normal}
+@media(max-width:1100px){
+ .supply-modules{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .supply-modules button{padding:10px 4px}
+}
+@media(max-width:800px){
+ .supply-grid{display:contents}
+ .chain-wrap:has(.supply-grid){display:flex;flex-direction:column}
+ .supply-grid section{margin-top:16px}
+ .supply-grid section:first-child{margin:0}
+ .supply-inputs{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .supply-inputs:after,.supply-inputs button:after,.supply-inputs:before{display:none}
+ .supply-evidence{order:1;grid-template-columns:1fr;gap:4px}
+ .supply-grid section:not(:first-child),.supply-evidence~*{order:2}
+ .supply-part canvas{width:130px}
+ .supply-nav{gap:14px}
+ .supply-nav button{font-size:13px}
+ .supply-modules button{flex-direction:column;font-size:12px}
+ .supply-inputs button{padding:8px}
+ .supply-parts{gap:5px;margin:14px 0}
+ #chain .supply-parts button{font-size:12px;padding:6px}
+ .chain-head h2{font-size:17px}
+ .chain-head .btn{flex-shrink:0}
 }
 
 /* [INPUT]: 工作台挂载点、部件树、主题与模型浮层
@@ -7582,7 +7638,7 @@ function drawMotionPath(){
   $('#live-note').textContent=airborne?tr('左脚离地，暂不显示支撑路径。落地后再观察载荷传递。','The left foot is off the ground. The support path returns at ground level.'):tr(stop[3],stop[4]);
 }
 
-/* [INPUT]: icons.js 的线性图标、主画布、component-library.js、drive.js 的传动模型、routes.js 的站姿路径与 path-player.js 的投影播放
+/* [INPUT]: icons.js 的线性图标、主画布、component-library.js、drive.js 的传动模型、routes.js 的站姿路径与 path-player.js 的投影播放与产业链入口
 [OUTPUT]: 膝部锚点拆解、单件查看、传动角度、整机路径与部件库共用的拾取、剖切及渲染
 [POS]: 复用主渲染器的独立教学场景
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
@@ -7738,6 +7794,8 @@ function populateBench(){
   if(s.mode==='library')renderComponent();
   else if(inDrive)renderDrivePanel();
   else renderPathPanel();
+  const route=inDrive?'planetary':s.mode==='library'?supplyModels[library.index]:null;
+  if(route)$('#bench-card').append(supplyButton(route));
   if(inDrive && mission?.inDrive)renderCheckpoint();
   s.dirty=true;
 }
@@ -8134,7 +8192,7 @@ function evidencePanel(){
 }
 
 /* [INPUT]: locale.js 的 tr、knee-evidence.js 的 kneeEvidence 与浏览器本地存储
-[OUTPUT]: renderKneeReview 在右栏呈现评审清单、记录目标工况和讨论并导出 Markdown
+[OUTPUT]: downloadReview 导出共享清单，renderKneeReview 在右栏呈现评审清单、记录目标工况和讨论并导出 Markdown
 [POS]: G1 低位起身场景的研发评审记录，复用膝关节档案的证据条目
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
 const kneeReviewKey='g1-lab:29dof-mode15:left-knee:rise:v1';
@@ -8235,17 +8293,21 @@ function renderKneeReview(host){
       ...questions.map(({id,label})=>`- [${kneeDraft.discussed.includes(id)?'x':' '}] ${label}`),
       '','## '+notesTitle,'',notes.value.trim()?literal(notes.value):'—','','## '+tr('证据与待核项','Evidence and open items'),'',...evidence,''
     ];
-    const link=document.createElement('a');
-    link.href=URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/markdown;charset=utf-8'}));
-    link.download='g1-knee-review.md';
-    document.body.append(link);
-    link.click();
-    link.remove();
-    setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+    downloadReview(lines,'g1-knee-review.md');
   };
 }
 
-/* [INPUT]: mission 的角差、lab 的深蹲轨迹、sheet 的角度标尺、执行器选取、证据与评审记录
+function downloadReview(lines,filename){
+  const link=document.createElement('a');
+  link.href=URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/markdown;charset=utf-8'}));
+  link.download=filename;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+}
+
+/* [INPUT]: mission 的角差、lab 的深蹲轨迹、sheet 的角度标尺、执行器选取、证据、产业链与评审记录
 [OUTPUT]: openKneeStudy、renderKneeStudy 与低位起身研究导航
 [POS]: 通过当前关节选择保留研究步骤，连接整机、传动和评审
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
@@ -8358,6 +8420,7 @@ function renderKneeStudy(sel){
     syncAngleScale(jointByName.left_knee_joint);
     $('#study-drive').onclick=openKnee;
     $('#study-compare').onclick=openComparison;
+    $('#study-compare').parentElement.after(supplyButton());
     for(const b of host.querySelectorAll('[data-verify]'))b.onclick=()=>{
       visit('evidence');
       const row=ins.querySelector('[data-evidence="'+b.dataset.verify+'"]');
@@ -8375,8 +8438,8 @@ function renderKneeStudy(sel){
 }
 
 /* [INPUT]: 320 × 240 逻辑画布、机构序号和输入圈数
-[OUTPUT]: mechanismSpecs 提供教学参数。drawMechanism 绘制行星、谐波、摆线和滚珠丝杠的运动截面
-[POS]: 传动对比视图的无状态绘图层，齿廓与滚珠回流为示意
+[OUTPUT]: mechanismSpecs 提供教学参数。drawMechanism 绘制行星、谐波、摆线和滚珠丝杠的运动截面。drawSupplyPart 绘制执行器配套件与滚柱丝杠
+[POS]: 传动对比与产业链视图的无状态绘图层，齿廓与滚珠回流为示意
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
 const mechanismSpecs=[{sun:12,ring:36},{flex:40,rigid:42},{lobes:10,pins:11},{lead:5}];
 function drawMechanism(ctx,index,turns){
@@ -8568,6 +8631,57 @@ function drawMechanism(ctx,index,turns){
     c.restore();
   }
   [planetary,strainWave,cycloidal,screw][index]();
+  c.restore();
+}
+
+// Radial cross sections illustrate the part category, without a dimensional scale.
+function drawSupplyPart(c,id){
+  const navy='#122b40',rim='#8199ac',silver='#d4e2eb',gold='#ffbc55',mint='#61f4cd';
+  const disk=(radius,fill,x=0,y=0)=>{
+    c.beginPath();c.arc(x,y,radius,0,Math.PI*2);
+    c.fillStyle=fill;c.fill();c.stroke();
+  };
+  function repeat(count,paint){
+    c.save();
+    for(let i=0;i<count;i++){paint(i);c.rotate(Math.PI*2/count);}
+    c.restore();
+  }
+  c.save();
+  c.translate(160,120);
+  c.lineWidth=2;
+  c.strokeStyle=navy;
+  disk(111,rim);
+  disk(103,silver);
+  disk(95,navy);
+  if(id==='motor'){
+    repeat(18,()=>{
+      c.fillStyle=gold;c.fillRect(-10,-94,20,27);
+      c.fillStyle=rim;c.fillRect(-3,-96,6,31);
+    });
+    disk(59,rim);
+    repeat(16,i=>{
+      c.fillStyle=i%2?mint:silver;c.fillRect(-9,-58,18,12);
+    });
+    disk(42,navy);
+  }else if(id==='encoder'){
+    repeat(72,()=>{c.fillStyle=silver;c.fillRect(-1.6,-94,3.2,26);});
+    disk(63,rim);
+    disk(48,navy);
+    c.fillStyle=gold;c.fillRect(-5,-62,10,13);
+    c.fillStyle=mint;c.fillRect(-13,-112,26,47);c.strokeRect(-13,-112,26,47);
+  }else if(id==='bearing'){
+    disk(87,rim);disk(80,navy);
+    repeat(12,()=>{disk(16,silver,0,-66);disk(5,'white',-5,-71);});
+    disk(50,rim);disk(42,silver);
+  }else if(id==='roller'){
+    disk(90,mint);disk(83,navy);
+    repeat(10,()=>{
+      disk(18,gold,0,-64);
+      for(let y=-75;y<=-53;y+=5){c.beginPath();c.moveTo(-11,y);c.lineTo(11,y-3);c.stroke();}
+    });
+    disk(45,gold);disk(37,rim);
+  }
+  disk(30,'white');
   c.restore();
 }
 
@@ -8825,7 +8939,7 @@ function renderFactory(){
 }
 
 /* [INPUT]: icons.js 的线性图标、双语教材、模型关节和连杆，工作台的 closeCatalog 与检视器的 select
-[OUTPUT]: renderCatalog、syncCatalog 和 openPartSearch
+[OUTPUT]: renderCatalog、syncCatalog、openPartSearch 和 locateCatalogItem
 [POS]: 从同一组部件生成目录和搜索结果，将选中项映射到三维图层
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
 const partCatalog=$('#catalog');
@@ -8904,7 +9018,9 @@ function syncCatalog(sel){
 async function activateCatalogItem(event){
   const button=event.target.closest('button[data-id]');
   if(!button)return;
-  const {kind,id}=button.dataset;
+  return locateCatalogItem(button.dataset);
+}
+async function locateCatalogItem({kind,id}){
   revealDetails();
   if(partSearch.open)partSearch.close();
   closeCatalog();
@@ -8963,8 +9079,436 @@ function openPartSearch(){
   filter();
 }
 
-/* [INPUT]: icons.js 的线性图标、manufacturingData 的双语零件资料、drawMechanism 的机构图与 locale.js 的语言选择
-[OUTPUT]: openChain 打开产业链，按机构及零件切换工艺、检验和应用示例
+/* [INPUT]: locale.js 的 tr 与 manufacturing.js 的传动资料
+[OUTPUT]: gearSupply 返回行星、谐波减速器的双语研究记录
+[POS]: 执行器产业链的齿轮传动分支。各节点按记录内索引关联来源。
+[PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
+function gearSupply(){
+  const [planetary,harmonic]=manufacturingData();
+  const [planetMachining,loadSharing]=planetary.sources;
+  const [,flexMachining]=harmonic.sources;
+  return [
+    {
+      id:'planetary',
+      name:planetary.name,
+      role:tr('多个行星轮分担载荷，通过行星架输出较低转速和较大扭矩。','Several planets share the load. The carrier delivers lower speed and higher torque.'),
+      risk:tr('齿厚差、齿圈跳动和行星架销孔位置误差叠加，个别行星轮可能过载。','Tooth thickness variation, runout and carrier pin position errors can concentrate load on one planet.'),
+      ask:tr('能否按装配编号提供各轮齿厚、跳动、销孔位置记录及同组均载试验结果？','Can you match each assembly to its tooth thickness, runout and pin position records and a load-sharing test on that set?'),
+      stages:[
+        {
+          name:tr('渗碳钢','Case-hardening steel'),
+          detail:tr('Ovako 记录了赛车行星轮采用 18CrNiMo7-6 的案例。机器人选材需另核材料证明。','Ovako documents 18CrNiMo7-6 in racing planet gears. Check the material certificate for the robot application.'),
+          ref:0
+        },
+        {
+          name:tr('滚齿机与磨齿机','Hobber and grinder'),
+          detail:tr('EMAG 的 K 160 可用于滚齿，G 375 H 可磨削硬化后的齿面。','EMAG offers the K 160 for hobbing and the G 375 H for grinding hardened tooth flanks.'),
+          ref:1
+        },
+        {
+          name:tr('滚刀与重磨','Hob resharpening'),
+          detail:tr('Gleason 可重磨高速钢和硬质合金滚刀。评审时核对每次重磨后的首件报告。','Gleason resharpens high-speed steel and carbide hobs. Request the first-part report after each regrind.'),
+          ref:2
+        },
+        {
+          name:tr('双面啮合检测','Double-flank rolling'),
+          detail:tr('Gleason 用双面啮合检测跳动和平均齿厚。按装配组比较各轮读数，再验证均载。','Gleason uses double-flank rolling to measure runout and mean tooth thickness. Compare planets within each set, then test load sharing.'),
+          ref:3
+        }
+      ],
+      refs:[
+        {title:tr('Ovako · 赛车齿轮钢案例','Ovako · Racing gear steels'),url:'https://www.ovako.com/en/newsevents/stories/brs-student-racing-team-gears-up-for-success-with-iq-steel/'},
+        planetMachining,
+        {title:tr('Gleason · 滚刀重磨','Gleason · Hob resharpening'),url:'https://www.gleason.com/en/products/tools/cylindrical/cylindrical-tool-services/cylindrical-tool-services'},
+        {title:tr('Gleason · 在线齿轮检测','Gleason · In-process inspection'),url:'https://www.gleason.com/en/products/in-process-gear-inspection-products/in-process-gear-inspection/in-process-gear-inspection/in-process-gear-inspection'},
+        loadSharing,
+        {title:tr('开源对照 · RO80 两级行星物料清单','Open example · RO80 two-stage BOM'),url:'https://github.com/Yihang-Lv/RO80-IDSPG-16#readme'}
+      ]
+    },
+    {
+      id:'harmonic',
+      name:harmonic.name,
+      role:tr('波发生器使柔轮周期变形，柔轮与刚轮的齿数差让单级传动实现大幅减速。','The wave generator flexes the cup repeatedly. The tooth count difference between the two splines gives a large reduction in one stage.'),
+      risk:tr('薄壁柔轮在装夹时容易变形。壁厚不均会使各处胀量不同，影响齿面啮合。','A thin cup can distort under clamping. Uneven walls expand by different amounts and can disrupt tooth contact.'),
+      ask:tr('同批柔轮能否提供壁厚分布、装夹压力和松夹后跳动数据，并关联整机传动误差曲线？','Can you link wall thickness maps, clamping pressure and runout after release to transmission error plots for reducers from the same lot?'),
+      stages:[
+        {
+          name:tr('高强度合金钢','High-strength steel'),
+          detail:tr('EMAG 以 SNCM 439 钢制造薄壁柔轮为例。核对热处理批号与硬度报告。','EMAG cites SNCM 439 for thin flexsplines. Match the heat treatment lot to the hardness report.'),
+          ref:0
+        },
+        {
+          name:tr('精密滚齿机','Precision hobber'),
+          detail:tr('EMAG K 160 用液压胀紧芯轴均匀支撑柔轮内壁，降低局部夹紧力造成的变形。','The EMAG K 160 uses a hydraulic expanding mandrel to support the bore evenly and limit local distortion.'),
+          ref:0
+        },
+        {
+          name:tr('修形滚刀','Profile-modified hob'),
+          detail:tr('滚刀齿形决定柔轮齿廓修形。换刀时核对刀具版本与目标齿廓。','The hob profile shapes the tooth profile correction. Check the tool revision against the target profile at each change.'),
+          ref:0
+        },
+        {
+          name:tr('齿距与跳动','Pitch and runout'),
+          detail:tr('EMAG 将齿距误差与柔轮跳动列为精度指标。比较不同批次前，先统一装夹状态和测量基准。','EMAG identifies pitch error and runout as accuracy measures. Use the same clamping conditions and datum when comparing lots.'),
+          ref:0
+        }
+      ],
+      refs:[
+        flexMachining,
+        {title:tr('开源对照 · HD20 测试记录（3D 打印）','Open test · HD20 (3D printed)'),url:'https://github.com/robrotics/hd20#readme'}
+      ]
+    }
+  ];
+}
+
+/* [INPUT]: locale.js 的 tr 与各节点所引厂商资料
+[OUTPUT]: linearSupply 返回行星滚柱丝杠和滚珠丝杠的双语研究记录
+[POS]: 直线执行器产业链资料。各工序通过 ref 指向本记录的来源
+[PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
+function linearSupply(){
+  return [
+    {
+      id:'roller',
+      name:tr('行星滚柱丝杠','Planetary roller screw'),
+      role:tr('多根带螺纹的滚柱在丝杠轴与螺母之间传力，把旋转转为直线运动。','Threaded rollers transfer load between the shaft and nut, converting rotation into linear travel.'),
+      risk:tr('磨削空心轴薄壁端时，支撑不足会引起振动，使外径和表面粗糙度波动。','Insufficient support during grinding can make the thin end of a hollow shaft vibrate, affecting diameter and finish.'),
+      ask:tr('能否提供同批薄壁端的外径在线记录与离线复测结果，并标明支撑方式？','Can you pair in-process diameter logs with independent measurements at the thin end for one lot and document the support setup?'),
+      stages:[
+        {name:tr('淬硬钢轴坯','Hardened steel blank'),detail:tr('EMAG 案例的钢坯经热处理达到 60 HRC，再磨削外径。该硬度仅适用于此例。','EMAG grinds the outside diameter after heat treatment. The blank in this example reaches 60 HRC.'),ref:0},
+        {name:tr('外圆磨床','Cylindrical grinder'),detail:tr('两台 WPG 7 分两道工序磨外圆，先磨薄壁端。螺纹磨削另列为后续工序。','Two WPG 7 machines grind the shaft in stages, starting at the thin end. Thread grinding follows separately.'),ref:0},
+        {name:tr('刚玉砂轮','Corundum wheel'),detail:tr('斜置砂轮可同时磨外圆和轴肩。该设备也可选用立方氮化硼砂轮。','An angled wheel grinds the diameter and shoulder together. Cubic boron nitride wheels are an option.'),ref:0},
+        {name:tr('磨削在线测量','In-process gauging'),detail:tr('案例在外圆磨削时在线测量尺寸。整副丝杠的行程精度还需单独核验。','EMAG gauges dimensions during cylindrical grinding. Request separate travel accuracy data for the assembled screw.'),ref:0}
+      ],
+      refs:[
+        {title:tr('EMAG · 空心丝杠轴磨削','EMAG · Hollow shaft grinding'),url:'https://www.emag.com/industries-solutions/workpieces/robotics/planetary-roller-screws/'},
+        {title:tr('Rollvis · 滚柱传动原理','Rollvis · Roller screw principles'),url:'https://rollvis.com/wp-content/uploads/2024/05/Catalog-EN-Rollvis-Planetary-Roller-Screw.pdf#page=4'}
+      ]
+    },
+    {
+      id:'ball',
+      name:tr('滚珠丝杠','Ball screw'),
+      role:tr('滚珠沿丝杠轴与螺母之间的螺旋滚道循环，在两者之间传递轴向载荷。','Balls recirculate through helical raceways between shaft and nut, carrying axial loads.'),
+      risk:tr('只抽检滚道粗糙度会漏掉行程误差。即使表面光滑，螺母也可能偏离目标位置。','Checking surface finish alone can miss travel errors. Even a smooth raceway can leave the nut off target.'),
+      ask:tr('能否按序列号提供同一件的滚道粗糙度和全行程误差曲线，并注明有效行程和精度等级？','Can you link raceway roughness and a full travel error plot by serial number, with usable stroke and accuracy grade?'),
+      stages:[
+        {name:tr('淬硬钢滚道','Hardened steel races'),detail:tr('Thomson 的丝杠轴和螺母各有螺旋沟槽，组成滚珠循环承载的硬化钢滚道。','In the Thomson design, grooves in the shaft and nut form hardened steel raceways for the circulating balls.'),ref:0},
+        {name:tr('外螺纹磨床','Thread grinder'),detail:tr('研磨型丝杠可用 Drake GS:TE 系列磨削轴上的外螺纹。','Drake lists ball screws among the applications for its GS:TE external thread grinders.'),ref:1},
+        {name:tr('树脂结合剂砂轮','Resin-bond wheel'),detail:tr('Drake 用热固性树脂结合剂砂轮做超精加工。试验仅含九件，需另核量产寿命。','Drake used a thermosetting resin-bond wheel for superfinishing. Its nine-part trial leaves production wheel life to verify.'),ref:2},
+        {name:tr('行程误差测量','Travel error check'),detail:tr('按 THK 的精度定义，比较实际行程与基准行程，记录有效行程内的误差变化。','Following THK’s accuracy definitions, compare actual and reference travel and record deviations over the useful stroke.'),ref:3}
+      ],
+      refs:[
+        {title:tr('Thomson · 滚道与循环','Thomson · Ball recirculation'),url:'https://www.thomsonlinear.com/downloads/screws/Ball_Screws_Splines_cten.pdf#page=172'},
+        {title:tr('Drake · 外螺纹磨床','Drake · External thread grinders'),url:'https://drakemfg.com/machines/external-thread-grinders/'},
+        {title:tr('Drake · 超精加工试验','Drake · Superfinishing trial'),url:'https://drakemfg.com/wp-content/uploads/2018/11/Finish-Report-Ball-Screw.pdf'},
+        {title:tr('THK · 行程精度','THK · Lead accuracy'),url:'https://www.thk.com/us/en/products/ball_screw/selection/0002/'}
+      ]
+    }
+  ]
+}
+
+/* [INPUT]: locale.js 的 tr 与各节点引用的厂商工艺资料
+[OUTPUT]: motorSupply 返回电机、编码器和轴承的双语研究条目
+[POS]: 执行器产业链的动力、位置反馈与机械支承分支
+[PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
+function motorSupply(){
+  return [
+    {
+      id:'motor',
+      name:tr('无框力矩电机','Frameless torque motor'),
+      role:tr('定子绕组通电后产生磁场，驱动永磁转子输出转矩。','Energized stator windings create a magnetic field that drives the permanent magnet rotor.'),
+      risk:tr('只检查绕组对地绝缘，可能漏掉相邻线匝之间的绝缘缺陷。','A ground insulation test alone can miss weak insulation between adjacent turns.'),
+      ask:tr('能否按绕线批次提供匝间冲击测试波形、判退标准和不良复检记录？','Can the supplier provide surge traces, rejection criteria and retest records by winding lot?'),
+      stages:[
+        {name:tr('铜线与稀土磁体','Copper and magnets'),detail:tr('以稀土永磁方案为例，定子采用铜绕组，转子轮毂上安装磁体。','In this design the stator carries copper windings and the rotor hub holds rare-earth magnets.'),ref:0},
+        {name:tr('针式绕线机','Needle winder'),detail:tr('针式直绕方案用导线针把线直接绕到定子铁芯上。','In direct needle winding, the needle guides wire onto the stator core.'),ref:1},
+        {name:tr('环氧结构胶','Structural epoxy'),detail:tr('若用胶粘固定定子，按胶材要求控制胶层厚度和固化条件。','For bonded stators, control bond thickness and curing conditions per the adhesive specification.'),ref:2},
+        {name:tr('匝间冲击测试','Surge test'),detail:tr('向绕组施加快速上升的脉冲，筛查匝间绝缘薄弱点。','Fast-rising pulses across the winding reveal weak turn insulation.'),ref:3}
+      ],
+      refs:[
+        {title:tr('Kollmorgen · 无框电机结构','Kollmorgen · Frameless construction'),url:'https://www.kollmorgen.com/en-us/products/motors/technologies-explained/what-is-a-frameless-motor'},
+        {title:tr('小田原工程 · 针式绕线','Odawara · Needle winding'),url:'https://odawara-eng.co.jp/en/products/536/'},
+        {title:tr('Kollmorgen · 定子粘接','Kollmorgen · Stator bonding'),url:'https://www.kollmorgen.com/sites/default/files/Kollmorgen_Frameless_Motor_Selection_Guide_UK.pdf#page=90'},
+        {title:tr('Megger · 绕组静态检测','Megger · Static winding tests'),url:'https://www.megger.com/en/how_can_static_testing_diagnose_electrical_issues'}
+      ]
+    },
+    {
+      id:'encoder',
+      name:tr('编码器','Encoder'),
+      role:tr('向控制器反馈转角。这里追踪光电编码器的金属码盘。','Reports shaft angle to the controller. This example follows the metal disc in an optical encoder.'),
+      risk:tr('码道与轴孔不同心会引入角度误差。两批码盘即使线数相同，精度也可能不同。','An off-center pattern introduces angle error. Two lots with the same line count can differ in accuracy.'),
+      ask:tr('能否把每批码盘的同心度分布与装轴后的整圈角度误差曲线对应起来？','Can each lot’s concentricity data be matched to full-turn angle errors after mounting?'),
+      stages:[
+        {name:tr('不锈钢薄片','Stainless steel sheet'),detail:tr('光化学蚀刻可用不锈钢薄片制作带透光槽的金属码盘。','Thin stainless steel can be photoetched into a slotted encoder disc.'),ref:0},
+        {name:tr('紫外曝光设备','UV exposure unit'),detail:tr('紫外光透过掩膜，把码道图案转移到金属表面的光刻胶上。','UV light passes through a mask to transfer the track pattern to the resist on the sheet.'),ref:1},
+        {name:tr('三氯化铁蚀刻液','Ferric chloride'),detail:tr('显影后喷淋蚀刻液，溶解除去未受光刻胶保护的金属。','After development, sprayed etchant dissolves metal left exposed by the resist pattern.'),ref:1},
+        {name:tr('影像测量','Vision measurement'),detail:tr('用影像测量仪检查轴孔尺寸及码道相对轴孔的同心度。','Measure the bore and check how closely the track and bore centers coincide.'),ref:2}
+      ],
+      refs:[
+        {title:tr('Vaga · 金属码盘','Vaga · Metal encoder discs'),url:'https://www.vaga.com/photo-etching/components/encoder-discs/'},
+        {title:tr('Precision Micro · 光化学加工','Precision Micro · Photochemical machining'),url:'https://www.precisionmicro.com/a-guide-to-photochemical-machining/'},
+        {title:tr('ENC7 · 码盘检验','ENC7 · Code disc inspection'),url:'https://enc7.com/products/code-disc/'}
+      ]
+    },
+    {
+      id:'bearing',
+      name:tr('精密轴承','Precision bearing'),
+      role:tr('支承旋转轴并传递载荷。这里以深沟球轴承的套圈为例。','Supports the shaft and transmits loads. This example follows the rings of a deep groove ball bearing.'),
+      risk:tr('装配后若温升异常或振动加剧，单靠套圈尺寸合格记录难以判断原因。','Ring dimensions alone cannot explain abnormal heating or vibration after assembly.'),
+      ask:tr('同一转速、载荷和润滑条件下，各批次装机后的振动和温升曲线有何差异？','At the same speed, load and lubrication, how do vibration and temperature rise vary by lot after mounting?'),
+      stages:[
+        {name:tr('高碳铬轴承钢','Bearing steel'),detail:tr('套圈和钢球可选用高碳铬轴承钢，常见牌号为 SUJ2。','Rings and balls can use high-carbon chromium bearing steel such as SUJ2.'),ref:0},
+        {name:tr('套圈磨床','Ring grinder'),detail:tr('套圈经车削和热处理后进入磨削工序，再与滚动体等零件装配。','After turning and heat treatment, rings are ground before assembly with rolling elements.'),ref:1},
+        {name:tr('内圆磨砂轮','Bore grinding wheel'),detail:tr('磨削内圈轴孔时，砂轮伸入孔内加工，常用陶瓷结合剂砂轮。','A wheel works inside the inner ring bore. Vitrified bonds are common for this operation.'),ref:2},
+        {name:tr('装机试运转','Mounted trial run'),detail:tr('试运转时检查噪声和振动，跟踪温度能否趋于稳定。','Check noise and vibration during the trial run and track whether temperature stabilizes.'),ref:3}
+      ],
+      refs:[
+        {title:tr('NTN · 轴承材料','NTN · Bearing materials'),url:'https://www.ntn.co.jp/english/products/catalog/pdf/9012E.pdf#page=67'},
+        {title:tr('NTN · 深沟球轴承制造','NTN · Deep groove ball bearing production'),url:'https://www.ntn.co.jp/english/products/catalog/pdf/9012E.pdf#page=9'},
+        {title:tr('Norton · 轴承内孔磨削','Norton · Bore grinding'),url:'https://www.nortonabrasives.com/sites/mac3-acs-norton/files/2024-02/Technical-Solutions-for-Grinding-in-the-Bearing-Market-2585931_0.pdf#page=46'},
+        {title:tr('SKF · 试运转','SKF · Test running'),url:'https://www.skf.com/in/products/rolling-bearings/principles-of-rolling-bearing-selection/bearing-selection-process/sealing-mounting-and-dismounting/mounting-and-dismounting/test-running'}
+      ]
+    }
+  ];
+}
+
+/* [INPUT]: 三组执行器研究记录、locale.js 的 tr 与模型目录标识
+[OUTPUT]: supplyMap 组织八个研究入口，supplyStages 定义四类依赖
+[POS]: 产业全景、三维定位与清单共用的关系索引
+[PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
+function supplyStages(){
+  return [tr('原材料','Materials'),tr('加工设备','Equipment'),tr('刀具与耗材','Tools & supplies'),tr('检测与标定','Inspection')];
+}
+function supplyMap(){
+  const parts=[...gearSupply(),...motorSupply(),...linearSupply()];
+  const modules=[
+    {icon:'actuators',name:tr('执行器','Actuation')},
+    {icon:'sensors',name:tr('感知','Perception'),target:'d435_link',related:'encoder',
+      path:tr('光学组件 → 深度相机 → 环境测距','Optics → Depth camera → Ranging'),
+      ask:tr('相机测距与关节角度能否用同一时钟回放？索取带时间戳的联调日志。','Can depth and joint angles be replayed on one clock? Request synchronized logs.')},
+    {icon:'computing',name:tr('计算','Compute'),target:'loco',related:'motor',
+      path:tr('处理器 → 运动控制计算机 → 动作指令','Processor → Motion computer → Commands'),
+      ask:tr('满负载时，控制指令到电机响应的最坏延迟是多少？索取端到端时序。','What is the worst command-to-motor delay under full load? Request an end-to-end trace.')},
+    {icon:'path',name:tr('控制与通信','Control & I/O'),target:'switch',related:'encoder',
+      path:tr('收发器 → 通信链路 → 状态反馈','Transceiver → Data link → Feedback'),
+      ask:tr('关节反馈经过哪些总线？索取拓扑图和丢帧记录，核对以太网与电机总线边界。','Which buses carry feedback? Request topology and packet loss logs to distinguish Ethernet from the motor bus.')},
+    {icon:'energy',name:tr('能源','Power'),target:'battery',related:'motor',
+      path:tr('电芯 → 电池包 → 驱动供电','Cells → Battery pack → Drive power'),
+      ask:tr('多关节同时加速时母线电压下跌多少？索取电池温度、电压与电流的同步曲线。','How far does bus voltage sag during simultaneous acceleration? Request synchronized temperature, voltage and current traces.')},
+    {icon:'home',name:tr('结构与材料','Structure'),target:'pelvis',related:'bearing',
+      path:tr('结构材料 → 关节壳体 → 支承与传力','Stock → Joint housing → Load transfer'),
+      ask:tr('壳体受载后轴承座变形多少？索取装配公差与受载变形对照。','How much does the bearing seat deform under load? Compare assembly tolerances against loaded deflection.')},
+    {icon:'assemble',name:tr('灵巧手与末端','End effectors'),target:'left_wrist_yaw_link',related:'motor',
+      path:tr('微型驱动 → 手指机构 → 抓取','Miniature drive → Finger linkage → Grasp'),
+      ask:tr('连续抓取时指端力如何随温升变化？索取循环测试。本模型只定位腕部接口。','How does grip force change with temperature? Request cycle tests. This model locates only the wrist interface.')},
+    {icon:'factory',name:tr('制造与检测','Production'),related:'planetary',
+      path:tr('量具 → 零件记录 → 总成验证','Gauges → Part records → Assembly tests'),
+      ask:tr('单件检验与总成测试能否按批次追溯？逐项核对下列检测方法。','Can part and assembly results be matched by batch? Inspect the methods below.')}
+  ];
+  return {parts,modules};
+}
+
+/* [INPUT]: supplyMap、工艺案例、模型目录、教学场景及 downloadReview
+[OUTPUT]: openChain、supplyButton、supplyNav 与 bindSupplyNav
+[POS]: 产业研究导航，联动三维场景、工序来源和会话评审清单
+[PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
+const supplyModels=['motor','harmonic','roller','encoder'];
+const supply={module:0,id:'planetary',stage:1,saved:new Set()};
+const supplyScope=()=>tr('通用工艺案例，来源仅支持所述环节。G1 仅作位置参照，装机配置与供应关系待核。','General process examples. Sources apply to individual steps. G1 locations do not establish installed parts or suppliers.');
+function supplyButton(id){
+  const button=document.createElement('button');
+  button.className='btn supply-entry';
+  button.innerHTML=lineIcon('chain')+tr('追溯执行器产业链','Trace actuator supply chain');
+  button.onclick=()=>openChain(id||supply.id);
+  return button;
+}
+function openChain(id){
+  pauseLab();
+  if(id){
+    supply.module=0;
+    if(id!==supply.id)Object.assign(supply,{id,stage:1});
+  }
+  const dialog=$('#chain');
+  dialog.setAttribute('aria-labelledby','chain-heading');
+  renderSupply();
+  dialog.showModal();
+  dialog.scrollTop=0;
+}
+function supplyNav(view){
+  const items=[['map',tr('产业全景','Industry map')],['cases',tr('工艺案例','Processes')],['review',tr('研究清单','Review')+' · '+supply.saved.size]];
+  return '<nav class="supply-nav">'+items.map(([key,label])=>`<button data-supply-view="${key}" aria-pressed="${key===view}">${label}</button>`).join('')+'</nav>';
+}
+function bindSupplyNav(view){
+  for(const b of document.querySelectorAll('[data-supply-view]'))b.onclick=()=>{
+    renderSupply(b.dataset.supplyView);
+    $('#chain').scrollTop=0;
+    $('#chain [data-supply-view][aria-pressed=true]').focus({preventScroll:true});
+  };
+  $('#chain-language').onclick=()=>{
+    switchLanguage();
+    if(bench.open)populateBench();
+    renderSupply(view);
+    $('#chain-language').focus({preventScroll:true});
+  };
+  $('#chain-exit').onclick=()=>$('#chain').close();
+}
+function supplySource(ref){
+  return ref?`<a href="${esc(ref.url)}" target="_blank" rel="noopener noreferrer">${esc(ref.title)} ↗</a>`:tr('待核实','Unverified');
+}
+function supplyUse(id){
+  if(['roller','ball'].includes(id))return tr('直线执行器 · 推拉负载','Linear actuator · Push / pull');
+  if(['planetary','harmonic'].includes(id))return tr('旋转执行器 · 关节传动','Rotary actuator · Joint drive');
+  return tr('执行器配套 · 关节模组','Supporting part · Joint module');
+}
+function supplyLocate(id){
+  const item=catalogEntries.find(x=>x.id===id);
+  return `<button class="btn" id="supply-locate" data-id="${id}" data-kind="${item.kind}">${lineIcon('focus-view')}G1 · ${esc(item.name)}</button>`;
+}
+function supplyOverview(m,parts){
+  const manufacturing=m.icon==='factory';
+  return `<section class="supply-overview">
+    <div class="eyebrow">${tr('研究提纲 · 待验证','DISCOVERY · TO VERIFY')}</div>
+    <h3>${m.path}</h3><p>${m.ask}</p>
+    ${manufacturing?'':supplyLocate(m.target)}
+    <div class="chain-links">${(manufacturing?parts:parts.filter(p=>p.id===m.related)).map(p=>
+      `<button class="btn" data-supply-part="${p.id}">${manufacturing?p.stages[3].name:tr('关联执行器','Related part')} · ${p.name} →</button>`).join('')}</div>
+    </section>`;
+}
+function supplyDetail(p,parts){
+  const labels=supplyStages(),stage=p.stages[supply.stage];
+  const family=({planetary:0,harmonic:1,ball:3})[p.id]??-1;
+  const model=supplyModels.includes(p.id)||p.id==='planetary';
+  const joint=state.sel?.kind==='module'?state.sel.id:'left_knee_joint';
+  return `<div class="supply-parts">${parts.map(x=>`<button class="btn" data-supply-part="${x.id}" aria-pressed="${x.id===p.id}">${x.name}</button>`).join('')}</div>
+    <div class="supply-grid">
+      <section><div class="eyebrow">01　${tr('上游依赖','UPSTREAM INPUTS')}</div>
+        <div class="supply-inputs">${p.stages.map((s,i)=>`<button data-stage="${i}" aria-pressed="${s===stage}"><small>${labels[i]}</small>${s.name}</button>`).join('')}</div>
+      </section>
+      <section><div class="eyebrow">02　${tr('部件与应用','PART & APPLICATION')}</div>
+        <div class="supply-part">
+          <canvas width="320" height="240" data-diagram="${family}" aria-hidden="true"></canvas>
+          <h3>${p.name}</h3><b>${supplyUse(p.id)}</b><p>${p.role}</p>
+          <div class="supply-actions">
+          ${model?`<button class="btn" id="supply-model">${lineIcon('explode')}${tr('3D 拆解','3D model')}</button>`:''}
+          ${family>=0?`<button class="btn" data-process="${family}">${lineIcon('factory')}${tr('加工案例','Process')}</button>`:''}
+          </div>
+        </div>
+      </section>
+      <section><div class="eyebrow">03　${tr('产品评审','PRODUCT REVIEW')}</div>
+        <h4>${tr('量产风险 · 待验证','Risk to verify')}</h4><p>${p.risk}</p>
+        <h4>${tr('向供应商索证','Ask the supplier')}</h4><p>${p.ask}</p>
+        <button class="btn" id="supply-save" aria-pressed="${supply.saved.has(p.id)}">${supply.saved.has(p.id)?tr('已加入 · 移除','Saved · Remove'):tr('＋ 加入研究清单','＋ Add to review')}</button>
+      </section>
+    </div>
+    <div class="supply-evidence" aria-live="polite">
+      <div><div class="eyebrow">${tr('厂商资料','VENDOR SOURCE')}　/　${labels[supply.stage]}</div><h3>${stage.name}</h3></div>
+      <div>${stage.detail}<br>${supplySource(p.refs[stage.ref])}</div>
+    </div>
+    <div class="chain-links">${tr('路线参考 · 联网查看','Route sources · Online')}${p.refs.map(supplySource).join('')}</div>
+    <div class="supply-actions">${tr('返回整机参照','Locate on robot')}${supplyLocate(joint)}<button class="btn" id="supply-knee">${tr('左膝选型与证据','Left knee evidence')} →</button></div>`;
+}
+function supplyReview(parts){
+  const saved=parts.filter(p=>supply.saved.has(p.id));
+  if(!saved.length)return `<p>${tr('从产业全景选择部件，加入研究清单后可导出评审问题与资料。','Choose a part on the map and add it to export questions and sources.')}</p>`;
+  return `<button id="supply-export" class="btn">${tr('导出评审清单','Export review')} ↓ Markdown</button>`+saved.map(p=>
+    `<section class="supply-overview"><button class="btn" data-supply-part="${p.id}">${p.name} →</button><p>${p.risk}</p><b>${p.ask}</b>
+    <div class="chain-links">${p.refs.map(supplySource).join('')}<button class="btn" data-remove="${p.id}">${tr('移除','Remove')}</button></div></section>`).join('');
+}
+function exportSupply(parts){
+  const labels=supplyStages();
+  const lines=['# '+tr('执行器供应链评审','Actuator supply review'),'',supplyScope()];
+  for(const p of parts.filter(x=>supply.saved.has(x.id))){
+    lines.push('','## '+p.name+' · '+supplyUse(p.id),'',p.role,'');
+    p.stages.forEach((s,i)=>lines.push('- '+labels[i]+' · '+s.name+' — '+s.detail+' '+(s.ref==null?tr('待核','Unverified'):'['+(s.ref+1)+']')));
+    lines.push('',tr('量产风险 · 待验证','Risk to verify')+' · '+p.risk,'','- [ ] '+p.ask,'',...p.refs.map((r,i)=>(i+1)+'. '+r.title+' <'+r.url+'>'));
+  }
+  downloadReview(lines,'actuator-supply-review.md');
+}
+function renderSupply(view='map'){
+  if(view==='cases')return renderChain();
+  const dialog=$('#chain'),{parts,modules}=supplyMap();
+  const p=parts.find(x=>x.id===supply.id),m=modules[supply.module];
+  const map=view==='map';
+  dialog.innerHTML=`<div class="chain-wrap">
+    <div class="chain-head">
+      <div><div class="eyebrow">ROBOT ANATOMY　 /　 ${tr('产业链','SUPPLY CHAIN')}</div>
+        <h2 id="chain-heading">${map?tr('机器人产业链','Robot supply chain'):tr('执行器研究清单','Actuator review')}</h2></div>
+      <button class="btn" id="chain-language">${lineIcon('language')}${tr('EN','简中')}</button>
+      <button class="btn" id="chain-exit" autofocus>${lineIcon('back')}${tr('返回','Back')}</button>
+    </div>
+    ${supplyNav(view)}
+    <p class="chain-note">${map?tr('执行器已展开，其他模块为研究提纲。','Actuation is detailed. Other modules are outlines. '):tr('清单仅保留至页面刷新。','Saved until reload. ')}${supplyScope()}</p>
+    ${map?`<div class="supply-modules">${modules.map((x,i)=>`<button data-module="${i}" aria-pressed="${x===m}">${lineIcon(x.icon)}${x.name}</button>`).join('')}</div>
+      ${supply.module?supplyOverview(m,parts):supplyDetail(p,parts)}`:supplyReview(parts)}
+    </div>`;
+  bindSupplyNav(view);
+  const diagram=dialog.querySelector('[data-diagram]');
+  if(diagram){
+    const ctx=diagram.getContext('2d'),family=+diagram.dataset.diagram;
+    if(family>=0)drawMechanism(ctx,family,.125);
+    else drawSupplyPart(ctx,p.id);
+  }
+  function redraw(selector,next=view){
+    renderSupply(next);
+    dialog.querySelector(selector)?.focus({preventScroll:true});
+  }
+  for(const b of dialog.querySelectorAll('[data-module]'))b.onclick=()=>{
+    supply.module=+b.dataset.module;
+    redraw('[data-module][aria-pressed=true]');
+  };
+  for(const b of dialog.querySelectorAll('[data-supply-part]'))b.onclick=()=>{
+    supply.stage=m.icon==='factory'?3:supply.stage;
+    Object.assign(supply,{module:0,id:b.dataset.supplyPart});
+    redraw('[data-supply-part][aria-pressed=true]','map');
+    if(!map)dialog.scrollTop=0;
+  };
+  for(const b of dialog.querySelectorAll('[data-stage]'))b.onclick=()=>{
+    supply.stage=+b.dataset.stage;
+    redraw('[data-stage][aria-pressed=true]');
+    if(matchMedia('(max-width: 800px)').matches)dialog.querySelector('.supply-evidence').scrollIntoView({block:'nearest'});
+  };
+  for(const b of dialog.querySelectorAll('[data-remove]'))b.onclick=()=>{
+    supply.saved.delete(b.dataset.remove);
+    redraw('[data-supply-view=review]');
+  };
+  if($('#supply-save'))$('#supply-save').onclick=()=>{
+    if(!supply.saved.delete(p.id))supply.saved.add(p.id);
+    redraw('#supply-save');
+  };
+  if($('#supply-export'))$('#supply-export').onclick=()=>exportSupply(parts);
+  const process=dialog.querySelector('[data-process]');
+  if(process)process.onclick=()=>{
+    Object.assign(chainState,{family:+process.dataset.process,part:0});
+    renderChain();
+    dialog.scrollTop=0;
+  };
+  if($('#supply-model'))$('#supply-model').onclick=()=>{
+    dialog.close();
+    if(p.id==='planetary'){
+      Object.assign(benchState,{gearsOnly:false,spread:1,part:4,turns:0});
+      showBench('drive');
+    }else{
+      Object.assign(library,{index:supplyModels.indexOf(p.id),selected:0,spread:1,turns:0,axis:0});
+      showBench('library');
+    }
+  };
+  function onRobot(action){
+    dialog.close();
+    document.body.classList.remove('brief');
+    if(!bench.open)return action();
+    bench.addEventListener('close',action,{once:true});
+    bench.close();
+  }
+  const locate=$('#supply-locate');
+  if(locate)locate.onclick=()=>onRobot(async()=>{
+    if(nearView)leaveNear(true);
+    await locateCatalogItem(locate.dataset);
+    if(state.sel?.id===locate.dataset.id)approachPart();
+  });
+  if($('#supply-knee'))$('#supply-knee').onclick=()=>onRobot(()=>openKneeStudy('profile'));
+}
+
+/* [INPUT]: supply.js 的共用导航、icons.js 的线性图标、manufacturingData 的双语零件资料、drawMechanism 的机构图与 locale.js 的语言选择
+[OUTPUT]: renderChain 展示工艺案例，按机构及零件切换工艺、检验和应用示例
 [POS]: 工作台产业链导航的独立对话框
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
 const chainState={family:0,part:0};
@@ -8999,14 +9543,6 @@ function chainRoutes(){
   ];
 }
 
-function openChain(){
-  pauseLab();
-  const dialog=$('#chain');
-  dialog.setAttribute('aria-labelledby','chain-heading');
-  renderChain();
-  dialog.showModal();
-  dialog.scrollTop=0;
-}
 function renderChain(){
   const dialog=$('#chain');
   const {family,part}=chainState;
@@ -9022,6 +9558,7 @@ function renderChain(){
         <button class="btn" id="chain-language">${lineIcon('language')}${tr('EN','简中')}</button>
         <button class="btn" id="chain-exit" autofocus>${lineIcon('back')}${tr('返回','Back')}</button>
       </div>
+      ${supplyNav("cases")}
       <p class="chain-note">${tr('选择一种传动和一个零件，追踪加工、检验与应用。以下为通用工艺示例，不能据此判断 G1 的实际供应商或配置。','Choose a drive and part to trace machining, inspection and application. These examples do not identify G1 suppliers or installed hardware.')}</p>
       <div class="chain-families">${catalog.map((model,i)=>choice('family',i,`<canvas width="320" height="240" aria-hidden="true"></canvas>${model.name}`,family)).join('')}</div>
       <div class="chain-parts"><span>${tr('关键零件','Part')}</span>${drive.parts.map((p,i)=>choice('part',i,p.name,part)).join('')}</div>
@@ -9062,8 +9599,7 @@ function renderChain(){
     chainState.part=i;
     redraw('[data-chain-part][aria-pressed=true]');
   });
-  $('#chain-language').onclick=()=>{switchLanguage();redraw('#chain-language');};
-  $('#chain-exit').onclick=()=>dialog.close();
+  bindSupplyNav('cases');
 }
 
 /* [INPUT]: icons.js 的线性图标、部件目录、视图控制、动作实验、传动对比与产业链
@@ -9097,7 +9633,7 @@ function bindDesk(){
   $('#spec-menu').onclick=()=>openAbout(true);
   $('#anatomy').onclick=()=>$('#home').click();
   $('#factory-nav').onclick=openComparison;
-  $('#chain-nav').onclick=openChain;
+  $('#chain-nav').onclick=()=>openChain();
   $('#reset-view').onclick=async()=>{
     closeCatalog();
     if(controls.autoRotate)toggleSpin();
@@ -9290,7 +9826,7 @@ function leaveNear(immediate=false){
 }
 controls.addEventListener('start',()=>{camTween=null;});
 
-/* [INPUT]: inspector.js 的执行器详情、已绑定的操作、双语教材与关节模型
+/* [INPUT]: inspector.js 的执行器详情、已绑定的操作、双语教材、关节模型与产业链入口
 [OUTPUT]: 执行器档案及与选型页共用的 angleBand 标尺
 [POS]: 研究工作台右栏。沿用检视器的选择和动作入口
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
@@ -9364,7 +9900,7 @@ function enhanceSheet(sel){
     <div class="sheet-action"></div>`;
   const actions=overview.querySelector('.sheet-action');
   const primary=find(':scope > button.primary')||find('[data-joint]');
-  actions.append(primary,find('[data-route-drive]'));
+  actions.append(primary,find('[data-route-drive]'),supplyButton());
   const structure=panel('structure');
   const [partsTitle,,boardTitle]=body.querySelectorAll('h3');
   structure.append(find('p'),partsTitle,find('.parts'),boardTitle,find('.foc'),find('.src'));

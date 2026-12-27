@@ -1,4 +1,4 @@
-/* [INPUT]: inspector.js 的执行器详情、已绑定的操作、双语教材与关节模型
+/* [INPUT]: inspector.js 的执行器详情、已绑定的操作、双语教材、关节模型与产业链入口
 [OUTPUT]: 执行器档案及与选型页共用的 angleBand 标尺
 [POS]: 研究工作台右栏。沿用检视器的选择和动作入口
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
@@ -72,7 +72,7 @@ function enhanceSheet(sel){
     <div class="sheet-action"></div>`;
   const actions=overview.querySelector('.sheet-action');
   const primary=find(':scope > button.primary')||find('[data-joint]');
-  actions.append(primary,find('[data-route-drive]'));
+  actions.append(primary,find('[data-route-drive]'),supplyButton());
   const structure=panel('structure');
   const [partsTitle,,boardTitle]=body.querySelectorAll('h3');
   structure.append(find('p'),partsTitle,find('.parts'),boardTitle,find('.foc'),find('.src'));

@@ -1,5 +1,5 @@
 /* [INPUT]: icons.js 的线性图标、双语教材、模型关节和连杆，工作台的 closeCatalog 与检视器的 select
-[OUTPUT]: renderCatalog、syncCatalog 和 openPartSearch
+[OUTPUT]: renderCatalog、syncCatalog、openPartSearch 和 locateCatalogItem
 [POS]: 从同一组部件生成目录和搜索结果，将选中项映射到三维图层
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
 const partCatalog=$('#catalog');
@@ -78,7 +78,9 @@ function syncCatalog(sel){
 async function activateCatalogItem(event){
   const button=event.target.closest('button[data-id]');
   if(!button)return;
-  const {kind,id}=button.dataset;
+  return locateCatalogItem(button.dataset);
+}
+async function locateCatalogItem({kind,id}){
   revealDetails();
   if(partSearch.open)partSearch.close();
   closeCatalog();

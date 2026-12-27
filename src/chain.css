@@ -1,5 +1,5 @@
-/* [INPUT]: 工作台主题变量与 chain.js 的机构、零件和流程节点
-[OUTPUT]: 横向三段产业链与窄屏纵向流程
+/* [INPUT]: 工作台主题变量与 supply.js、chain.js 的机构、零件和流程节点
+[OUTPUT]: 全景、依赖图、工艺案例与评审清单布局
 [POS]: 产业链对话框的响应式布局
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
 #chain{margin:0;padding:clamp(14px,3vw,44px);width:100%;height:100%;max-width:none;max-height:none;border:0;background:var(--paper);color:var(--fg);overflow:auto}
@@ -45,4 +45,60 @@
   .chain-families canvas{width:72px}
   .chain-parts,.chain-question{flex-wrap:wrap}
   .chain-note,.chain-parts{margin:12px 0;font-size:13px}
+}
+.supply-nav,.supply-actions,.supply-parts{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.supply-nav{border-bottom:1px solid var(--line);margin-top:12px;gap:24px}
+.supply-nav button,.supply-modules button,.supply-inputs button{background:transparent;color:var(--muted);font:550 14px/1.4 var(--body);border:none;cursor:pointer;padding:12px 0}
+.supply-nav button{border-bottom:2px solid transparent}
+.supply-nav button[aria-pressed=true],.supply-nav button:hover{border-color:var(--accent);color:var(--accent)}
+.supply-modules{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));border:1px solid var(--line);background:var(--line);gap:1px}
+.supply-modules button{display:flex;align-items:center;justify-content:center;gap:6px;padding:16px 4px;background:var(--panel);font-size:13px}
+.supply-modules button[aria-pressed=true],.supply-modules button:hover,.supply-inputs button:hover,.supply-inputs button[aria-pressed=true]{background:var(--select);color:var(--accent)}
+.supply-modules button[aria-pressed=true]{box-shadow:inset 0 -3px var(--accent)}
+.supply-parts{margin:18px 0 24px}
+#chain .supply-parts button,#chain .supply-actions button{white-space:normal;font-size:13px;padding:7px 10px}
+#chain .supply-parts button[aria-pressed=true],#chain #supply-save[aria-pressed=false],#chain #supply-export{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.supply-grid{display:grid;grid-template-columns:1fr 1.18fr 1.24fr;gap:52px}
+.supply-grid section,.supply-overview{border-top:2px solid var(--accent);padding-top:14px;line-height:1.65}
+.supply-grid p,.supply-overview p{margin:5px 0 14px;font-size:14px}
+.supply-grid h4{margin:16px 0 0;font-size:15px}
+.supply-inputs{display:grid;gap:8px;margin:14px 0 0;position:relative}
+.supply-inputs button{position:relative;display:grid;text-align:left;border:1px solid var(--line);padding:8px 14px;color:var(--fg);border-radius:4px;gap:2px}
+.supply-inputs button[aria-pressed=true]{border-color:var(--accent)}
+.supply-inputs small{font:400 12px/1.4 var(--body);color:var(--muted)}
+.supply-inputs:after,.supply-inputs button:after,.supply-inputs:before{content:"";position:absolute;top:50%;right:-24px;width:23px;border-top:1px solid var(--line)}
+.supply-inputs:after{top:calc(12.5% - 3px);bottom:calc(12.5% - 3px);border-right:1px solid var(--line);border-top:none;pointer-events:none}
+.supply-inputs:before{right:-52px;width:28px}
+.supply-inputs button[aria-pressed=true]:after{border-color:var(--accent)}
+.supply-part{text-align:center}
+.supply-part canvas{display:block;margin:auto;width:175px;max-width:100%}
+.supply-part h3,.supply-evidence h3{margin:0;font-size:19px}
+.supply-part b,.supply-evidence a{font-size:13px;color:var(--accent)}
+.supply-actions{font-size:13px;color:var(--muted)}
+.supply-part .supply-actions{justify-content:center}
+.supply-evidence{display:grid;grid-template-columns:30% 1fr;gap:16px;align-items:center;background:var(--wash);border-left:3px solid var(--accent);margin-top:18px;padding:16px 20px;font-size:14px;line-height:1.75}
+.supply-overview{margin:24px 0}
+#chain .supply-overview button{white-space:normal}
+@media(max-width:1100px){
+ .supply-modules{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .supply-modules button{padding:10px 4px}
+}
+@media(max-width:800px){
+ .supply-grid{display:contents}
+ .chain-wrap:has(.supply-grid){display:flex;flex-direction:column}
+ .supply-grid section{margin-top:16px}
+ .supply-grid section:first-child{margin:0}
+ .supply-inputs{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .supply-inputs:after,.supply-inputs button:after,.supply-inputs:before{display:none}
+ .supply-evidence{order:1;grid-template-columns:1fr;gap:4px}
+ .supply-grid section:not(:first-child),.supply-evidence~*{order:2}
+ .supply-part canvas{width:130px}
+ .supply-nav{gap:14px}
+ .supply-nav button{font-size:13px}
+ .supply-modules button{flex-direction:column;font-size:12px}
+ .supply-inputs button{padding:8px}
+ .supply-parts{gap:5px;margin:14px 0}
+ #chain .supply-parts button{font-size:12px;padding:6px}
+ .chain-head h2{font-size:17px}
+ .chain-head .btn{flex-shrink:0}
 }

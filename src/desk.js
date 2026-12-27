@@ -29,7 +29,7 @@ function bindDesk(){
   $('#spec-menu').onclick=()=>openAbout(true);
   $('#anatomy').onclick=()=>$('#home').click();
   $('#factory-nav').onclick=openComparison;
-  $('#chain-nav').onclick=openChain;
+  $('#chain-nav').onclick=()=>openChain();
   $('#reset-view').onclick=async()=>{
     closeCatalog();
     if(controls.autoRotate)toggleSpin();

@@ -1,5 +1,5 @@
 // [INPUT]: Playwright、Chromium、独立部件、传动模型与 docs/index.html
-// [OUTPUT]: 三栏工作台、线性图标、折叠与专注还原、近景与连续拆解、检索、产业链、离线、双语、四种传动与制造、低位起身评审、深蹲任务、部件导览、单件查看、动态剖切、路径播放、动作联动与闭环误差回归检查
+// [OUTPUT]: 三栏工作台、线性图标、折叠与专注还原、近景与连续拆解、检索、产业链来源与评审导出、离线、双语、四种传动与制造、低位起身评审、深蹲任务、部件导览、单件查看、动态剖切、路径播放、动作联动与闭环误差回归检查
 // [POS]: 浏览器验收入口
 // [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
 const { chromium } = require('playwright');
@@ -304,11 +304,56 @@ async function verify(){
     await page.waitForSelector('#catalog [data-id=battery][aria-current=true]');
     await click('#reset-view');
     await click('#chain-nav');
+    await shot('chain');
+    assert.equal(await page.locator('[data-module]').count(),8);
+    for(let i=1;i<8;i++){
+      await click('[data-module="'+i+'"]');
+      await page.waitForSelector('.supply-overview');
+      if(i<7)assert(await page.locator('#supply-locate').getAttribute('data-id'));
+    }
+    await click('#chain [data-supply-part=planetary]');
+    assert.equal(await page.getAttribute('[data-stage="3"]','aria-pressed'),'true');
+    for(const id of ['planetary','harmonic','motor','encoder','bearing','roller','ball']){
+      await click('#chain [data-supply-part='+id+']');
+      for(let i=0;i<4;i++){
+        await click('[data-stage="'+i+'"]');
+        assert.match(await page.getAttribute('.supply-evidence a','href'),/^https:\/\//);
+      }
+      if(id==='planetary'||id==='motor')await click('#supply-save');
+    }
+    await click('#chain-language');
+    assert.match(await page.innerText('.supply-part'),/ball screw/i);
+    await page.setViewportSize({width:320,height:760});
+    assert(await page.evaluate(()=>document.querySelector('#chain').scrollWidth<=320));
+    await shot('supply-phone');
+    await page.setViewportSize({width:1440,height:920});
+    await click('[data-supply-view=review]');
+    const [file]=await Promise.all([page.waitForEvent('download'),click('#supply-export')]);
+    const supplyReport=require('node:fs').readFileSync(await file.path(),'utf8');
+    assert.equal(supplyReport.match(/^- \[ \]/gm).length,2);
+    assert.match(supplyReport,/https:\/\/www.emag.com/);
+    await click('[data-remove=motor]');
+    await click('#chain [data-supply-part=planetary]');
+    await click('#chain-language');
+    await click('#supply-save');
+    await click('#chain [data-supply-part=harmonic]');
+    await click('#supply-model');
+    assert.equal(await page.inputValue('#component-model'),'1');
+    await click('#bench .supply-entry');
+    assert.equal(await page.getAttribute('#chain [data-supply-part=harmonic]','aria-pressed'),'true');
+    await click('#supply-knee');
+    await page.waitForSelector('#study-drive');
+    await click('#inspector .supply-entry');
+    await click('#supply-locate');
+    await page.waitForSelector('#sheet-overview .supply-entry');
+    await page.waitForFunction(()=>document.querySelector('#inspect-near').textContent.includes('返回'));
+    await click('#sheet-overview .supply-entry');
+    await click('[data-supply-view=cases]');
     for(let i=0;i<4;i++){
       await click('[data-chain-family="'+i+'"]');
       await click('[data-chain-part="1"]');
     }
-    await shot('chain');
+
     await click('#chain-language');
     await click('#chain-language');
     await click('#chain-exit');

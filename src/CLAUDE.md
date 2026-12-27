@@ -2,23 +2,28 @@ module: src/
 level: L2
 parent: ../CLAUDE.md
 members:
-  knee-study.js: 低位起身研究流程、关节定位和选型档案
+  knee-study.js: 低位起身研究、关节定位、选型与产业链入口
   knee-study.css: 研究面板、角差图、证据与评审表单
   knee-evidence.js: 左膝证据条目、分级标记与来源图例
-  knee-review.js: 双语评审问题、本地记录与 Markdown 导出
+  knee-review.js: 双语评审问题、本地记录与共用 Markdown 导出
   icons.js: 线性图标、工具栏与播放状态渲染
-  sheet.js: 执行器知识页签、共用角度标尺和传动示意
+  sheet.js: 执行器知识页签、产业链入口、角度标尺和传动示意
   sheet.css: 执行器参数与传动图排版
   motion-chart.css: 关节曲线、标注和深蹲对照图
-  catalog.js: 双语零部件目录、搜索及三维选取
-  chain.js: 工艺与下游用途的产业链导航
-  chain.css: 产业链视图的布局
+  catalog.js: 双语零部件目录、搜索及产业链共用的三维选取
+  supply.js: 产业全景、节点追溯、三维跳转和清单导出
+  supply-map.js: 八个系统研究入口和模型定位索引
+  supply-gear.js: 行星与谐波减速器的工艺和来源
+  supply-motor.js: 电机、编码器和轴承的工艺和来源
+  supply-linear.js: 滚柱和滚珠丝杠的工艺和来源
+  chain.js: 四种传动的加工、检验与应用案例
+  chain.css: 产业全景、工艺案例与评审清单布局
   desk.js: 侧栏、选中部件近景、模型定位与快捷键
   desk.css: 工作台分栏、图标尺寸、专注视图与手机抽屉
   comparison.js: 四种传动同步输入、运动读数和零件选择
   comparison.css: 对比实验的绘图区和工艺侧栏
   manufacturing.js: 四类传动的双语工艺资料及来源
-  mechanisms.js: 四种传动参数及二维运动图
+  mechanisms.js: 四种传动参数、运动图与产业链部件示意
   drive.js: 行星传动与共享电机几何、材质和减速比
   component-kit.js: 部件组、剖切边缘材质、环体几何及无框电机
   strain-wave.js: 波发生器、柔轮形变与刚轮啮合示意

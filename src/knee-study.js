@@ -1,4 +1,4 @@
-/* [INPUT]: mission 的角差、lab 的深蹲轨迹、sheet 的角度标尺、执行器选取、证据与评审记录
+/* [INPUT]: mission 的角差、lab 的深蹲轨迹、sheet 的角度标尺、执行器选取、证据、产业链与评审记录
 [OUTPUT]: openKneeStudy、renderKneeStudy 与低位起身研究导航
 [POS]: 通过当前关节选择保留研究步骤，连接整机、传动和评审
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
@@ -111,6 +111,7 @@ function renderKneeStudy(sel){
     syncAngleScale(jointByName.left_knee_joint);
     $('#study-drive').onclick=openKnee;
     $('#study-compare').onclick=openComparison;
+    $('#study-compare').parentElement.after(supplyButton());
     for(const b of host.querySelectorAll('[data-verify]'))b.onclick=()=>{
       visit('evidence');
       const row=ins.querySelector('[data-evidence="'+b.dataset.verify+'"]');

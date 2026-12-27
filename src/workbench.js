@@ -1,4 +1,4 @@
-/* [INPUT]: icons.js 的线性图标、主画布、component-library.js、drive.js 的传动模型、routes.js 的站姿路径与 path-player.js 的投影播放
+/* [INPUT]: icons.js 的线性图标、主画布、component-library.js、drive.js 的传动模型、routes.js 的站姿路径与 path-player.js 的投影播放与产业链入口
 [OUTPUT]: 膝部锚点拆解、单件查看、传动角度、整机路径与部件库共用的拾取、剖切及渲染
 [POS]: 复用主渲染器的独立教学场景
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
@@ -154,6 +154,8 @@ function populateBench(){
   if(s.mode==='library')renderComponent();
   else if(inDrive)renderDrivePanel();
   else renderPathPanel();
+  const route=inDrive?'planetary':s.mode==='library'?supplyModels[library.index]:null;
+  if(route)$('#bench-card').append(supplyButton(route));
   if(inDrive && mission?.inDrive)renderCheckpoint();
   s.dirty=true;
 }

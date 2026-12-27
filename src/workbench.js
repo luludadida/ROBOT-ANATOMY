@@ -20,11 +20,11 @@ function initBench(){
   lessonScene.environment=envTex;
   lessonScene.background=BG.real;
   lessonCam=new T.OrthographicCamera(-1,1,1,-1,.01,100);
-  const main=new T.DirectionalLight(0xfff7ed,1.1);
+  const main=new T.DirectionalLight(0xfff8f1,1.22);
   main.position.set(5,7,4);
-  const rim=new T.DirectionalLight(0x91c8ff,1.4);
+  const rim=new T.DirectionalLight(0xb1d3ff,1.32);
   rim.position.set(-3,1,-5);
-  lessonScene.add(main,rim,new T.HemisphereLight(0xe7f3ff,0x53637b,.48),mapData.body);
+  lessonScene.add(main,rim,new T.HemisphereLight(0xe7f3ff,0x485974,.4),mapData.body);
   orbit=new T.OrbitControls(lessonCam,canvas);
   orbit.enablePan=false;
   orbit.enabled=false;
@@ -176,7 +176,7 @@ function renderDrivePanel(){
     <output id="spread-val"></output></div>
     <div><button class="btn primary" id="gear-play"></button><label>${tr('输入','Input')} <input id="turns" type="range" min="0" max="1440" step="1"></label>
     <output id="transmission"></output></div>`;
-  $('#bench-art').innerHTML='<svg width="100%" height="100%">'+partLessons.map(()=>'<line/>').join('')+'</svg>'+
+  $('#bench-art').innerHTML='<svg width="100%" height="100%">'+partLeaders(partLessons)+'</svg>'+
     partLessons.map(([cn,en],i)=>`<button class="part-tag" data-part="${i}">${i+1}<span>　${tr(cn,en)}</span></button>`).join('');
   $('#solo-part').onclick=()=>{
     s.solo=!s.solo;
@@ -266,24 +266,29 @@ function updateDriveReadout(){
   $('#transmission').value=Math.round(s.turns*360)+'° → '+tr('输出 ','Out ')+output.toFixed(1)+'°';
   s.dirty=true;
 }
+function partLeaders(parts){
+  return parts.map(()=>'<g class="part-leader"><line/><circle r="3.5"/></g>').join('');
+}
 function projectParts(parts=drive.parts,selected=benchState.part,spread=benchState.spread,solo=benchState.solo){
   const art=$('#bench-art');
   art.hidden=solo||spread<.62;
   if(art.hidden)return;
   const w=field.clientWidth,h=field.clientHeight;
-  const lines=art.querySelectorAll('line');
+  const leaders=art.querySelectorAll('.part-leader');
   const tags=art.querySelectorAll('.part-tag');
   const reversed=lessonCam.position.z<0;
   parts.forEach((part,i)=>{
     const v=part.getWorldPosition(_v).project(lessonCam);
     const x=(1+v.x)*w/2,y=(1-v.y)*h/2;
     const a=w*((reversed?parts.length-1-i:i)+.65)/(parts.length+.3),b=h*(i%2?.80:.20);
-    const line=lines[i];
+    const [line,dot]=leaders[i].children;
+    leaders[i].classList.toggle('selected',i===selected);
+    dot.setAttribute('cx',x);
+    dot.setAttribute('cy',y);
     line.setAttribute('x1',x);
     line.setAttribute('y1',y);
     line.setAttribute('x2',a);
     line.setAttribute('y2',b);
-    line.setAttribute('stroke',i===selected?'var(--accent)':'#71859a');
     tags[i].style.transform=`translate(${a}px,${b}px) translate(-50%,-50%)`;
   });
 }

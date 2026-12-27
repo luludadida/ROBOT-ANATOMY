@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- [INPUT]: 页面结构
-[OUTPUT]: 图鉴主题、键盘焦点、列表选项与响应式布局
+[OUTPUT]: 图鉴主题、棚拍背景、键盘焦点、列表选项与响应式布局
 [POS]: 基础样式
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md -->
 <title>ROBOT ANATOMY · 宇树 G1</title>
@@ -35,7 +35,7 @@
 html, body { height: 100%; }
 body { margin: 0; background: var(--ink); color: var(--fg); font: 14px/1.5 var(--body); overflow: hidden; }
 #app { position: relative; height: 100%; width: 100%; overflow: hidden; }
-#stage { position: absolute; inset: 0; display: block; width: 100%; height: 100%; touch-action: none; }
+#stage { background:radial-gradient(ellipse at 48% 35%,#fff 5%,#f2f5f9 57%,#dce4ed 100%); position: absolute; inset: 0; display: block; width: 100%; height: 100%; touch-action: none; }
 button { font: inherit; color: inherit; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 select:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
@@ -416,7 +416,10 @@ body.has-lab #legend,body.has-lab #hint,body.has-lab #titleblock,body.has-pose #
 #bench-controls>div+div{margin-top:8px}
 #bench-controls label[hidden]{display:none}
 #bench-controls label,#bench-controls input{min-width:0;flex:1;accent-color:var(--accent);cursor:pointer}
-#bench-controls output{font:12px var(--mono);color:var(--accent);margin-left:auto}
+#bench-controls output{font:550 13px var(--mono);color:var(--accent);margin-left:auto;font-variant-numeric:tabular-nums;text-align:right}
+#bench-controls :is(#component-position,#component-percent){min-width:6ch}
+#bench-controls :is(#spread-val,#section-value){min-width:5ch}
+#bench-controls #transmission{min-width:19ch}
 #bench-controls .btn{min-width:104px}
 @media(max-width:760px){
   #bench{padding:8px;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto minmax(0,37%);gap:6px}
@@ -429,7 +432,7 @@ body.has-lab #legend,body.has-lab #hint,body.has-lab #titleblock,body.has-pose #
   #bench-card .eyebrow{display:none}
   #bench-controls{padding:7px}
   #bench-controls>div,#bench-controls label{gap:5px;font-size:11px}
-  #bench-controls output{font-size:10px}
+  #bench-controls output{font-size:12px}
   #bench-controls .btn{min-width:65px}
   #bench-art button{width:19px;height:19px;font-size:10px;border-width:1px}
   #bench-reset{top:2px;left:2px}
@@ -442,9 +445,16 @@ body.has-lab #legend,body.has-lab #hint,body.has-lab #titleblock,body.has-pose #
   #bench .btn{padding:5px}
 }
 #gear-focus{position:absolute;top:10px;right:10px;background:var(--panel)}
-#bench-art .part-tag{font:12px var(--body);height:auto;width:auto;padding:5px 9px;white-space:nowrap;border:1px solid #8296aa;border-radius:6px;color:var(--fg)}
+#bench-art .part-leader{color:#72869c}
+#bench-art .part-leader line{stroke:currentColor}
+#bench-art .part-leader circle{fill:currentColor;stroke:white;stroke-width:1.5}
+#bench-art .part-leader.selected{color:var(--accent)}
+#bench-art .part-leader.selected line{stroke-width:1.6}
+#bench-art .part-leader.selected circle{r:5px;stroke-width:2}
+#bench-art .part-tag{font:550 13px var(--body);height:auto;width:auto;padding:5px 9px;white-space:nowrap;border:1px solid #bbc8d8;border-radius:7px;color:var(--fg);box-shadow:0 2px 5px #1822300d}
+#bench-art .part-tag:hover{border-color:var(--accent);color:var(--accent)}
 #bench-art .part-tag[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
-@media(max-width:1050px){#bench-art .part-tag span{display:none}}
+@media(max-width:1050px){#bench-art .part-tag span{display:none}#bench-art .part-tag{padding:4px 7px;font-size:12px}}
 @media(max-width:760px){#gear-focus{top:2px;right:2px}}
 
 #bench>*{min-width:0}
@@ -824,7 +834,7 @@ body.has-lab #legend,body.has-lab #hint,body.has-lab #titleblock,body.has-pose #
 #supply-picker{display:none}
 .market-files{margin-top:18px}
 @media(max-width:640px){
- #chain #supply-picker{display:block;width:100%;min-width:0;padding:10px;background:var(--wash);font:550 14px var(--body);color:var(--fg);border:1px solid var(--line);border-radius:var(--r)}
+ #chain #supply-picker{display:revert;width:100%;min-width:0;padding:10px;background:var(--wash);font:550 14px var(--body);color:var(--fg);border:1px solid var(--line);border-radius:var(--r)}
  #chain .supply-parts:has(#supply-picker) button{display:none}
  .supply-brief h3{font-size:20px;text-wrap:pretty}
  .supply-basic .chain-head h2{font-size:18px}
@@ -1456,7 +1466,10 @@ body:not(.has-lab) #anatomy,#sections #t-lab[aria-pressed=true]{color:var(--acce
 #app #locator span{background:var(--paper);color:var(--fg);border:0;border-left:3px solid var(--accent);border-radius:1px;font-weight:600}
 #app #tour button{background:transparent;border:none;border-bottom:1px solid #91a4bc;border-radius:0;padding:8px;color:var(--fg)}
 #app #tour button:hover{color:var(--accent);background:var(--paper)}
-#app #tour path{stroke:#526478;stroke-opacity:.8}
+#app #tour path{stroke:#73859a;stroke-opacity:.85}
+#app #tour .highlight path{stroke:var(--accent);stroke-opacity:1;stroke-width:1.6}
+#app #tour .highlight circle{stroke-width:2;filter:drop-shadow(0 0 4px #1662ce88)}
+#app #tour button:focus-visible{color:var(--accent);background:var(--paper)}
 #app #hint{color:#384f68}
 #app #model-caption{position:absolute;left:26px;top:20px;display:grid;gap:4px;pointer-events:none}
 #model-caption span,#model-caption small{font:11px var(--mono);color:var(--muted);letter-spacing:.1em}
@@ -1489,7 +1502,8 @@ html:not([data-mode=real]) #model-caption{display:none}
 #app #stage-tools,#app #views{box-shadow:0 2px 5px #18223009,0 6px 18px #18223006;border:var(--rule)}
 #app #stage-tools{padding:3px;border-radius:10px}
 #app #stage-tools button{border-radius:7px}
-#app #tour button{font-weight:500;border-color:#a7b0bd}
+#app #tour button{font-weight:550;border-color:#bdc9d6}
+#app #tour small{font:600 12px var(--mono)}
 #app #model-caption strong{font-weight:550;color:var(--fg)}
 #app #inspector .btn.primary{border-radius:8px;box-shadow:inset 0 1px #ffffff40,0 2px 4px #1639691c}
 #density{border:0;padding:5px 9px;border-radius:6px;background:var(--wash);color:var(--muted);font:500 12px var(--body);cursor:pointer;margin:0 0 14px}
@@ -5202,7 +5216,7 @@ function decorateDesk(){
 }
 
 /* [INPUT]: Three.js、主渲染器、足底边界与关节世界坐标
-[OUTPUT]: 棚拍反射、动态足底接触阴影、工业白背景与部件导览
+[OUTPUT]: 棚拍反射、动态足底接触阴影、部件导览
 [POS]: 整机和拆解视图共用的展示层
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
 function studioLightMap(){
@@ -5229,11 +5243,6 @@ function studioLightMap(){
   generator.dispose();
   room.dispose();
   return map;
-}
-
-function studioBackdrop(){
-  // A solid clear colour bypasses the exposure curve used for metallic surfaces.
-  return new T.Color(0xf0f2f5);
 }
 
 // Three samples per sole let heel and forefoot lift independently during a step.
@@ -5271,8 +5280,8 @@ function createSoleShadows(floor){
         // The floor rotates by -90° about X. Its local Y axis points along world -Z.
         patch.position.set(position.x,-position.z,.0005);
         patch.visible=height<width*2;
-        patch.scale.setScalar(width*2.5+height);
-        patch.material.opacity=.25*Math.exp(-3*height/width);
+        patch.scale.setScalar(width*2.85+height);
+        patch.material.opacity=.32*Math.exp(-3*height/width);
       }
     }
   };
@@ -5287,7 +5296,7 @@ const tourPoints=[
 ];
 function buildTour(){
   const host=$('#tour');
-  host.innerHTML='<svg width="100%" height="100%">'+tourPoints.map(()=>'<g><path/><circle r="3.5"/></g>').join('')+'</svg>';
+  host.innerHTML='<svg width="100%" height="100%">'+tourPoints.map(()=>'<g><path/><circle r="4"/></g>').join('')+'</svg>';
   tourPoints.forEach(([kind,id,cn,en],i)=>{
     const button=document.createElement('button');
     button.innerHTML=`<small>0${i+1}</small>${tr(cn,en)}`;
@@ -5298,6 +5307,9 @@ function buildTour(){
       }
       select({kind,id});
     };
+    const mark=host.querySelectorAll('g')[i];
+    const highlight=()=>mark.classList.toggle('highlight',button.matches(':hover,:focus-visible'));
+    for(const event of ['pointerenter','pointerleave','focus','blur'])button.addEventListener(event,highlight);
     host.appendChild(button);
   });
   needsFrame=true;
@@ -5376,7 +5388,7 @@ function buildGeometries(buf) {
 
 /* ---------------- renderer, scene, cameras ---------------- */
 const canvas = $('#stage');
-const renderer = new T.WebGLRenderer({ canvas, antialias: true });
+const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 renderer.outputEncoding = T.sRGBEncoding;
 renderer.toneMapping = T.ACESFilmicToneMapping;
@@ -5419,7 +5431,7 @@ function gradientTex(top, bottom) {
   const t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; return t;
 }
 const BG = {
-  real: studioBackdrop(),
+  real: null, // CSS keeps the white backdrop independent of model exposure.
   solid: gradientTex('#f3f5f7', '#d5dce3'),
   skeleton: gradientTex('#121c27', '#070b10'),
   blueprint: new T.Color(COL.bp)
@@ -5447,8 +5459,8 @@ const bpGrids = new T.Group(); scene.add(bpGrids);
 /* ---------------- materials ---------------- */
 const MAT = {
   real: {
-    dark: new T.MeshPhysicalMaterial({ color: lin(0x19212c), metalness: 0.46, roughness: 0.38, clearcoat: 0.42, clearcoatRoughness: 0.21, envMapIntensity: 0.83 }),
-    white: new T.MeshStandardMaterial({ color: lin(0xb2b8c0), metalness: 0.89, roughness: 0.275, envMapIntensity: 0.8 })
+    dark: new T.MeshPhysicalMaterial({ color: lin(0x202933), metalness: 0.42, roughness: 0.36, clearcoat: 0.32, clearcoatRoughness: 0.21, envMapIntensity: 0.83 }),
+    white: new T.MeshStandardMaterial({ color: lin(0xbcc3cc), metalness: 0.78, roughness: 0.34, envMapIntensity: 0.77 })
   },
   realSel: new T.MeshStandardMaterial({ color: lin(0x1268bf), metalness: 0.55, roughness: 0.32, emissive: lin(0x101010) }),
   solid: {},
@@ -5948,7 +5960,7 @@ async function setMode(mode) {
   scene.background = BG[mode];
   scene.environment = mode === 'real' || mode === 'solid' ? envTex : null;
   shadowFloor.visible = mode === 'real' || mode === 'solid';
-  shadowFloor.material.opacity = mode === 'real' ? .04 : .12;
+  shadowFloor.material.opacity = mode === 'real' ? .055 : .12;
   document.documentElement.dataset.mode=mode;
   solidGrid.visible = mode === 'solid';
   skelGrid.visible = mode === 'skeleton';
@@ -7743,7 +7755,7 @@ function renderComponent(){
     showBench('library');
     $('#component-model input:checked').focus({preventScroll:true});
   };
-  $('#bench-art').innerHTML='<svg width="100%" height="100%">'+names.map(()=>'<line/>').join('')+'</svg>'+
+  $('#bench-art').innerHTML='<svg width="100%" height="100%">'+partLeaders(names)+'</svg>'+
     names.map((name,i)=>`<button class="part-tag" data-piece="${i}" aria-label="${name}">${i+1}<span>　${name}</span></button>`).join('');
   for(const b of bench.querySelectorAll('[data-piece]'))b.onclick=()=>selectPiece(+b.dataset.piece);
   for(const b of bench.querySelectorAll('[data-axis]'))b.onclick=()=>{
@@ -8246,11 +8258,11 @@ function initBench(){
   lessonScene.environment=envTex;
   lessonScene.background=BG.real;
   lessonCam=new T.OrthographicCamera(-1,1,1,-1,.01,100);
-  const main=new T.DirectionalLight(0xfff7ed,1.1);
+  const main=new T.DirectionalLight(0xfff8f1,1.22);
   main.position.set(5,7,4);
-  const rim=new T.DirectionalLight(0x91c8ff,1.4);
+  const rim=new T.DirectionalLight(0xb1d3ff,1.32);
   rim.position.set(-3,1,-5);
-  lessonScene.add(main,rim,new T.HemisphereLight(0xe7f3ff,0x53637b,.48),mapData.body);
+  lessonScene.add(main,rim,new T.HemisphereLight(0xe7f3ff,0x485974,.4),mapData.body);
   orbit=new T.OrbitControls(lessonCam,canvas);
   orbit.enablePan=false;
   orbit.enabled=false;
@@ -8402,7 +8414,7 @@ function renderDrivePanel(){
     <output id="spread-val"></output></div>
     <div><button class="btn primary" id="gear-play"></button><label>${tr('输入','Input')} <input id="turns" type="range" min="0" max="1440" step="1"></label>
     <output id="transmission"></output></div>`;
-  $('#bench-art').innerHTML='<svg width="100%" height="100%">'+partLessons.map(()=>'<line/>').join('')+'</svg>'+
+  $('#bench-art').innerHTML='<svg width="100%" height="100%">'+partLeaders(partLessons)+'</svg>'+
     partLessons.map(([cn,en],i)=>`<button class="part-tag" data-part="${i}">${i+1}<span>　${tr(cn,en)}</span></button>`).join('');
   $('#solo-part').onclick=()=>{
     s.solo=!s.solo;
@@ -8492,24 +8504,29 @@ function updateDriveReadout(){
   $('#transmission').value=Math.round(s.turns*360)+'° → '+tr('输出 ','Out ')+output.toFixed(1)+'°';
   s.dirty=true;
 }
+function partLeaders(parts){
+  return parts.map(()=>'<g class="part-leader"><line/><circle r="3.5"/></g>').join('');
+}
 function projectParts(parts=drive.parts,selected=benchState.part,spread=benchState.spread,solo=benchState.solo){
   const art=$('#bench-art');
   art.hidden=solo||spread<.62;
   if(art.hidden)return;
   const w=field.clientWidth,h=field.clientHeight;
-  const lines=art.querySelectorAll('line');
+  const leaders=art.querySelectorAll('.part-leader');
   const tags=art.querySelectorAll('.part-tag');
   const reversed=lessonCam.position.z<0;
   parts.forEach((part,i)=>{
     const v=part.getWorldPosition(_v).project(lessonCam);
     const x=(1+v.x)*w/2,y=(1-v.y)*h/2;
     const a=w*((reversed?parts.length-1-i:i)+.65)/(parts.length+.3),b=h*(i%2?.80:.20);
-    const line=lines[i];
+    const [line,dot]=leaders[i].children;
+    leaders[i].classList.toggle('selected',i===selected);
+    dot.setAttribute('cx',x);
+    dot.setAttribute('cy',y);
     line.setAttribute('x1',x);
     line.setAttribute('y1',y);
     line.setAttribute('x2',a);
     line.setAttribute('y2',b);
-    line.setAttribute('stroke',i===selected?'var(--accent)':'#71859a');
     tags[i].style.transform=`translate(${a}px,${b}px) translate(-50%,-50%)`;
   });
 }

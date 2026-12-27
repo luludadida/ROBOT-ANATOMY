@@ -154,7 +154,7 @@
 #supply-picker{display:none}
 .market-files{margin-top:18px}
 @media(max-width:640px){
- #chain #supply-picker{display:block;width:100%;min-width:0;padding:10px;background:var(--wash);font:550 14px var(--body);color:var(--fg);border:1px solid var(--line);border-radius:var(--r)}
+ #chain #supply-picker{display:revert;width:100%;min-width:0;padding:10px;background:var(--wash);font:550 14px var(--body);color:var(--fg);border:1px solid var(--line);border-radius:var(--r)}
  #chain .supply-parts:has(#supply-picker) button{display:none}
  .supply-brief h3{font-size:20px;text-wrap:pretty}
  .supply-basic .chain-head h2{font-size:18px}

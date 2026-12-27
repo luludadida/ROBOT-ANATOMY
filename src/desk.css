@@ -170,7 +170,10 @@ body:not(.has-lab) #anatomy,#sections #t-lab[aria-pressed=true]{color:var(--acce
 #app #locator span{background:var(--paper);color:var(--fg);border:0;border-left:3px solid var(--accent);border-radius:1px;font-weight:600}
 #app #tour button{background:transparent;border:none;border-bottom:1px solid #91a4bc;border-radius:0;padding:8px;color:var(--fg)}
 #app #tour button:hover{color:var(--accent);background:var(--paper)}
-#app #tour path{stroke:#526478;stroke-opacity:.8}
+#app #tour path{stroke:#73859a;stroke-opacity:.85}
+#app #tour .highlight path{stroke:var(--accent);stroke-opacity:1;stroke-width:1.6}
+#app #tour .highlight circle{stroke-width:2;filter:drop-shadow(0 0 4px #1662ce88)}
+#app #tour button:focus-visible{color:var(--accent);background:var(--paper)}
 #app #hint{color:#384f68}
 #app #model-caption{position:absolute;left:26px;top:20px;display:grid;gap:4px;pointer-events:none}
 #model-caption span,#model-caption small{font:11px var(--mono);color:var(--muted);letter-spacing:.1em}
@@ -203,7 +206,8 @@ html:not([data-mode=real]) #model-caption{display:none}
 #app #stage-tools,#app #views{box-shadow:0 2px 5px #18223009,0 6px 18px #18223006;border:var(--rule)}
 #app #stage-tools{padding:3px;border-radius:10px}
 #app #stage-tools button{border-radius:7px}
-#app #tour button{font-weight:500;border-color:#a7b0bd}
+#app #tour button{font-weight:550;border-color:#bdc9d6}
+#app #tour small{font:600 12px var(--mono)}
 #app #model-caption strong{font-weight:550;color:var(--fg)}
 #app #inspector .btn.primary{border-radius:8px;box-shadow:inset 0 1px #ffffff40,0 2px 4px #1639691c}
 #density{border:0;padding:5px 9px;border-radius:6px;background:var(--wash);color:var(--muted);font:500 12px var(--body);cursor:pointer;margin:0 0 14px}

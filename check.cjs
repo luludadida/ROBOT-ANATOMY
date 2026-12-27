@@ -188,10 +188,15 @@ async function verify(){
     for(const [i,count] of [4,3,5,4,4].entries()){
       await selectModel(i);
       assert.equal(await page.locator('#bench-art [data-piece]').count(),count);
+      assert.equal(await page.locator('#bench-art .part-leader circle').count(),count);
       await click('#bench-art [data-piece="1"]');
+      const sliderWidth=async()=> (await page.locator('#component-angle').boundingBox()).width;
+      const initialWidth=await sliderWidth();
       await setAngle(i===4?90:360);
       await page.waitForFunction(s=>document.querySelector('#component-result').textContent.includes(s),
         ['360°','-18.0°','5.0 mm','96','+100%'][i]);
+      assert.equal(await sliderWidth(),initialWidth);
+      assert.equal(await page.locator('#bench-art .part-leader.selected').count(),1);
       await shot('component'+i);
       await click('#section-toggle');
       assert(await page.isVisible('#section-axis'));

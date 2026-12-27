@@ -1,5 +1,5 @@
 /* [INPUT]: Three.js、主渲染器、足底边界与关节世界坐标
-[OUTPUT]: 棚拍反射、动态足底接触阴影、工业白背景与部件导览
+[OUTPUT]: 棚拍反射、动态足底接触阴影、部件导览
 [POS]: 整机和拆解视图共用的展示层
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
 function studioLightMap(){
@@ -26,11 +26,6 @@ function studioLightMap(){
   generator.dispose();
   room.dispose();
   return map;
-}
-
-function studioBackdrop(){
-  // A solid clear colour bypasses the exposure curve used for metallic surfaces.
-  return new T.Color(0xf0f2f5);
 }
 
 // Three samples per sole let heel and forefoot lift independently during a step.
@@ -68,8 +63,8 @@ function createSoleShadows(floor){
         // The floor rotates by -90° about X. Its local Y axis points along world -Z.
         patch.position.set(position.x,-position.z,.0005);
         patch.visible=height<width*2;
-        patch.scale.setScalar(width*2.5+height);
-        patch.material.opacity=.25*Math.exp(-3*height/width);
+        patch.scale.setScalar(width*2.85+height);
+        patch.material.opacity=.32*Math.exp(-3*height/width);
       }
     }
   };
@@ -84,7 +79,7 @@ const tourPoints=[
 ];
 function buildTour(){
   const host=$('#tour');
-  host.innerHTML='<svg width="100%" height="100%">'+tourPoints.map(()=>'<g><path/><circle r="3.5"/></g>').join('')+'</svg>';
+  host.innerHTML='<svg width="100%" height="100%">'+tourPoints.map(()=>'<g><path/><circle r="4"/></g>').join('')+'</svg>';
   tourPoints.forEach(([kind,id,cn,en],i)=>{
     const button=document.createElement('button');
     button.innerHTML=`<small>0${i+1}</small>${tr(cn,en)}`;
@@ -95,6 +90,9 @@ function buildTour(){
       }
       select({kind,id});
     };
+    const mark=host.querySelectorAll('g')[i];
+    const highlight=()=>mark.classList.toggle('highlight',button.matches(':hover,:focus-visible'));
+    for(const event of ['pointerenter','pointerleave','focus','blur'])button.addEventListener(event,highlight);
     host.appendChild(button);
   });
   needsFrame=true;

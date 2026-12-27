@@ -176,7 +176,7 @@ function renderComponent(){
     showBench('library');
     $('#component-model input:checked').focus({preventScroll:true});
   };
-  $('#bench-art').innerHTML='<svg width="100%" height="100%">'+names.map(()=>'<line/>').join('')+'</svg>'+
+  $('#bench-art').innerHTML='<svg width="100%" height="100%">'+partLeaders(names)+'</svg>'+
     names.map((name,i)=>`<button class="part-tag" data-piece="${i}" aria-label="${name}">${i+1}<span>　${name}</span></button>`).join('');
   for(const b of bench.querySelectorAll('[data-piece]'))b.onclick=()=>selectPiece(+b.dataset.piece);
   for(const b of bench.querySelectorAll('[data-axis]'))b.onclick=()=>{

@@ -33,7 +33,10 @@
 #bench-controls>div+div{margin-top:8px}
 #bench-controls label[hidden]{display:none}
 #bench-controls label,#bench-controls input{min-width:0;flex:1;accent-color:var(--accent);cursor:pointer}
-#bench-controls output{font:12px var(--mono);color:var(--accent);margin-left:auto}
+#bench-controls output{font:550 13px var(--mono);color:var(--accent);margin-left:auto;font-variant-numeric:tabular-nums;text-align:right}
+#bench-controls :is(#component-position,#component-percent){min-width:6ch}
+#bench-controls :is(#spread-val,#section-value){min-width:5ch}
+#bench-controls #transmission{min-width:19ch}
 #bench-controls .btn{min-width:104px}
 @media(max-width:760px){
   #bench{padding:8px;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto minmax(0,37%);gap:6px}
@@ -46,7 +49,7 @@
   #bench-card .eyebrow{display:none}
   #bench-controls{padding:7px}
   #bench-controls>div,#bench-controls label{gap:5px;font-size:11px}
-  #bench-controls output{font-size:10px}
+  #bench-controls output{font-size:12px}
   #bench-controls .btn{min-width:65px}
   #bench-art button{width:19px;height:19px;font-size:10px;border-width:1px}
   #bench-reset{top:2px;left:2px}
@@ -59,9 +62,16 @@
   #bench .btn{padding:5px}
 }
 #gear-focus{position:absolute;top:10px;right:10px;background:var(--panel)}
-#bench-art .part-tag{font:12px var(--body);height:auto;width:auto;padding:5px 9px;white-space:nowrap;border:1px solid #8296aa;border-radius:6px;color:var(--fg)}
+#bench-art .part-leader{color:#72869c}
+#bench-art .part-leader line{stroke:currentColor}
+#bench-art .part-leader circle{fill:currentColor;stroke:white;stroke-width:1.5}
+#bench-art .part-leader.selected{color:var(--accent)}
+#bench-art .part-leader.selected line{stroke-width:1.6}
+#bench-art .part-leader.selected circle{r:5px;stroke-width:2}
+#bench-art .part-tag{font:550 13px var(--body);height:auto;width:auto;padding:5px 9px;white-space:nowrap;border:1px solid #bbc8d8;border-radius:7px;color:var(--fg);box-shadow:0 2px 5px #1822300d}
+#bench-art .part-tag:hover{border-color:var(--accent);color:var(--accent)}
 #bench-art .part-tag[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
-@media(max-width:1050px){#bench-art .part-tag span{display:none}}
+@media(max-width:1050px){#bench-art .part-tag span{display:none}#bench-art .part-tag{padding:4px 7px;font-size:12px}}
 @media(max-width:760px){#gear-focus{top:2px;right:2px}}
 
 #bench>*{min-width:0}

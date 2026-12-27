@@ -289,6 +289,7 @@ module.exports=async function verifySupply(page,click,shot){
     const plate=await page.locator('.supply-plate').boundingBox();
     const caption=await page.locator('.supply-part span').boundingBox();
     assert(plate.x+plate.width<=caption.x);
+    assert(await page.locator('#supply-picker').evaluate(el=>el.clientHeight<50),'Mobile picker must fit one line');
     await shot('supply-phone');
     await page.selectOption('#supply-picker','encoder');
     assert.match(await page.innerText('.supply-brief h3'),/line count/);

@@ -47,7 +47,7 @@ function buildGeometries(buf) {
 
 /* ---------------- renderer, scene, cameras ---------------- */
 const canvas = $('#stage');
-const renderer = new T.WebGLRenderer({ canvas, antialias: true });
+const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 renderer.outputEncoding = T.sRGBEncoding;
 renderer.toneMapping = T.ACESFilmicToneMapping;
@@ -90,7 +90,7 @@ function gradientTex(top, bottom) {
   const t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; return t;
 }
 const BG = {
-  real: studioBackdrop(),
+  real: null, // CSS keeps the white backdrop independent of model exposure.
   solid: gradientTex('#f3f5f7', '#d5dce3'),
   skeleton: gradientTex('#121c27', '#070b10'),
   blueprint: new T.Color(COL.bp)
@@ -118,8 +118,8 @@ const bpGrids = new T.Group(); scene.add(bpGrids);
 /* ---------------- materials ---------------- */
 const MAT = {
   real: {
-    dark: new T.MeshPhysicalMaterial({ color: lin(0x19212c), metalness: 0.46, roughness: 0.38, clearcoat: 0.42, clearcoatRoughness: 0.21, envMapIntensity: 0.83 }),
-    white: new T.MeshStandardMaterial({ color: lin(0xb2b8c0), metalness: 0.89, roughness: 0.275, envMapIntensity: 0.8 })
+    dark: new T.MeshPhysicalMaterial({ color: lin(0x202933), metalness: 0.42, roughness: 0.36, clearcoat: 0.32, clearcoatRoughness: 0.21, envMapIntensity: 0.83 }),
+    white: new T.MeshStandardMaterial({ color: lin(0xbcc3cc), metalness: 0.78, roughness: 0.34, envMapIntensity: 0.77 })
   },
   realSel: new T.MeshStandardMaterial({ color: lin(0x1268bf), metalness: 0.55, roughness: 0.32, emissive: lin(0x101010) }),
   solid: {},
@@ -619,7 +619,7 @@ async function setMode(mode) {
   scene.background = BG[mode];
   scene.environment = mode === 'real' || mode === 'solid' ? envTex : null;
   shadowFloor.visible = mode === 'real' || mode === 'solid';
-  shadowFloor.material.opacity = mode === 'real' ? .04 : .12;
+  shadowFloor.material.opacity = mode === 'real' ? .055 : .12;
   document.documentElement.dataset.mode=mode;
   solidGrid.visible = mode === 'solid';
   skelGrid.visible = mode === 'skeleton';

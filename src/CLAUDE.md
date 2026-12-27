@@ -66,7 +66,7 @@ members:
   workbench.js: 共享教学画布、镜头、拾取与投影标注
   app.js: 启动渲染，绑定操作和资料弹窗
   body.html: 画布、观察模式和面板挂载点
-  head.html: 基础排版、主题变量与响应式布局
+  head.html: 棚拍背景、基础排版、主题变量与响应式布局
   info.js: 英文教材、型号、数据来源与模型授权
   info-zh.js: 中文教材，复用英文教材的数值与来源
   inspector.js: 关节分布图、部件详情、图层与学习导览

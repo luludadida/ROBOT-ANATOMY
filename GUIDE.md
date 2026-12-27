@@ -65,7 +65,7 @@
 
 「3D 拆解」对应行星、谐波、电机、编码器和滚柱丝杠。滚珠丝杠可查看二维加工案例，轴承提供截面示意。「工艺案例」保留四类传动、八个零件的原有分析。通过「左膝选型与证据」核对 G1 资料。G1 定位只提供空间参照。
 
-将多个部件加入「研究清单」，在刷新或关闭页面前导出 Markdown。清单包含风险、供应商问题和节点来源。各工艺样本不构成同一条生产线。外部链接需要联网。
+将多个部件加入「研究清单」，可单独导出 Markdown。清单包含风险、供应商问题和节点来源。各工艺样本不构成同一条生产线。外部链接需要联网。
 
 ### 从企业图谱到选型评审
 
@@ -76,7 +76,25 @@
 3. 试算时可用一组虚拟输入。需求 100 件，最小起订量 120 件，可用率 90%，单价 100 元，整批物流 200 元，验证费 300 元。采购 120 件共花费 12,500 元，每件需求摊销 125 元。需求翻倍时需采购 223 件，每件摊销 114 元。模型不计算残值、返工、库存和阶梯价，也不含执行器其他部件。
 4. 进入「选型评分」。写明目标工况和准入门槛，人工确认技术验证结果，在依据中记录完整型号、报价日期及测试记录。成本与交期完整、交期达标、技术验证通过且依据非空时，才计算四项评分。交期超过上限会直接退出排序。
 5. 默认权重为性能余量 35、质量一致性 25、落地成本 20、供应保障 20，各项按 1 至 5 分人工评价。加权平均乘 20 为百分制结果。修改工况、报价或权重后须复核人工判断。企业身份和所在地不计分。供应风险按有工况、有依据、技术通过且交期达标的候选数量提示，仍需核查共同上游。
-6. 「导出本部件评审」和「导出全部部件」保留输入与来源。采购评审与工艺研究清单分别导出。刷新前请保存，输入不会上传。
+6. 「导出本部件评审」和「导出全部部件」保留输入与来源。采购评审与工艺研究清单分别导出。本机自动保存，输入不会上传。
+
+### 总成模拟、替代风险与版本对照
+
+在「项目与版本」选择「导入为新项目」，加载 [教学项目](docs/actuator-example.json)。价格为虚构数据。项目含两个批量版本与更换传动后的草稿。切回正式预算可独立填写实际报价。
+
+![旋转与直线总成教学试算](docs/assembly.png)
+
+1. 在「总成模拟」填写共同任务和批量。旋转路线可选行星或谐波，直线路线可选滚柱或滚珠丝杠。总成预算不验证两路线的性能等效性。
+2. 如实填写每套用量。已集成的配套件填 0，待核项留空。手填为含费单价。选择厂商型号后按批量乘用量重新计算起订、损耗、物流和验证费。报价状态沿用单件评审。批量变化后重新询价。
+3. 工装费按整批摊销。教学示例中，整批工装费为 1,000 元。100 套扩至 200 套，每套工装费从 10 元降至 5 元。两个版本之间的成本差可独立核算。
+4. 在「替代与风险」展开行，检查评审依据。首列反映中国大陆企业候选的核验进度。其他四列覆盖全部候选。灰色表示待核。交期余量取已通过技术验证的最优已知值。备选数量仍需结合共同上游判断。
+5. 在「项目与版本」保存快照，选择任意两个草稿或版本对比。恢复前自动保存原草稿。对照按当前规则重新计算，只有工况、场景、批量一致且成本齐全时显示单价差。右上角可导出当前场景报告。
+
+![供应瓶颈与核对依据](docs/supply-risk.png)
+
+![版本对照](docs/project-versions.png)
+
+项目以明文保存在当前浏览器本地。使用共享设备时留意报价与评审信息。更换设备、文件位置或浏览器前导出 JSON。备份包含该项目的全部版本及两种预算场景。导入会新增项目并核对格式和型号目录。多标签页发生冲突或存储不可用时，根据提示先导出备份。
 
 
 ## 第一次使用，建议从一次深蹲开始
@@ -220,13 +238,19 @@ In **Motion → Paths**, choose a route and scrub the squat or walk. **Systems �
 
 The industrial white workspace groups 29 modeled degrees of freedom by region, with 14 in the arms, 12 in the legs and 3 in the waist. Motion charts mark the current pitch of the left hip, knee and ankle. The headline compares peak-to-peak ranges across 101 evenly spaced samples of a preset cycle. These are model results, not hardware measurements.
 
-Select a part in the catalog to locate it on the model and open its details. On phones, use the top-left menu. Press **⌘K / Ctrl+K** to search both languages or a URDF identifier. Use the arrow keys and Enter to select a result. **Supply chain** maps seven actuator parts to materials, equipment, tooling and inspection. Select a node to check its source. Open a teaching model or locate the joint, then add parts to **Review** and export Markdown before reloading. **Processes** retains the eight original part examples. The other seven modules are research outlines. Links require a connection. These examples do not establish G1 supplier relationships.
+Select a part in the catalog to locate it on the model and open its details. On phones, use the top-left menu. Press **⌘K / Ctrl+K** to search both languages or a URDF identifier. Use the arrow keys and Enter to select a result. **Supply chain** maps seven actuator parts to materials, equipment, tooling and inspection. Select a node to check its source. Open a teaching model or locate the joint, then add parts to **Review** and export Markdown. **Processes** retains the eight original part examples. The other seven modules are research outlines. Links require a connection. These examples do not establish G1 supplier relationships.
 
 ### Supplier qualification
 
 Open **Suppliers** and expand the network to inspect 18 candidate records. Check the exact variant and duty cycle. **Cost & risk** divides the order value, lot freight and one-time qualification by required good units. Purchase quantity is the larger of MOQ and demand divided by usable yield rounded up. Double demand holds lot fees and price constant. All inputs use tax-inclusive CNY and calendar days.
 
-**Scorecard** requires a task, technical approval, complete cost inputs, on-time delivery and a reviewer note. Rate performance, quality, cost and supply from 1 to 5. The weighted mean times 20 gives a score out of 100. Revisit ratings when assumptions change. The supply warning counts technically approved, documented, on-time options independently of price. Export one part or all parts before reloading. The process checklist is separate.
+**Scorecard** requires a task, technical approval, complete cost inputs, on-time delivery and a reviewer note. Rate performance, quality, cost and supply from 1 to 5. The weighted mean times 20 gives a score out of 100. Revisit ratings when assumptions change. The supply warning counts technically approved, documented, on-time options independently of price. Export one part or all parts. The process checklist is separate.
+
+### Assembly and projects
+
+In **Projects**, import [the fictional example](docs/actuator-example.json) as a new project. Compare the 100-set and 200-set versions, then compare the 200-set version against the draft with different transmissions. **Assembly** separates practice and project inputs. Linked quotes use lot size times quantity, with MOQ, yield, freight and qualification. Integrated supporting parts can have zero quantity. Blank items remain unknown. A price difference does not prove functional equivalence.
+
+**Risk map** tracks mainland candidate progress separately from all-region qualification, timing, costing and backup options. Expand rows for evidence. Missing evidence stays unknown. **Projects** saves drafts in unencrypted browser storage and snapshots before restoration. Comparisons use current rules. Export project JSON before moving files, changing browsers or resolving concurrent edits. Imports add a project and require a matching product catalog. Markdown reports describe the active scenario.
 
 
 Start with **Guided tour · From squat to gears**. On mobile, open **Guide** first. Compare 50% and 100% squat depth at two seconds, inspect the drive, then decide which conclusions the model supports.

@@ -19,6 +19,10 @@ members:
   knee-study.png: 低位起身与三关节角差研究视图
   home.png: 工业白三栏工作台与自由度分布图
   chain.png: 行星减速器的上游依赖、证据与评审问题
+  actuator-example.json: 虚构教学单价、两个批量版本与传动切换草稿
+  assembly.png: 教学情景的旋转与直线总成成本
+  supply-risk.png: 替代进度与供应瓶颈证据展开行
+  project-versions.png: 同批量下两种传动方案的差异
   supplier-network.png: 执行器用途、七类部件与候选企业关系
   compare.png: 半蹲与深蹲的三处俯仰角对照
   evidence.png: 行星传动速比的证据判断

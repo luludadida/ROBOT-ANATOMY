@@ -14,6 +14,11 @@ members:
   projects.js: 项目自动保存、版本恢复、备份与导入校验
   history.js: 项目与版本操作、成本与风险差异对照和汇总报告
   history.css: 本地数据状态栏、版本列表与差异布局
+  engineering.js: 关节工况换算、传动损耗与周期负载初筛
+  selection.js: 四路线筛选、全量替换情景和性能报告
+  selection.css: 工况编辑、需求利用率与候选对照列
+  robot-cost.js: 整机用量、采购批量重算与单项降本分析
+  robot-cost.css: 单机成本瀑布图与敏感性排序布局
   bom.js: 旋转与直线总成成本、项目报价与独立教学情景
   bom.css: 双路线物料表、成本构成与批量模拟布局
   risk.js: 国产替代进度、供应瓶颈与证据核对

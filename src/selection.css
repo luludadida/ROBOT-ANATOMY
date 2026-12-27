@@ -1,0 +1,61 @@
+/* [INPUT]: 工作台主题、性能工作点和路线筛选结果
+[OUTPUT]: 工况输入、利用率标尺和路线对照视图
+[POS]: 产业链性能、决策与整机预算的共享界面
+[PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
+#chain .supply-nav{gap:0 18px}
+.eng{font:400 14px/1.55 var(--body);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.eng-tools,.eng-title,.eng-actions{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.eng-tools{background:var(--wash);padding:10px 14px;margin-bottom:16px}
+.eng-tools>b,.eng h4,.eng summary{color:var(--accent)}
+.eng-tools label{display:flex;align-items:center;gap:10px;flex:1;min-width:200px}
+.eng-tools input{flex:1}
+.eng :is(#eng-task,[data-eng],select){min-width:0;border:1px solid var(--line);border-radius:4px;background:var(--paper);color:var(--fg);font:500 14px/1.4 var(--body);padding:6px 8px;max-width:100%}
+.eng [data-eng]:invalid{border-color:var(--x)}
+.eng-fields,.eng-columns,.eng-routes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.eng-fields{grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:10px;align-items:end}
+.eng-fields label{display:grid;gap:4px;color:var(--muted);font-size:12px}
+.eng-duty{margin-bottom:20px}
+.eng-columns section,.eng-routes section{border-top:2px solid var(--accent);padding:12px 0}
+.eng h3,.eng h4{margin:0}
+.eng h4{margin:14px 0 6px;font-size:13px}
+.eng-title{margin-bottom:12px}
+[data-eng-result]{margin-top:18px}
+.eng [data-level]{color:var(--accent)}
+.eng [data-level=fail]{color:#af352b}
+.eng [data-level=unknown]{color:var(--muted)}
+.eng-meter{display:grid;grid-template-columns:1.1fr 1.3fr 1.8fr .7fr;align-items:center;gap:10px;font-size:13px;min-height:32px;text-align:right}
+.eng-meter span:first-child{text-align:left;color:var(--fg)}
+.eng-meter i{background:var(--wash);height:7px}
+.eng-meter em{display:block;height:100%;background:currentColor}
+.eng p,.eng small{font-size:13px;color:var(--muted);margin:10px 0}
+.eng summary{cursor:pointer}
+.eng-actions{justify-content:flex-start}
+#chain .eng-actions button,#chain .eng-routes button{white-space:normal}
+.eng-answer{border-left:3px solid var(--accent);padding:12px 16px;background:var(--select);margin:14px 0 20px;font-weight:600}
+.eng-routes{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.eng-routes section{display:flex;flex-direction:column;border-color:var(--line);padding:12px}
+.eng-routes section.eng-best{background:var(--wash);border-color:var(--accent)}
+.eng-routes section>div:not(.eyebrow){display:flex;justify-content:space-between;gap:4px;flex-wrap:wrap;padding:7px 0;border-bottom:1px solid var(--line);font-size:13px}
+.eng-routes h3{margin:6px 0;font-size:18px}
+.eng-routes p:first-of-type{min-height:42px}
+.eng-routes button{margin-top:auto}
+.eng-routes button:disabled{opacity:.5;cursor:not-allowed}
+@media(max-width:1140px){
+ #chain .supply-nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0}
+ .eng-columns{grid-template-columns:minmax(0,1fr)}
+ .eng-routes{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:640px){
+ #chain .supply-nav{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .eng-routes{grid-template-columns:minmax(0,1fr)}
+ .eng-tools label{width:100%;flex-basis:100%}
+ .eng-meter{grid-template-columns:1.2fr 1.6fr .8fr;font-size:12px;gap:4px}
+ .eng-meter i{grid-column:1/-1;grid-row:2;height:4px;margin-bottom:8px}
+ .eng-fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .eng :is(#eng-task,[data-eng],select){font-size:16px}
+}
+
+.eng-presets,.eng-answer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.eng-presets{margin:-6px 0 12px}
+#chain .eng-presets button{padding:4px 9px;font-size:12px}
+.eng-answer small{font-weight:400;margin:0 0 0 auto}

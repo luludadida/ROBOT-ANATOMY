@@ -1,0 +1,36 @@
+/* [INPUT]: 工作台主题变量与 robot-cost.js 的预算、瀑布图和敏感性排序
+[OUTPUT]: 整机成本分析双栏与窄屏单栏布局
+[POS]: 执行器研究的整机预算视图
+[PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
+.robot-budget{font:400 14px/1.5 var(--body);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.robot-budget p{font-size:13px;color:var(--muted);margin:10px 0 14px}
+.robot-budget h3{margin:14px 0 10px;font-size:16px}
+.robot-inputs,.robot-metrics,.robot-plots{display:grid;gap:16px;grid-template-columns:repeat(5,minmax(0,1fr))}
+.robot-inputs{padding:12px 16px;background:var(--wash);align-items:end}
+.robot-extras{grid-template-columns:repeat(6,minmax(0,1fr))}
+.robot-inputs label{font-size:13px;color:var(--muted);min-width:0}
+.robot-inputs input{display:block;width:100%;min-width:0;border:1px solid var(--line);border-radius:4px;margin-top:4px;padding:6px 8px;font:500 14px/1.4 var(--body);background:var(--paper);color:var(--fg)}
+.robot-inputs input:invalid{border-color:var(--x)}
+.robot-metrics{grid-template-columns:repeat(3,minmax(0,1fr));color:var(--muted);font-size:13px}
+.robot-metrics>div{border-top:2px solid var(--accent);padding:10px 0}
+.robot-metrics strong{display:block;color:var(--accent);font-size:clamp(17px,1.7vw,26px)}
+.robot-plots{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:36px;border-block:1px solid var(--line);padding-bottom:12px}
+.robot-step{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr) minmax(0,1fr);align-items:center;gap:0 10px;font-size:13px;line-height:1.35;min-height:30px;padding:4px 0}
+.robot-step b{text-align:right;font-weight:550}
+.robot-step small{grid-column:1/-1;color:var(--muted);font-size:12px;margin:1px 0 4px}
+.robot-step>div{height:12px;background:var(--wash);position:relative}
+.robot-step i{display:block;position:absolute;inset-block:0;background:var(--z)}
+#robot-waterfall .robot-step:nth-child(-n+2) i,.robot-sum i,#robot-impacts .robot-step:first-child i{background:var(--accent)}
+.robot-sum{border-top:1px solid var(--line);color:var(--accent);font-weight:600}
+@media(max-width:960px){
+  .robot-plots{grid-template-columns:minmax(0,1fr);gap:0}
+  .robot-inputs{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:600px){
+  .robot-inputs{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:10px}
+  .robot-inputs input{font-size:16px}
+  .robot-metrics{grid-template-columns:minmax(0,1fr);gap:0}
+  .robot-metrics>div{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid var(--line);padding:6px 0}
+  .robot-metrics strong{text-align:right;max-width:65%}
+  .robot-step{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.3fr);font-size:12px;column-gap:6px}
+}

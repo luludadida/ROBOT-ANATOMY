@@ -1,4 +1,4 @@
-/* [INPUT]: projects.js 项目与版本、assemblyTotals、partRisk、candidateResult、双语部件名称
+/* [INPUT]: projects.js 项目与版本、总成、性能与整机预算、partRisk、candidateResult、双语部件名称
 [OUTPUT]: renderHistory、comparisonLines、researchBar 和 bindResearchBar
 [POS]: 产业研究的项目操作、版本对照与本地数据状态
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
@@ -11,7 +11,7 @@ function bindResearchBar(parts){
   $('#project-link').onclick=()=>visitMarket(supply.id,'history');
   $('#research-export').onclick=()=>{
     const lines=['# '+tr('执行器项目','Actuator project'),'','    '+activeProject().name,'',
-      ...assemblyReport(parts),'',...riskReport(parts),'',...parts.flatMap(p=>[...marketReport(p),''])];
+      ...selectionReport(parts),'',...assemblyReport(parts),'',...robotCostReport(parts),'',...riskReport(parts),'',...parts.flatMap(p=>[...marketReport(p),''])];
     if(supply.saved.size)lines.push(...supplyReport(parts));
     downloadReview(lines,'actuator-project.md');
   };
@@ -39,12 +39,24 @@ function comparisonRows(a,b,parts){
   add(tr('数据场景','Scenario'),mode(a),mode(b),true);
   add(tr('目标工况','Task'),x.task,y.task,true);
   add(tr('总成批量','Lot size'),x.volume,y.volume,true);
+  const vehicles=[a,b].map(d=>robotCostRows(d.assembly[d.assembly.mode],d.plans));
+  add(tr('整机单价','Robot cost'),...vehicles.map(v=>money(v.total)),true);
+  add(tr('目标差额','Target gap'),...vehicles.map(v=>robotGapLabel(v.gap)));
+  add(tr('优先目标','Objective'),selectionOptions()[x.priority],selectionOptions()[y.priority]);
+  for(const [key,label] of Object.entries(robotCostLabels()))add(label,x.robot[key],y.robot[key]);
+  const fieldsByKey=engineeringFields();
+  for(const [group,values] of Object.entries(x.engineering)){
+    const prefix=group==='duty'?tr('工况','Duty'):names[group]||bomSide(group);
+    for(const [key,value] of Object.entries(values))add(prefix+' · '+fieldsByKey[key].join(' '),value,y.engineering[group][key]);
+  }
   const extra=bomExtras();
   sides.forEach(([k,title],i)=>{
     add(title+tr('单价',' unit cost'),money(totals[0][i]),money(totals[1][i]),true);
     const left=x[k],right=y[k];
+    const verdict=s=>{const r=engineeringVerdict(s,k);return [r.label,r.reason].filter(Boolean).join(' · ');};
+    add(title+tr('性能',' performance'),verdict(x),verdict(y),true);
     add(title+tr('传动',' drive'),names[left.drive],names[right.drive]);
-    if(a.assembly.mode===b.assembly.mode&&x.task===y.task&&x.volume===y.volume&&totals.every(pair=>pair[i]!=null)){
+    if(a.assembly.mode===b.assembly.mode&&x.task===y.task&&JSON.stringify(x.engineering.duty)===JSON.stringify(y.engineering.duty)&&x.volume===y.volume&&totals.every(pair=>pair[i]!=null)){
       const delta=totals[1][i]-totals[0][i];
       add(title+' · B − A','—',(delta>0?'+':'')+marketMoney(delta),true);
     }

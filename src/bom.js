@@ -1,4 +1,4 @@
-/* [INPUT]: sourcing.js 的候选报价和批量核算、marketMoney、候选评审与研究项目的 assembly 与 saveResearch
+/* [INPUT]: sourcing.js 的候选报价和批量核算、marketMoney、工程与整机情景、候选评审与研究项目的 assembly 与 saveResearch
 [OUTPUT]: newAssembly、validAssembly、assemblyTotals、renderAssembly 和 assemblyReport
 [POS]: 执行器双路线物料与工装摊销模型，供方案历史和采购评审复用
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
@@ -15,7 +15,7 @@ function bomExtras(){
 function newAssembly(){
   function scenario(demo){
     const sample={planetary:300,harmonic:350,roller:500,ball:380,motor:250,encoder:100,bearing:50};
-    const cfg={volume:demo?'100':'',task:''};
+    const cfg={volume:demo?'100':'',task:'',engineering:newEngineering(demo),robot:newRobotCost(demo),priority:'budget'};
     for(const [side,drives] of Object.entries(bomRoutes)){
       const route={drive:drives[0]};
       for(const id of [...drives,...bomSupport]){
@@ -38,7 +38,8 @@ function validAssembly(config){
   const valid=(k,v)=>v===''||(/^[0-9]+(?:\.[0-9]+)?(?:e[-+]?\d+)?$/i.test(v)&&validAmount(v,...bomBounds(k)));
   for(const name of ['project','example']){
     const scenario=config[name];
-    if(!valid('volume',scenario.volume))return false;
+    if(!valid('volume',scenario.volume)||!validEngineering(scenario.engineering)||!validRobotCost(scenario.robot)||
+       !Object.hasOwn(selectionOptions(),scenario.priority))return false;
     for(const [side,drives] of Object.entries(bomRoutes)){
       const route=scenario[side];
       if(!drives.includes(route.drive))return false;

@@ -1,4 +1,4 @@
-/* [INPUT]: sourcingStudy、supply.saved、BOM 配置与浏览器本地存储
+/* [INPUT]: sourcingStudy、supply.saved、BOM、工程与整机情景及浏览器本地存储
 [OUTPUT]: assembly、saveResearch、researchBook、captureResearch 与项目切换、版本恢复、备份导入
 [POS]: 产业研究的本地存储边界。按产品型号核对候选顺序，快照独立于工作副本
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
@@ -41,14 +41,27 @@ function validResearchDraft(d){
 }
 function validateResearchFile(data){
   const title=v=>typeof v==='string'&&v.trim()&&v.length<=100;
-  if(data?.schema!==1||JSON.stringify(data.catalog)!==JSON.stringify(researchCatalog)||
+  if(data?.schema===1){
+    for(const project of data.projects){
+      for(const {draft} of [project,...project.versions]){
+        for(const mode of ['project','example']){
+          const s=draft.assembly[mode];
+          s.engineering=newEngineering(mode==='example');
+          s.robot=newRobotCost(mode==='example');
+          s.priority='budget';
+        }
+      }
+    }
+    data.schema=2;
+  }
+  if(data?.schema!==2||JSON.stringify(data.catalog)!==JSON.stringify(researchCatalog)||
     !Array.isArray(data.projects)||!Number.isInteger(data.active)||!data.projects[data.active]||
     !data.projects.every(p=>title(p.name)&&validResearchDraft(p.draft)&&Array.isArray(p.versions)&&
       p.versions.every(v=>title(v.label)&&typeof v.time==='string'&&Number.isFinite(new Date(v.time).getTime())&&validResearchDraft(v.draft))))throw Error('Invalid project');
   return data;
 }
 function researchFile(projects=researchBook.projects,active=researchBook.active){
-  return {schema:1,catalog:researchCatalog,projects,active};
+  return {schema:2,catalog:researchCatalog,projects,active};
 }
 function startResearch(){
   try{

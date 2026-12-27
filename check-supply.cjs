@@ -1,9 +1,25 @@
-// [INPUT]: check.cjs 的离线页面、点击与截图工具
-// [OUTPUT]: verifySupply 核验报价、总成预算、替代风险、项目恢复和三维往返
+// [INPUT]: 工程筛选公式与 check.cjs 的离线页面、点击与截图工具
+// [OUTPUT]: verifySupply 核验报价、性能选型、路线、整机与总成预算、替代风险、项目恢复和三维往返
 // [POS]: 产业链回归模块，复用主测试的浏览器会话
 // [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
 const assert=require('node:assert/strict');
 const path=require('node:path');
+function verifyDriveDemand(){
+  const fs=require('node:fs'),vm=require('node:vm');
+  const source=['sourcing','engineering'].map(n=>fs.readFileSync(path.join(__dirname,'src',n+'.js'),'utf8')).join('\n');
+  const {newEngineering,driveDemand}=vm.runInNewContext(source+'\n;({newEngineering,driveDemand})',{tr:(cn,en)=>en});
+  const engineering=newEngineering(true);
+  for(const [side,drives] of Object.entries({rotary:['harmonic','planetary'],linear:['roller','ball']})){
+    for(const id of drives)for(const duty of [5,25,75,100]){
+      engineering.duty.duty=String(duty);
+      const r=driveDemand({engineering},side,id);
+      assert(Math.abs(r.torque*r.rpm*Math.PI/30-r.power)<1e-9);
+      assert(Math.abs(r.rms*r.rms-r.torque*r.torque*duty/100)<1e-9);
+      assert(Math.abs(r.loss-(r.power-r.output)*duty/100)<1e-9);
+    }
+  }
+}
+verifyDriveDemand();
 module.exports=async function verifySupply(page,click,shot){
     await click('#chain-nav');
     await shot('chain');
@@ -88,6 +104,52 @@ module.exports=async function verifySupply(page,click,shot){
   assert.equal(await total('rotary'),'¥1,000.00');
   assert.equal(await total('linear'),'¥1,200.00');
   await shot('assembly');
+  await tab('performance');
+  const eng=(group,key)=>'[data-eng="'+group+'.'+key+'"]';
+  const verdict=side=>page.getAttribute('[data-eng-result='+side+'] b[data-level]','data-level');
+  assert.equal(await verdict('rotary'),'pass');
+  assert.equal(await verdict('linear'),'pass');
+  assert.match(await page.innerText('[data-eng-result=rotary]'),/3\.33/);
+  assert.match(await page.innerText('[data-eng-result=linear]'),/1,500/);
+  await shot('sizing');
+  await page.fill(eng('duty','arm'),'');
+  assert.equal(await verdict('linear'),'unknown');
+  assert.equal(await verdict('rotary'),'pass');
+  await page.fill(eng('duty','arm'),'40');
+  await page.fill(eng('duty','duty'),'100');
+  assert.equal(await verdict('rotary'),'fail');
+  await page.fill(eng('duty','duty'),'25');
+  await click('#eng-next');
+  assert(await page.isDisabled('[data-use-route=harmonic]'));
+  assert(await page.isDisabled('[data-use-route=ball]'));
+  assert(await page.isEnabled('[data-use-route=planetary]'));
+  await shot('decision');
+  await click('[data-preset-duty="1"]');
+  assert(await page.isEnabled('[data-use-route=harmonic]'));
+  assert(await page.isDisabled('[data-use-route=planetary]'));
+  await click('[data-preset-duty="2"]');
+  assert(await page.isEnabled('[data-use-route=ball]'));
+  await click('[data-preset-duty="0"]');
+  await page.selectOption('#decision-priority','thermal');
+  assert(await page.isVisible('.eng-best [data-use-route=roller]'));
+  await click('[data-target=robot]');
+  assert.equal(await page.innerText('#robot-total'),'¥25,760.00');
+  assert.match(await page.innerText('#robot-gap'),/760\.00/);
+  assert.match(await page.innerText('[data-robot-impact=rotary]'),/1,189\.00/);
+  await shot('robot-cost');
+  await page.fill('[data-robot-field=units]','');
+  assert.equal(await page.innerText('#robot-total'),'—');
+  await page.fill('[data-robot-field=units]','100');
+  await tab('decision');
+  await click('[data-use-route=planetary]');
+  assert.equal(await page.inputValue('[data-robot-field=rotary]'),'16');
+  assert.equal(await page.inputValue('[data-robot-field=linear]'),'0');
+  assert.equal(await page.innerText('#robot-total'),'¥24,950.00');
+  await tab('history');
+  await click('[data-restore="0"]');
+  await tab('robot');
+  assert.equal(await page.innerText('#robot-total'),'¥25,760.00');
+
   await tab('history');
   await page.fill('#project-name','执行器 · 批量评审示例');
   await click('#project-editor button');
@@ -105,8 +167,8 @@ module.exports=async function verifySupply(page,click,shot){
   assert.equal(await page.inputValue('#project-name'),'执行器 · 批量评审示例');
   assert.match(await page.innerText('.version-diff'),/995\.00/);
   await shot('versions');
-  await click('[data-restore="0"]');
-  assert.equal(await page.locator('[data-restore]').count(),2);
+  await click('[data-restore="2"]');
+  assert.equal(await page.locator('[data-restore]').count(),4);
   const [backup]=await Promise.all([page.waitForEvent('download'),click('#backup-file')]);
   await click('#project-new');
   await page.fill('#project-name','A <B>');
@@ -127,7 +189,7 @@ module.exports=async function verifySupply(page,click,shot){
   assert.match(await page.innerText(row+' output'),/125\.00/);
   await click('#chain-language');
   await page.setViewportSize({width:320,height:780});
-  for(const view of ['bom','history','risk']){
+  for(const view of ['bom','history','risk','performance','decision','robot']){
     await tab(view);
     assert(await page.evaluate(()=>document.querySelector('#chain').scrollWidth<=320),view);
   }
@@ -135,7 +197,7 @@ module.exports=async function verifySupply(page,click,shot){
   await click('#chain-language');
   const [combined]=await Promise.all([page.waitForEvent('download'),click('#research-export')]);
   const projectText=require('node:fs').readFileSync(await combined.path(),'utf8');
-  assert(projectText.includes('60ZDWF')&&projectText.includes('国产替代进度')&&projectText.includes('项目预算'));
+  assert(projectText.includes('60ZDWF')&&projectText.includes('国产替代进度')&&projectText.includes('项目预算')&&projectText.includes('性能与路线初筛')&&projectText.includes('整机成本'));
   await tab('map');
 
 

@@ -2,6 +2,12 @@ module: docs/
 level: L2
 parent: ../CLAUDE.md
 members:
+  coverage.svg: 中文五项图鉴覆盖指标
+  coverage-en.svg: 英文五项图鉴覆盖指标
+  systems.svg: 中文五个系统的供电、指令与反馈路径
+  systems-en.svg: 英文五个系统的供电、指令与反馈路径
+  actuator.svg: 中文行星减速关节执行器轴向分解图
+  actuator-en.svg: 英文行星减速关节执行器轴向分解图
   .nojekyll: GitHub Pages 直接发布静态文件
   rise-en.png: 英文低位起身研究与关节角差
   cut-en.png: 英文无框电机动态纵剖

@@ -1,0 +1,32 @@
+<!-- [INPUT]: 图鉴目录、G1 模型与产业链记录
+[OUTPUT]: Workbench coverage
+[POS]: README 英文插图
+[PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md -->
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="154" viewBox="0 0 960 154" role="img" aria-labelledby="title desc" lang="en" font-family="Arial, PingFang SC, Microsoft YaHei, sans-serif" fill="#162c45">
+  <title id="title">Workbench coverage</title>
+  <desc id="desc">Five systems, 29 degrees of freedom, five cutaways, 11 actuator component categories and 26 product records.</desc>
+  <rect width="960" height="154" fill="#fff"/>
+  <path d="M0 1H960M0 153H960M192 28V126M384 28V126M576 28V126M768 28V126" stroke="#dae3ed" stroke-width="2"/>
+  <g text-anchor="middle">
+    <g transform="translate(96 0)">
+      <text y="77" fill="#1661cc" font-size="54" font-weight="700">5</text>
+      <text y="118" font-size="24" font-weight="500">Systems</text>
+    </g>
+    <g transform="translate(288 0)">
+      <text y="77" fill="#1661cc" font-size="54" font-weight="700">29</text>
+      <text y="118" font-size="24" font-weight="500">G1 DOF</text>
+    </g>
+    <g transform="translate(480 0)">
+      <text y="77" fill="#1661cc" font-size="54" font-weight="700">5</text>
+      <text y="118" font-size="24" font-weight="500">3D cutaways</text>
+    </g>
+    <g transform="translate(672 0)">
+      <text y="77" fill="#1661cc" font-size="54" font-weight="700">11</text>
+      <text y="118" font-size="24" font-weight="500">Part classes</text>
+    </g>
+    <g transform="translate(864 0)">
+      <text y="77" fill="#1661cc" font-size="54" font-weight="700">26</text>
+      <text y="118" font-size="24" font-weight="500">Product specs</text>
+    </g>
+  </g>
+</svg>

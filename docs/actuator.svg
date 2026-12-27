@@ -1,0 +1,195 @@
+<!-- [INPUT]: drive.js 的行星齿轮教学结构与编码器反馈原理
+[OUTPUT]: 行星减速关节执行器分解图
+[POS]: README 关节部件导览
+[PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md -->
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="960" height="530" viewBox="0 0 960 530" role="img" aria-labelledby="title desc">
+<title id="title">行星减速关节执行器分解图</title>
+<desc id="desc">驱动板调节定子电流，编码器反馈转子位置。转子带动太阳轮，行星传动减速后经法兰输出，轴承支承输出端。</desc>
+<defs>
+<linearGradient id="steel" x2="1" y2="1"><stop offset="0" stop-color="#9bacbf"/><stop offset="0.25" stop-color="#f7fcff"/><stop offset="0.5" stop-color="#bccbdd"/><stop offset="0.75" stop-color="#eaf2f8"/><stop offset="1" stop-color="#9aafc2"/></linearGradient>
+<linearGradient id="edge" x2="0" y2="1"><stop offset="0" stop-color="#344e67"/><stop offset="0.17" stop-color="#d0deeb"/><stop offset="0.33" stop-color="#f2f8ff"/><stop offset="0.5" stop-color="#738ba1"/><stop offset="0.67" stop-color="#415770"/><stop offset="0.83" stop-color="#172e48"/><stop offset="1" stop-color="#8399b0"/></linearGradient>
+<linearGradient id="dark" x2="0" y2="1"><stop offset="0" stop-color="#182f46"/><stop offset="0.25" stop-color="#56728a"/><stop offset="0.5" stop-color="#264362"/><stop offset="0.75" stop-color="#11263c"/><stop offset="1" stop-color="#526982"/></linearGradient>
+<linearGradient id="input" x2="1" y2="1"><stop offset="0" stop-color="#fff1be"/><stop offset="0.5" stop-color="#f5ac51"/><stop offset="1" stop-color="#bf5818"/></linearGradient>
+<linearGradient id="copper" x2="0" y2="1"><stop offset="0" stop-color="#ad4613"/><stop offset="0.25" stop-color="#ffe3a6"/><stop offset="0.5" stop-color="#e88535"/><stop offset="0.75" stop-color="#853110"/><stop offset="1" stop-color="#dfa451"/></linearGradient>
+<linearGradient id="mint" x2="1" y2="1"><stop offset="0" stop-color="#c6f5ef"/><stop offset="0.33" stop-color="#51bdad"/><stop offset="0.67" stop-color="#209183"/><stop offset="1" stop-color="#218175"/></linearGradient>
+<linearGradient id="jade" x2="0" y2="1"><stop offset="0" stop-color="#176257"/><stop offset="0.25" stop-color="#86e0cf"/><stop offset="0.5" stop-color="#42b7a8"/><stop offset="0.75" stop-color="#115b59"/><stop offset="1" stop-color="#24736d"/></linearGradient>
+<g id="bolt"><circle cx="0" cy="0" r="5.8" fill="#14283d" stroke="#f5faff" stroke-width="1.5"/><circle cx="0" cy="0" r="3.2" fill="#405873" stroke="#071b31" stroke-width="1"/></g>
+<g id="coil"><rect x="-15" y="-117" width="30" height="33" rx="6" fill="url(#input)" stroke="#76300f" stroke-width="1.7"/><path d="M-9-116v30m6-30v30m6-30v30m6-30v30" fill="none" stroke="#9b4715" stroke-width="2"/><rect x="-14" y="-86" width="28" height="5" rx="2" fill="#bac9d9"/></g>
+<g id="chip"><rect x="-12" y="-89" width="24" height="21" rx="2" fill="#122841" stroke="#718599" stroke-width="1.6"/><path d="M-8-92v6m8-6v6m8-6v6M-8-69v5m8-5v5m8-5v5" stroke="#d1e3f7" stroke-width="3"/><path d="M0-63v7l9 9v13" fill="none" stroke="#789cca" stroke-width="1.5"/></g>
+<g id="gear"><path d="M28 0L27.91 2.2L37.47 6.34L35.62 13.25L25.27 12.05L24.25 14L23.08 15.86L29.28 24.22L24.22 29.28L15.86 23.08L14 24.25L12.05 25.27L13.25 35.62L6.34 37.47L2.2 27.91L0 28L-2.2 27.91L-6.34 37.47L-13.25 35.62L-12.05 25.27L-14 24.25L-15.86 23.08L-24.22 29.28L-29.28 24.22L-23.08 15.86L-24.25 14L-25.27 12.05L-35.62 13.25L-37.47 6.34L-27.91 2.2L-28 0L-27.91 -2.2L-37.47 -6.34L-35.62 -13.25L-25.27 -12.05L-24.25 -14L-23.08 -15.86L-29.28 -24.22L-24.22 -29.28L-15.86 -23.08L-14 -24.25L-12.05 -25.27L-13.25 -35.62L-6.34 -37.47L-2.2 -27.91L0 -28L2.2 -27.91L6.34 -37.47L13.25 -35.62L12.05 -25.27L14 -24.25L15.86 -23.08L24.22 -29.28L29.28 -24.22L23.08 -15.86L24.25 -14L25.27 -12.05L35.62 -13.25L37.47 -6.34L27.91 -2.2Z" fill="url(#steel)" stroke="#1e3852" stroke-width="2.4"/><circle cx="0" cy="0" r="21" fill="#475e78" stroke="#f9fcff" stroke-width="1.7"/><circle cx="0" cy="0" r="15" fill="url(#steel)" stroke="#526982" stroke-width="1.6"/><circle cx="0" cy="0" r="8" fill="#1e3951" stroke="#7f96a9" stroke-width="1.6"/><circle cx="0" cy="0" r="4" fill="#617892" stroke="#0c2239" stroke-width="1.6"/></g>
+</defs>
+<rect width="960" height="530" fill="#fff"/>
+<g transform="translate(480 257) rotate(3) translate(-480 0)">
+<path d="M16 0H940" stroke="#8b9cb0" stroke-width="1.7" stroke-dasharray="12 6 2 6"/>
+<g transform="translate(90 0)"><path d="M0 -108h-9a59.4 108 0 0 0 0 216h9Z" fill="url(#dark)" stroke="#28425a" stroke-width="1.3"/></g><g transform="translate(90 0)"><g transform="scale(.55 1)"><circle cx="0" cy="0" r="108" fill="#1c406a" stroke="#203951" stroke-width="2"/></g></g><g transform="translate(90 0)"><g transform="scale(.55 1)"><circle cx="0" cy="0" r="104" fill="none" stroke="#84acd9" stroke-width="2"/><circle cx="0" cy="0" r="57" fill="none" stroke="#719acb" stroke-width="1.5"/><g transform="rotate(15)"><use xlink:href="#chip"/></g>
+<g transform="rotate(45)"><use xlink:href="#chip"/></g>
+<g transform="rotate(75)"><use xlink:href="#chip"/></g>
+<g transform="rotate(105)"><use xlink:href="#chip"/></g>
+<g transform="rotate(135)"><use xlink:href="#chip"/></g>
+<g transform="rotate(165)"><use xlink:href="#chip"/></g>
+<g transform="rotate(195)"><use xlink:href="#chip"/></g>
+<g transform="rotate(225)"><use xlink:href="#chip"/></g>
+<g transform="rotate(255)"><use xlink:href="#chip"/></g>
+<g transform="rotate(285)"><use xlink:href="#chip"/></g>
+<g transform="rotate(315)"><use xlink:href="#chip"/></g>
+<g transform="rotate(345)"><use xlink:href="#chip"/></g>
+<g transform="rotate(0)"><g transform="translate(0 -97)"><use xlink:href="#bolt"/></g></g>
+<g transform="rotate(60)"><g transform="translate(0 -97)"><use xlink:href="#bolt"/></g></g>
+<g transform="rotate(120)"><g transform="translate(0 -97)"><use xlink:href="#bolt"/></g></g>
+<g transform="rotate(180)"><g transform="translate(0 -97)"><use xlink:href="#bolt"/></g></g>
+<g transform="rotate(240)"><g transform="translate(0 -97)"><use xlink:href="#bolt"/></g></g>
+<g transform="rotate(300)"><g transform="translate(0 -97)"><use xlink:href="#bolt"/></g></g>
+<g transform="rotate(0)"><path d="M-16-26v-18l-8-8M-7-26v-20l-6-6M7-26v-20l6-6M16-26v-18l8-8" fill="none" stroke="#8cb2da" stroke-width="2"/></g>
+<g transform="rotate(90)"><path d="M-16-26v-18l-8-8M-7-26v-20l-6-6M7-26v-20l6-6M16-26v-18l8-8" fill="none" stroke="#8cb2da" stroke-width="2"/></g>
+<g transform="rotate(180)"><path d="M-16-26v-18l-8-8M-7-26v-20l-6-6M7-26v-20l6-6M16-26v-18l8-8" fill="none" stroke="#8cb2da" stroke-width="2"/></g>
+<g transform="rotate(270)"><path d="M-16-26v-18l-8-8M-7-26v-20l-6-6M7-26v-20l6-6M16-26v-18l8-8" fill="none" stroke="#8cb2da" stroke-width="2"/></g><rect x="-27" y="-27" width="54" height="54" rx="5" fill="#102039" stroke="#97b1cf" stroke-width="2"/><circle cx="0" cy="0" r="11" fill="#345b80" stroke="#87acd0" stroke-width="1.6"/><g transform="rotate(45)"><rect x="-10" y="-62" width="20" height="10" fill="#eeb577" rx="2"/></g>
+<g transform="rotate(135)"><rect x="-10" y="-62" width="20" height="10" fill="#eeb577" rx="2"/></g>
+<g transform="rotate(225)"><rect x="-10" y="-62" width="20" height="10" fill="#eeb577" rx="2"/></g>
+<g transform="rotate(315)"><rect x="-10" y="-62" width="20" height="10" fill="#eeb577" rx="2"/></g></g></g>
+<g transform="translate(198 0)"><path d="M0 -60h-9a33 60 0 0 0 0 120h9Z" fill="url(#edge)" stroke="#28425a" stroke-width="1.3"/></g><g transform="translate(198 0)"><g transform="scale(.55 1)"><circle cx="0" cy="0" r="60" fill="url(#steel)" stroke="#203951" stroke-width="2"/></g></g><g transform="translate(198 0)"><g transform="scale(.55 1)"><circle cx="0" cy="0" r="55" fill="#193853" stroke="#526982" stroke-width="1.6"/><g transform="rotate(0)"><path d="M0-52v12" stroke="#f4f7fb" stroke-width="3"/></g>
+<g transform="rotate(7.5)"><path d="M0-52v12" stroke="#f4f7fb" stroke-width="3"/></g>
+<g transform="rotate(15)"><path d="M0-52v12" stroke="#f4f7fb" stroke-width="3"/></g>
+<g transform="rotate(22.5)"><path d="M0-52v12" stroke="#f4f7fb" stroke-width="3"/></g>
+<g transform="rotate(30)"><path d="M0-52v12" stroke="#f4f7fb" stroke-width="3"/></g>
+<g transform="rotate(37.5)"><path d="M0-52v12" stroke="#f4f7fb" stroke-width="3"/></g>
+<g transform="rotate(45)"><path d="M0-52v12" stroke="#f4f7fb" stroke-width="3"/></g>
+<g transform="rotate(52.5)"><path d="M0-52v12" stroke="#f4f7fb" stroke-width="3"/></g>
+<g transform="rotate(60)"><path d="M0-52v12" stroke="#f4f7fb" stroke-width="3"/></g>
+<g transform="rotate(67.5)"><path d="M0-52v12" stroke="#f4f7fb" stroke-width="3"/></g>
+<g transform="rotate(75)"><path d="M0-52v12" stroke="#f4f7fb" stroke-width="3"/></g>
+<g transform="rotate(82.5)"><path d="M0-52v12" stroke="#f4f7fb" stroke-width="3"/></g>
+<g transform="rotate(90)"><path d="M0-52v12" stroke="#f4f7fb" stroke-width="3"/></g>
+<g transform="rotate(97.5)"><path d="M0-52v12" stroke="#f4f7fb" stroke-width="3"/></g>
+<g transform="rotate(105)"><path d="M0-52v12" stroke="#f4f7fb" stroke-width="3"/></g>
+<g transform="rotate(112.5)"><path d="M0-52v12" stroke="#f4f7fb" stroke-width="3"/></g>
+<g transform="rotate(120)"><path d="M0-52v12" stroke="#f4f7fb" stroke-width="3"/></g>
+<g transform="rotate(127.5)"><path d="M0-52v12" stroke="#f4f7fb" stroke-width="3"/></g>
+<g transform="rotate(135)"><path d="M0-52v12" stroke="#f4f7fb" stroke-width="3"/></g>
+<g transform="rotate(142.5)"><path d="M0-52v12" stroke="#f4f7fb" stroke-width="3"/></g>
+<g transform="rotate(150)"><path d="M0-52v12" stroke="#f4f7fb" stroke-width="3"/></g>
+<g transform="rotate(157.5)"><path d="M0-52v12" stroke="#f4f7fb" stroke-width="3"/></g>
+<g transform="rotate(165)"><path d="M0-52v12" stroke="#f4f7fb" stroke-width="3"/></g>
+<g transform="rotate(172.5)"><path d="M0-52v12" stroke="#f4f7fb" stroke-width="3"/></g>
+<g transform="rotate(180)"><path d="M0-52v12" stroke="#f4f7fb" stroke-width="3"/></g>
+<g transform="rotate(187.5)"><path d="M0-52v12" stroke="#f4f7fb" stroke-width="3"/></g>
+<g transform="rotate(195)"><path d="M0-52v12" stroke="#f4f7fb" stroke-width="3"/></g>
+<g transform="rotate(202.5)"><path d="M0-52v12" stroke="#f4f7fb" stroke-width="3"/></g>
+<g transform="rotate(210)"><path d="M0-52v12" stroke="#f4f7fb" stroke-width="3"/></g>
+<g transform="rotate(217.5)"><path d="M0-52v12" stroke="#f4f7fb" stroke-width="3"/></g>
+<g transform="rotate(225)"><path d="M0-52v12" stroke="#f4f7fb" stroke-width="3"/></g>
+<g transform="rotate(232.5)"><path d="M0-52v12" stroke="#f4f7fb" stroke-width="3"/></g>
+<g transform="rotate(240)"><path d="M0-52v12" stroke="#f4f7fb" stroke-width="3"/></g>
+<g transform="rotate(247.5)"><path d="M0-52v12" stroke="#f4f7fb" stroke-width="3"/></g>
+<g transform="rotate(255)"><path d="M0-52v12" stroke="#f4f7fb" stroke-width="3"/></g>
+<g transform="rotate(262.5)"><path d="M0-52v12" stroke="#f4f7fb" stroke-width="3"/></g>
+<g transform="rotate(270)"><path d="M0-52v12" stroke="#f4f7fb" stroke-width="3"/></g>
+<g transform="rotate(277.5)"><path d="M0-52v12" stroke="#f4f7fb" stroke-width="3"/></g>
+<g transform="rotate(285)"><path d="M0-52v12" stroke="#f4f7fb" stroke-width="3"/></g>
+<g transform="rotate(292.5)"><path d="M0-52v12" stroke="#f4f7fb" stroke-width="3"/></g>
+<g transform="rotate(300)"><path d="M0-52v12" stroke="#f4f7fb" stroke-width="3"/></g>
+<g transform="rotate(307.5)"><path d="M0-52v12" stroke="#f4f7fb" stroke-width="3"/></g>
+<g transform="rotate(315)"><path d="M0-52v12" stroke="#f4f7fb" stroke-width="3"/></g>
+<g transform="rotate(322.5)"><path d="M0-52v12" stroke="#f4f7fb" stroke-width="3"/></g>
+<g transform="rotate(330)"><path d="M0-52v12" stroke="#f4f7fb" stroke-width="3"/></g>
+<g transform="rotate(337.5)"><path d="M0-52v12" stroke="#f4f7fb" stroke-width="3"/></g>
+<g transform="rotate(345)"><path d="M0-52v12" stroke="#f4f7fb" stroke-width="3"/></g>
+<g transform="rotate(352.5)"><path d="M0-52v12" stroke="#f4f7fb" stroke-width="3"/></g><circle cx="0" cy="0" r="36" fill="url(#steel)" stroke="#526982" stroke-width="1.6"/><circle cx="0" cy="0" r="17" fill="#36526a" stroke="#526982" stroke-width="1.6"/><circle cx="0" cy="0" r="11" fill="#0d2032" stroke="#526982" stroke-width="1.6"/><g transform="rotate(0)"><g transform="translate(0 -26)"><use xlink:href="#bolt"/></g></g>
+<g transform="rotate(90)"><g transform="translate(0 -26)"><use xlink:href="#bolt"/></g></g>
+<g transform="rotate(180)"><g transform="translate(0 -26)"><use xlink:href="#bolt"/></g></g>
+<g transform="rotate(270)"><g transform="translate(0 -26)"><use xlink:href="#bolt"/></g></g></g></g>
+<g transform="translate(331 0)"><path d="M0 -131h-39a72.05 131 0 0 0 0 262h39Z" fill="url(#edge)" stroke="#28425a" stroke-width="1.3"/></g><g transform="translate(331 0)"><g transform="scale(.55 1)"><circle cx="0" cy="0" r="131" fill="url(#steel)" stroke="#203951" stroke-width="2"/></g></g><g transform="translate(331 0)"><g transform="scale(.55 1)"><circle cx="0" cy="0" r="123" fill="#314960" stroke="#526982" stroke-width="1.6"/><g transform="rotate(0)"><use xlink:href="#coil"/></g>
+<g transform="rotate(20)"><use xlink:href="#coil"/></g>
+<g transform="rotate(40)"><use xlink:href="#coil"/></g>
+<g transform="rotate(60)"><use xlink:href="#coil"/></g>
+<g transform="rotate(80)"><use xlink:href="#coil"/></g>
+<g transform="rotate(100)"><use xlink:href="#coil"/></g>
+<g transform="rotate(120)"><use xlink:href="#coil"/></g>
+<g transform="rotate(140)"><use xlink:href="#coil"/></g>
+<g transform="rotate(160)"><use xlink:href="#coil"/></g>
+<g transform="rotate(180)"><use xlink:href="#coil"/></g>
+<g transform="rotate(200)"><use xlink:href="#coil"/></g>
+<g transform="rotate(220)"><use xlink:href="#coil"/></g>
+<g transform="rotate(240)"><use xlink:href="#coil"/></g>
+<g transform="rotate(260)"><use xlink:href="#coil"/></g>
+<g transform="rotate(280)"><use xlink:href="#coil"/></g>
+<g transform="rotate(300)"><use xlink:href="#coil"/></g>
+<g transform="rotate(320)"><use xlink:href="#coil"/></g>
+<g transform="rotate(340)"><use xlink:href="#coil"/></g><circle cx="0" cy="0" r="78" fill="url(#dark)" stroke="#dfebf3" stroke-width="1.6"/><circle cx="0" cy="0" r="74" fill="#f5f8fc" stroke="#142b41" stroke-width="3"/></g></g>
+<g transform="translate(471 0)"><path d="M0 -70h-51a38.5 70 0 0 0 0 140h51Z" fill="url(#dark)" stroke="#28425a" stroke-width="1.3"/></g><g transform="translate(471 0)"><g transform="scale(.55 1)"><circle cx="0" cy="0" r="70" fill="url(#steel)" stroke="#203951" stroke-width="2"/></g></g><g transform="translate(471 0)"><g transform="scale(.55 1)"><circle cx="0" cy="0" r="65" fill="#2c455d" stroke="#526982" stroke-width="1.6"/><g transform="rotate(0)"><rect x="-10" y="-64" width="20" height="14" rx="2" fill="#e5edf8" stroke="#728da9"/></g>
+<g transform="rotate(25.71)"><rect x="-10" y="-64" width="20" height="14" rx="2" fill="#e5edf8" stroke="#728da9"/></g>
+<g transform="rotate(51.43)"><rect x="-10" y="-64" width="20" height="14" rx="2" fill="#e5edf8" stroke="#728da9"/></g>
+<g transform="rotate(77.14)"><rect x="-10" y="-64" width="20" height="14" rx="2" fill="#e5edf8" stroke="#728da9"/></g>
+<g transform="rotate(102.86)"><rect x="-10" y="-64" width="20" height="14" rx="2" fill="#e5edf8" stroke="#728da9"/></g>
+<g transform="rotate(128.57)"><rect x="-10" y="-64" width="20" height="14" rx="2" fill="#e5edf8" stroke="#728da9"/></g>
+<g transform="rotate(154.29)"><rect x="-10" y="-64" width="20" height="14" rx="2" fill="#e5edf8" stroke="#728da9"/></g>
+<g transform="rotate(180)"><rect x="-10" y="-64" width="20" height="14" rx="2" fill="#e5edf8" stroke="#728da9"/></g>
+<g transform="rotate(205.71)"><rect x="-10" y="-64" width="20" height="14" rx="2" fill="#e5edf8" stroke="#728da9"/></g>
+<g transform="rotate(231.43)"><rect x="-10" y="-64" width="20" height="14" rx="2" fill="#e5edf8" stroke="#728da9"/></g>
+<g transform="rotate(257.14)"><rect x="-10" y="-64" width="20" height="14" rx="2" fill="#e5edf8" stroke="#728da9"/></g>
+<g transform="rotate(282.86)"><rect x="-10" y="-64" width="20" height="14" rx="2" fill="#e5edf8" stroke="#728da9"/></g>
+<g transform="rotate(308.57)"><rect x="-10" y="-64" width="20" height="14" rx="2" fill="#e5edf8" stroke="#728da9"/></g>
+<g transform="rotate(334.29)"><rect x="-10" y="-64" width="20" height="14" rx="2" fill="#e5edf8" stroke="#728da9"/></g><circle cx="0" cy="0" r="46" fill="url(#steel)" stroke="#526982" stroke-width="1.6"/><g transform="rotate(0)"><g transform="translate(0 -34)"><use xlink:href="#bolt"/></g></g>
+<g transform="rotate(60)"><g transform="translate(0 -34)"><use xlink:href="#bolt"/></g></g>
+<g transform="rotate(120)"><g transform="translate(0 -34)"><use xlink:href="#bolt"/></g></g>
+<g transform="rotate(180)"><g transform="translate(0 -34)"><use xlink:href="#bolt"/></g></g>
+<g transform="rotate(240)"><g transform="translate(0 -34)"><use xlink:href="#bolt"/></g></g>
+<g transform="rotate(300)"><g transform="translate(0 -34)"><use xlink:href="#bolt"/></g></g><circle cx="0" cy="0" r="25" fill="url(#input)" stroke="#526982" stroke-width="1.6"/></g></g><g transform="translate(546 0)"><path d="M0 -17h-75a9.35 17 0 0 0 0 34h75Z" fill="url(#copper)" stroke="#28425a" stroke-width="1.3"/></g><g transform="translate(546 0)"><g transform="scale(.55 1)"><circle cx="0" cy="0" r="17" fill="url(#input)" stroke="#203951" stroke-width="2"/></g></g><g transform="translate(546 0)"><g transform="scale(.55 1)"><circle cx="0" cy="0" r="8" fill="#713a22" stroke="#f4bd74" stroke-width="1.6"/></g></g>
+<g transform="translate(614 0)"><path d="M0 -127h-26a69.85 127 0 0 0 0 254h26Z" fill="url(#edge)" stroke="#28425a" stroke-width="1.3"/></g><g transform="translate(614 0)"><g transform="scale(.55 1)"><circle cx="0" cy="0" r="127" fill="url(#steel)" stroke="#203951" stroke-width="2"/></g></g><g transform="translate(614 0)"><g transform="scale(.55 1)"><circle cx="0" cy="0" r="122" fill="none" stroke="#fafcff" stroke-width="2"/><g transform="rotate(0)"><g transform="translate(0 -116)"><use xlink:href="#bolt"/></g></g>
+<g transform="rotate(40)"><g transform="translate(0 -116)"><use xlink:href="#bolt"/></g></g>
+<g transform="rotate(80)"><g transform="translate(0 -116)"><use xlink:href="#bolt"/></g></g>
+<g transform="rotate(120)"><g transform="translate(0 -116)"><use xlink:href="#bolt"/></g></g>
+<g transform="rotate(160)"><g transform="translate(0 -116)"><use xlink:href="#bolt"/></g></g>
+<g transform="rotate(200)"><g transform="translate(0 -116)"><use xlink:href="#bolt"/></g></g>
+<g transform="rotate(240)"><g transform="translate(0 -116)"><use xlink:href="#bolt"/></g></g>
+<g transform="rotate(280)"><g transform="translate(0 -116)"><use xlink:href="#bolt"/></g></g>
+<g transform="rotate(320)"><g transform="translate(0 -116)"><use xlink:href="#bolt"/></g></g><path d="M107.59 9.41L107.31 12.23L96.01 13.84L94.95 19.84L105.02 25.21L104.32 27.95L103.55 30.67L92.15 30.3L90.06 36.02L99.04 43.06L97.88 45.64L96.65 48.19L85.49 45.84L82.44 51.11L90.06 59.61L88.47 61.95L86.82 64.24L76.23 59.99L72.31 64.65L78.34 74.34L76.37 76.37L74.34 78.34L64.65 72.31L59.99 76.23L64.24 86.82L61.95 88.47L59.61 90.06L51.11 82.44L45.84 85.49L48.19 96.65L45.64 97.88L43.06 99.04L36.02 90.06L30.3 92.15L30.67 103.55L27.95 104.32L25.21 105.02L19.84 94.95L13.84 96.01L12.23 107.31L9.41 107.59L6.59 107.8L3.05 96.95L-3.05 96.95L-6.59 107.8L-9.41 107.59L-12.23 107.31L-13.84 96.01L-19.84 94.95L-25.21 105.02L-27.95 104.32L-30.67 103.55L-30.3 92.15L-36.02 90.06L-43.06 99.04L-45.64 97.88L-48.19 96.65L-45.84 85.49L-51.11 82.44L-59.61 90.06L-61.95 88.47L-64.24 86.82L-59.99 76.23L-64.65 72.31L-74.34 78.34L-76.37 76.37L-78.34 74.34L-72.31 64.65L-76.23 59.99L-86.82 64.24L-88.47 61.95L-90.06 59.61L-82.44 51.11L-85.49 45.84L-96.65 48.19L-97.88 45.64L-99.04 43.06L-90.06 36.02L-92.15 30.3L-103.55 30.67L-104.32 27.95L-105.02 25.21L-94.95 19.84L-96.01 13.84L-107.31 12.23L-107.59 9.41L-107.8 6.59L-96.95 3.05L-96.95 -3.05L-107.8 -6.59L-107.59 -9.41L-107.31 -12.23L-96.01 -13.84L-94.95 -19.84L-105.02 -25.21L-104.32 -27.95L-103.55 -30.67L-92.15 -30.3L-90.06 -36.02L-99.04 -43.06L-97.88 -45.64L-96.65 -48.19L-85.49 -45.84L-82.44 -51.11L-90.06 -59.61L-88.47 -61.95L-86.82 -64.24L-76.23 -59.99L-72.31 -64.65L-78.34 -74.34L-76.37 -76.37L-74.34 -78.34L-64.65 -72.31L-59.99 -76.23L-64.24 -86.82L-61.95 -88.47L-59.61 -90.06L-51.11 -82.44L-45.84 -85.49L-48.19 -96.65L-45.64 -97.88L-43.06 -99.04L-36.02 -90.06L-30.3 -92.15L-30.67 -103.55L-27.95 -104.32L-25.21 -105.02L-19.84 -94.95L-13.84 -96.01L-12.23 -107.31L-9.41 -107.59L-6.59 -107.8L-3.05 -96.95L3.05 -96.95L6.59 -107.8L9.41 -107.59L12.23 -107.31L13.84 -96.01L19.84 -94.95L25.21 -105.02L27.95 -104.32L30.67 -103.55L30.3 -92.15L36.02 -90.06L43.06 -99.04L45.64 -97.88L48.19 -96.65L45.84 -85.49L51.11 -82.44L59.61 -90.06L61.95 -88.47L64.24 -86.82L59.99 -76.23L64.65 -72.31L74.34 -78.34L76.37 -76.37L78.34 -74.34L72.31 -64.65L76.23 -59.99L86.82 -64.24L88.47 -61.95L90.06 -59.61L82.44 -51.11L85.49 -45.84L96.65 -48.19L97.88 -45.64L99.04 -43.06L90.06 -36.02L92.15 -30.3L103.55 -30.67L104.32 -27.95L105.02 -25.21L94.95 -19.84L96.01 -13.84L107.31 -12.23L107.59 -9.41L107.8 -6.59L96.95 -3.05L96.95 3.05L107.8 6.59Z" fill="#172e46" stroke="#4f667e" stroke-width="2"/><g transform="rotate(0)"><g transform="translate(0 -68)"><use xlink:href="#gear"/></g></g>
+<g transform="rotate(120)"><g transform="translate(0 -68)"><use xlink:href="#gear"/></g></g>
+<g transform="rotate(240)"><g transform="translate(0 -68)"><use xlink:href="#gear"/></g></g><path d="M27.05 7.25L26.39 9.35L34.55 15.82L30.97 22.01L21.29 18.18L19.8 19.8L18.18 21.29L22.01 30.97L15.82 34.55L9.35 26.39L7.25 27.05L5.1 27.53L3.58 37.83L-3.58 37.83L-5.1 27.53L-7.25 27.05L-9.35 26.39L-15.82 34.55L-22.01 30.97L-18.18 21.29L-19.8 19.8L-21.29 18.18L-30.97 22.01L-34.55 15.82L-26.39 9.35L-27.05 7.25L-27.53 5.1L-37.83 3.58L-37.83 -3.58L-27.53 -5.1L-27.05 -7.25L-26.39 -9.35L-34.55 -15.82L-30.97 -22.01L-21.29 -18.18L-19.8 -19.8L-18.18 -21.29L-22.01 -30.97L-15.82 -34.55L-9.35 -26.39L-7.25 -27.05L-5.1 -27.53L-3.58 -37.83L3.58 -37.83L5.1 -27.53L7.25 -27.05L9.35 -26.39L15.82 -34.55L22.01 -30.97L18.18 -21.29L19.8 -19.8L21.29 -18.18L30.97 -22.01L34.55 -15.82L26.39 -9.35L27.05 -7.25L27.53 -5.1L37.83 -3.58L37.83 3.58L27.53 5.1Z" fill="url(#input)" stroke="#7b421c" stroke-width="2"/><circle cx="0" cy="0" r="20" fill="#ed8f36" stroke="#ffe8b4" stroke-width="2"/><circle cx="0" cy="0" r="11" fill="#633017" stroke="#a9541a" stroke-width="1.6"/></g></g>
+<g transform="translate(741 0)"><path d="M0 -112h-23a61.6 112 0 0 0 0 224h23Z" fill="url(#edge)" stroke="#28425a" stroke-width="1.3"/></g><g transform="translate(741 0)"><g transform="scale(.55 1)"><circle cx="0" cy="0" r="112" fill="url(#steel)" stroke="#203951" stroke-width="2"/></g></g><g transform="translate(741 0)"><g transform="scale(.55 1)"><circle cx="0" cy="0" r="101" fill="#30465f" stroke="#526982" stroke-width="1.6"/><g transform="rotate(0)"><circle cx="0" cy="-90" r="10" fill="url(#steel)" stroke="#122c45" stroke-width="1"/></g>
+<g transform="rotate(15)"><circle cx="0" cy="-90" r="10" fill="url(#steel)" stroke="#122c45" stroke-width="1"/></g>
+<g transform="rotate(30)"><circle cx="0" cy="-90" r="10" fill="url(#steel)" stroke="#122c45" stroke-width="1"/></g>
+<g transform="rotate(45)"><circle cx="0" cy="-90" r="10" fill="url(#steel)" stroke="#122c45" stroke-width="1"/></g>
+<g transform="rotate(60)"><circle cx="0" cy="-90" r="10" fill="url(#steel)" stroke="#122c45" stroke-width="1"/></g>
+<g transform="rotate(75)"><circle cx="0" cy="-90" r="10" fill="url(#steel)" stroke="#122c45" stroke-width="1"/></g>
+<g transform="rotate(90)"><circle cx="0" cy="-90" r="10" fill="url(#steel)" stroke="#122c45" stroke-width="1"/></g>
+<g transform="rotate(105)"><circle cx="0" cy="-90" r="10" fill="url(#steel)" stroke="#122c45" stroke-width="1"/></g>
+<g transform="rotate(120)"><circle cx="0" cy="-90" r="10" fill="url(#steel)" stroke="#122c45" stroke-width="1"/></g>
+<g transform="rotate(135)"><circle cx="0" cy="-90" r="10" fill="url(#steel)" stroke="#122c45" stroke-width="1"/></g>
+<g transform="rotate(150)"><circle cx="0" cy="-90" r="10" fill="url(#steel)" stroke="#122c45" stroke-width="1"/></g>
+<g transform="rotate(165)"><circle cx="0" cy="-90" r="10" fill="url(#steel)" stroke="#122c45" stroke-width="1"/></g>
+<g transform="rotate(180)"><circle cx="0" cy="-90" r="10" fill="url(#steel)" stroke="#122c45" stroke-width="1"/></g>
+<g transform="rotate(195)"><circle cx="0" cy="-90" r="10" fill="url(#steel)" stroke="#122c45" stroke-width="1"/></g>
+<g transform="rotate(210)"><circle cx="0" cy="-90" r="10" fill="url(#steel)" stroke="#122c45" stroke-width="1"/></g>
+<g transform="rotate(225)"><circle cx="0" cy="-90" r="10" fill="url(#steel)" stroke="#122c45" stroke-width="1"/></g>
+<g transform="rotate(240)"><circle cx="0" cy="-90" r="10" fill="url(#steel)" stroke="#122c45" stroke-width="1"/></g>
+<g transform="rotate(255)"><circle cx="0" cy="-90" r="10" fill="url(#steel)" stroke="#122c45" stroke-width="1"/></g>
+<g transform="rotate(270)"><circle cx="0" cy="-90" r="10" fill="url(#steel)" stroke="#122c45" stroke-width="1"/></g>
+<g transform="rotate(285)"><circle cx="0" cy="-90" r="10" fill="url(#steel)" stroke="#122c45" stroke-width="1"/></g>
+<g transform="rotate(300)"><circle cx="0" cy="-90" r="10" fill="url(#steel)" stroke="#122c45" stroke-width="1"/></g>
+<g transform="rotate(315)"><circle cx="0" cy="-90" r="10" fill="url(#steel)" stroke="#122c45" stroke-width="1"/></g>
+<g transform="rotate(330)"><circle cx="0" cy="-90" r="10" fill="url(#steel)" stroke="#122c45" stroke-width="1"/></g>
+<g transform="rotate(345)"><circle cx="0" cy="-90" r="10" fill="url(#steel)" stroke="#122c45" stroke-width="1"/></g><circle cx="0" cy="0" r="79" fill="url(#steel)" stroke="#526982" stroke-width="1.6"/><circle cx="0" cy="0" r="69" fill="url(#dark)" stroke="#526982" stroke-width="1.6"/><circle cx="0" cy="0" r="64" fill="#fff" stroke="#526982" stroke-width="1.6"/></g></g>
+<g transform="translate(843 0)"><path d="M0 -62h-47a34.1 62 0 0 0 0 124h47Z" fill="url(#jade)" stroke="#28425a" stroke-width="1.3"/></g><g transform="translate(843 0)"><g transform="scale(.55 1)"><circle cx="0" cy="0" r="62" fill="url(#mint)" stroke="#203951" stroke-width="2"/></g></g><g transform="translate(875 0)"><path d="M0 -108h-24a59.4 108 0 0 0 0 216h24Z" fill="url(#jade)" stroke="#28425a" stroke-width="1.3"/></g><g transform="translate(875 0)"><g transform="scale(.55 1)"><circle cx="0" cy="0" r="108" fill="url(#mint)" stroke="#203951" stroke-width="2"/></g></g><g transform="translate(875 0)"><g transform="scale(.55 1)"><circle cx="0" cy="0" r="101" fill="none" stroke="#a1e4d9" stroke-width="1.6"/><g transform="rotate(15)"><g transform="translate(0 -88)"><use xlink:href="#bolt"/></g></g>
+<g transform="rotate(45)"><g transform="translate(0 -88)"><use xlink:href="#bolt"/></g></g>
+<g transform="rotate(75)"><g transform="translate(0 -88)"><use xlink:href="#bolt"/></g></g>
+<g transform="rotate(105)"><g transform="translate(0 -88)"><use xlink:href="#bolt"/></g></g>
+<g transform="rotate(135)"><g transform="translate(0 -88)"><use xlink:href="#bolt"/></g></g>
+<g transform="rotate(165)"><g transform="translate(0 -88)"><use xlink:href="#bolt"/></g></g>
+<g transform="rotate(195)"><g transform="translate(0 -88)"><use xlink:href="#bolt"/></g></g>
+<g transform="rotate(225)"><g transform="translate(0 -88)"><use xlink:href="#bolt"/></g></g>
+<g transform="rotate(255)"><g transform="translate(0 -88)"><use xlink:href="#bolt"/></g></g>
+<g transform="rotate(285)"><g transform="translate(0 -88)"><use xlink:href="#bolt"/></g></g>
+<g transform="rotate(315)"><g transform="translate(0 -88)"><use xlink:href="#bolt"/></g></g>
+<g transform="rotate(345)"><g transform="translate(0 -88)"><use xlink:href="#bolt"/></g></g><circle cx="0" cy="0" r="72" fill="#20766d" stroke="#b7ece4" stroke-width="2"/><circle cx="0" cy="0" r="65" fill="url(#mint)" stroke="#526982" stroke-width="1.6"/><g transform="rotate(0)"><circle cx="0" cy="-51" r="10" fill="url(#steel)" stroke="#176b61" stroke-width="2"/></g>
+<g transform="rotate(120)"><circle cx="0" cy="-51" r="10" fill="url(#steel)" stroke="#176b61" stroke-width="2"/></g>
+<g transform="rotate(240)"><circle cx="0" cy="-51" r="10" fill="url(#steel)" stroke="#176b61" stroke-width="2"/></g><circle cx="0" cy="0" r="36" fill="url(#steel)" stroke="#526982" stroke-width="1.6"/><circle cx="0" cy="0" r="25" fill="url(#dark)" stroke="#526982" stroke-width="1.6"/><circle cx="0" cy="0" r="18" fill="#142e48" stroke="#526982" stroke-width="1.6"/></g></g>
+</g>
+<g font-family="Arial, PingFang SC, sans-serif" text-anchor="middle">
+<g><path d="M105 87V105L94.93 152.7" fill="none" stroke="#859bb4" stroke-width="1.8"/><circle cx="94.93" cy="152.7" r="5.4" fill="#1661cc" stroke="#fff" stroke-width="2"/><text x="105" y="42" font-size="27" font-weight="700" fill="#162c45">驱动板</text><text x="105" y="73" font-size="23" fill="#526982">调节电流</text></g>
+<g><path d="M315 87V105L328.71 143.93" fill="none" stroke="#859bb4" stroke-width="1.8"/><circle cx="328.71" cy="143.93" r="5.4" fill="#1661cc" stroke="#fff" stroke-width="2"/><text x="315" y="42" font-size="27" font-weight="700" fill="#162c45">电机定子</text><text x="315" y="73" font-size="23" fill="#526982">绕组产生磁场</text></g>
+<g><path d="M604 87V105L617.43 195.11" fill="none" stroke="#859bb4" stroke-width="1.8"/><circle cx="617.43" cy="195.11" r="5.4" fill="#1661cc" stroke="#fff" stroke-width="2"/><text x="604" y="42" font-size="27" font-weight="700" fill="#162c45">行星齿轮组</text><text x="604" y="73" font-size="23" fill="#526982">降低转速</text></g>
+<g><path d="M845 87V105L880.7 196.89" fill="none" stroke="#859bb4" stroke-width="1.8"/><circle cx="880.7" cy="196.89" r="5.4" fill="#1661cc" stroke="#fff" stroke-width="2"/><text x="845" y="42" font-size="27" font-weight="700" fill="#162c45">输出法兰</text><text x="845" y="73" font-size="23" fill="#526982">连接负载</text></g>
+<g><path d="M192 431V413L195.14 285.13" fill="none" stroke="#859bb4" stroke-width="1.8"/><circle cx="195.14" cy="285.13" r="5.4" fill="#1661cc" stroke="#fff" stroke-width="2"/><text x="192" y="465" font-size="27" font-weight="700" fill="#162c45">编码器</text><text x="192" y="498" font-size="23" fill="#526982">反馈转子位置</text></g>
+<g><path d="M460 431V413L448.95 314.45" fill="none" stroke="#859bb4" stroke-width="1.8"/><circle cx="448.95" cy="314.45" r="5.4" fill="#1661cc" stroke="#fff" stroke-width="2"/><text x="460" y="465" font-size="27" font-weight="700" fill="#162c45">永磁转子</text><text x="460" y="498" font-size="23" fill="#526982">带动太阳轮</text></g>
+<g><path d="M730 431V413L735.98 359.54" fill="none" stroke="#859bb4" stroke-width="1.8"/><circle cx="735.98" cy="359.54" r="5.4" fill="#1661cc" stroke="#fff" stroke-width="2"/><text x="730" y="465" font-size="27" font-weight="700" fill="#162c45">轴承</text><text x="730" y="498" font-size="23" fill="#526982">支承输出端</text></g>
+</g></svg>

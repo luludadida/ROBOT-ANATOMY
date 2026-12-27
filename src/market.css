@@ -29,7 +29,7 @@
 .market-bar i,.market-key span:before{background:var(--accent)}
 .market-bar i:nth-child(2),.market-key+.market-key span:before{background:var(--z)}
 .market-bar i:nth-child(3),.market-key+.market-key+.market-key span:before{background:var(--bp)}
-.market-bar i:nth-child(4),.market-key+.market-key+.market-key+.market-key span:before{background:var(--y)}
+.market-bar i:nth-child(4),.market-key+.market-key+.market-key+.market-key span:before{background:var(--chart-context)}
 .market-key{display:flex;justify-content:space-between;font-size:13px}
 .market-key span:before{content:'';display:inline-block;width:8px;height:8px;margin-right:6px}
 #market .supply-actions{margin-top:16px}

@@ -1,10 +1,10 @@
-/* [INPUT]: 三组 market 数据、supplyMap 的部件标识和 locale.js 的 tr
+/* [INPUT]: 四组 market 数据、supplyMap 的部件标识和 locale.js 的 tr
 [OUTPUT]: sourcingStudy、marketRows、lotCost、candidateResult、sourcingPlan 与 sourcingNotes
 [POS]: 执行器采购情景与评审计算。按部件隔离工况，按产品隔离报价
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
 const sourcingStudy=new Map();
 function marketRows(id){
-  return [...gearMarket(),...linearMarket(),...motorMarket()].filter(row=>row.part===id);
+  return [...gearMarket(),...linearMarket(),...motorMarket(),...controlMarket()].filter(row=>row.part===id);
 }
 function sourcingPlan(id){
   if(!sourcingStudy.has(id))sourcingStudy.set(id,{
@@ -15,6 +15,7 @@ function sourcingPlan(id){
 }
 function sourcingNotes(id){
   return {
+    ...controlSourcingNotes(),
     planetary:[
       tr('齿轮配组与行星架孔位','Gear matching and carrier bores'),
       tr('比较同速比、同支承方式的连续输出扭矩与回差。','Match ratio and support arrangement before comparing continuous output torque and backlash.'),

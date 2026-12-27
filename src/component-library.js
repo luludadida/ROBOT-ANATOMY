@@ -1,4 +1,4 @@
-/* [INPUT]: supply-art.js 的部件缩图、icons.js 的线性图标、component-kit、四个传动与传感模型、workbench 共用场景
+/* [INPUT]: supplyModels 的索引、supply-art.js 的部件缩图、icons.js 的线性图标、component-kit、四个传动与传感模型、workbench 共用场景
 [OUTPUT]: 图形单选栏、部件切换、拾取、拆解、单件视角、动态剖切与原理播放
 [POS]: 通用教学模型与 G1 整机之间的界面边界
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
@@ -157,7 +157,7 @@ function renderComponent(){
   $('#bench-card').innerHTML=`
     <div class="component-heading"><h2>${tr(...lesson.name)}</h2><small>0${c.index+1} / 0${componentLessons.length}</small></div>
     ${benchChoices('component-model',tr('选择部件','Select component'),componentLessons.map((l,value)=>({
-      value,label:tr(...l.name),short:tr(...l.short),art:supplyModels[value]||'force'
+      value,label:tr(...l.name),short:tr(...l.short),art:supplyModels[value]
     })),c.index)}
     <output id="component-result"></output>
     ${force?'<div class="load-axes">'+['Fx','Fy','Fz','Mx','My','Mz'].map((a,i)=>`<button class="btn" data-axis="${i}" aria-pressed="${i===c.axis}">${a}</button>`).join('')+'</div>':''}

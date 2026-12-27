@@ -1,4 +1,4 @@
-/* [INPUT]: sourcing.js 的 marketRows 型号与顺序、三组 market 资料、locale.js 的 tr
+/* [INPUT]: sourcing.js 的 marketRows 型号与顺序、四组 market 资料、locale.js 的 tr
 [OUTPUT]: supplierFacts 按部件返回三项比较维度、候选值与可比性判断
 [POS]: 产业链供方对照摘要。型号键关联原始规格和适用边界
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
@@ -32,6 +32,30 @@ function supplierFacts(id){
         'TBM2G-09413':[tr('持续堵转 2.05 N·m','Continuous stall 2.05 N·m'),'5,800 rpm',pending]
       },
       takeaway:tr('堵转时转速为零。请在相同转速和散热条件下比较连续扭矩。','Stall occurs at zero speed. Compare continuous torque at matching speed and cooling.')
+    },
+    driver:{
+      axes:[tr('供电电压','Supply'),tr('电流口径','Current basis'),tr('短时能力','Short duty')],
+      values:{
+        'AK-DRV-V2.1':[tr('额定 48 V','Rated 48 V'),tr('额定工作 20 A','Rated working 20 A'),tr('最大 60 A，时长待核','Max 60 A, verify duration')],
+        'CAP-XCR-C':[tr('建议 12–48 V','Suggested 12–48 V'),tr('连续相电流 10 A','Continuous phase 10 A'),tr('峰值 20 A · 1 秒','Peak 20 A · 1 s')]
+      },
+      takeaway:tr('先问清电流测在哪里、能持续多久。两款驱动板的电流口径不同。','Check where current is measured and for how long. These drives report current on different bases.')
+    },
+    torque:{
+      axes:[tr('额定力矩','Rated torque'),tr('分辨率','Resolution'),tr('通信接口','Interface')],
+      values:{
+        'ATSB200-D100':['200 N·m','0.025 N·m','CAN'],
+        'SX-FTLRD (200 N·m)':['200 N·m','0.01 N·m','RS485']
+      },
+      takeaway:tr('同为 200 N·m，能否看清微小力矩变化，还要比较相同带宽下的噪声。','Both are rated at 200 N·m. Compare noise at equal bandwidth to judge which small changes are detectable.')
+    },
+    force:{
+      axes:[tr('横向力 Fx、Fy','Lateral Fx, Fy'),tr('轴向力 Fz','Axial Fz'),tr('力矩 Mx、My、Mz','Moments Mx, My, Mz')],
+      values:{
+        'X-6A-D62-H27-C':[tr('各 500 N','500 N each'),'500 N',tr('各 10 N·m','10 N·m each')],
+        'Mini45 SI-290-10':[tr('各 290 N','290 N each'),'580 N',tr('各 10 N·m','10 N·m each')]
+      },
+      takeaway:tr('两款的力矩量程相同，横向和轴向承载范围不同。多轴同时受力时需另查组合载荷边界。','Moment ranges match, but lateral and axial ranges differ. Check the combined-load envelope when multiple axes are loaded.')
     },
     encoder:{
       axes:[tr('安装形式','Assembly'),tr('分辨率','Resolution'),tr('角度指标','Angle metric')],

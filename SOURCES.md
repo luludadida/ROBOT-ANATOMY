@@ -76,11 +76,13 @@ Both references concern presentation only. The joint counts come from the model 
 
 - [Humanoid Supply Atlas](https://github.com/hansstam86/humanoid-supply-atlas) informed subsystem navigation. [Humanoid robot supply chain](https://github.com/Shnywang/humanoid-robot-supply-chain) informed the separation of process links and verification questions. No supplier tables, rankings or source code were imported.
 - [RO80-IDSPG-16](https://github.com/Yihang-Lv/RO80-IDSPG-16) offers an independent two-stage planetary BOM. [HD20](https://github.com/robrotics/hd20) documents a printed harmonic actuator and distinguishes tested revisions. These are external comparison projects.
-- Each stage in src/supply-gear.js, src/supply-motor.js and src/supply-linear.js points to a source in its own record. A manufacturer example covers a specific operation or capability. The seven routes combine examples from different contexts. Risks and questions guide further verification. The records establish no G1 procurement relationship.
+- Each stage in src/supply-gear.js, src/supply-motor.js, src/supply-linear.js and src/supply-control.js points to a source in its own record. A manufacturer example covers a specific operation or capability. The ten routes combine examples from different contexts. Risks and questions guide further verification. The records establish no G1 procurement relationship.
+
+The [G1 specifications](https://www.unitree.com/g1/) list dual encoders and crossed roller output bearings. The encoder locations and process diagrams illustrate general principles.
 
 ## Supplier screening
 
-The 18 product records link to manufacturer pages and catalogs in [market-gear.js](src/market-gear.js), [market-motor.js](src/market-motor.js) and [market-linear.js](src/market-linear.js). Each entry pairs a published specification with a comparison limit. THK appears in two categories. Company location describes the candidate and does not certify origin, local content, availability or supply to Unitree.
+The 24 product records link to manufacturer pages and catalogs in [market-gear.js](src/market-gear.js), [market-motor.js](src/market-motor.js), [market-linear.js](src/market-linear.js) and [market-control.js](src/market-control.js). Each entry pairs a published specification with a comparison limit. THK appears in two categories. Company location describes the candidate and does not certify origin, local content, availability or supply to Unitree.
 
 - [EMAG flexspline machining](https://www.emag.com/industries-solutions/workpieces/robotics/flexspline/) illustrates workholding sensitivity. [Renishaw on rotary accuracy](https://www.renishaw.com/resourcecentre/download/white-paper-the-accuracy-of-angle-encoders--113122?userLanguage=en) explains installation error. [IEA on rare earth elements](https://www.iea.org/reports/rare-earth-elements/executive-summary) provides context for magnet sourcing questions.
 - Substitution checks, default weights and cost assumptions are project review aids. Price, usable yield, qualification, lead time and ratings come from reviewer inputs. No production approval is implied.

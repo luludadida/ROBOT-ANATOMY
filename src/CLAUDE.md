@@ -13,7 +13,7 @@ members:
   sheet.css: 执行器参数与传动图排版
   motion-chart.css: 关节曲线、标注和深蹲对照图
   catalog.js: 双语零部件目录、搜索及产业链共用的三维选取
-  projects.js: 项目与会议记录自动保存、版本恢复、备份与导入校验
+  projects.js: 项目与会议记录自动保存、版本恢复、旧备份迁移与导入校验
   history.js: 项目与版本操作、纪要、成本与风险差异对照和汇总报告
   history.css: 本地数据状态栏、版本列表与差异布局
   loads.js: 同步关节记录导入、时长加权统计与波形
@@ -42,7 +42,7 @@ members:
   supply.js: 部件评审、工具分组、节点追溯、三维跳转和清单导出
   supply-map.js: 八个系统研究入口和模型定位索引
   supply-gear.js: 行星与谐波减速器的工艺和来源
-  supply-motor.js: 电机、编码器和轴承的工艺和来源
+  supply-motor.js: 电机、双编码器和轴承的工艺及 G1 规格来源
   supply-linear.js: 滚柱和滚珠丝杠的工艺和来源
   chain.js: 四种传动的加工、检验与应用案例
   chain.css: 产业链分层导航、部件评审和工艺案例布局
@@ -80,4 +80,6 @@ members:
   studio.js: 棚拍反射、足底接触阴影与整机投影标注
   scene.js: 构建关节树、图层与可还原的相机运动
   strings.js: 中文界面词条与动态字段的替换规则
+  market-control.js: controlMarket 和 controlSourcingNotes 提供驱动与测力型号及复核条件
+  supply-control.js: controlSupply 提供驱动器、力矩与六维力传感器的工艺和来源
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md

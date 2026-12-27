@@ -147,7 +147,7 @@ function renderMarket(view,p,parts){
   for(const b of root.querySelectorAll('[data-market-part]'))b.onclick=()=>{
     Object.assign(supply,{module:0,id:b.dataset.marketPart});
     renderSupply(view);
-    $('#market [aria-pressed=true]').focus({preventScroll:true});
+    $('#market [data-market-part][aria-pressed=true]').focus({preventScroll:true});
   };
   if($('#market-review'))$('#market-review').onclick=()=>{
     supply.saved.add(p.id);

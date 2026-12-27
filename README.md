@@ -69,8 +69,8 @@ Use **Review** to record evidence, assign an owner and a due date, then export t
 | Which joints move together during walking | **Motion** · scrub the cycle, compare pitch traces and follow the modeled center of mass |
 | How power, feedback and commands reach the knee | **Systems → System paths** · follow five routes across 19 stops |
 | What one input revolution produces | **Processes** · compare planetary, strain wave, cycloidal and ball screw examples side by side |
-| How a part is made and inspected | **Supply chain → Parts → Review** · Explore seven actuator parts, trace 28 inputs to sources, and export supplier questions as Markdown |
-| Which candidates pass the sourcing review? | **Suppliers → Tools → Cost & risk → Scorecard** · Compare 18 product records, lot costs, delivery and qualification evidence |
+| How a part is made and inspected | **Supply chain → Parts → Review** · Explore ten actuator parts, trace 40 inputs to sources, and export supplier questions as Markdown |
+| Which candidates pass the sourcing review? | **Suppliers → Tools → Cost & risk → Scorecard** · Compare 24 product records, lot costs, delivery and qualification evidence |
 | What changes when production volume doubles? | **Tools → Assembly → Risk map → Projects** · Compare bills of materials, trace qualification gaps and save local versions. Import the [fictional example](docs/actuator-example.json) in Projects. |
 | Which designs survive a hard budget? | **Tools → Load profile → Budgets → Pareto** · Import signed joint logs, check five limits and compare feasible builds. [Practice project](docs/tradeoff-example.json) · [Plot](docs/frontier.png) |
 | Which drive fits the duty and budget? | **Tools → Sizing → Routes → Robot cost** · Compare four drives, inspect failed limits, and recalculate the robot budget. [Practice project](docs/selection-example.json) |

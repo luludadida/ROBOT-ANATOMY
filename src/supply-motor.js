@@ -1,8 +1,9 @@
-/* [INPUT]: locale.js 的 tr 与各节点引用的厂商工艺资料
+/* [INPUT]: locale.js 的 tr、宇树 G1 规格与厂商工艺资料
 [OUTPUT]: motorSupply 返回电机、编码器和轴承的双语研究条目
 [POS]: 执行器产业链的动力、位置反馈与机械支承分支
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
 function motorSupply(){
+  const unitree={title:tr('宇树 · G1 关节规格','Unitree · G1 joint specifications'),url:'https://www.unitree.com/g1/'};
   return [
     {
       id:'motor',
@@ -26,11 +27,11 @@ function motorSupply(){
     {
       id:'encoder',
       name:tr('编码器','Encoder'),
-      role:tr('向控制器反馈转角。这里追踪光电编码器的金属码盘。','Reports shaft angle to the controller. This example follows the metal disc in an optical encoder.'),
-      risk:tr('码道与轴孔不同心会引入角度误差。两批码盘即使线数相同，精度也可能不同。','An off-center pattern introduces angle error. Two lots with the same line count can differ in accuracy.'),
-      ask:tr('能否把每批码盘的同心度分布与装轴后的整圈角度误差曲线对应起来？','Can each lot’s concentricity data be matched to full-turn angle errors after mounting?'),
+      role:tr('G1 采用双编码器。常见方案分别测电机和输出端转角，可比较传动前后的位置。','G1 uses dual encoders. A common layout measures the motor and output angles separately to compare position across the drive.'),
+      risk:tr('换向时，齿隙和弹性变形会让输出角偏离电机角折算值。码盘线数也不能单独代表装机精度。','On reversal, backlash and compliance can shift the output from the angle predicted by the gear ratio. Disc line count alone cannot establish installed accuracy.'),
+      ask:tr('能否标明两个测点、减速比与零位，提供带载换向时两路同步角度曲线？','Can you identify both sensing points, gear ratio and zero references and share synchronized angle traces during loaded reversals?'),
       stages:[
-        {name:tr('不锈钢薄片','Stainless steel sheet'),detail:tr('光化学蚀刻可用不锈钢薄片制作带透光槽的金属码盘。','Thin stainless steel can be photoetched into a slotted encoder disc.'),ref:0},
+        {name:tr('不锈钢薄片','Stainless steel sheet'),detail:tr('光电码盘可用不锈钢薄片蚀刻透光槽。G1 的码盘材料与测量原理待核。','Optical example using photoetched stainless steel slots. The G1 sensing principle and disc material are unconfirmed.'),ref:0},
         {name:tr('紫外曝光设备','UV exposure unit'),detail:tr('紫外光透过掩膜，把码道图案转移到金属表面的光刻胶上。','UV light passes through a mask to transfer the track pattern to the resist on the sheet.'),ref:1},
         {name:tr('三氯化铁蚀刻液','Ferric chloride'),detail:tr('显影后喷淋蚀刻液，溶解除去未受光刻胶保护的金属。','After development, sprayed etchant dissolves metal left exposed by the resist pattern.'),ref:1},
         {name:tr('影像测量','Vision measurement'),detail:tr('用影像测量仪检查轴孔尺寸及码道相对轴孔的同心度。','Measure the bore and check how closely the track and bore centers coincide.'),ref:2}
@@ -38,17 +39,19 @@ function motorSupply(){
       refs:[
         {title:tr('Vaga · 金属码盘','Vaga · Metal encoder discs'),url:'https://www.vaga.com/photo-etching/components/encoder-discs/'},
         {title:tr('Precision Micro · 光化学加工','Precision Micro · Photochemical machining'),url:'https://www.precisionmicro.com/a-guide-to-photochemical-machining/'},
-        {title:tr('ENC7 · 码盘检验','ENC7 · Code disc inspection'),url:'https://enc7.com/products/code-disc/'}
+        {title:tr('ENC7 · 码盘检验','ENC7 · Code disc inspection'),url:'https://enc7.com/products/code-disc/'},
+        unitree,
+        {title:tr('maxon · 电机侧与负载侧反馈','maxon · Motor and load feedback'),url:'https://support.maxongroup.com/hc/en-us/articles/360012314820-EPOS4-Dual-loop-control'}
       ]
     },
     {
       id:'bearing',
       name:tr('精密轴承','Precision bearing'),
-      role:tr('支承旋转轴并传递载荷。这里以深沟球轴承的套圈为例。','Supports the shaft and transmits loads. This example follows the rings of a deep groove ball bearing.'),
-      risk:tr('装配后若温升异常或振动加剧，单靠套圈尺寸合格记录难以判断原因。','Ring dimensions alone cannot explain abnormal heating or vibration after assembly.'),
-      ask:tr('同一转速、载荷和润滑条件下，各批次装机后的振动和温升曲线有何差异？','At the same speed, load and lubrication, how do vibration and temperature rise vary by lot after mounting?'),
+      role:tr('G1 关节输出端采用交叉滚子轴承，可承受径向力、轴向力和倾覆力矩。深沟球轴承常用于电机轴支承。','G1 uses crossed roller bearings at the joint output to handle radial, axial and moment loads. Deep groove ball bearings often support motor shafts.'),
+      risk:tr('负载离轴越远，同样的横向力产生的倾覆力矩越大。只比较额定径向载荷会漏掉关节偏载。','The same transverse force produces a larger tilting moment at a longer offset. A radial load rating alone misses this effect.'),
+      ask:tr('在实际座孔和预紧条件下，能否提供倾覆力矩与倾角曲线、启动扭矩及温升记录？','With the intended housing and preload, can you share tilt versus moment, starting torque and temperature rise?'),
       stages:[
-        {name:tr('高碳铬轴承钢','Bearing steel'),detail:tr('套圈和钢球可选用高碳铬轴承钢，常见牌号为 SUJ2。','Rings and balls can use high-carbon chromium bearing steel such as SUJ2.'),ref:0},
+        {name:tr('高碳铬轴承钢','Bearing steel'),detail:tr('以下以深沟球轴承为工艺示例。套圈和钢球可选用高碳铬轴承钢，如 SUJ2。','This process follows a deep groove ball bearing. Rings and balls can use high-carbon chromium steel such as SUJ2.'),ref:0},
         {name:tr('套圈磨床','Ring grinder'),detail:tr('套圈经车削和热处理后进入磨削工序，再与滚动体等零件装配。','After turning and heat treatment, rings are ground before assembly with rolling elements.'),ref:1},
         {name:tr('内圆磨砂轮','Bore grinding wheel'),detail:tr('磨削内圈轴孔时，砂轮伸入孔内加工，常用陶瓷结合剂砂轮。','A wheel works inside the inner ring bore. Vitrified bonds are common for this operation.'),ref:2},
         {name:tr('装机试运转','Mounted trial run'),detail:tr('试运转时检查噪声和振动，跟踪温度能否趋于稳定。','Check noise and vibration during the trial run and track whether temperature stabilizes.'),ref:3}
@@ -57,7 +60,9 @@ function motorSupply(){
         {title:tr('NTN · 轴承材料','NTN · Bearing materials'),url:'https://www.ntn.co.jp/english/products/catalog/pdf/9012E.pdf#page=67'},
         {title:tr('NTN · 深沟球轴承制造','NTN · Deep groove ball bearing production'),url:'https://www.ntn.co.jp/english/products/catalog/pdf/9012E.pdf#page=9'},
         {title:tr('Norton · 轴承内孔磨削','Norton · Bore grinding'),url:'https://www.nortonabrasives.com/sites/mac3-acs-norton/files/2024-02/Technical-Solutions-for-Grinding-in-the-Bearing-Market-2585931_0.pdf#page=46'},
-        {title:tr('SKF · 试运转','SKF · Test running'),url:'https://www.skf.com/in/products/rolling-bearings/principles-of-rolling-bearing-selection/bearing-selection-process/sealing-mounting-and-dismounting/mounting-and-dismounting/test-running'}
+        {title:tr('SKF · 试运转','SKF · Test running'),url:'https://www.skf.com/in/products/rolling-bearings/principles-of-rolling-bearing-selection/bearing-selection-process/sealing-mounting-and-dismounting/mounting-and-dismounting/test-running'},
+        unitree,
+        {title:tr('THK · 交叉滚子结构','THK · Crossed roller layout'),url:'https://www.thk.com/us/en/products/cross_roller_ring/cross_roller_ring/'}
       ]
     }
   ];

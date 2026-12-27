@@ -1,12 +1,15 @@
 /* [INPUT]: 320 × 240 逻辑画布、部件标识、tr 与 mechanisms.js 的 mechanismSpecs 与 transmissionFinish
-[OUTPUT]: supplyCaption 标识图中部位。drawSupplyArt 绘制执行器部件和测力传感器缩图
-[POS]: 产业链与部件实验室共用的静态绘图层。径向剖面展示传动与感知，纵剖面区分丝杠接触形式
+[OUTPUT]: supplyCaption 标识图中部位，drawSupplyArt 绘制执行器部件与测力传感器示意图
+[POS]: 产业链与部件实验室共用绘图层，展示关节驱动板、传动剖面和传感器弹性体
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
 function supplyCaption(id){
   return {
     planetary:tr('橙色太阳轮输入，青色行星架输出','Orange sun input · Teal carrier output'),
     harmonic:tr('橙色波发生器输入，青色柔轮输出','Orange wave generator input · Teal flexspline output'),
     motor:tr('铜色部分是定子绕组','Copper indicates the stator windings'),
+    driver:tr('上方三对功率管，下方是控制芯片','Three power switch pairs above · controller below'),
+    torque:tr('橙色应变片感知辐条形变，箭头表示扭转方向','Orange gauges sense spoke strain · arrow shows twist'),
+    force:tr('十字弹性梁 · 蓝色区域为应变测量区','Cross flexure · blue areas indicate strain sensing'),
     encoder:tr('光学码盘示意 · 上方是读头','Optical disc example · read head at top'),
     bearing:tr('深沟球轴承示意 · 钢球位于内外圈之间','Deep groove bearing · balls between the rings'),
     roller:tr('滚柱在橙色丝杠与青色螺母间传力','Rollers carry load between the orange screw and teal nut'),
@@ -138,11 +141,81 @@ function drawSupplyArt(c,id){
     for(let x=-8;x<=8;x+=4)line(x,-95,x,-78,'#94caff',1.7);
     line(-11,-68,11,-68,light);
   }
+  function driver(){
+    const gold='#f3c37a',trace='#61b5b2';
+    disk(89,transmissionMetal(89,['#19697b','#0e4854','#113c51']),ink);
+    disk(85,null,trace);
+    disk(30,null,trace);
+    for(const angle of [-PI/2-PI/3,-PI/2,-PI/2+PI/3]){
+      c.save();c.rotate(angle);
+      for(const sign of [-1,1]){
+        c.save();c.scale(1,sign);
+        line(29,6,47,6,trace,2);
+        line(65,12,73,4,gold,3);
+        for(let x=47;x<=62;x+=5)box(x,1,2.4,23,brushed(24),null);
+        box(43,4,22,17,voidColor,light);
+        line(46,6,62,6,edge);
+        disk(1.2,gold,null,0,47,17);
+        box(32,17,8,6,brushed(9),ink);
+        box(34,17,4,6,ink,null);
+        c.restore();
+      }
+      disk(7,gold,ink,.8,76,0);
+      disk(3,voidColor,light,.6,76,0);
+      c.restore();
+    }
+    for(const sign of [-1,1]){
+      c.save();c.scale(sign,1);
+      for(let i=0;i<4;i++){
+        line(20,39+i*4,38,39+i*4,trace);
+        line(38,39+i*4,53+i*4,24,trace);
+        box(44+i*6,12,4,10,brushed(10),ink);
+        box(44+i*6,14,4,6,gold,null);
+      }
+      box(36,46,22,14,brushed(20),ink);
+      box(38,48,18,10,voidColor,edge);
+      for(let x=41;x<56;x+=4)line(x,50,x,55,gold,1.8);
+      disk(8,brushed(8),ink,.8,74,7);
+      disk(6,ink,light,.6,74,7);
+      c.restore();
+    }
+    c.save();c.translate(0,51);
+    radial(4,0,()=>{for(let y=-12;y<=12;y+=3)line(15,y,21,y,light,1.4);});
+    box(-16,-16,32,32,voidColor,light);
+    box(-12,-12,24,24,ink,edge);
+    disk(1.7,gold,null,0,-9,-9);
+    c.restore();
+    bore(20);
+  }
+  function torque(){
+    disk(86,voidColor,ink);
+    radial(6,0,()=>{
+      box(36,-10,52,20,brushed(50),ink);
+      line(43,-9,84,-9,light);
+      box(52,-8,21,16,'#c87429',ink);
+      for(let y=-5;y<=5;y+=2)line(55,y,70,y,'#ffe7a7',.9);
+      for(let i=0;i<5;i++){
+        const x=i%2?55:70,y=i*2-5;
+        line(x,y,x,y+2,'#ffe7a7',.9);
+      }
+    });
+    disk(45,brushed(45),ink);
+    disk(43,null,light);
+    radial(6,36,()=>socket(5));
+    bore(23);
+    c.beginPath();c.arc(0,2,14,-PI,PI/6);finish(null,blue,2.6);
+    c.translate(14*cos(PI/6),9);c.rotate(PI/6);
+    c.beginPath();c.moveTo(-5,-2);c.lineTo(5,-2);c.lineTo(0,6);c.closePath();finish(blue,null);
+  }
   function force(){
     disk(86,voidColor,edge);
     radial(4,0,()=>{
       box(22,-10,66,20,brushed(70),ink);
       box(44,-8,22,16,enamel,light);
+      for(const x of [47,58]){
+        box(x,-5,5,10,blue,light);
+        line(x+2.5,-3,x+2.5,3,'#bbdeff',1.5);
+      }
     });
     disk(33,brushed(33),light);
     radial(8,24,()=>socket(4));
@@ -205,7 +278,7 @@ function drawSupplyArt(c,id){
   if(linear)screw(id==='roller');
   else{
     housing();
-    ({planetary,harmonic,motor,bearing,encoder,force})[id]();
+    ({planetary,harmonic,motor,bearing,encoder,driver,torque,force})[id]();
   }
   c.restore();
 }

@@ -1,4 +1,4 @@
-/* [INPUT]: 三组执行器研究记录、locale.js 的 tr 与模型目录标识
+/* [INPUT]: 四组执行器研究记录、locale.js 的 tr 与模型目录标识
 [OUTPUT]: supplyMap 组织八个研究入口，supplyStages 定义四类依赖
 [POS]: 产业全景、三维定位与清单共用的关系索引
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
@@ -6,7 +6,7 @@ function supplyStages(){
   return [tr('原材料','Materials'),tr('加工设备','Equipment'),tr('刀具与耗材','Tools & supplies'),tr('检测与标定','Inspection')];
 }
 function supplyMap(){
-  const parts=[...gearSupply(),...motorSupply(),...linearSupply()];
+  const parts=[...gearSupply(),...motorSupply(),...linearSupply(),...controlSupply()];
   const modules=[
     {icon:'actuators',name:tr('执行器','Actuation')},
     {icon:'sensors',name:tr('感知','Perception'),target:'d435_link',related:'encoder',

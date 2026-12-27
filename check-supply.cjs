@@ -1,5 +1,5 @@
 // [INPUT]: 负载谱、帕累托支配与工程筛选公式与 check.cjs 的离线页面、点击与截图工具
-// [OUTPUT]: verifySupply 核验窄屏图文对齐、部件插图、会议纪要、三项供方对照、分层导航、报价、性能选型、路线、整机与总成预算、替代风险、项目恢复和三维往返
+// [OUTPUT]: verifySupply 核验窄屏图文对齐、部件插图、会议纪要、四组十类部件、供方对照与旧项目迁移、分层导航、报价、性能选型、路线、整机与总成预算、替代风险、项目恢复和三维往返
 // [POS]: 产业链回归模块，复用主测试的浏览器会话
 // [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
 const assert=require('node:assert/strict');
@@ -32,6 +32,15 @@ function verifyDriveDemand(){
 verifyDriveDemand();
 module.exports=async function verifySupply(page,click,shot){
     await click('#chain-nav');
+    const groups={power:['motor','driver'],drive:['planetary','harmonic','roller','ball'],sense:['encoder','torque','force'],support:['bearing']};
+    const choose=async (id,market=false)=>{
+      const key=Object.keys(groups).find(k=>groups[k].includes(id));
+      const attr=market?'data-market-part':'data-supply-part';
+      const group='[data-part-group='+key+']';
+      if(await page.getAttribute(group,'aria-pressed')!=='true')await click(group);
+      assert.deepEqual(await page.locator('.supply-parts button').evaluateAll((nodes,a)=>nodes.map(b=>b.getAttribute(a)),attr),groups[key]);
+      await click('['+attr+'='+id+']');
+    };
     const tab=async view=>{
       const selector='[data-supply-view='+view+']';
       if(!await page.locator(selector).isVisible())await click('#supply-more');
@@ -49,7 +58,7 @@ module.exports=async function verifySupply(page,click,shot){
     await click('#supply-vendors');
     await shot('suppliers');
     await click('.market-network summary');
-    assert.equal(await page.locator('[data-network-part]').count(),18);
+    assert.equal(await page.locator('[data-network-part]').count(),24);
     await page.locator('.market-network').evaluate(n=>n.scrollIntoView({block:'center'}));
     await shot('supplier-network');
     await click('[data-network-part=roller][data-network-index="1"]');
@@ -57,12 +66,12 @@ module.exports=async function verifySupply(page,click,shot){
     await click('.market-files summary');
     const [allParts]=await Promise.all([page.waitForEvent('download'),click('#market-all')]);
     const allText=require('node:fs').readFileSync(await allParts.path(),'utf8');
-    assert.equal(allText.match(/^## /gm).length,18);
-    assert.equal(allText.match(/^# /gm).length,7);
+    assert.equal(allText.match(/^## /gm).length,24);
+    assert.equal(allText.match(/^# /gm).length,10);
     if(process.env.G1_SHOTS)await allParts.saveAs(path.join(process.env.G1_SHOTS,'actuator-sourcing.md'));
     let marketCount=0;
-    for(const key of ['harmonic','motor','encoder','bearing','roller','ball','planetary']){
-      await click('[data-market-part='+key+']');
+    for(const key of ['harmonic','motor','driver','encoder','torque','force','bearing','roller','ball','planetary']){
+      await choose(key,true);
       const sources=await page.locator('#market article a').evaluateAll(links=>links.map(a=>a.href));
       assert(sources.length>=2&&sources.every(url=>url.startsWith('https://')));
       assert.equal(await page.locator('.supplier-columns article>div>b').count(),3*sources.length);
@@ -70,7 +79,7 @@ module.exports=async function verifySupply(page,click,shot){
       marketCount+=sources.length;
       assert(!/undefined|null/.test(await page.innerText('#market')));
     }
-    assert.equal(marketCount,18);
+    assert.equal(marketCount,24);
     await click('#market-next');
     const firstVendor='[data-vendor="0"] ';
     const marketField=k=>'[data-field='+k+']';
@@ -115,7 +124,7 @@ module.exports=async function verifySupply(page,click,shot){
     assert(reportText.includes('超出交期')&&reportText.includes('125.00')&&reportText.includes('60ZDWF'));
 
   await tab('risk');
-  assert.equal(await page.locator('[data-risk-part]').count(),7);
+  assert.equal(await page.locator('[data-risk-part]').count(),10);
   const kneeRisk='[data-risk-part=planetary]';
   assert(await page.locator(kneeRisk+' summary [data-risk-level=blocked]').count()>=1);
   await shot('risk');
@@ -272,8 +281,10 @@ module.exports=async function verifySupply(page,click,shot){
     await click('#chain [data-supply-part=planetary]');
     assert.equal(await page.getAttribute('[data-stage="3"]','aria-pressed'),'true');
     assert(await page.locator('.supply-evidence').isVisible());
-    for(const id of ['planetary','harmonic','motor','encoder','bearing','roller','ball']){
-      await click('#chain [data-supply-part='+id+']');
+    for(const id of ['planetary','harmonic','motor','driver','encoder','torque','force','bearing','roller','ball']){
+      await choose(id);
+      assert(!/undefined|null/.test(await page.innerText('.supply-lesson')));
+      if(['encoder','bearing'].includes(id))assert(await page.locator('.chain-links a[href^="https://www.unitree.com/g1"]').count());
       assert.equal(await page.getAttribute('[data-diagram]','data-diagram'),id);
       if(process.env.G1_SHOTS)await page.locator('[data-diagram]').screenshot({path:path.join(process.env.G1_SHOTS,'art-'+id+'.png')});
       for(let i=0;i<4;i++){
@@ -289,12 +300,14 @@ module.exports=async function verifySupply(page,click,shot){
     const plate=await page.locator('.supply-plate').boundingBox();
     const caption=await page.locator('.supply-part span').boundingBox();
     assert(plate.x+plate.width<=caption.x);
-    assert(await page.locator('#supply-picker').evaluate(el=>el.clientHeight<50),'Mobile picker must fit one line');
+    assert(await page.locator('.part-groups').evaluate(el=>el.scrollWidth<=el.clientWidth),'Mobile group bar overflows');
     await shot('supply-phone');
-    await page.selectOption('#supply-picker','encoder');
-    assert.match(await page.innerText('.supply-brief h3'),/line count/);
+    await choose('encoder');
+    assert.match(await page.innerText('.supply-brief h3'),/motor reaches/);
     await click('#supply-vendors');
-    await page.selectOption('#supply-picker','motor');
+    await choose('force',true);
+    assert(await page.locator('.supply-picker button').evaluateAll(nodes=>nodes.every(b=>b.scrollWidth<=b.clientWidth+1)),'Mobile part names must fit their buttons');
+    await choose('motor',true);
     assert.match(await page.innerText('#chain-heading'),/motor/i);
     await click('#market-map');
     assert(await page.locator('.supply-evidence').isVisible());
@@ -309,7 +322,7 @@ module.exports=async function verifySupply(page,click,shot){
     await page.fill(minute('note'),'教学示例 · 已核对报告 A12，下一步复测样件。');
     await page.selectOption(minute('status'),'done');
     await tab('vendors');
-    await click('[data-market-part=bearing]');
+    await choose('bearing',true);
     await click('#market-review');
     assert.equal(await page.inputValue(minute('owner')),'PM');
     assert.match(await page.innerText('#minutes-count'),/1 \/ 3/);
@@ -339,7 +352,17 @@ module.exports=async function verifySupply(page,click,shot){
     assert.equal(await page.inputValue(minute('note')),'Changed');
     await tab('history');
     const before=await page.locator('#project-select option').count();
-    await page.setInputFiles('#research-file',await meetingBackup.path());
+    const legacy=JSON.parse(require('node:fs').readFileSync(await meetingBackup.path(),'utf8'));
+    assert.equal(legacy.schema,5);
+    legacy.schema=4;
+    legacy.catalog=legacy.catalog.slice(0,7);
+    for(const project of legacy.projects)for(const {draft} of [project,...project.versions]){
+      for(const id of ['driver','torque','force']){
+        delete draft.plans[id];
+        delete draft.minutes[id];
+      }
+    }
+    await page.setInputFiles('#research-file',{name:'previous.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(legacy))});
     await page.waitForFunction(n=>document.querySelector('#project-select').value===String(n),before);
     await tab('review');
     assert.match(await page.inputValue(minute('note')),/A12/);
@@ -374,5 +397,18 @@ module.exports=async function verifySupply(page,click,shot){
     const previous=await page.locator('#project-select option').count();
     await page.setInputFiles('#research-file',path.join(__dirname,'docs','tradeoff-example.json'));
     await page.waitForFunction(n=>document.querySelector('#project-select').value===String(n),previous);
+    await tab('map');
+    await choose('force');
+    await click('#supply-model');
+    assert.equal(await page.inputValue('#component-model input:checked'),'4');
+    await click('#bench .supply-entry');
+    assert.equal(await page.getAttribute('[data-diagram]','data-diagram'),'force');
+    await click('#supply-save');
+    await tab('review');
+    await page.fill('[data-minutes=force] [data-minute=owner]','QA');
+    await tab('map');
+    await choose('force');
+    await click('#supply-save');
     await click('#chain-exit');
+    await click('#bench-close');
 };

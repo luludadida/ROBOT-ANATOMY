@@ -61,11 +61,13 @@
 
 ![执行器产业链 / Actuator supply chain](docs/chain.png)
 
-从「产业链 → 看懂部件」选择行星减速器。先回答单个齿轮合格能否保证整组均载，再读量产风险与供应商问题。展开「上游追溯与资料来源」，点击「加工设备」核对设备案例，切到「检测与标定」核对测量能力。四类输入并列展示，来自不同案例。其他七个模块提供研究提纲，制造与检测可反查七种部件。
+从「产业链 → 看懂部件」按动力与控制、机械传动、感知反馈、机械支承选择部件。选择「机械传动 → 行星减速器」。先回答单个齿轮合格能否保证整组均载，再读量产风险与供应商问题。展开「上游追溯与资料来源」，点击「加工设备」核对设备案例，切到「检测与标定」核对测量能力。四类输入并列展示，来自不同案例。其他七个模块提供研究提纲，制造与检测可反查十种部件。
 
-「3D 拆解」对应行星、谐波、电机、编码器和滚柱丝杠。滚珠丝杠可查看二维加工案例，轴承提供截面示意。「进阶工具 → 工艺案例」保留四类传动、八个零件的原有分析。展开「在 G1 上定位关节」，通过「左膝选型与证据」核对 G1 资料。G1 定位只提供空间参照。
+在「感知反馈」中比较关节力矩和六维力传感器，前者测关节轴的力矩，后者同时测三个方向的力和三个轴的力矩。展开编码器和精密轴承的「G1 规格」查看测角、承载原理和宇树资料。
 
-七幅图是识别结构的教学示意。精密轴承用深沟球轴承示范，编码器用光学码盘示范。对照页中的交叉滚子轴承和磁编码器采用不同结构。各工艺样本不构成同一条生产线。
+「3D 拆解」对应行星、谐波、电机、编码器、滚柱丝杠和六维力传感器。滚珠丝杠可查看二维加工案例，轴承提供截面示意。「进阶工具 → 工艺案例」保留四类传动、八个零件的原有分析。展开「在 G1 上定位关节」，通过「左膝选型与证据」核对 G1 资料。G1 定位只提供空间参照。
+
+十幅图是识别结构的教学示意。精密轴承用深沟球轴承示范，编码器用光学码盘示范。对照页中的交叉滚子轴承和磁编码器采用不同结构。各工艺样本不构成同一条生产线。
 
 ### 在供应商会上记录问题
 
@@ -293,17 +295,17 @@ In **Motion → Paths**, choose a route and scrub the squat or walk. **Systems �
 
 The industrial white workspace groups 29 modeled degrees of freedom by region, with 14 in the arms, 12 in the legs and 3 in the waist. Motion charts mark the current pitch of the left hip, knee and ankle. The headline compares peak-to-peak ranges across 101 evenly spaced samples of a preset cycle. These are model results, not hardware measurements.
 
-Select a part in the catalog to locate it on the model and open its details. On phones, use the top-left menu. Press **⌘K / Ctrl+K** to search both languages or a URDF identifier. Use the arrow keys and Enter to select a result. **Supply chain** maps seven actuator parts to materials, equipment, tooling and inspection. Select a node to check its source. Open a teaching model or locate the joint, then add parts to **Review** and export Markdown. **Processes** retains the eight original part examples. The other seven modules are research outlines. Links require a connection. These examples do not establish G1 supplier relationships.
+Select a part in the catalog to locate it on the model and open its details. On phones, use the top-left menu. Press **⌘K / Ctrl+K** to search both languages or a URDF identifier. Use the arrow keys and Enter to select a result. **Supply chain** maps ten actuator parts to materials, equipment, tooling and inspection. Select a node to check its source. Open a teaching model or locate the joint, then add parts to **Review** and export Markdown. **Processes** retains the eight original part examples. The other seven modules are research outlines. Links require a connection. These examples do not establish G1 supplier relationships.
 
 ### Supplier qualification
 
-Start in **Supply chain → Parts**. Read the production risk, open the upstream sources and add a question to **Review**. Use **Tools** for sizing, cost models, qualification and saved projects.
+Start in **Supply chain → Parts**. Choose Power & control, Transmission, Feedback or Support. Open the G1 specification diagrams for the encoder and bearing. Under Feedback, compare joint torque with six-axis measurements or open the force sensor in 3D. Read the production risk, open the upstream sources and add a question to **Review**. Use **Tools** for sizing, cost models, qualification and saved projects.
 
 Each part has a teaching illustration. The bearing and encoder examples show a deep groove ball bearing and optical disc. Listed alternatives use crossed rollers and magnetic sensing. **Suppliers** compares three attributes for each part. Verify means the selected source does not establish that value under the stated conditions.
 
 **Review this question** adds the part to your meeting. Each project stores one record per part, including supplier, evidence, next step, owner, date and status. Reviewed tracks discussion only. Technical approval is separate. Export active items as Markdown. Removing an item preserves its notes in local storage and in the project JSON. Check private notes before sharing backups.
 
-Open **Suppliers** and expand the network to inspect 18 candidate records. Check the exact variant and duty cycle. **Cost & risk** divides the order value, lot freight and one-time qualification by required good units. Purchase quantity is the larger of MOQ and demand divided by usable yield rounded up. Double demand holds lot fees and price constant. All inputs use tax-inclusive CNY and calendar days.
+Open **Suppliers** and expand the network to inspect 24 candidate records. Check the exact variant and duty cycle. **Cost & risk** divides the order value, lot freight and one-time qualification by required good units. Purchase quantity is the larger of MOQ and demand divided by usable yield rounded up. Double demand holds lot fees and price constant. All inputs use tax-inclusive CNY and calendar days.
 
 **Scorecard** requires a task, technical approval, complete cost inputs, on-time delivery and a reviewer note. Rate performance, quality, cost and supply from 1 to 5. The weighted mean times 20 gives a score out of 100. Revisit ratings when assumptions change. The supply warning counts technically approved, documented, on-time options independently of price. Export one part or all parts. The process checklist is separate.
 

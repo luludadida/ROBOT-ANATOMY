@@ -2,9 +2,9 @@
 [OUTPUT]: openChain、supplyButton、supplyNav、supplyPicker、visitMarket
 [POS]: 执行器评审问题与分层导航，联动三维场景、工序来源和项目评审清单
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
-const supplyModels=['motor','harmonic','roller','encoder'];
+const supplyModels=['motor','harmonic','roller','encoder','force'];
 const supply={module:0,id:'planetary',stage:1,saved:new Set()};
-const supplyScope=()=>tr('通用工艺案例，来源仅支持所述环节。G1 仅作位置参照，装机配置与供应关系待核。','General process examples. Sources apply to individual steps. G1 locations do not establish installed parts or suppliers.');
+const supplyScope=()=>tr('插图与工艺为教学示例。G1 配置以标注的官方规格为准，候选企业与宇树的供应关系未核实。','Illustrative parts and processes. Refer to cited Unitree specifications for G1 features. Supplier relationships are unverified.');
 function supplyButton(id){
   const button=document.createElement('button');
   button.className='btn supply-entry';
@@ -95,11 +95,46 @@ function supplyOverview(m,parts){
     </section>`;
 }
 function supplyPicker(parts,p,market=false){
-  const label=x=>market?x.name+' · '+marketRows(x.id).length:x.name;
+  const groups=[
+    ['power',tr('动力与控制','Power & control'),['motor','driver']],
+    ['drive',tr('机械传动','Transmission'),['planetary','harmonic','roller','ball']],
+    ['sense',tr('感知反馈','Feedback'),['encoder','torque','force']],
+    ['support',tr('机械支承','Support'),['bearing']]
+  ];
+  const current=groups.find(([, ,ids])=>ids.includes(p.id));
+  const compact={power:tr('动力','Power'),drive:tr('传动','Drives'),sense:tr('反馈','Sensing'),support:tr('支承','Support')};
   const attribute=market?'data-market-part':'data-supply-part';
-  return `<div class="supply-parts">
-    <select id="supply-picker" aria-label="${tr('切换部件','Choose a part')}">${parts.map(x=>`<option value="${x.id}" ${x.id===p.id?'selected':''}>${label(x)}</option>`).join('')}</select>
-    ${parts.map(x=>`<button class="btn" ${attribute}="${x.id}" aria-pressed="${x.id===p.id}">${label(x)}</button>`).join('')}</div>`;
+  return `<nav class="supply-picker" aria-label="${tr('选择执行器部件','Choose an actuator part')}">
+    <div class="part-groups">${groups.map(([id,title,ids])=>
+      `<button data-part-group="${id}" data-first="${ids[0]}" aria-pressed="${id===current[0]}" aria-label="${title}"><span>${title}</span><span>${compact[id]}</span></button>`).join('')}</div>
+    <div class="supply-parts">${current[2].map(id=>{
+      const item=parts.find(x=>x.id===id);
+      return `<button class="btn" ${attribute}="${id}" aria-pressed="${id===p.id}">${item.name}${market?' · '+marketRows(id).length:''}</button>`;
+    }).join('')}</div></nav>`;
+}
+function jointEvidence(part){
+  if(!['encoder','bearing'].includes(part.id))return '';
+  const dual=part.id==='encoder';
+  const heading=dual?tr('G1 规格 · 双编码器如何配合？','G1 spec · How do two encoders work together?'):
+    tr('G1 规格 · 交叉滚子怎样承载？','G1 spec · How do crossed rollers carry loads?');
+  const drawing=dual?`
+    <path d="M42 42H290" stroke="#9aaec2" stroke-width="7"/>
+    <rect x="8" y="23" width="76" height="38" rx="6"/><rect x="124" y="23" width="80" height="38" rx="6"/><rect x="244" y="23" width="76" height="38" rx="6"/>
+    <g fill="white"><text x="46" y="47">${tr('电机','Motor')}</text><text x="164" y="47">${tr('减速器','Reducer')}</text><text x="282" y="47">${tr('输出轴','Output')}</text></g>
+    <path d="M104 42V74H65M224 42V74H263" fill="none" stroke="currentColor" stroke-width="1.5"/>
+    <g fill="currentColor"><circle cx="104" cy="42" r="5"/><circle cx="224" cy="42" r="5"/>
+    <text x="65" y="94">${tr('电机侧测角','Motor angle')}</text><text x="263" y="94">${tr('输出侧测角','Output angle')}</text></g>`:`
+    <path d="M12 18H316V27H12ZM12 69H316V78H12Z" fill="#9aaec2"/>
+    ${Array.from({length:8},(_,i)=>`<g transform="translate(${31+i*38} 48) rotate(${i%2?45:-45})">
+      <rect x="-10" y="-15" width="20" height="30" rx="4" fill="${i%2?'#536b86':'currentColor'}"/>
+      <path d="M0 -12V12" stroke="white" stroke-width="1.6"/></g>`).join('')}
+    <text x="164" y="100">${tr('相邻滚子轴线互成 90°','Adjacent roller axes at 90°')}</text>`;
+  const explanation=dual?tr('按减速比把电机角换算为预期输出角，再与输出侧实测角比较。两路读数要对齐时间、转向和零点。宇树未在该规格表中说明具体测点。','Convert motor angle to expected output angle using the ratio. Compare with the output reading after aligning time, direction and zero. Unitree does not specify sensor locations in this table.'):
+    tr('相邻滚子交替排列，支承径向力、轴向力和倾覆力矩。相同的力作用在更远处，力矩就更大。上方深沟球轴承仅作制造示例。','Alternating rollers support radial and axial forces and overturning moments. A longer perpendicular lever arm increases the moment for the same force. The ball bearing above illustrates manufacturing only.');
+  return `<details class="supply-deeper" id="joint-evidence"><summary>${heading}</summary>
+    <div class="joint-evidence"><svg viewBox="0 0 328 112" fill="#243950" aria-hidden="true" text-anchor="middle">${drawing}</svg>
+    <div><b>${tr('通用原理示意','General principle')}</b><p>${explanation}</p>
+    <div class="chain-links">${part.refs.slice(-2).map(supplySource).join('')}</div></div></div></details>`;
 }
 function supplyDetail(p,parts){
   const labels=supplyStages(),stage=p.stages[supply.stage];
@@ -110,8 +145,11 @@ function supplyDetail(p,parts){
     planetary:tr('齿轮都合格，组装后能均匀分担载荷吗？','Do individually qualified gears share the load when assembled?'),
     harmonic:tr('柔轮松开夹具后，还能保持精度吗？','Does the flexspline stay accurate after unclamping?'),
     motor:tr('对地绝缘合格，能排除线匝之间的缺陷吗？','Can a ground test miss faults between turns?'),
-    encoder:tr('码盘线数相同，测角精度就相同吗？','Does equal line count mean equal accuracy?'),
-    bearing:tr('尺寸合格的轴承，装机后为什么还会发热？','Why can a bearing within tolerance still run hot?'),
+    driver:tr('同一台电机，换了驱动器为什么持续输出会变？','Why can a new drive change the same motor’s continuous output?'),
+    torque:tr('电机电流能直接当作关节输出力矩吗？','Does motor current tell us the actual joint torque?'),
+    force:tr('腕部推力没变，为什么力矩读数变了？','Why does the wrist moment change when the force stays the same?'),
+    encoder:tr('电机转到位，关节也转到位了吗？','If the motor reaches its target, does the joint?'),
+    bearing:tr('关节输出端为什么要关注倾覆力矩？','Why does overturning moment matter at the joint output?'),
     roller:tr('磨削时如何保持空心轴薄壁端的尺寸稳定？','How does the thin shaft end stay in tolerance during grinding?'),
     ball:tr('滚道足够光滑，定位就一定准确吗？','Does a smooth raceway guarantee accurate positioning?')
   };
@@ -136,6 +174,7 @@ function supplyDetail(p,parts){
         </div>
       </section>
     </div>
+    ${jointEvidence(p)}
     <details class="supply-deeper" id="supply-trace"><summary>${tr('上游追溯与资料来源','Upstream inputs and sources')}</summary>
       <div class="supply-inputs">${p.stages.map((s,i)=>`<button data-stage="${i}" aria-pressed="${s===stage}"><small>${labels[i]}</small>${s.name}</button>`).join('')}</div>
       <div class="supply-evidence" aria-live="polite"><h3>${stage.name}</h3><div>${stage.detail}<br>${supplySource(p.refs[stage.ref])}</div></div>
@@ -174,12 +213,13 @@ function renderSupply(view='map'){
   if(view==='budget')return renderBudget(studyFrame($('#research-panel'),view),parts);
   if(research)return ({loads:renderLoads,frontier:renderFrontier,performance:renderEngineering,decision:renderDecision,robot:renderRobotStudy,bom:renderAssembly,risk:renderRisk,history:renderHistory})[view]($('#research-panel'),parts);
   if(market)renderMarket(view,p,parts);
-  const picker=$('#supply-picker');
-  if(picker)picker.onchange=()=>{
+  for(const group of dialog.querySelectorAll('[data-part-group]'))group.onclick=()=>{
+    if(group.getAttribute('aria-pressed')==='true')return;
     const traceOpen=$('#supply-trace')?.open;
-    visitMarket(picker.value,view);
+    supply.id=group.dataset.first;
+    renderSupply(view);
     if(traceOpen)$('#supply-trace').open=true;
-    $('#supply-picker').focus({preventScroll:true});
+    dialog.querySelector('[data-part-group][aria-pressed=true]').focus({preventScroll:true});
   };
   if(market)return;
   const diagram=dialog.querySelector('[data-diagram]');

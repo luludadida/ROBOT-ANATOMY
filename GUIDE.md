@@ -360,7 +360,7 @@ python3 build.py --check
 Optional browser regression tests require Node.js 22 and Playwright. Install the test dependencies once. The page runs with networking disabled during the tests.
 
 ```sh
-npm install --no-save --package-lock=false playwright
+npm install --no-save --package-lock=false playwright@1.62.1
 npx playwright install chromium
 node check.cjs
 ```
@@ -368,6 +368,12 @@ node check.cjs
 [Live demo · 在线体验](https://luludadida.github.io/ROBOT-ANATOMY/)
 
 GitHub Pages serves the checked-in **/docs** directory on **main**. After editing source files, rebuild and commit `docs/index.html` with the changes. The same file works offline.
+
+### README screenshots · 介绍页截图
+
+Every push to `main` runs [README screenshots](https://github.com/luludadida/ROBOT-ANATOMY/actions/workflows/readme.yml). The workflow verifies the built page, captures both languages offline and commits changed images only. Run `node check.cjs --readme` locally to preview. After an automatic commit, run `git pull --ff-only` before editing again.
+
+每次推送到 `main` 后，工作流先核对发布页与源码，再离线重拍中英文截图。全部通过后，仅提交有变化的图片。可在 Actions 中手动重跑。若校验失败，请查看失败步骤并修正源码、发布页或截图场景。
 
 ## 开源与署名 · Attribution
 

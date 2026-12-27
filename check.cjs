@@ -1,6 +1,6 @@
-// [INPUT]: check-supply.cjs、Playwright、Chromium、独立部件、传动模型与 docs/index.html
+// [INPUT]: readme-shots.cjs、check-supply.cjs、Playwright、Chromium、独立部件、传动模型与 docs/index.html
 // [OUTPUT]: 三栏工作台、自由度图配色、深色视图标题对比度、图形单选栏键盘导航、线性图标、折叠与专注还原、近景与连续拆解、检索、产业链来源、报价、准入评分与评审导出、离线、双语、四种传动与制造、低位起身评审、深蹲任务、部件导览、单件查看、动态剖切、路径播放、动作联动与闭环误差回归检查
-// [POS]: 浏览器验收入口
+// [POS]: 浏览器验收与 README 截图入口
 // [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
 const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
@@ -71,12 +71,13 @@ verifyDrive();
 async function verify(){
   const browser = await chromium.launch({args:['--enable-unsafe-swiftshader']});
   try{
-    const page=await browser.newPage({viewport:{width:1440,height:920},offline:true,reducedMotion:'reduce'});
+    const publishing=process.argv.includes('--readme');
+    const page=await browser.newPage({deviceScaleFactor:publishing?1.5:1,viewport:{width:1440,height:920},offline:true,reducedMotion:'reduce'});
     const faults=[];
     page.on('console',msg=>{if(msg.type()==='error'&&msg.text().includes('Shader Error'))faults.push(msg.text());});
     page.on('pageerror',e=>{faults.push(e.message);console.error(e);});
     page.on('request',r=>{if(/^https?:/.test(r.url()))faults.push(r.url());});
-    page.setDefaultTimeout(12000);
+    page.setDefaultTimeout(publishing?45000:12000);
     const click=s=>page.locator(s).click();
     const shot=async name=>{
       if(process.env.G1_SHOTS)await page.mouse.move(1,1);
@@ -100,6 +101,10 @@ async function verify(){
     };
     await page.goto(pathToFileURL(path.resolve('docs/index.html')).href);
     await page.waitForFunction(()=>window.__g1);
+    if(publishing){
+      await require('./readme-shots.cjs')(page,click,faults);
+      return;
+    }
     await shot('home');
     const checkIcons=async selector=>assert(await page.evaluate(selector=>{
       const buttons=[...document.querySelectorAll(selector)];

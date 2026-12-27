@@ -1,4 +1,4 @@
-"""[INPUT]: model.json, vendor/, src/ and attribution files
+"""[INPUT]: model.json, vendor/, src/, attribution files and project maps
 [OUTPUT]: docs/index.html for GitHub Pages and offline viewing
 [POS]: Repository build entry
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
@@ -47,15 +47,16 @@ def assemble():
 
 def check_maps():
     marker = '[PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md'
-    for name in ('src', 'docs', 'vendor'):
+    for name in ('src', 'docs', 'vendor', '.github', '.github/workflows'):
         directory = ROOT / name
         index = (directory / 'CLAUDE.md').read_text(encoding='utf-8')
-        expected = {f.name for f in directory.iterdir() if f.is_file() and f.name != 'CLAUDE.md'}
+        expected = {f.name + ("/" if f.is_dir() else "") for f in directory.iterdir() if f.name != 'CLAUDE.md'}
         mapped = {line.strip().split(':', 1)[0] for line in index.splitlines() if line.startswith('  ')}
-        if mapped != expected or marker not in index or 'parent: ../CLAUDE.md' not in index:
+        parent = '../' * len(Path(name).parts)
+        if mapped != expected or marker not in index or f'parent: {parent}CLAUDE.md' not in index:
             raise ValueError(f'{name}/CLAUDE.md mismatch: {mapped ^ expected}')
-    for path in [ROOT/'check.cjs', ROOT/'check-supply.cjs', ROOT/'build.py', *(ROOT/'src').iterdir()]:
-        if path.suffix not in {'.js','.py','.cjs','.css','.html'}:
+    for path in [ROOT/'.github/workflows/readme.yml', ROOT/'readme-shots.cjs', ROOT/'check.cjs', ROOT/'check-supply.cjs', ROOT/'build.py', *(ROOT/'src').iterdir()]:
+        if path.suffix not in {'.js','.py','.cjs','.css','.html','.yml'}:
             continue
         header = path.read_text(encoding='utf-8')[:400]
         for field in ['[INPUT]', '[OUTPUT]', '[POS]', marker]:

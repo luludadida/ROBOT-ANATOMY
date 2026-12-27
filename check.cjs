@@ -1,5 +1,5 @@
 // [INPUT]: check-supply.cjs、Playwright、Chromium、独立部件、传动模型与 docs/index.html
-// [OUTPUT]: 三栏工作台、深色视图标题对比度、图形单选栏键盘导航、线性图标、折叠与专注还原、近景与连续拆解、检索、产业链来源、报价、准入评分与评审导出、离线、双语、四种传动与制造、低位起身评审、深蹲任务、部件导览、单件查看、动态剖切、路径播放、动作联动与闭环误差回归检查
+// [OUTPUT]: 三栏工作台、自由度图配色、深色视图标题对比度、图形单选栏键盘导航、线性图标、折叠与专注还原、近景与连续拆解、检索、产业链来源、报价、准入评分与评审导出、离线、双语、四种传动与制造、低位起身评审、深蹲任务、部件导览、单件查看、动态剖切、路径播放、动作联动与闭环误差回归检查
 // [POS]: 浏览器验收入口
 // [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
 const { chromium } = require('playwright');
@@ -257,6 +257,11 @@ async function verify(){
     await page.locator('#inspector').evaluate(e=>e.scrollTop=0);
 
     assert.deepEqual(await page.locator('.dist-row b').allTextContents(),['14','12','3']);
+    const [arms,legs,waist]=await page.locator('.dist-plot i').evaluateAll(bars=>
+      bars.map(bar=>getComputedStyle(bar).backgroundColor.match(/\d+/g).map(Number)));
+    assert.deepEqual(arms,legs,'The limb total groups arms and legs');
+    assert(arms[2]>arms[1] && arms[1]>arms[0] && waist[0]>arms[0] && waist[1]>arms[1],
+      'Emphasize the limbs in blue against a quieter waist bar');
     assert.equal(await page.locator('#swatches,[data-pick]').count(),0);
     assert.equal(await page.evaluate(()=>getComputedStyle(document.querySelector('#inspector')).backgroundColor),'rgb(255, 255, 255)');
     assert.equal(await page.locator('#catalog [data-kind=module]').count(),29);

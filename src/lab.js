@@ -4,9 +4,9 @@
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
 const lab = {active:false, playing:false, action:'squat', phase:0.36, rate:0.5, depth:1, last:0};
 const traces = [
-  ['left_hip_pitch_joint','#00766e','髋','Hip'],
-  ['left_knee_joint','#354d80','膝','Knee'],
-  ['left_ankle_pitch_joint','#854481','踝','Ankle']
+  ['left_hip_pitch_joint','#526d8b','髋','Hip'],
+  ['left_knee_joint','var(--chart-focus)','膝','Knee'],
+  ['left_ankle_pitch_joint','#414653','踝','Ankle']
 ];
 const center = new T.Vector3();
 const localMassPoint = new T.Vector3();

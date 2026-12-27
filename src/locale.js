@@ -38,7 +38,6 @@ function localize(root) {
 }
 function localizeShell(){
   document.documentElement.lang = tr('zh-CN','en');
-  document.title = tr('ROBOT ANATOMY · 宇树 G1','ROBOT ANATOMY · Unitree G1');
   for(const id of ['top','modes','views','credit','hint','titleblock','busy']) localize($('#'+id));
   $('#stage').setAttribute('aria-label',translate('3D model of the Unitree G1 humanoid robot'));
   $('#language').textContent=tr('EN','简中');

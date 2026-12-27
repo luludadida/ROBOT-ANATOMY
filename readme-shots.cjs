@@ -17,6 +17,7 @@ module.exports=async function captureReadme(page,click,faults){
     const path='docs/'+name+'.png';
     assert(expected.has(path)&&!frames.has(path),path+' missing or duplicated');
     assert.equal(await page.getAttribute('html','lang'),lang,path);
+    assert.equal(await page.title(),'ROBOT ANATOMY',path);
     await page.mouse.move(1,1);
     await page.evaluate(async()=>{
       await document.fonts.ready;

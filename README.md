@@ -2,7 +2,7 @@
 
 # ROBOT-ANATOMY（机器人解剖图鉴）
 
-A bilingual 3D workbench for robotics product managers to explore how the Unitree G1 is built, analyze joint motion and evaluate actuator options.
+A 3D workbench for robotics product managers to explore how the Unitree G1 is built, analyze joint motion and evaluate actuator options.
 
 [**Live demo ↗**](https://luludadida.github.io/ROBOT-ANATOMY/) · [Download ZIP ↓](https://github.com/luludadida/ROBOT-ANATOMY/archive/refs/heads/main.zip) · [**简体中文**](README.zh-CN.md) · [Field guide](GUIDE.md#english) · [Sources](SOURCES.md)
 
@@ -84,14 +84,14 @@ python3 build.py
 python3 build.py --check
 ```
 
-Contributions can include hardware measurements, translation corrections and design review cases. Please include the hardware revision, test conditions and a verifiable source with measurements.
+Contributions can include hardware measurements, corrections and design review cases. Please include the hardware revision, test conditions and a verifiable source with measurements.
 
 [Browser tests](GUIDE.md#build-and-test) · [Product research plan](PRODUCT.md) · [Open an issue](https://github.com/luludadida/ROBOT-ANATOMY/issues/new)
 
 ## Contributors
 
 - [luludadida](https://github.com/luludadida) founded and maintains the project, sets product direction and reviews content and interaction design.
-- [Codex](https://github.com/codex), OpenAI’s coding agent, assisted with the interactive 3D lessons, interface design and testing in both languages.
+- [Codex](https://github.com/codex), OpenAI’s coding agent, assisted with the interactive 3D lessons, interface design and functional testing.
 
 ## Credits and licenses
 

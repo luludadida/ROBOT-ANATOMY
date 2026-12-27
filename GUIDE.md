@@ -4,7 +4,7 @@
 
 观察宇树 G1 的机械结构、传感器和内部线路。暂停一次深蹲，拖动时间轴，看左髋、膝、踝如何协同运动。
 
-本项目改编自 Muhammad Haseeb 的 [Unitree G1 Anatomy Explorer](https://github.com/haseeb-engr/unitree-g1-anatomy-explorer)。双语版新增中文教材、问题导览、动作时间轴、质心标记、五个独立部件模型、膝关节传动实验和五条系统路径。项目独立维护，与宇树及上游作者无官方隶属关系。
+本项目改编自 Muhammad Haseeb 的 [Unitree G1 Anatomy Explorer](https://github.com/haseeb-engr/unitree-g1-anatomy-explorer)。本项目提供问题导览、动作时间轴、质心标记、五个独立部件模型、膝关节传动实验和五条系统路径。项目独立维护，与宇树及上游作者无官方隶属关系。
 
 ![整机与部件导览 / G1 overview](docs/home.png)
 
@@ -287,7 +287,7 @@ In **Component lab**, choose **Section** to assemble the model and expose its in
 
 Select the left knee, then choose **Zoom to part** or **Inside the knee**. Seven groups separate along the drive axis. **Back to G1** returns to the close-up. **Previous view** restores the camera. The drive is illustrative. Contact shading conveys proximity to the floor.
 
-Explore the 29-DOF Unitree G1 in a self-contained bilingual 3D viewer. This independent adaptation of [Muhammad Haseeb’s Unitree G1 Anatomy Explorer](https://github.com/haseeb-engr/unitree-g1-anatomy-explorer) adds Simplified Chinese content, guided questions and a motion timeline with linked joint plots and a center-of-mass marker.
+Explore the 29-DOF Unitree G1 in a self-contained 3D viewer. This independent adaptation of [Muhammad Haseeb’s Unitree G1 Anatomy Explorer](https://github.com/haseeb-engr/unitree-g1-anatomy-explorer) adds guided questions and a motion timeline with linked joint plots and a center-of-mass marker.
 
 Download and extract the repository. Open **docs/index.html** in a modern browser with WebGL and DecompressionStream. Select **EN** in the top bar. No server or runtime download is required.
 
@@ -379,6 +379,6 @@ Every push to `main` runs [README screenshots](https://github.com/luludadida/ROB
 
 ## 开源与署名 · Attribution
 
-- Original viewer by Muhammad Haseeb, Fraunhofer IOSB-INA. [Pinned source](https://github.com/haseeb-engr/unitree-g1-anatomy-explorer/tree/ef18623c5552c47144b60e39b91b958a7421b390). Application code, including bilingual adaptations, uses the [MIT License](LICENSE).
+- Original viewer by Muhammad Haseeb, Fraunhofer IOSB-INA. [Pinned source](https://github.com/haseeb-engr/unitree-g1-anatomy-explorer/tree/ef18623c5552c47144b60e39b91b958a7421b390). Application code uses the [MIT License](LICENSE).
 - G1 mesh and URDF data © Unitree Robotics, BSD-3-Clause. Three.js r147 and its controls use MIT. See [third-party notices](THIRD_PARTY_NOTICES.md).
 - This project is independent and makes no claim of endorsement by Unitree Robotics or the original developers.

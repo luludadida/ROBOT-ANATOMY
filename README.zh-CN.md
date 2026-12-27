@@ -2,7 +2,7 @@
 
 # ROBOT-ANATOMY（机器人解剖图鉴）
 
-面向机器人产品经理的双语 3D 工作台，以宇树 G1 为例，直观了解具身本体结构，分析关节运动与执行器选型。
+面向机器人产品经理的 3D 工作台，以宇树 G1 为例，直观了解具身本体结构，分析关节运动与执行器选型。
 
 [**在线体验 ↗**](https://luludadida.github.io/ROBOT-ANATOMY/) · [下载离线版 ↓](https://github.com/luludadida/ROBOT-ANATOMY/archive/refs/heads/main.zip) · [English](README.md) · [操作手册](GUIDE.md) · [资料来源](SOURCES.md)
 
@@ -75,14 +75,14 @@
 
 **离线使用**　[下载 ZIP](https://github.com/luludadida/ROBOT-ANATOMY/archive/refs/heads/main.zip) 并解压，用支持 WebGL 和 DecompressionStream 的现代浏览器打开 `docs/index.html`。模型、程序和教材均内嵌在该文件中，无需安装或启动服务。若浏览器允许本地存储，草稿会保存在当前浏览器，查阅外部资料需联网。
 
-**参与项目**　欢迎提交实测数据、双语勘误和产品评审案例。提交实测数据时，请注明硬件版本、测试工况和可复核的来源。
+**参与项目**　欢迎提交实测数据、内容勘误和产品评审案例。提交实测数据时，请注明硬件版本、测试工况和可复核的来源。
 
 [构建与测试](GUIDE.md#build-and-test) · [产品研究计划](PRODUCT.md) · [提交问题](https://github.com/luludadida/ROBOT-ANATOMY/issues/new)
 
 ## 项目贡献者
 
 - [luludadida](https://github.com/luludadida) 发起并维护本项目，负责产品方向、内容审阅和交互设计。
-- [Codex](https://github.com/codex) 为 OpenAI 的编程助手，协助开发 3D 交互教学模块、优化界面和测试中英文版本。
+- [Codex](https://github.com/codex) 为 OpenAI 的编程助手，协助开发 3D 交互教学模块、优化界面并开展功能测试。
 
 ## 致谢与许可
 

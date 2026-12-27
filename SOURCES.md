@@ -53,7 +53,7 @@ The viewer uses four independent, ideal input–output laws. Input θ is measure
 - [Cycloidal reduction and output pins](https://www.tec-science.com/mechanical-power-transmission/planetary-gear/how-does-a-cycloidal-gear-drive-work/). One disc with ten lobes inside eleven fixed pins gives −θ / 10 at the output.
 - [THK ball screw lead and accuracy](https://tech.thk.com/en/products/pdf/en_b15_069.pdf#page=2). With the nut restrained against rotation, the example gives 5 mm × θ / 360° of travel. Positive travel points right.
 
-The bilingual component records in [manufacturing.js](src/manufacturing.js) link to the manufacturer material and engineering papers for each family. Inspection examples illustrate how to investigate the stated risk. They are not factory acceptance plans or evidence of a particular supplier, yield, cost or machining route on the G1.
+The component records in [manufacturing.js](src/manufacturing.js) link to the manufacturer material and engineering papers for each family. Inspection examples illustrate how to investigate the stated risk. They are not factory acceptance plans or evidence of a particular supplier, yield, cost or machining route on the G1.
 
 ## Component lab · 通用部件原理
 

@@ -550,7 +550,7 @@ async function verify(){
     await click('#language');
     await page.waitForSelector('#motion-art .path-dot');
     assert.equal(await page.inputValue('#motion-route'),'4');
-    assert.match(await page.innerText('#live-step'),/Knee drive/);
+    await page.waitForFunction(()=>document.querySelector('#live-step').textContent.includes('Knee drive'));
     await click('#language');
     await click('#walk');
     await motionRoute(3);

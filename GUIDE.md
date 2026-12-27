@@ -65,11 +65,23 @@
 
 「3D 拆解」对应行星、谐波、电机、编码器和滚柱丝杠。滚珠丝杠可查看二维加工案例，轴承提供截面示意。「进阶工具 → 工艺案例」保留四类传动、八个零件的原有分析。展开「在 G1 上定位关节」，通过「左膝选型与证据」核对 G1 资料。G1 定位只提供空间参照。
 
-将多个部件加入「评审清单」，可单独导出 Markdown。清单包含风险、供应商问题和节点来源。各工艺样本不构成同一条生产线。外部链接需要联网。
+七幅图是识别结构的教学示意。精密轴承用深沟球轴承示范，编码器用光学码盘示范。对照页中的交叉滚子轴承和磁编码器采用不同结构。各工艺样本不构成同一条生产线。
+
+### 在供应商会上记录问题
+
+从「看懂部件」加入清单，或从「找供应商」点击「带着问题去评审」。每个项目按部件保留一条记录。填写供应商或型号、证据、下一步、负责人和截止日。将问题从「待讨论」改为「待补证」或「已核对」。「已核对」只记录会议进度，技术准入仍在进阶工具中独立评估。
+
+![评审清单教学示例](docs/minutes.png)
+
+「导出会议纪要」输出当前清单和来源。移出清单会保留笔记，再次加入即可恢复。项目 JSON 包含移出的记录。分享备份前请核对商业资料和人员信息。对比多家供方的独立笔记可使用「进阶工具 → 选型评分」。
 
 ### 从候选供应商到选型评审
 
-在「找供应商」核对规格与可比条件。展开「导出供应商评审」下载资料。进阶工具分为验证性能、核算整机、评估供方和整理研究四组。
+在「找供应商」先读一句比较结论，再按三项指标核对候选型号。不同部件有不同指标。「待核」表示当前资料没有给出该口径。展开「核对原始规格与适用条件」查看条件与限制，点「厂商原文」联网复核。
+
+![行星减速器候选型号对照](docs/suppliers.png)
+
+展开「导出供应商评审」下载资料。进阶工具分为验证性能、核算整机、评估供方和整理研究四组。
 
 ![执行器企业关系 / Supplier relationships](docs/supplier-network.png)
 
@@ -78,7 +90,7 @@
 3. 试算时可用一组虚拟输入。需求 100 件，最小起订量 120 件，可用率 90%，单价 100 元，整批物流 200 元，验证费 300 元。采购 120 件共花费 12,500 元，每件需求摊销 125 元。需求翻倍时需采购 223 件，每件摊销 114 元。模型不计算残值、返工、库存和阶梯价，也不含执行器其他部件。
 4. 进入「选型评分」。写明目标工况和准入门槛，人工确认技术验证结果，在依据中记录完整型号、报价日期及测试记录。成本与交期完整、交期达标、技术验证通过且依据非空时，才计算四项评分。交期超过上限会直接退出排序。
 5. 默认权重为性能余量 35、质量一致性 25、落地成本 20、供应保障 20，各项按 1 至 5 分人工评价。加权平均乘 20 为百分制结果。修改工况、报价或权重后须复核人工判断。企业身份和所在地不计分。供应风险按有工况、有依据、技术通过且交期达标的候选数量提示，仍需核查共同上游。
-6. 「导出本部件评审」和「导出全部部件」保留输入与来源。采购评审与工艺研究清单分别导出。本机自动保存，输入不会上传。
+6. 「导出本部件评审」和「导出全部部件」保留输入与来源。采购评审与会议纪要分别导出。本机自动保存，输入不会上传。
 
 ### 总成模拟、替代风险与版本对照
 
@@ -284,6 +296,10 @@ Select a part in the catalog to locate it on the model and open its details. On 
 ### Supplier qualification
 
 Start in **Supply chain → Parts**. Read the production risk, open the upstream sources and add a question to **Review**. Use **Tools** for sizing, cost models, qualification and saved projects.
+
+Each part has a teaching illustration. The bearing and encoder examples show a deep groove ball bearing and optical disc. Listed alternatives use crossed rollers and magnetic sensing. **Suppliers** compares three attributes for each part. Verify means the selected source does not establish that value under the stated conditions.
+
+**Review this question** adds the part to your meeting. Each project stores one record per part, including supplier, evidence, next step, owner, date and status. Reviewed tracks discussion only. Technical approval is separate. Export active items as Markdown. Removing an item preserves its notes in local storage and in the project JSON. Check private notes before sharing backups.
 
 Open **Suppliers** and expand the network to inspect 18 candidate records. Check the exact variant and duty cycle. **Cost & risk** divides the order value, lot freight and one-time qualification by required good units. Purchase quantity is the larger of MOQ and demand divided by usable yield rounded up. Double demand holds lot fees and price constant. All inputs use tax-inclusive CNY and calendar days.
 

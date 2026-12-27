@@ -31,6 +31,8 @@ members:
   assembly.png: 教学情景的旋转与直线总成成本
   supply-risk.png: 替代进度与供应瓶颈证据展开行
   project-versions.png: 同批量下两种传动方案的差异
+  suppliers.png: 行星减速器三项规格与工况核对
+  minutes.png: 会议进度、证据和责任分工教学示例
   supplier-network.png: 执行器用途、七类部件与候选企业关系
   compare.png: 半蹲与深蹲的三处俯仰角对照
   evidence.png: 行星传动速比的证据判断

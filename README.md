@@ -51,6 +51,17 @@ Your targets document requirements. They do not change the simulation. Drafts st
 
 The **Component lab** also includes a planetary roller screw, a quadrature encoder and a six-axis force/torque sensor. Rotate, isolate, explode or section each assembly. All five are illustrative mechanisms. Their dimensions, ratios and internal layouts do not establish the G1’s installed hardware.
 
+## Three 5:1 gearboxes. Which torque figures can you compare?
+
+Open **Supply chain → Parts → Planetary**. Start with an assembly question. If every gear passes inspection, will the planets share the load evenly?
+
+| Parts | Suppliers |
+| --- | --- |
+| [![Planetary stage and load sharing](docs/chain-en.png)](docs/chain-en.png) | [![Three gearboxes with different torque ratings](docs/suppliers-en.png)](docs/suppliers-en.png) |
+| Trace a load-sharing concern to the measurements you need from the supplier. | Distinguish continuous and short-duty ratings. Check reversal frequency, cooling and mounting conditions. |
+
+Use **Review** to record evidence, assign an owner and a due date, then export the meeting notes as Markdown. Public product records do not establish a supply relationship with Unitree.
+
 ## Explore by question
 
 | I want to understand… | Open |

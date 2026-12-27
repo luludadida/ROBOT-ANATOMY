@@ -8,44 +8,64 @@ A 3D workbench for robotics product managers to explore how the Unitree G1 is bu
 
 </div>
 
-## Five systems make up the humanoid body
-
-In **Anatomy**, select a part on the 3D model or find it in the catalog to see where it sits, what it does and how it connects to neighboring parts. The catalog groups the Unitree G1’s components into five systems.
-
 ![Unitree G1 with the parts catalog, camera and joint labels, and a breakdown of degrees of freedom](docs/home-en.png)
 
-| System | Representative components | Role in the robot |
+[![Five systems, 29 degrees of freedom, five component models, 11 actuator component categories and 26 product records](docs/coverage-en.svg)](docs/coverage-en.svg)
+
+## 01　The five systems of a humanoid robot
+
+Select the left knee in **Anatomy** to see where the thigh meets the lower leg. Use the parts catalog to locate the battery that powers the joint, the computer that sends commands and the sensors that track body motion.
+
+| System | Representative components | Role |
 | --- | --- | --- |
-| Perception | Depth camera, 3D lidar, torso and pelvis inertial measurement units (IMUs) | Measure distances to surrounding objects and sense body acceleration and angular velocity. |
-| Actuation | Shoulder, elbow, wrist, waist, hip, knee and ankle actuators | Move the limbs and torso to raise an arm, turn or bend a knee. |
-| Compute & I/O | Motion control computer, internal Ethernet switch and I/O ports | Process sensor readings, compute joint commands and transmit them to the drives. |
-| Power | Battery pack, battery management system (BMS) and power distribution board | Store and distribute energy and monitor battery condition. |
-| Structure | Torso, pelvis, thighs, lower legs and feet | Connect the joints, support the body and transfer loads. |
+| Perception | Depth camera, 3D lidar, inertial measurement units (IMUs) | Measure distances and body motion. |
+| Actuation | Shoulder, elbow, wrist, waist, hip, knee and ankle actuators | Apply torque to move the torso and limbs. |
+| Compute & I/O | Motion computer, Ethernet switch, I/O ports | Process sensor data and issue commands. |
+| Power | Battery pack, battery management system, distribution board | Store and distribute energy and monitor the battery. |
+| Structure | Torso, pelvis, thighs, lower legs and feet | Connect joints and carry loads. |
 
-**Follow the left leg.** Select **Left Thigh**, **Left Knee** and **Left Calf** in the catalog to see how the knee actuator connects the two load-bearing segments. In **Systems → System paths**, trace power and commands to the knee and see how joint feedback returns to the controller.
+**One joint region can have several degrees of freedom.** Each knee in this model bends about one axis, while each hip rotates about three. Of the G1 model’s 29 degrees of freedom, 14 are in the arms, 12 in the legs and three in the waist.
 
-The G1 model has **29 degrees of freedom** across the arms (14), legs (12) and waist (3). These count independent axes of motion. A single joint region can have several axes, as each hip does with its three axes of rotation.
+## 02　Power and control during knee flexion
 
-## Inside the joint actuator
+Open **Systems → System paths** and follow the left leg. Trace power to the drive board, then follow the command and feedback paths to see how the controller adjusts knee motion.
 
-The exploded knee model shows the drive board, stator windings, permanent magnet rotor and planetary gears. In this example, the motor turns the sun gear four times for every turn of the carrier. Assessing continuous joint torque also requires the motor’s sustained output at the corresponding speed, transmission efficiency and cooling conditions.
+[![Power distribution, sensor data, commands, joint feedback and body motion](docs/systems-en.svg)](docs/systems-en.svg)
+
+In the control exercise, the target knee angle is 40°. An encoder reading of 35° gives a 5° error. Switch to the load path to trace the mechanical connection from the sole through the ankle, knee and hip to the pelvis.
+
+The arrows show functional relationships. Actual wiring, communication latency and contact forces require separate verification.
+
+## 03　Inside a rotary joint actuator
+
+Open the knee assembly in **Systems**. Move the slider to separate the drive board, stator, rotor and planetary gears.
+
+[![Illustrative rotary joint actuator with motor, reduction stage, output support and encoder feedback](docs/actuator-en.svg)](docs/actuator-en.svg)
+
+**The drive board regulates motor current. The motor produces torque, and the gearbox changes output speed and torque.** In this design, a bearing supports the output and an encoder reports rotor position to the controller. This teaching model illustrates a common design. The G1’s internal configuration may differ.
+
+<details>
+<summary><strong>Component examples · Frameless torque motor and strain wave reducer</strong></summary>
 
 | Frameless torque motor | Strain wave reducer |
-| :--- | :--- |
+| --- | --- |
 | [![Longitudinal section of a frameless torque motor](docs/cut-en.png)](docs/cut-en.png) | [![Exploded strain wave reducer](docs/reducer-en.png)](docs/reducer-en.png) |
-| Moving the section plane reveals the stationary copper windings and the magnets that rotate with the rotor. | With the 42-tooth circular spline fixed, one revolution of the wave generator turns the 40-tooth flexspline back two tooth pitches. |
+| The windings stay fixed while the magnets rotate with the rotor. | With the circular spline fixed, the flexspline turns more slowly in the opposite direction to the wave generator. |
 
-The **Component lab** also includes a planetary roller screw, a quadrature encoder and a six-axis force/torque sensor. All five models support rotation, exploded views, part isolation and cross sections. These examples illustrate general principles. The G1’s installed components and gear ratios cannot be inferred from them.
+The **Component lab** also covers a planetary roller screw, a quadrature encoder and a six-axis force/torque sensor. All five models support rotation, exploded views, part isolation and cross sections.
 
-## Product review example — rising with a payload
+</details>
+
+## 04　What squat depth tells us about knee travel
+
+Select **Can the knee handle a low rise?** in the overview. At two seconds, the left knee flexes 65.9° in the half squat and 114.6° in the full squat. The **48.7°** difference exceeds the changes at the left hip and ankle in these preset motions.
 
 ![Unitree G1 in a full squat with a comparison of left hip, knee and ankle angles](docs/rise-en.png)
 
-Consider a warehouse robot that must stand up holding a box and repeat the lift throughout a shift. An unloaded squat shows the starting posture. To assess the task, the product team also needs to specify the weight and position of the box, the time allowed for each lift and the work cycle.
+For a robot lifting a box repeatedly, the angle comparison helps assess joint travel. To evaluate rise time and endurance, specify the box weight and position, then measure joint torque, speed and temperature over repeated lifts.
 
-In the overview, select **Can the knee handle a low rise?** and pause at two seconds. On a phone, open **Guide** first.
-
-In the preset motion, the left knee flexes 65.9° in a half squat and 114.6° in a full squat. **The 48.7° difference is the largest of the three left-leg joints shown.** That makes knee travel a useful first check. Whether the actuator can complete the lift on time under load remains an open question.
+<details>
+<summary><strong>Engineering review example · Rising with a payload</strong></summary>
 
 | Review item | What the model shows | What to measure on the target hardware |
 | --- | --- | --- |
@@ -55,28 +75,27 @@ In the preset motion, the left knee flexes 65.9° in a half squat and 114.6° in
 
 Use **Review** to record the payload, rise time and acceptance criteria, then export the brief as Markdown. These inputs document requirements and leave the preset motion unchanged. The viewer approximates foot placement. It does not solve contact forces or verify balance or payload capacity.
 
-## Three planetary gearboxes share a 5:1 ratio but use different torque ratings
+</details>
 
-Open **Supply chain → Suppliers → Transmission → Planetary**. The 60ZDWF lists 16 N·m rated torque, the PLE060 lists 24 N·m continuous torque and the AB060 lists 60 N·m nominal torque. **Ranking those figures alone cannot establish which gearbox is best suited to repeated lifts.**
+## 05　Manufacturing and supplier selection
 
-Ask each supplier for sustained output at the same speed, reversal frequency, rest intervals and cooling conditions. During sample testing, check whether assembly tolerances cause one planet gear to carry a disproportionate share of the load.
+**Processes** compares planetary, strain wave, cycloidal and ball screw mechanisms. **Supply chain** covers 11 actuator component categories and 44 upstream inputs across materials, equipment, tooling and inspection.
 
-| Assembly quality | Supplier specifications |
+Individual planet gears can pass inspection yet share the load unevenly after assembly. Compare tooth thickness, runout and pin-hole positions with load-sharing tests for the same assembly.
+
+| Manufacturing and assembly risk | Supplier specifications and operating conditions |
 | --- | --- |
 | [![Planetary stage and load-sharing risks](docs/chain-en.png)](docs/chain-en.png) | [![Torque ratings and operating conditions for three gearboxes](docs/suppliers-en.png)](docs/suppliers-en.png) |
-| Compare tooth thickness, runout and pin-hole positions with load-sharing test results for the same assembly. | Follow each model’s source link to check the conditions behind rated, continuous and short-duty figures. |
 
-The supply chain section covers **11 actuator component categories, 44 upstream inputs and 26 public product records**. The listings do not establish a supply relationship with Unitree. Use **Review** to assign owners and deadlines to open questions, then export the meeting notes as Markdown.
+All three gearboxes have a 5:1 ratio, but suppliers quote nominal or continuous torque. Match output speed, reversal frequency, rest intervals and cooling conditions before comparing ratings. In **Review**, assign owners and deadlines to open questions.
 
-## Workbench overview
+## Sources and limitations
 
-| Module | Scope |
-| --- | --- |
-| Anatomy | Locate joints, sensors and structural parts on the 29-DOF G1 model. |
-| Systems | Trace power, commands, feedback and loads through the left leg and inspect the knee control loop. |
-| Motion | Compare joint angles and the modeled center of mass during squats and walking. |
-| Processes | Compare the output, manufacturing steps and inspection methods for planetary, strain wave, cycloidal and ball screw mechanisms. |
-| Supply chain | Trace production steps, compare candidate models and document supplier reviews. |
+- **Robot anatomy.** Geometry, joint relationships and limits follow Unitree’s public G1 Mode 15 model. Some electronics details come from third-party teardowns and upstream notes, remain unverified and may vary by production batch.
+- **Teaching models.** Cutaways and ratios illustrate mechanisms. Preset trajectories show posture changes and cannot establish balance or payload capacity.
+- **Supplier data.** The 26 public product records support initial screening. They do not establish supply relationships with Unitree.
+
+[Model revision, assumptions and sources](SOURCES.md) · [Field guide](GUIDE.md#english)
 
 <details>
 <summary><strong>Advanced tools and sample projects</strong></summary>

@@ -276,7 +276,6 @@ body.focused.has-inspector #app,body.focused #app{height:calc(100% - var(--roof)
 #dock .explode output{color:var(--accent);font:600 12px var(--mono)}
 .scale{display:none}
 @media(min-width:961px) and (min-height:521px){
- body{--foot:72px}
  #dock .explode{row-gap:0}
  .explode :is(label,output){grid-row:1/3;align-self:center}
  .explode output{grid-column:3}

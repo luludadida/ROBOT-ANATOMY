@@ -1,5 +1,5 @@
 // [INPUT]: 负载谱、帕累托支配与工程筛选公式与 check.cjs 的离线页面、点击与截图工具
-// [OUTPUT]: verifySupply 核验部件插图、会议纪要、三项供方对照、分层导航、报价、性能选型、路线、整机与总成预算、替代风险、项目恢复和三维往返
+// [OUTPUT]: verifySupply 核验窄屏图文对齐、部件插图、会议纪要、三项供方对照、分层导航、报价、性能选型、路线、整机与总成预算、替代风险、项目恢复和三维往返
 // [POS]: 产业链回归模块，复用主测试的浏览器会话
 // [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
 const assert=require('node:assert/strict');
@@ -98,6 +98,10 @@ module.exports=async function verifySupply(page,click,shot){
       await tab(key);
       assert(await page.evaluate(()=>document.querySelector('#chain').scrollWidth<=320),key);
     }
+    assert(await page.locator('.supplier-columns article>div').evaluateAll(cells=>cells.length>0&&cells.every(cell=>{
+      const [label,value]=Array.from(cell.children,el=>el.getBoundingClientRect());
+      return label.width>0&&label.right<=value.left;
+    })));
     await page.setViewportSize({width:1440,height:920});
     await click('#chain-language');
     await tab('cost');
@@ -282,6 +286,9 @@ module.exports=async function verifySupply(page,click,shot){
     assert.match(await page.innerText('.supply-part'),/ball screw/i);
     await page.setViewportSize({width:320,height:760});
     assert(await page.evaluate(()=>document.querySelector('#chain').scrollWidth<=320));
+    const plate=await page.locator('.supply-plate').boundingBox();
+    const caption=await page.locator('.supply-part span').boundingBox();
+    assert(plate.x+plate.width<=caption.x);
     await shot('supply-phone');
     await page.selectOption('#supply-picker','encoder');
     assert.match(await page.innerText('.supply-brief h3'),/line count/);

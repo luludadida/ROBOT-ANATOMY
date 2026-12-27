@@ -26,7 +26,7 @@ function supplyReview(parts){
   return `<div class="minutes-top">
     <div><span>${esc(activeProject().name)}</span><b id="minutes-count" aria-live="polite"></b><progress id="minutes-progress" max="${saved.length}" aria-label="${tr('已核对','Reviewed')}"></progress></div>
     <span id="research-status" role="status">${researchStatus()}</span>
-    <button id="supply-export" class="btn">${tr('导出会议纪要','Export minutes')} ↓ Markdown</button>
+    <button id="supply-export" title="Markdown" class="btn">${tr('导出纪要','Export minutes')} ↓</button>
     </div>${saved.map((p,i)=>{
       const m=supply.minutes[p.id];
       const input=(key,attrs)=>`<label>${fields[key]}<input data-minute="${key}" ${attrs} value="${esc(m[key])}"></label>`;
@@ -40,7 +40,7 @@ function supplyReview(parts){
           <label>${fields.status}<select data-minute="status">${Object.entries(minuteStates()).map(([id,title])=>`<option value="${id}" ${m.status===id?'selected':''}>${title}</option>`).join('')}</select></label>
           <label class="minutes-note">${fields.note}<textarea rows="2" data-minute="note" maxlength="2000" placeholder="${tr('记录测试报告编号、结论或待补资料','Test report ID, findings or missing evidence')}">${esc(m.note)}</textarea></label>
           ${input('owner','maxlength="60"')}${input('due','type="date" max="9999-12-31"')}
-          <button class="btn" data-remove="${p.id}">${tr('移出清单，保留记录','Remove and keep notes')}</button>
+          <button class="btn" data-remove="${p.id}">${tr('移出清单 · 保留记录','Remove and keep notes')}</button>
         </div></section>`;
     }).join('')}`;
 }

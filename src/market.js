@@ -90,6 +90,7 @@ function supplierMatrix(p,rows){
         <a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">${tr('厂商原文','Source')} ↗</a>
       </article>`).join('')}
     </div>
+    <p class="market-limit">${tr('公开规格仅供初筛，待核表示资料未说明。候选企业与 G1 的供货关系未确认。','Published specifications only. Verify indicates missing data. G1 supply relationships are unconfirmed.')}</p>
     <details class="supplier-notes"><summary>${tr('核对原始规格与适用条件','Check specifications and conditions')}</summary>
       ${rows.map(r=>`<p><b>${esc(r.model)}</b> · ${r.spec} ${r.limit}</p>`).join('')}
       <p>${sourcingNotes(p.id).join(' · ')}</p>
@@ -103,11 +104,11 @@ function renderMarket(view,p,parts){
     ${view==='vendors'?supplierMatrix(p,rows):marketSetup(view,plan)+
       `<div class="market-cards" style="--columns:${rows.length}">${rows.map((r,i)=>marketCard(r,i,view,plan)).join('')}</div>`}
     <div class="chain-question" aria-live="polite"></div>
-    ${view==='vendors'&&['bearing','encoder'].includes(p.id)?'':`<p class="market-limit">${marketBoundary(p.id)}</p>`}
+    ${view==='vendors'?'':`<p class="market-limit">${marketBoundary(p.id)}</p>`}
     <div class="supply-actions">
-      ${view==='vendors'?`<button class="btn" id="market-review">${tr('带着问题去评审','Review this question')} →</button>`:''}
-      <button class="btn" id="market-next">${view==='vendors'?tr('核算成本与交期','Check cost and delivery'):view==='cost'?tr('进入选型评分','Rate candidates'):tr('复核公开规格','Revisit specifications')} →</button>
-      <button class="btn" id="market-map">${tr('追溯工艺与来源','Trace processes')}</button>
+      ${view==='vendors'?`<button class="btn" id="market-review">${tr('去评审清单','Review this question')} →</button>`:''}
+      <button class="btn" id="market-next">${view==='vendors'?tr('成本与交期','Cost & delivery'):view==='cost'?tr('进入选型评分','Rate candidates'):tr('复核公开规格','Revisit specifications')} →</button>
+      <button class="btn" id="market-map">${tr('工艺与来源','Sources')}</button>
     </div>
     ${view==='vendors'?marketNetwork(parts):''}
     <details class="supply-deeper market-files"><summary>${tr('导出供应商评审','Export supplier reviews')}</summary>

@@ -107,7 +107,7 @@ function supplyDetail(p,parts){
   const model=supplyModels.includes(p.id)||p.id==='planetary';
   const joint=state.sel?.kind==='module'?state.sel.id:'left_knee_joint';
   const insight={
-    planetary:tr('单个齿轮合格，装在一起能均匀分担载荷吗？','Do individually qualified gears share the load when assembled?'),
+    planetary:tr('齿轮都合格，组装后能均匀分担载荷吗？','Do individually qualified gears share the load when assembled?'),
     harmonic:tr('柔轮松开夹具后，还能保持精度吗？','Does the flexspline stay accurate after unclamping?'),
     motor:tr('对地绝缘合格，能排除线匝之间的缺陷吗？','Can a ground test miss faults between turns?'),
     encoder:tr('码盘线数相同，测角精度就相同吗？','Does equal line count mean equal accuracy?'),
@@ -118,7 +118,7 @@ function supplyDetail(p,parts){
   return `${supplyPicker(parts,p)}
     <div class="supply-lesson">
       <section class="supply-part">
-        <canvas width="640" height="480" data-diagram="${p.id}" aria-hidden="true"></canvas>
+        <div class="supply-plate"><canvas width="640" height="480" data-diagram="${p.id}" aria-hidden="true"></canvas></div>
         <h3>${p.name}</h3><span>${supplyCaption(p.id)}</span>
         <div class="supply-actions">
           ${model?`<button class="btn" id="supply-model">${lineIcon('explode')}${tr('3D 拆解','3D model')}</button>`:''}
@@ -131,8 +131,8 @@ function supplyDetail(p,parts){
         <dt>${tr('量产风险','Production risk')}</dt><dd>${p.risk}</dd>
         <dt>${tr('向供应商索证','Ask the supplier')}</dt><dd>${p.ask}</dd></dl>
         <div class="supply-actions">
-          <button class="btn" id="supply-save" aria-pressed="${supply.saved.has(p.id)}">${supply.saved.has(p.id)?tr('已加入清单 · 移除','Saved · Remove'):tr('＋ 加入评审清单','＋ Add to review')}</button>
-          <button class="btn" id="supply-vendors">${tr('查看候选企业','See suppliers')} →</button>
+          <button class="btn" id="supply-save" aria-pressed="${supply.saved.has(p.id)}">${supply.saved.has(p.id)?tr('已加入 · 移除','Saved · Remove'):tr('＋ 加入评审清单','＋ Add to review')}</button>
+          <button class="btn" id="supply-vendors">${tr('对照供应商','See suppliers')} →</button>
         </div>
       </section>
     </div>
@@ -154,14 +154,14 @@ function renderSupply(view='map'){
   const map=view==='map',market=marketTabs().find(([key])=>key===view);
   dialog.innerHTML=`<div class="chain-wrap${basic?' supply-basic':''}">
     <div class="chain-head">
-      <div><div class="eyebrow">ROBOT ANATOMY　 /　 ${tr('产业链','SUPPLY CHAIN')}</div>
+      <div><div class="eyebrow">ROBOT ANATOMY / ${tr('产业链','SUPPLY CHAIN')}</div>
         <h2 id="chain-heading">${research?research[1]:market?p.name+' · '+market[1]:map?m.name+tr('产业链',' supply chain'):tr('执行器评审清单','Actuator review')}</h2></div>
       <button class="btn" id="chain-language">${lineIcon('language')}${tr('EN','简中')}</button>
       <button class="btn" id="chain-exit" autofocus>${lineIcon('back')}${tr('返回','Back')}</button>
     </div>
     ${supplyNav(view)}
     ${basic?(researchState==='conflict'||researchState==='unavailable'?`<p role="alert">${researchStatus()}</p>`:''):researchBar()}
-    ${research?'':market?`<p class="chain-note">${marketDisclaimer()}</p>`:''}
+    ${market&&view!=='vendors'?`<p class="chain-note">${marketDisclaimer()}</p>`:''}
     ${research?'<div id="research-panel"></div>':market?'<div id="market"></div>':map?`
       ${supply.module?supplyOverview(m,parts):supplyDetail(p,parts)}
       <details class="supply-deeper" id="supply-systems" ${supply.module?'open':''}><summary>${tr('其他系统 · 研究提纲','Other systems · Outlines')}</summary>

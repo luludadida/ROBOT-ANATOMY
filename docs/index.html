@@ -662,7 +662,7 @@ body.has-lab #legend,body.has-lab #hint,body.has-lab #titleblock,body.has-pose #
   .chain-note,.chain-parts{margin:12px 0;font-size:13px}
 }
 .supply-nav,.supply-actions,.supply-parts{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-.supply-nav{border-bottom:1px solid var(--line);margin-top:12px;gap:24px}
+.supply-nav{border-bottom:1px solid var(--line);margin-top:12px;gap:0 28px}
 .supply-nav button,.supply-modules button,.supply-inputs button{background:transparent;color:var(--muted);font:550 14px/1.4 var(--body);border:none;cursor:pointer;padding:12px 0}
 .supply-nav button{border-bottom:2px solid transparent}
 .supply-nav button[aria-pressed=true],.supply-nav button:hover{border-color:var(--accent);color:var(--accent)}
@@ -683,7 +683,6 @@ body.has-lab #legend,body.has-lab #hint,body.has-lab #titleblock,body.has-pose #
 .supply-part h3,.supply-evidence h3{margin:0;font-size:19px}
 .supply-part b,.supply-evidence a{font-size:13px;color:var(--accent)}
 .supply-actions{font-size:13px;color:var(--muted)}
-.supply-part .supply-actions{justify-content:center}
 .supply-evidence{display:grid;grid-template-columns:30% 1fr;gap:16px;align-items:center;background:var(--wash);border-left:3px solid var(--accent);margin-top:18px;padding:16px 20px;font-size:14px;line-height:1.75}
 .supply-overview{margin:24px 0}
 #chain .supply-overview button{white-space:normal}
@@ -705,60 +704,97 @@ body.has-lab #legend,body.has-lab #hint,body.has-lab #titleblock,body.has-pose #
 #supply-more{margin-left:auto}
 #supply-more[aria-expanded=true],.supply-nav:has(.supply-tools [aria-pressed=true]) #supply-more,.supply-deeper[open] summary{color:var(--accent)}
 .supply-deeper summary{cursor:pointer;color:var(--muted);font:550 14px/1.6 var(--body);padding:12px 0}
-.supply-nav{row-gap:0}
+.supply-basic :is(button,summary,a):focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+#chain .supply-basic .btn{border-radius:var(--r)}
+.supply-basic .chain-head h2{font:680 24px/1.4 var(--body);letter-spacing:-.02em}
+.supply-basic .chain-note{font-size:13px}
+.supply-basic .supply-nav>button{min-height:44px}
+.supply-basic .supply-nav>button[aria-pressed=true]{font-weight:680}
+.supply-basic .supply-nav>button:hover{color:var(--accent)}
+.supply-basic .supply-nav>button:not([aria-pressed=true]):hover{border-color:var(--line)}
 .supply-tools{flex-basis:100%;grid-column:1/-1;display:grid;grid-template-columns:repeat(4,1fr);padding:16px;background:var(--wash);margin:8px 0 16px;border-radius:var(--r)}
 .supply-tools section{display:flex;flex-direction:column;align-items:flex-start;padding:0 10px}
 .supply-tools b{font-size:13px;margin-bottom:6px}
 .supply-tools button{padding:7px 0;text-align:left;font-weight:400}
 .chain-wrap.supply-basic{max-width:1160px}
-#chain .supply-parts:has([data-supply-part]){gap:4px;margin:24px 0}
+#chain .supply-basic .supply-parts{gap:4px;margin:20px 0}
 #chain .supply-basic .supply-parts button{border:0;border-radius:var(--r);padding:9px 13px;color:var(--muted);background:transparent}
 #chain .supply-basic .supply-parts button:hover{background:var(--wash)}
 #chain .supply-basic .supply-parts button[aria-pressed=true]{background:var(--select);color:var(--accent);font-weight:650}
 .supply-lesson{display:grid;grid-template-columns:42% 1fr;gap:clamp(28px,5vw,76px);margin-bottom:32px;align-items:center}
-.supply-part{background:var(--wash);border-radius:calc(var(--r)*1.6);padding:28px 16px;align-self:stretch;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+.supply-plate{width:100%;display:grid;place-items:center;background:radial-gradient(ellipse closest-side,var(--paper),transparent),radial-gradient(circle,#d6dfea .8px,transparent 1px) center/14px 14px;mask-image:radial-gradient(ellipse,#000 69%,transparent 83%)}
+.supply-part{background:linear-gradient(155deg,#f8fafc,#edf2f7);border:1px solid var(--line);border-radius:calc(var(--r)*1.6);padding:18px 0 24px;align-self:stretch;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
 .supply-part span,.supply-brief dt{font:550 13px/1.5 var(--body);color:var(--muted)}
-.supply-part canvas{width:min(100%,340px);height:auto}
+.supply-part canvas{width:min(100%,360px);height:auto;display:block}
+.supply-part .supply-actions:empty{display:none}
+.supply-part .supply-actions{justify-content:center;padding:0 12px;margin-top:6px}
+.supply-part span{padding:0 16px}
+#chain .supply-part .supply-actions .btn{background:var(--paper);padding:8px 14px}
+.supply-brief dt{display:flex;align-items:center;gap:10px;counter-increment:topic}
+.supply-brief dt:before{content:counter(topic,decimal-leading-zero);font:550 12px/1 var(--mono);color:var(--accent)}
+.supply-brief dt:not(:last-of-type){color:var(--fg)}
 .supply-brief h3,.supply-part h3{font:680 24px/1.45 var(--body);margin:0;text-wrap:balance}
-.supply-brief dl{margin:20px 0 24px}
-.supply-brief dd{margin:4px 0 16px;font:400 17px/1.65 var(--body)}
-.supply-brief dt:last-of-type{color:var(--accent);border-top:1px solid var(--line);padding-top:16px}
-#chain .supply-lesson .btn{border-radius:var(--r);padding:10px 15px;transition:transform .15s}
+.supply-brief dl{counter-reset:topic;margin:24px 0}
+.supply-brief dd{margin:6px 0 18px;font:400 16px/1.7 var(--body);color:#364557}
+.supply-brief dt:last-of-type{color:var(--accent);border-top:1px solid var(--line);padding-top:18px}
+.supply-brief dd:last-child{color:var(--fg);font-weight:550}
+#chain .supply-basic .supply-actions .btn{padding:10px 15px}
+@media(prefers-reduced-motion:no-preference){.supply-basic button{transition:background-color .15s,border-color .15s,transform .15s}}
 #chain .supply-lesson .btn:active{transform:scale(.97)}
 .supply-deeper{border-top:1px solid var(--line)}
+.supply-basic .supply-deeper summary{display:flex;align-items:center;justify-content:space-between;list-style:none;padding:15px 0}
+.supply-basic .supply-deeper summary::-webkit-details-marker{display:none}
+.supply-basic .supply-deeper summary:after{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);margin:0 6px 4px}
+.supply-basic .supply-deeper[open] summary:after{transform:rotate(225deg);margin:4px 6px 0}
+.supply-basic .supply-deeper summary:hover{color:var(--accent)}
 .supply-deeper[open]{padding-bottom:20px}
 .supply-inputs{grid-template-columns:repeat(4,minmax(0,1fr));margin:0}
 .supply-inputs button:hover,.supply-inputs button[aria-pressed=true]{color:var(--accent);background:var(--select)}
 @media(max-width:800px){
  .supply-lesson{grid-template-columns:1fr;gap:20px;margin-bottom:22px}
- .supply-part{padding:14px;gap:6px}
+ .supply-part{padding:14px 0;gap:6px}
  .supply-part canvas{width:180px}
  .supply-part h3{font-size:17px}
  .supply-nav{gap:0 12px}
  .supply-tools,.supply-inputs{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:8px}
  .supply-tools section{padding:0 4px}
- #chain .supply-parts:has([data-supply-part]){margin:14px 0}
+ #chain .supply-basic .supply-parts{margin:14px 0}
  #chain .supply-basic .supply-parts button{padding:6px}
 }
 @media(max-width:500px){
  .supply-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 4px}
  .supply-nav>button{font-size:12px;white-space:normal;overflow-wrap:anywhere}
  .supply-tools section,.supply-tools button{min-width:0;overflow-wrap:anywhere;white-space:normal;max-width:100%}
- .supply-brief dd{font-size:16px}
 }
 #supply-picker{display:none}
 .market-files{margin-top:18px}
 @media(max-width:640px){
  #chain #supply-picker{display:block;width:100%;min-width:0;padding:10px;background:var(--wash);font:550 14px var(--body);color:var(--fg);border:1px solid var(--line);border-radius:var(--r)}
  #chain .supply-parts:has(#supply-picker) button{display:none}
- .supply-brief h3{font-size:21px}
- .supply-part canvas{width:144px}
+ .supply-brief h3{font-size:20px;text-wrap:pretty}
+ .supply-basic .chain-head h2{font-size:18px}
+ .supply-basic .chain-head{gap:6px}
+ .supply-basic .chain-head .eyebrow{font-size:10px;letter-spacing:0}
+ .supply-part{display:grid;grid-template-columns:44% minmax(0,1fr);padding:12px 8px 12px 0;gap:6px;align-items:center;text-align:left}
+ .supply-part .supply-plate{grid-row:1/3;height:100%}
+ .supply-part canvas{width:100%}
+ .supply-part h3{display:none}
+ .supply-part span{padding:0;align-self:end;color:var(--fg);text-wrap:pretty}
+ .supply-part .supply-actions{padding:0;justify-content:flex-start;align-self:start;gap:5px}
+ #chain .supply-basic .supply-part .btn{padding:7px 9px;font-size:12px}
+ #chain .supply-basic .supply-brief .btn{padding:10px 11px}
+ .supply-brief dl{margin:16px 0}
+ .supply-brief dd{margin:4px 0 14px}
+ .supply-brief dt:last-of-type{padding-top:14px}
 }
 .minutes-top,.minutes-top>div{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
 .minutes-top{padding:22px 0;color:var(--muted);font-size:13px}
 .minutes-top>div{margin-right:auto;min-width:0;overflow-wrap:anywhere}
 .minutes-top b{font-size:15px;color:var(--fg)}
-.minutes-top progress{width:108px;height:8px;accent-color:var(--accent)}
+.minutes-top progress{appearance:none;width:108px;height:5px;border:0;background:var(--line);border-radius:8px;overflow:hidden}
+.minutes-top progress::-webkit-progress-bar{background:var(--line)}
+.minutes-top progress::-webkit-progress-value{background:var(--accent)}
+.minutes-top progress::-moz-progress-bar{background:var(--accent)}
 .minutes-row{display:grid;grid-template-columns:.9fr 1.1fr;gap:6%;border-top:1px solid var(--line);padding:24px 0}
 .minutes-row h3,.minutes-empty h3{font:620 17px/1.65 var(--body);margin:14px 0}
 .minutes-empty{padding:42px 0}
@@ -766,7 +802,7 @@ body.has-lab #legend,body.has-lab #hint,body.has-lab #titleblock,body.has-pose #
 .minutes-row summary{font-size:13px;cursor:pointer}
 .minutes-form{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(150px,1fr);gap:12px}
 .minutes-form label{min-width:0;font-size:13px;color:var(--muted)}
-.minutes-form :is(input,select,textarea){display:block;width:100%;min-width:0;margin-top:4px;padding:9px 10px;font:400 14px/1.4 var(--body);color:var(--fg);background:var(--ink);border:1px solid var(--line);border-radius:var(--r)}
+.minutes-form :is(input,select,textarea){display:block;width:100%;min-width:0;margin-top:4px;padding:9px 10px;font:400 14px/1.4 var(--body);color:var(--fg);background:var(--paper);border:1px solid #d5dde7;border-radius:var(--r)}
 .minutes-form :is(input,select,textarea):focus{outline:2px solid var(--accent);background:var(--paper)}
 .minutes-note{grid-column:1/-1}
 .minutes-note textarea{resize:vertical}
@@ -779,6 +815,11 @@ body.has-lab #legend,body.has-lab #hint,body.has-lab #titleblock,body.has-pose #
 }
 @media(max-width:440px){
  .minutes-form{grid-template-columns:minmax(0,1fr)}
+ .minutes-top{gap:10px;padding:16px 0;justify-content:space-between}
+ .minutes-top>div{width:100%;gap:8px}
+ .minutes-top progress{flex:1;min-width:36px}
+ .minutes-row{padding:16px 0}
+ #chain .supply-basic .minutes-top .btn{padding:8px 12px}
 }
 
 /* [INPUT]: 工作台配色与 market.js 的企业列、报价和评审结果
@@ -846,13 +887,19 @@ body.has-lab #legend,body.has-lab #hint,body.has-lab #titleblock,body.has-pose #
  .market-branch strong:after{content:'↓'}
  .market-branch div{grid-template-columns:1fr}
 }
-.supplier-matrix h3{margin:26px 0 20px;font:650 21px/1.5 var(--body);text-wrap:balance}
+.supplier-matrix h3{margin:24px 0 18px;font:650 22px/1.45 var(--body);text-wrap:balance}
 .supplier-columns{display:grid;grid-template-columns:minmax(110px,.6fr) repeat(var(--columns),minmax(0,1fr));border-top:2px solid var(--fg);font-variant-numeric:tabular-nums}
 .supplier-columns article,.supplier-key{display:grid;grid-row:span 5;grid-template-rows:subgrid;min-width:0}
 .supplier-key,.supplier-columns small,.supplier-columns article span{font:500 13px/1.5 var(--body);color:var(--muted)}
-.supplier-columns :is(header,article>div,.supplier-key>*){display:flex;flex-direction:column;justify-content:center;border-bottom:1px solid var(--line);padding:12px 14px}
+.supplier-columns :where(header,article>div,.supplier-key>*){display:flex;flex-direction:column;justify-content:center;border-bottom:1px solid var(--line);padding:12px 14px}
 .supplier-columns strong{font-size:17px}
 .supplier-columns header{gap:3px}
+.supplier-columns header,.supplier-key>b{background:var(--ink)}
+.supplier-key span{font-weight:550}
+.supplier-columns article>div:nth-of-type(1){background:linear-gradient(90deg,#f5f9ff,#f9fbff)}
+#market .supplier-matrix .market-limit{margin:10px 0 0}
+#market:has(.supplier-matrix) .chain-question{margin-top:8px;border-radius:0 var(--r) var(--r) 0}
+#market:has(.supplier-matrix) .supply-actions{margin-top:18px}
 .supplier-columns article>div b{font-weight:450}
 .supplier-columns article>div:first-of-type b{font-size:17px;font-weight:600;color:var(--accent)}
 .supplier-columns article span{display:none}
@@ -866,12 +913,14 @@ body.has-lab #legend,body.has-lab #hint,body.has-lab #titleblock,body.has-pose #
 @media(max-width:760px){
  .supplier-columns{display:block;border:none}
  .supplier-key{display:none}
- .supplier-columns article{display:block;border-top:2px solid var(--fg);margin-bottom:10px}
+ .supplier-columns article{display:block;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;margin-bottom:12px}
  .supplier-columns article span{display:block}
- .supplier-columns article>div{display:grid;grid-template-columns:38% 1fr;gap:10px;align-items:center;padding:9px 4px}
- .supplier-columns article header,.supplier-columns a{padding:10px 4px}
+ .supplier-columns article>div{display:grid;grid-template-columns:38% 1fr;gap:10px;align-items:center;padding:9px 12px}
+ .supplier-columns article header,.supplier-columns a{padding:10px 12px}
+ .supplier-columns article header{flex-flow:row wrap;justify-content:space-between;align-items:baseline;gap:3px 12px}
  .supplier-columns a{display:block}
- .supplier-matrix h3{font-size:17px}
+ .supplier-matrix h3{font-size:18px;margin:16px 0;text-wrap:pretty}
+ #chain .supply-basic #market .supply-actions .btn{padding:9px 10px}
 }
 
 /* [INPUT]: bom.js 的两条路线、成本项与工作台主题变量
@@ -10092,6 +10141,7 @@ function supplierMatrix(p,rows){
         <a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">${tr('厂商原文','Source')} ↗</a>
       </article>`).join('')}
     </div>
+    <p class="market-limit">${tr('公开规格仅供初筛，待核表示资料未说明。候选企业与 G1 的供货关系未确认。','Published specifications only. Verify indicates missing data. G1 supply relationships are unconfirmed.')}</p>
     <details class="supplier-notes"><summary>${tr('核对原始规格与适用条件','Check specifications and conditions')}</summary>
       ${rows.map(r=>`<p><b>${esc(r.model)}</b> · ${r.spec} ${r.limit}</p>`).join('')}
       <p>${sourcingNotes(p.id).join(' · ')}</p>
@@ -10105,11 +10155,11 @@ function renderMarket(view,p,parts){
     ${view==='vendors'?supplierMatrix(p,rows):marketSetup(view,plan)+
       `<div class="market-cards" style="--columns:${rows.length}">${rows.map((r,i)=>marketCard(r,i,view,plan)).join('')}</div>`}
     <div class="chain-question" aria-live="polite"></div>
-    ${view==='vendors'&&['bearing','encoder'].includes(p.id)?'':`<p class="market-limit">${marketBoundary(p.id)}</p>`}
+    ${view==='vendors'?'':`<p class="market-limit">${marketBoundary(p.id)}</p>`}
     <div class="supply-actions">
-      ${view==='vendors'?`<button class="btn" id="market-review">${tr('带着问题去评审','Review this question')} →</button>`:''}
-      <button class="btn" id="market-next">${view==='vendors'?tr('核算成本与交期','Check cost and delivery'):view==='cost'?tr('进入选型评分','Rate candidates'):tr('复核公开规格','Revisit specifications')} →</button>
-      <button class="btn" id="market-map">${tr('追溯工艺与来源','Trace processes')}</button>
+      ${view==='vendors'?`<button class="btn" id="market-review">${tr('去评审清单','Review this question')} →</button>`:''}
+      <button class="btn" id="market-next">${view==='vendors'?tr('成本与交期','Cost & delivery'):view==='cost'?tr('进入选型评分','Rate candidates'):tr('复核公开规格','Revisit specifications')} →</button>
+      <button class="btn" id="market-map">${tr('工艺与来源','Sources')}</button>
     </div>
     ${view==='vendors'?marketNetwork(parts):''}
     <details class="supply-deeper market-files"><summary>${tr('导出供应商评审','Export supplier reviews')}</summary>
@@ -10435,7 +10485,7 @@ function supplyReview(parts){
   return `<div class="minutes-top">
     <div><span>${esc(activeProject().name)}</span><b id="minutes-count" aria-live="polite"></b><progress id="minutes-progress" max="${saved.length}" aria-label="${tr('已核对','Reviewed')}"></progress></div>
     <span id="research-status" role="status">${researchStatus()}</span>
-    <button id="supply-export" class="btn">${tr('导出会议纪要','Export minutes')} ↓ Markdown</button>
+    <button id="supply-export" title="Markdown" class="btn">${tr('导出纪要','Export minutes')} ↓</button>
     </div>${saved.map((p,i)=>{
       const m=supply.minutes[p.id];
       const input=(key,attrs)=>`<label>${fields[key]}<input data-minute="${key}" ${attrs} value="${esc(m[key])}"></label>`;
@@ -10449,7 +10499,7 @@ function supplyReview(parts){
           <label>${fields.status}<select data-minute="status">${Object.entries(minuteStates()).map(([id,title])=>`<option value="${id}" ${m.status===id?'selected':''}>${title}</option>`).join('')}</select></label>
           <label class="minutes-note">${fields.note}<textarea rows="2" data-minute="note" maxlength="2000" placeholder="${tr('记录测试报告编号、结论或待补资料','Test report ID, findings or missing evidence')}">${esc(m.note)}</textarea></label>
           ${input('owner','maxlength="60"')}${input('due','type="date" max="9999-12-31"')}
-          <button class="btn" data-remove="${p.id}">${tr('移出清单，保留记录','Remove and keep notes')}</button>
+          <button class="btn" data-remove="${p.id}">${tr('移出清单 · 保留记录','Remove and keep notes')}</button>
         </div></section>`;
     }).join('')}`;
 }
@@ -10600,7 +10650,7 @@ function supplyDetail(p,parts){
   const model=supplyModels.includes(p.id)||p.id==='planetary';
   const joint=state.sel?.kind==='module'?state.sel.id:'left_knee_joint';
   const insight={
-    planetary:tr('单个齿轮合格，装在一起能均匀分担载荷吗？','Do individually qualified gears share the load when assembled?'),
+    planetary:tr('齿轮都合格，组装后能均匀分担载荷吗？','Do individually qualified gears share the load when assembled?'),
     harmonic:tr('柔轮松开夹具后，还能保持精度吗？','Does the flexspline stay accurate after unclamping?'),
     motor:tr('对地绝缘合格，能排除线匝之间的缺陷吗？','Can a ground test miss faults between turns?'),
     encoder:tr('码盘线数相同，测角精度就相同吗？','Does equal line count mean equal accuracy?'),
@@ -10611,7 +10661,7 @@ function supplyDetail(p,parts){
   return `${supplyPicker(parts,p)}
     <div class="supply-lesson">
       <section class="supply-part">
-        <canvas width="640" height="480" data-diagram="${p.id}" aria-hidden="true"></canvas>
+        <div class="supply-plate"><canvas width="640" height="480" data-diagram="${p.id}" aria-hidden="true"></canvas></div>
         <h3>${p.name}</h3><span>${supplyCaption(p.id)}</span>
         <div class="supply-actions">
           ${model?`<button class="btn" id="supply-model">${lineIcon('explode')}${tr('3D 拆解','3D model')}</button>`:''}
@@ -10624,8 +10674,8 @@ function supplyDetail(p,parts){
         <dt>${tr('量产风险','Production risk')}</dt><dd>${p.risk}</dd>
         <dt>${tr('向供应商索证','Ask the supplier')}</dt><dd>${p.ask}</dd></dl>
         <div class="supply-actions">
-          <button class="btn" id="supply-save" aria-pressed="${supply.saved.has(p.id)}">${supply.saved.has(p.id)?tr('已加入清单 · 移除','Saved · Remove'):tr('＋ 加入评审清单','＋ Add to review')}</button>
-          <button class="btn" id="supply-vendors">${tr('查看候选企业','See suppliers')} →</button>
+          <button class="btn" id="supply-save" aria-pressed="${supply.saved.has(p.id)}">${supply.saved.has(p.id)?tr('已加入 · 移除','Saved · Remove'):tr('＋ 加入评审清单','＋ Add to review')}</button>
+          <button class="btn" id="supply-vendors">${tr('对照供应商','See suppliers')} →</button>
         </div>
       </section>
     </div>
@@ -10647,14 +10697,14 @@ function renderSupply(view='map'){
   const map=view==='map',market=marketTabs().find(([key])=>key===view);
   dialog.innerHTML=`<div class="chain-wrap${basic?' supply-basic':''}">
     <div class="chain-head">
-      <div><div class="eyebrow">ROBOT ANATOMY　 /　 ${tr('产业链','SUPPLY CHAIN')}</div>
+      <div><div class="eyebrow">ROBOT ANATOMY / ${tr('产业链','SUPPLY CHAIN')}</div>
         <h2 id="chain-heading">${research?research[1]:market?p.name+' · '+market[1]:map?m.name+tr('产业链',' supply chain'):tr('执行器评审清单','Actuator review')}</h2></div>
       <button class="btn" id="chain-language">${lineIcon('language')}${tr('EN','简中')}</button>
       <button class="btn" id="chain-exit" autofocus>${lineIcon('back')}${tr('返回','Back')}</button>
     </div>
     ${supplyNav(view)}
     ${basic?(researchState==='conflict'||researchState==='unavailable'?`<p role="alert">${researchStatus()}</p>`:''):researchBar()}
-    ${research?'':market?`<p class="chain-note">${marketDisclaimer()}</p>`:''}
+    ${market&&view!=='vendors'?`<p class="chain-note">${marketDisclaimer()}</p>`:''}
     ${research?'<div id="research-panel"></div>':market?'<div id="market"></div>':map?`
       ${supply.module?supplyOverview(m,parts):supplyDetail(p,parts)}
       <details class="supply-deeper" id="supply-systems" ${supply.module?'open':''}><summary>${tr('其他系统 · 研究提纲','Other systems · Outlines')}</summary>

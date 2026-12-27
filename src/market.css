@@ -63,13 +63,19 @@
  .market-branch strong:after{content:'↓'}
  .market-branch div{grid-template-columns:1fr}
 }
-.supplier-matrix h3{margin:26px 0 20px;font:650 21px/1.5 var(--body);text-wrap:balance}
+.supplier-matrix h3{margin:24px 0 18px;font:650 22px/1.45 var(--body);text-wrap:balance}
 .supplier-columns{display:grid;grid-template-columns:minmax(110px,.6fr) repeat(var(--columns),minmax(0,1fr));border-top:2px solid var(--fg);font-variant-numeric:tabular-nums}
 .supplier-columns article,.supplier-key{display:grid;grid-row:span 5;grid-template-rows:subgrid;min-width:0}
 .supplier-key,.supplier-columns small,.supplier-columns article span{font:500 13px/1.5 var(--body);color:var(--muted)}
-.supplier-columns :is(header,article>div,.supplier-key>*){display:flex;flex-direction:column;justify-content:center;border-bottom:1px solid var(--line);padding:12px 14px}
+.supplier-columns :where(header,article>div,.supplier-key>*){display:flex;flex-direction:column;justify-content:center;border-bottom:1px solid var(--line);padding:12px 14px}
 .supplier-columns strong{font-size:17px}
 .supplier-columns header{gap:3px}
+.supplier-columns header,.supplier-key>b{background:var(--ink)}
+.supplier-key span{font-weight:550}
+.supplier-columns article>div:nth-of-type(1){background:linear-gradient(90deg,#f5f9ff,#f9fbff)}
+#market .supplier-matrix .market-limit{margin:10px 0 0}
+#market:has(.supplier-matrix) .chain-question{margin-top:8px;border-radius:0 var(--r) var(--r) 0}
+#market:has(.supplier-matrix) .supply-actions{margin-top:18px}
 .supplier-columns article>div b{font-weight:450}
 .supplier-columns article>div:first-of-type b{font-size:17px;font-weight:600;color:var(--accent)}
 .supplier-columns article span{display:none}
@@ -83,10 +89,12 @@
 @media(max-width:760px){
  .supplier-columns{display:block;border:none}
  .supplier-key{display:none}
- .supplier-columns article{display:block;border-top:2px solid var(--fg);margin-bottom:10px}
+ .supplier-columns article{display:block;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;margin-bottom:12px}
  .supplier-columns article span{display:block}
- .supplier-columns article>div{display:grid;grid-template-columns:38% 1fr;gap:10px;align-items:center;padding:9px 4px}
- .supplier-columns article header,.supplier-columns a{padding:10px 4px}
+ .supplier-columns article>div{display:grid;grid-template-columns:38% 1fr;gap:10px;align-items:center;padding:9px 12px}
+ .supplier-columns article header,.supplier-columns a{padding:10px 12px}
+ .supplier-columns article header{flex-flow:row wrap;justify-content:space-between;align-items:baseline;gap:3px 12px}
  .supplier-columns a{display:block}
- .supplier-matrix h3{font-size:17px}
+ .supplier-matrix h3{font-size:18px;margin:16px 0;text-wrap:pretty}
+ #chain .supply-basic #market .supply-actions .btn{padding:9px 10px}
 }

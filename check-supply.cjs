@@ -51,11 +51,14 @@ module.exports=async function verifySupply(page,click,shot){
     assert.equal(await page.locator('.supply-tools button').count(),12);
     assert.equal(await page.locator('.research-bar').count(),0);
     assert(!await page.locator('.supply-evidence').isVisible());
+    assert.equal(await page.locator('#supply-trace summary small:visible').count(),4);
+    assert.equal(await page.locator('.supply-picker [role=group] [aria-pressed=true]').count(),2);
     await shot('chain');
     await click('#supply-trace summary');
     assert(await page.locator('.supply-evidence').isVisible());
     await click('#supply-trace summary');
     await click('#supply-vendors');
+    assert(await page.locator('.supplier-basis').isVisible());
     await shot('suppliers');
     await click('.market-network summary');
     assert.equal(await page.locator('[data-network-part]').count(),26);
@@ -76,6 +79,8 @@ module.exports=async function verifySupply(page,click,shot){
       assert(sources.length>=2&&sources.every(url=>url.startsWith('https://')));
       assert.equal(await page.locator('.supplier-columns article>div>b').count(),3*sources.length);
       assert.equal(await page.locator('.supplier-key span').count(),3);
+      assert.equal(await page.locator('.supplier-columns header a').count(),sources.length);
+      assert.equal(await page.locator('.supplier-notes dt').count(),sources.length+1);
       marketCount+=sources.length;
       assert(!/undefined|null/.test(await page.innerText('#market')));
     }
@@ -299,6 +304,8 @@ module.exports=async function verifySupply(page,click,shot){
       for(let i=0;i<4;i++){
         await click('[data-stage="'+i+'"]');
         assert.match(await page.getAttribute('.supply-evidence a','href'),/^https:\/\//);
+        const refs=await page.locator('#supply-trace a').evaluateAll(nodes=>nodes.map(a=>a.href));
+        assert.equal(new Set(refs).size,refs.length,id+' duplicate source');
       }
       if(id==='planetary'||id==='motor')await click('#supply-save');
     }

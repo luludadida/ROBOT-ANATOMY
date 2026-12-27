@@ -1,6 +1,6 @@
 /* [INPUT]: supplyMap、supply-art.js 的部件图、supply-review.js 的会议记录、market.js 的企业评审、工艺案例、模型目录、教学场景、负载谱、多目标预算与前沿、性能选型、总成、整机成本、供应风险与本地项目
 [OUTPUT]: openChain、supplyButton、supplyNav、supplyPicker、visitMarket
-[POS]: 执行器评审问题与分层导航，联动三维场景、工序来源和项目评审清单
+[POS]: 执行器评审问题、图例与分层导航，联动三维场景、工序来源和项目评审清单
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
 const supplyModels=['motor','harmonic','roller','encoder','force'];
 const supply={module:0,id:'planetary',stage:1,released:false,saved:new Set()};
@@ -37,17 +37,17 @@ function supplyNav(view){
   const tabs=new Map([...marketTabs(),...researchTabs(),['cases',tr('工艺案例','Processes')]]);
   const button=(key,label=tabs.get(key))=>`<button data-supply-view="${key}" aria-pressed="${key===view}">${label}</button>`;
   const groups=[
-    [tr('验证性能','Performance'),['loads','performance','decision']],
-    [tr('核算整机','Robot economics'),['bom','robot','budget','frontier']],
-    [tr('评估供方','Sourcing'),['cases','cost','rating','risk']],
-    [tr('整理研究','Workspace'),['history']]
+    ['motion',tr('验证性能','Performance'),['loads','performance','decision']],
+    ['layers-toggle',tr('核算整机','Robot economics'),['bom','robot','budget','frontier']],
+    ['factory',tr('评估供方','Sourcing'),['cases','cost','rating','risk']],
+    ['t-about',tr('整理研究','Workspace'),['history']]
   ];
   return `<nav class="supply-nav">
     ${button('map',tr('看懂部件','Parts'))}
     ${button('vendors',tr('找供应商','Suppliers'))}
     ${button('review',tr('评审清单','Review')+(supply.saved.size?' · '+supply.saved.size:''))}
-    <button id="supply-more" aria-expanded="false" aria-controls="supply-tools">${tr('进阶工具','Tools')} ⌄</button>
-    <div class="supply-tools" id="supply-tools" hidden>${groups.map(([name,keys])=>`<section><b>${name}</b>${keys.map(k=>button(k)).join('')}</section>`).join('')}</div>
+    <button id="supply-more" aria-expanded="false" aria-controls="supply-tools">${tr('进阶工具','Tools')}</button>
+    <div class="supply-tools" id="supply-tools" hidden>${groups.map(([icon,name,keys])=>`<section><b>${lineIcon(icon)}${name}</b>${keys.map(k=>button(k)).join('')}</section>`).join('')}</div>
   </nav>`;
 }
 function bindSupplyNav(view){
@@ -105,9 +105,11 @@ function supplyPicker(parts,p,market=false){
   const compact={power:tr('动力','Power'),drive:tr('传动','Drives'),sense:tr('反馈','Sensing'),support:tr('支承制动','Support & brakes')};
   const attribute=market?'data-market-part':'data-supply-part';
   return `<nav class="supply-picker" aria-label="${tr('选择执行器部件','Choose an actuator part')}">
-    <div class="part-groups">${groups.map(([id,title,ids])=>
+    <b class="picker-label">${tr('分类','Category')}</b>
+    <div class="part-groups" role="group" aria-label="${tr('分类','Category')}">${groups.map(([id,title,ids])=>
       `<button data-part-group="${id}" data-first="${ids[0]}" aria-pressed="${id===current[0]}" aria-label="${title}"><span>${title}</span><span>${compact[id]}</span></button>`).join('')}</div>
-    <div class="supply-parts">${current[2].map(id=>{
+    <b class="picker-label">${tr('部件','Part')}</b>
+    <div class="supply-parts" role="group" aria-label="${current[1]}">${current[2].map(id=>{
       const item=parts.find(x=>x.id===id);
       return `<button class="btn" ${attribute}="${id}" aria-pressed="${id===p.id}">${item.name}${market?' · '+marketRows(id).length:''}</button>`;
     }).join('')}</div></nav>`;
@@ -178,10 +180,11 @@ function supplyDetail(p,parts){
       </section>
     </div>
     ${jointEvidence(p)}
-    <details class="supply-deeper" id="supply-trace"><summary>${tr('上游追溯与资料来源','Upstream inputs and sources')}</summary>
+    <details class="supply-deeper" id="supply-trace"><summary>${lineIcon('chain')}<strong>${tr('上游追溯与资料来源','Upstream inputs and sources')}</strong>
+        <span>${labels.map(label=>`<small>${label}</small>`).join('')}</span></summary>
       <div class="supply-inputs">${p.stages.map((s,i)=>`<button data-stage="${i}" aria-pressed="${s===stage}"><small>${labels[i]}</small>${s.name}</button>`).join('')}</div>
       <div class="supply-evidence" aria-live="polite"><h3>${stage.name}</h3><div>${stage.detail}<br>${supplySource(p.refs[stage.ref])}</div></div>
-      <div class="chain-links">${p.refs.map(supplySource).join('')}</div>
+      <div class="chain-links">${p.refs.filter(ref=>ref.url!==p.refs[stage.ref].url).map(supplySource).join('')}</div>
     </details>
     <details class="supply-deeper" id="supply-context"><summary>${tr('在 G1 上定位关节','Locate the joint on G1')}</summary>
       <div class="supply-actions">${supplyLocate(joint)}<button class="btn" id="supply-knee">${tr('左膝选型与证据','Left knee evidence')} →</button></div>
@@ -216,6 +219,14 @@ function renderSupply(view='map'){
   if(view==='budget')return renderBudget(studyFrame($('#research-panel'),view),parts);
   if(research)return ({loads:renderLoads,frontier:renderFrontier,performance:renderEngineering,decision:renderDecision,robot:renderRobotStudy,bom:renderAssembly,risk:renderRisk,history:renderHistory})[view]($('#research-panel'),parts);
   if(market)renderMarket(view,p,parts);
+  for(const summary of dialog.querySelectorAll('#supply-trace summary,.supplier-notes summary')){
+    summary.addEventListener('click',()=>{
+      const panel=summary.parentElement;
+      if(!panel.open)requestAnimationFrame(()=>{
+        if(panel.open&&panel.isConnected)panel.scrollIntoView({block:'nearest'});
+      });
+    });
+  }
   for(const group of dialog.querySelectorAll('[data-part-group]'))group.onclick=()=>{
     if(group.getAttribute('aria-pressed')==='true')return;
     const traceOpen=$('#supply-trace')?.open;
@@ -259,7 +270,7 @@ function renderSupply(view='map'){
   for(const b of dialog.querySelectorAll('[data-stage]'))b.onclick=()=>{
     supply.stage=+b.dataset.stage;
     redraw('[data-stage][aria-pressed=true]');
-    if(matchMedia('(max-width: 800px)').matches)dialog.querySelector('.supply-evidence').scrollIntoView({block:'nearest'});
+    dialog.querySelector('.supply-evidence').scrollIntoView({block:'nearest'});
   };
   for(const b of dialog.querySelectorAll('[data-remove]'))b.onclick=()=>{
     supply.saved.delete(b.dataset.remove);

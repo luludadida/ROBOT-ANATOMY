@@ -1,11 +1,15 @@
 /* [INPUT]: 320 × 240 逻辑画布、部件标识、tr 与 mechanisms.js 的 mechanismSpecs 与 transmissionFinish
-[OUTPUT]: supplyCaption 标识图中部位，drawSupplyArt 绘制执行器部件与测力传感器示意图
+[OUTPUT]: supplyCaption 提供部位说明与传动图例，drawSupplyArt 绘制执行器部件与测力传感器示意图
 [POS]: 产业链与部件实验室共用绘图层，展示制动器轴向剖面、关节驱动板、传动剖面和传感器弹性体
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
 function supplyCaption(id,released=false){
+  if(id==='planetary'||id==='harmonic'){
+    const planetary=id==='planetary';
+    const input=planetary?tr('太阳轮输入','Sun input'):tr('波发生器输入','Wave generator input');
+    const output=planetary?tr('行星架输出','Carrier output'):tr('柔轮输出','Flexspline output');
+    return `<i style="--swatch:${transmissionFinish.input[1]}">${input}</i><i style="--swatch:${transmissionFinish.output[1]}">${output}</i>`;
+  }
   return {
-    planetary:tr('橙色太阳轮输入，青色行星架输出','Orange sun input · Teal carrier output'),
-    harmonic:tr('橙色波发生器输入，青色柔轮输出','Orange wave generator input · Teal flexspline output'),
     motor:tr('铜色部分是定子绕组','Copper indicates the stator windings'),
     driver:tr('上方三对功率管，下方是控制芯片','Three power switch pairs above · controller below'),
     torque:tr('橙色应变片感知辐条形变，箭头表示扭转方向','Orange gauges sense spoke strain · arrow shows twist'),

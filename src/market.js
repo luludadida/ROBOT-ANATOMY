@@ -79,21 +79,26 @@ function sourcingSummary(plan,rows){
 }
 function supplierMatrix(p,rows){
   const facts=supplierFacts(p.id);
+  const [topic,comparison,verification]=sourcingNotes(p.id);
   return `<section class="supplier-matrix">
-    <h3>${facts.takeaway}</h3>
+    <div class="supplier-basis"><b>${tr('比较口径','Comparison basis')}</b><h3>${facts.takeaway}</h3></div>
     ${['bearing','encoder'].includes(p.id)?`<p class="market-limit">${marketBoundary(p.id)}</p>`:''}
     <div class="supplier-columns" style="--columns:${rows.length}">
       <div class="supplier-key" aria-hidden="true"><b>${tr('候选型号','Candidate')}</b>${facts.axes.map(axis=>`<span>${axis}</span>`).join('')}</div>
       ${rows.map((r,i)=>`<article data-vendor="${i}">
-        <header><strong>${esc(r.company)}</strong><small>${esc(r.model)}</small></header>
+        <header>
+          <div><strong>${esc(r.company)}</strong><small>${esc(r.model)}</small></div>
+          <a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer" aria-label="${tr('厂商原文','Source')} · ${esc(r.company)} ${esc(r.model)}">${tr('厂商原文','Source')} ↗</a>
+        </header>
         ${facts.rows[i].map((value,j)=>`<div><span>${facts.axes[j]}</span><b>${esc(value)}</b></div>`).join('')}
-        <a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">${tr('厂商原文','Source')} ↗</a>
       </article>`).join('')}
     </div>
     <p class="market-limit">${tr('公开规格仅供初筛，待核表示资料未说明。候选企业与 G1 的供货关系未确认。','Published specifications only. Verify indicates missing data. G1 supply relationships are unconfirmed.')}</p>
-    <details class="supplier-notes"><summary>${tr('核对原始规格与适用条件','Check specifications and conditions')}</summary>
-      ${rows.map(r=>`<p><b>${esc(r.model)}</b> · ${r.spec} ${r.limit}</p>`).join('')}
-      <p>${sourcingNotes(p.id).join(' · ')}</p>
+    <details class="supplier-notes supply-deeper"><summary>${tr('核对原始规格与适用条件','Check specifications and conditions')}</summary>
+      <dl>
+        ${rows.map(r=>`<div><dt>${esc(r.model)}</dt><dd>${r.spec}</dd><dd>${r.limit}</dd></div>`).join('')}
+        <div><dt>${topic}</dt><dd>${comparison}</dd><dd>${verification}</dd></div>
+      </dl>
     </details>
   </section>`;
 }
@@ -106,7 +111,7 @@ function renderMarket(view,p,parts){
     <div class="chain-question" aria-live="polite"></div>
     ${view==='vendors'?'':`<p class="market-limit">${marketBoundary(p.id)}</p>`}
     <div class="supply-actions">
-      ${view==='vendors'?`<button class="btn" id="market-review">${tr('去评审清单','Review this question')} →</button>`:''}
+      ${view==='vendors'?`<button class="btn" id="market-review">${supply.saved.has(p.id)?tr('查看评审清单','Open review'):tr('加入清单并评审','Add to review')} →</button>`:''}
       <button class="btn" id="market-next">${view==='vendors'?tr('成本与交期','Cost & delivery'):view==='cost'?tr('进入选型评分','Rate candidates'):tr('复核公开规格','Revisit specifications')} →</button>
       <button class="btn" id="market-map">${tr('工艺与来源','Sources')}</button>
     </div>

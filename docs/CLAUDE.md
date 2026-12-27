@@ -19,6 +19,10 @@ members:
   knee-study.png: 低位起身与三关节角差研究视图
   home.png: 工业白三栏工作台与自由度分布图
   chain.png: 行星减速器的上游依赖、证据与评审问题
+  selection-example.json: 混合用量版本与全行星路线教学草稿
+  sizing.png: 同一工况下的旋转与直线性能初筛
+  decision.png: 四种传动的约束、目标排序和预算对照
+  robot-cost.png: 整机成本瀑布和单项降本敏感性
   actuator-example.json: 虚构教学单价、两个批量版本与传动切换草稿
   assembly.png: 教学情景的旋转与直线总成成本
   supply-risk.png: 替代进度与供应瓶颈证据展开行

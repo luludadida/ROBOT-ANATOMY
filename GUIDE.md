@@ -80,6 +80,28 @@
 
 ### 总成模拟、替代风险与版本对照
 
+#### 性能初筛与整机成本练习
+
+从「产业链 → 性能选型 → 教学试算」开始。也可在「项目与版本」导入[性能选型项目](docs/selection-example.json)。其中 V1 为混合用量，当前草稿为全行星假设。正式数据与示例分开保存。旧版项目导入后保留原有报价和版本，正式场景的新性能参数为空。
+
+![工作点与性能限值](docs/sizing.png)
+
+1. 给同一关节设定输出扭矩、角速度、负载占空比和直线机构的有效力臂。教学预设仅替换这四个值。扭矩与速度同时达到输入值，周期余下时间假设卸载。丝杠直联，力臂恒定。
+2. 逐项填写传动比或导程、正向效率、输出限值及电机轴限值。每种传动独立保存参数，同一类执行器共用电机限值。型号和价格来自物料表，性能参数由研究者核验输入。切换型号后重核工作点。
+3. 在「路线决策」检查扭矩、轴向力、转速、功率与等效扭矩。超限或参数缺失的方案不参与排序。关联候选的技术失败或延期也会阻止采用。未完成报价的路线无法参加成本排名。初筛通过不代表供应商或整机验证完成。
+
+![四条传动路线](docs/decision.png)
+
+4. 选择整机成本、热负荷利用率或传动损耗作为优先目标。全量采用假设目标关节均可使用相同方案，先保存当前版本，再合并目标用量。实际关节工况不同时，在「整机成本」中保留混合用量。
+5. 每台各类执行器的成本按整机批量乘每台用量重新核算。工装按对应路线的采购批量分摊。其他系统只计未包含在总成内的费用。缺少必要数据时，瀑布图只显示已知小计。降本敏感性按一次只降低一个类别的全部费用计算。
+
+![整机成本与降本排序](docs/robot-cost.png)
+
+练习使用虚构参数和价格。100 台、每台 12 套旋转与 4 套直线执行器的混合方案，单台成本 25,760 元。将 16 套全部改为行星方案，单台预算为 24,950 元。这个差额包含工装摊销变化，不能当作 G1 的实际降本空间。
+
+#### 物料与项目操作
+
+
 在「项目与版本」选择「导入为新项目」，加载 [教学项目](docs/actuator-example.json)。价格为虚构数据。项目含两个批量版本与更换传动后的草稿。切回正式预算可独立填写实际报价。
 
 ![旋转与直线总成教学试算](docs/assembly.png)
@@ -247,6 +269,15 @@ Open **Suppliers** and expand the network to inspect 18 candidate records. Check
 **Scorecard** requires a task, technical approval, complete cost inputs, on-time delivery and a reviewer note. Rate performance, quality, cost and supply from 1 to 5. The weighted mean times 20 gives a score out of 100. Revisit ratings when assumptions change. The supply warning counts technically approved, documented, on-time options independently of price. Export one part or all parts. The process checklist is separate.
 
 ### Assembly and projects
+
+Start in **Sizing → Try example** or import [the sizing exercise](docs/selection-example.json) from **Projects**. Version 1 is a mixed build and the draft uses planetary drives. Earlier files retain their quotes and snapshots. New engineering limits start blank in real projects.
+
+![Four drive routes](docs/decision.png)
+
+The practice presets change joint torque, angular speed, loaded duty and moment arm. Specify motor limits separately for rotary and linear assemblies. Each drive stores its own ratio or lead, efficiency and output limit. Verify the limits again after changing a motor model. The screening model assumes one constant loaded point, zero load otherwise and direct screw coupling with a constant arm. RMS torque alone cannot predict temperature.
+
+**Routes** excludes missing limits, exceeded limits, linked technical failures and late candidates. Compare known results by cost, RMS utilization or transmission loss. Applying one drive to every modeled joint snapshots the prior mix. Use **Robot cost** for mixed quantities. It reorders each family at robot lot times quantity per robot. The waterfall shows only known costs until complete. Sensitivity applies the chosen cut to one category at a time. All practice values are fictional.
+
 
 In **Projects**, import [the fictional example](docs/actuator-example.json) as a new project. Compare the 100-set and 200-set versions, then compare the 200-set version against the draft with different transmissions. **Assembly** separates practice and project inputs. Linked quotes use lot size times quantity, with MOQ, yield, freight and qualification. Integrated supporting parts can have zero quantity. Blank items remain unknown. A price difference does not prove functional equivalence.
 

@@ -92,6 +92,11 @@ python3 build.py --check
 
 Especially welcome are reproducible hardware measurements, bilingual corrections and new questions from real design reviews. For a hardware claim, include the robot revision, test conditions and a source others can inspect.
 
+## Contributors
+
+- [luludadida](https://github.com/luludadida) founded and maintains ROBOT ANATOMY, sets the product direction and reviews the learning experience.
+- [Codex](https://github.com/codex), OpenAI’s AI coding agent, helped implement the interactive 3D lessons, refine the interface and test both language versions.
+
 ## Credits and licenses
 
 Adapted from [Muhammad Haseeb’s Unitree G1 Anatomy Explorer](https://github.com/haseeb-engr/unitree-g1-anatomy-explorer/tree/ef18623c5552c47144b60e39b91b958a7421b390). This independent edition adds bilingual lessons, motion studies, procedural mechanisms and a product review workflow.

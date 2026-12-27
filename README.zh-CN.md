@@ -85,6 +85,11 @@
 
 [构建与测试](GUIDE.md#build-and-test) · [产品研究计划](PRODUCT.md) · [提交问题](https://github.com/luludadida/ROBOT-ANATOMY/issues/new)
 
+## 项目贡献者
+
+- [luludadida](https://github.com/luludadida) 发起并维护 ROBOT ANATOMY，确定产品方向，审阅学习内容和交互体验。
+- [Codex](https://github.com/codex) 是 OpenAI 的 AI 编程助手，协助开发 3D 交互课程、打磨界面并测试中英文版本。
+
 ## 致谢与许可
 
 本项目改编自 Muhammad Haseeb 的 [Unitree G1 Anatomy Explorer](https://github.com/haseeb-engr/unitree-g1-anatomy-explorer/tree/ef18623c5552c47144b60e39b91b958a7421b390)，独立维护。新增双语教材、动作研究、通用部件模型与产品评审工作流。

@@ -1,7 +1,7 @@
 project: ROBOT ANATOMY - 双语离线机器人研究工作台
 stack: Three.js r147 + JavaScript ES modules + Python 3
 directory:
-  src/: 目录、模型、教学实验、制造、产业链追溯、采购选型与评审导出
+  src/: 目录、模型、教学实验、制造、产业链追溯、采购选型、总成模拟、替代风险与项目版本
   vendor/: Three.js 和配套渲染库
   docs/: 离线页面和项目预览图
 config:
@@ -10,6 +10,7 @@ config:
   GUIDE.md: 双语操作手册、构建与测试
   model.json: G1 29 自由度模式 15 的网格和运动学数据
   build.py: 拼装内嵌资源并核对发布页
+  check-supply.cjs: 产业链、预算和本地项目交互验收
   check.cjs: Playwright 离线交互回归入口
   PRODUCT.md: 用户假设、产品取舍和学习效果验证方案
   SOURCES.md: 原始资料与运动学假设

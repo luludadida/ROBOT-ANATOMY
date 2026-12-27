@@ -1,0 +1,44 @@
+/* [INPUT]: 工作台主题与 risk.js 的风险级别和展开行
+[OUTPUT]: 供应瓶颈热力图及窄屏指标卡
+[POS]: 产业链研究的替代验证对照视图
+[PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
+.risk-matrix{font:400 14px/1.55 var(--body);overflow-wrap:anywhere}
+.risk-heading,.risk-heading>div{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.risk-heading h3{margin:0;font-size:18px}
+.risk-matrix p{color:var(--muted);margin:8px 0 14px}
+.risk-grid{display:grid;grid-template-columns:minmax(0,1.7fr) repeat(5,minmax(0,1fr));gap:6px;align-items:stretch;padding:4px 0}
+.risk-matrix summary{cursor:pointer}
+.risk-matrix summary.risk-grid{list-style:none}
+.risk-grid::-webkit-details-marker{display:none}
+.risk-grid>span:first-child{position:relative;padding:5px 5px 5px 22px}
+.risk-grid>span:first-child:before{content:'›';position:absolute;top:5px;left:4px;font-size:20px;line-height:1;color:var(--accent)}
+.risk-matrix details[open] .risk-grid>span:first-child:before{transform:rotate(90deg)}
+.risk-matrix details[open] .risk-grid,.risk-matrix summary.risk-grid:hover{background:var(--select)}
+.risk-grid small{display:block;color:var(--muted);font-size:12px}
+.risk-head{font-size:13px;color:var(--muted);text-align:center;border-top:2px solid var(--accent);padding:10px 0}
+.risk-head b:first-child{text-align:left;padding-left:22px}
+.risk-matrix [data-risk-level]{display:flex;align-items:center;justify-content:center;flex-direction:column;font-size:13px;font-weight:600;padding:5px;text-align:center;background:var(--wash);color:var(--muted)}
+.risk-matrix [data-risk-level=ready]{background:color-mix(in srgb,var(--y) 22%,var(--paper));color:var(--fg)}
+.risk-matrix [data-risk-level=blocked]{background:color-mix(in srgb,var(--x) 22%,var(--paper));color:var(--fg)}
+.risk-matrix [data-risk-level=watch]{background:var(--select);color:var(--accent)}
+.risk-heading [data-risk-level]{padding:4px 10px;font-size:12px}
+.risk-matrix [data-risk-level] small{display:none}
+.risk-detail{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;padding:16px 20px;border-bottom:1px solid var(--line)}
+.risk-detail h4{margin:0;color:var(--accent)}
+.risk-candidate{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 10px;padding:8px 0;font-size:13px;border-bottom:1px solid var(--line)}
+.risk-candidate small{flex-basis:100%;font-size:12px;color:var(--muted);white-space:pre-wrap}
+.risk-candidate a{color:var(--fg)}
+.risk-detail .supply-actions{margin-top:12px}
+.risk-rules{border-top:1px solid var(--line);margin:12px 0;padding-top:12px}
+.risk-rules summary{color:var(--accent)}
+@media(max-width:800px){
+ .risk-detail{grid-template-columns:minmax(0,1fr);padding:12px 4px}
+ .risk-head{display:none}
+ .risk-grid{grid-template-columns:repeat(3,minmax(0,1fr));padding:10px 0;border-top:1px solid var(--line)}
+ .risk-grid>span:first-child{grid-column:1/-1}
+ .risk-matrix [data-risk-level] small{display:block;font-size:11px;font-weight:400}
+}
+@media(max-width:470px){
+ .risk-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .risk-grid>span:last-child{grid-column:1/-1}
+}

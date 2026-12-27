@@ -1,5 +1,5 @@
 /* [INPUT]: locale.js 的 tr、knee-evidence.js 的 kneeEvidence 与浏览器本地存储
-[OUTPUT]: downloadReview 导出共享清单，renderKneeReview 在右栏呈现评审清单、记录目标工况和讨论并导出 Markdown
+[OUTPUT]: downloadReview 导出共享清单与项目文件，renderKneeReview 在右栏呈现评审清单、记录目标工况和讨论并导出 Markdown
 [POS]: G1 低位起身场景的研发评审记录，复用膝关节档案的证据条目
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
 const kneeReviewKey='g1-lab:29dof-mode15:left-knee:rise:v1';
@@ -104,9 +104,9 @@ function renderKneeReview(host){
   };
 }
 
-function downloadReview(lines,filename){
+function downloadReview(lines,filename,mime='text/markdown'){
   const link=document.createElement('a');
-  link.href=URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/markdown;charset=utf-8'}));
+  link.href=URL.createObjectURL(new Blob([lines.join('\n')],{type:mime+';charset=utf-8'}));
   link.download=filename;
   document.body.append(link);
   link.click();

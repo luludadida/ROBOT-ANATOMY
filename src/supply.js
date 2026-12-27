@@ -1,6 +1,6 @@
-/* [INPUT]: supplyMap、market.js 的企业评审、工艺案例、模型目录、教学场景及 downloadReview
-[OUTPUT]: openChain、supplyButton、supplyNav 与 bindSupplyNav
-[POS]: 产业研究导航，联动三维场景、工序来源和会话评审清单
+/* [INPUT]: supplyMap、market.js 的企业评审、工艺案例、模型目录、教学场景、总成、供应风险与本地项目
+[OUTPUT]: openChain、supplyButton、supplyNav、visitMarket 与 supplyReport
+[POS]: 产业研究导航，联动三维场景、工序来源和项目评审清单
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
 const supplyModels=['motor','harmonic','roller','encoder'];
 const supply={module:0,id:'planetary',stage:1,saved:new Set()};
@@ -24,8 +24,16 @@ function openChain(id){
   dialog.showModal();
   dialog.scrollTop=0;
 }
+function researchTabs(){
+  return [['bom',tr('总成模拟','Assembly')],['risk',tr('替代与风险','Risk map')],['history',tr('项目与版本','Projects')]];
+}
+function visitMarket(id,view){
+  Object.assign(supply,{module:0,id});
+  renderSupply(view);
+  $('#chain').scrollTop=0;
+}
 function supplyNav(view){
-  const items=[['map',tr('产业全景','Industry map')],['cases',tr('工艺案例','Processes')],...marketTabs(),['review',tr('研究清单','Review')+' · '+supply.saved.size]];
+  const items=[['map',tr('产业全景','Industry map')],['cases',tr('工艺案例','Processes')],...marketTabs(),...researchTabs(),['review',tr('研究清单','Review')+' · '+supply.saved.size]];
   return '<nav class="supply-nav">'+items.map(([key,label])=>`<button data-supply-view="${key}" aria-pressed="${key===view}">${label}</button>`).join('')+'</nav>';
 }
 function bindSupplyNav(view){
@@ -105,7 +113,7 @@ function supplyReview(parts){
     `<section class="supply-overview"><button class="btn" data-supply-part="${p.id}">${p.name} →</button><p>${p.risk}</p><b>${p.ask}</b>
     <div class="chain-links">${p.refs.map(supplySource).join('')}<button class="btn" data-remove="${p.id}">${tr('移除','Remove')}</button></div></section>`).join('');
 }
-function exportSupply(parts){
+function supplyReport(parts){
   const labels=supplyStages();
   const lines=['# '+tr('执行器供应链评审','Actuator supply review'),'',supplyScope()];
   for(const p of parts.filter(x=>supply.saved.has(x.id))){
@@ -113,26 +121,30 @@ function exportSupply(parts){
     p.stages.forEach((s,i)=>lines.push('- '+labels[i]+' · '+s.name+' — '+s.detail+' '+(s.ref==null?tr('待核','Unverified'):'['+(s.ref+1)+']')));
     lines.push('',tr('量产风险 · 待验证','Risk to verify')+' · '+p.risk,'','- [ ] '+p.ask,'',...p.refs.map((r,i)=>(i+1)+'. '+r.title+' <'+r.url+'>'));
   }
-  downloadReview(lines,'actuator-supply-review.md');
+  return lines;
 }
 function renderSupply(view='map'){
   if(view==='cases')return renderChain();
   const dialog=$('#chain'),{parts,modules}=supplyMap();
   const p=parts.find(x=>x.id===supply.id),m=modules[supply.module];
+  const research=researchTabs().find(([key])=>key===view);
   const map=view==='map',market=marketTabs().find(([key])=>key===view);
   dialog.innerHTML=`<div class="chain-wrap">
     <div class="chain-head">
       <div><div class="eyebrow">ROBOT ANATOMY　 /　 ${tr('产业链','SUPPLY CHAIN')}</div>
-        <h2 id="chain-heading">${market?p.name+' · '+market[1]:map?tr('机器人产业链','Robot supply chain'):tr('执行器研究清单','Actuator review')}</h2></div>
+        <h2 id="chain-heading">${research?research[1]:market?p.name+' · '+market[1]:map?tr('机器人产业链','Robot supply chain'):tr('执行器研究清单','Actuator review')}</h2></div>
       <button class="btn" id="chain-language">${lineIcon('language')}${tr('EN','简中')}</button>
       <button class="btn" id="chain-exit" autofocus>${lineIcon('back')}${tr('返回','Back')}</button>
     </div>
     ${supplyNav(view)}
-    <p class="chain-note">${market?marketDisclaimer():map?tr('执行器已展开，其他模块为研究提纲。','Actuation is detailed. Other modules are outlines. '):tr('清单仅保留至页面刷新。','Saved until reload. ')}${market?'':supplyScope()}</p>
-    ${market?'<div id="market"></div>':map?`<div class="supply-modules">${modules.map((x,i)=>`<button data-module="${i}" aria-pressed="${x===m}">${lineIcon(x.icon)}${x.name}</button>`).join('')}</div>
+    ${researchBar()}
+    <p class="chain-note">${research?'':market?marketDisclaimer():map?tr('执行器已展开，其他模块为研究提纲。','Actuation is detailed. Other modules are outlines. '):''}${market||research?'':supplyScope()}</p>
+    ${research?'<div id="research-panel"></div>':market?'<div id="market"></div>':map?`<div class="supply-modules">${modules.map((x,i)=>`<button data-module="${i}" aria-pressed="${x===m}">${lineIcon(x.icon)}${x.name}</button>`).join('')}</div>
       ${supply.module?supplyOverview(m,parts):supplyDetail(p,parts)}`:supplyReview(parts)}
     </div>`;
   bindSupplyNav(view);
+  bindResearchBar(parts);
+  if(research)return ({bom:renderAssembly,risk:renderRisk,history:renderHistory})[view]($('#research-panel'),parts);
   if(market)return renderMarket(view,p,parts);
   const diagram=dialog.querySelector('[data-diagram]');
   if(diagram){
@@ -161,14 +173,16 @@ function renderSupply(view='map'){
   };
   for(const b of dialog.querySelectorAll('[data-remove]'))b.onclick=()=>{
     supply.saved.delete(b.dataset.remove);
+    saveResearch();
     redraw('[data-supply-view=review]');
   };
   if($('#supply-vendors'))$('#supply-vendors').onclick=()=>$('#chain [data-supply-view=vendors]').click();
   if($('#supply-save'))$('#supply-save').onclick=()=>{
     if(!supply.saved.delete(p.id))supply.saved.add(p.id);
+    saveResearch();
     redraw('#supply-save');
   };
-  if($('#supply-export'))$('#supply-export').onclick=()=>exportSupply(parts);
+  if($('#supply-export'))$('#supply-export').onclick=()=>downloadReview(supplyReport(parts),'actuator-supply-review.md');
   const process=dialog.querySelector('[data-process]');
   if(process)process.onclick=()=>{
     Object.assign(chainState,{family:+process.dataset.process,part:0});

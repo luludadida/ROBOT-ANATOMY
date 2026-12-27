@@ -1,4 +1,4 @@
-/* [INPUT]: sourcing.js 的研究情景、supply.js 的导航与下载清单
+/* [INPUT]: sourcing.js 的研究情景、supply.js 的导航与下载清单、项目保存
 [OUTPUT]: marketTabs、renderMarket 和 marketReport
 [POS]: 企业关系、成本与选型共用同一部件上下文及候选顺序
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
@@ -116,6 +116,7 @@ function renderMarket(view,p,parts){
       const value=el.validity.valid?el.value:'';
       if(Array.isArray(target[k]))target[k][[...(row||root).querySelectorAll('[data-field='+k+']')].indexOf(el)]=value;
       else target[k]=value;
+      saveResearch();
       refresh();
     };
   }
@@ -163,7 +164,7 @@ function marketReport(p){
   return lines;
 }
 function marketDisclaimer(){
-  return tr('厂商公开资料仅作候选筛选，企业所在地不代表产地或 G1 供应关系。输入仅在本次页面有效，刷新前请导出。','Published candidates only. Company location does not establish production origin or G1 supply. Export inputs before reloading.');
+  return tr('厂商公开资料仅作候选筛选，企业所在地不代表产地或 G1 供应关系。报价和评分来自项目输入。','Published candidates only. Company location does not establish production origin or G1 supply. Quotes and ratings are project inputs.');
 }
 
 function marketNetwork(parts){

@@ -11,6 +11,13 @@ members:
   sheet.css: 执行器参数与传动图排版
   motion-chart.css: 关节曲线、标注和深蹲对照图
   catalog.js: 双语零部件目录、搜索及产业链共用的三维选取
+  projects.js: 项目自动保存、版本恢复、备份与导入校验
+  history.js: 项目与版本操作、成本与风险差异对照和汇总报告
+  history.css: 本地数据状态栏、版本列表与差异布局
+  bom.js: 旋转与直线总成成本、项目报价与独立教学情景
+  bom.css: 双路线物料表、成本构成与批量模拟布局
+  risk.js: 国产替代进度、供应瓶颈与证据核对
+  risk.css: 风险热力图、状态图例与窄屏布局
   market.js: 企业图谱、报价、选型与候选报告导出
   market.css: 企业对照、成本构成图与评审表布局
   sourcing.js: 部件替代验证、批量成本计算与评分准入

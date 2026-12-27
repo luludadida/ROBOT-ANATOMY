@@ -1,0 +1,38 @@
+/* [INPUT]: 工作台配色、项目操作和对照数据
+[OUTPUT]: 项目状态条、版本列表与双列差异布局
+[POS]: 产业链的本地研究项目视图
+[PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
+.research-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0;color:var(--muted);font-size:12px}
+#chain .research-bar .btn{padding:4px 8px;font-size:12px;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+#research-export{margin-left:auto}
+#chain .research-bar+.chain-note{margin:8px 0 12px}
+.history-layout{display:grid;grid-template-columns:minmax(260px,1fr) minmax(0,2fr);gap:36px;font:400 14px/1.55 var(--body);overflow-wrap:anywhere}
+.history-layout section{min-width:0;border-top:2px solid var(--accent)}
+.history-layout h3{margin:16px 0 12px;font-size:17px}
+.history-layout p,.history-layout small{font-size:13px;color:var(--muted)}
+.history-layout :is(form,.compare-picks,.version-list>div){display:flex;align-items:center;gap:8px;margin:9px 0}
+.history-layout :is(input,select){width:100%;min-width:0;border:1px solid var(--line);padding:8px;border-radius:4px;background:var(--paper);color:var(--fg);font:inherit}
+#chain .history-layout .btn{font-size:13px;padding:7px 10px}
+.history-layout form .btn,.version-list .btn{flex:none}
+.version-list{max-height:248px;overflow:auto}
+.version-list>div{justify-content:space-between;border-bottom:1px solid var(--line);padding:8px 0}
+.version-list small{display:block}
+.compare-picks label{display:flex;align-items:center;gap:6px;color:var(--accent);min-width:0;flex:1}
+.version-diff{margin-bottom:14px;font-variant-numeric:tabular-nums}
+.version-diff>div{display:grid;grid-template-columns:1.15fr 1fr 1fr;border-bottom:1px solid var(--line)}
+.version-diff :is(b,span){padding:9px;white-space:pre-wrap;min-width:0}
+.version-diff b{font-weight:550;background:var(--wash)}
+.version-diff .changed{background:var(--select);color:var(--accent)}
+@media(max-width:960px){
+ .history-layout{grid-template-columns:minmax(0,1fr);gap:18px}
+ #chain .supply-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0}
+ #chain .supply-nav button{padding:8px 0}
+}
+@media(max-width:600px){
+ .compare-picks{flex-direction:column}
+ .compare-picks label{width:100%}
+ .history-layout :is(input,select){font-size:16px}
+ .version-diff>div{grid-template-columns:1fr 1fr}
+ .version-diff b{grid-column:1/-1}
+ #research-export{margin-left:0}
+}

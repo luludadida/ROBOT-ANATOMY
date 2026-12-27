@@ -1,4 +1,4 @@
-// [INPUT]: Playwright、Chromium、独立部件、传动模型与 docs/index.html
+// [INPUT]: check-supply.cjs、Playwright、Chromium、独立部件、传动模型与 docs/index.html
 // [OUTPUT]: 三栏工作台、线性图标、折叠与专注还原、近景与连续拆解、检索、产业链来源、报价、准入评分与评审导出、离线、双语、四种传动与制造、低位起身评审、深蹲任务、部件导览、单件查看、动态剖切、路径播放、动作联动与闭环误差回归检查
 // [POS]: 浏览器验收入口
 // [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
@@ -303,120 +303,7 @@ async function verify(){
     await page.keyboard.press('Enter');
     await page.waitForSelector('#catalog [data-id=battery][aria-current=true]');
     await click('#reset-view');
-    await click('#chain-nav');
-    await shot('chain');
-    await click('#supply-vendors');
-    await shot('suppliers');
-    await click('.market-network summary');
-    assert.equal(await page.locator('[data-network-part]').count(),18);
-    await shot('supplier-network');
-    await click('[data-network-part=roller][data-network-index="1"]');
-    assert.match(await page.innerText('.market-highlight'),/Rollvis/);
-    const [allParts]=await Promise.all([page.waitForEvent('download'),click('#market-all')]);
-    const allText=require('node:fs').readFileSync(await allParts.path(),'utf8');
-    assert.equal(allText.match(/^## /gm).length,18);
-    assert.equal(allText.match(/^# /gm).length,7);
-    if(process.env.G1_SHOTS)await allParts.saveAs(path.join(process.env.G1_SHOTS,'actuator-sourcing.md'));
-    let marketCount=0;
-    for(const key of ['harmonic','motor','encoder','bearing','roller','ball','planetary']){
-      await click('[data-market-part='+key+']');
-      const sources=await page.locator('#market article a').evaluateAll(links=>links.map(a=>a.href));
-      assert(sources.length>=2&&sources.every(url=>url.startsWith('https://')));
-      marketCount+=sources.length;
-      assert(!/undefined|null/.test(await page.innerText('#market')));
-    }
-    assert.equal(marketCount,18);
-    await click('#market-next');
-    const firstVendor='[data-vendor="0"] ';
-    const marketField=k=>'[data-field='+k+']';
-    await page.fill(marketField('volume'),'100');
-    await page.fill(marketField('deadline'),'45');
-    for(const [k,v] of Object.entries({moq:120,price:100,yield:90,freight:200,setup:300,days:35}))
-      await page.fill(firstVendor+marketField(k),String(v));
-    assert.match(await page.innerText(firstVendor+'.market-out'),/125\.00/);
-    await page.fill(firstVendor+marketField('yield'),'101');
-    assert.doesNotMatch(await page.innerText(firstVendor+'.market-out'),/125\.00/);
-    await page.fill(firstVendor+marketField('yield'),'90');
-    await click('#market-next');
-    await page.fill(marketField('task'),'5:1');
-    await page.selectOption(firstVendor+marketField('gate'),'pass');
-    for(const select of await page.locator(firstVendor+marketField('scores')).all())await select.selectOption('4');
-    assert.match(await page.innerText(firstVendor+'.market-out'),/待补评审依据/);
-    await page.fill(firstVendor+marketField('notes'),'Test <b>only</b>');
-    assert.match(await page.innerText(firstVendor+'.market-out'),/80\.0 \/ 100/);
-    await click('#chain-language');
-    assert.equal(await page.inputValue(firstVendor+marketField('notes')),'Test <b>only</b>');
-    await page.selectOption(firstVendor+marketField('gate'),'fail');
-    assert.match(await page.innerText(firstVendor+'.market-out'),/Technical fail/);
-    await page.setViewportSize({width:320,height:760});
-    for(const tab of ['rating','cost','vendors']){
-      await click('[data-supply-view='+tab+']');
-      assert(await page.evaluate(()=>document.querySelector('#chain').scrollWidth<=320),tab);
-    }
-    await page.setViewportSize({width:1440,height:920});
-    await click('#chain-language');
-    await click('[data-supply-view=cost]');
-    await page.fill(marketField('deadline'),'30');
-    await click('#market-next');
-    await page.selectOption(firstVendor+marketField('gate'),'pass');
-    assert.match(await page.innerText(firstVendor+'.market-out'),/超出交期/);
-    const [marketFile]=await Promise.all([page.waitForEvent('download'),click('#market-export')]);
-    const reportText=require('node:fs').readFileSync(await marketFile.path(),'utf8');
-    assert(reportText.includes('超出交期')&&reportText.includes('125.00')&&reportText.includes('60ZDWF'));
-    await click('#market-map');
-
-    assert.equal(await page.locator('[data-module]').count(),8);
-    for(let i=1;i<8;i++){
-      await click('[data-module="'+i+'"]');
-      await page.waitForSelector('.supply-overview');
-      if(i<7)assert(await page.locator('#supply-locate').getAttribute('data-id'));
-    }
-    await click('#chain [data-supply-part=planetary]');
-    assert.equal(await page.getAttribute('[data-stage="3"]','aria-pressed'),'true');
-    for(const id of ['planetary','harmonic','motor','encoder','bearing','roller','ball']){
-      await click('#chain [data-supply-part='+id+']');
-      for(let i=0;i<4;i++){
-        await click('[data-stage="'+i+'"]');
-        assert.match(await page.getAttribute('.supply-evidence a','href'),/^https:\/\//);
-      }
-      if(id==='planetary'||id==='motor')await click('#supply-save');
-    }
-    await click('#chain-language');
-    assert.match(await page.innerText('.supply-part'),/ball screw/i);
-    await page.setViewportSize({width:320,height:760});
-    assert(await page.evaluate(()=>document.querySelector('#chain').scrollWidth<=320));
-    await shot('supply-phone');
-    await page.setViewportSize({width:1440,height:920});
-    await click('[data-supply-view=review]');
-    const [file]=await Promise.all([page.waitForEvent('download'),click('#supply-export')]);
-    const supplyReport=require('node:fs').readFileSync(await file.path(),'utf8');
-    assert.equal(supplyReport.match(/^- \[ \]/gm).length,2);
-    assert.match(supplyReport,/https:\/\/www.emag.com/);
-    await click('[data-remove=motor]');
-    await click('#chain [data-supply-part=planetary]');
-    await click('#chain-language');
-    await click('#supply-save');
-    await click('#chain [data-supply-part=harmonic]');
-    await click('#supply-model');
-    assert.equal(await page.inputValue('#component-model'),'1');
-    await click('#bench .supply-entry');
-    assert.equal(await page.getAttribute('#chain [data-supply-part=harmonic]','aria-pressed'),'true');
-    await click('#supply-knee');
-    await page.waitForSelector('#study-drive');
-    await click('#inspector .supply-entry');
-    await click('#supply-locate');
-    await page.waitForSelector('#sheet-overview .supply-entry');
-    await page.waitForFunction(()=>document.querySelector('#inspect-near').textContent.includes('返回'));
-    await click('#sheet-overview .supply-entry');
-    await click('[data-supply-view=cases]');
-    for(let i=0;i<4;i++){
-      await click('[data-chain-family="'+i+'"]');
-      await click('[data-chain-part="1"]');
-    }
-
-    await click('#chain-language');
-    await click('#chain-language');
-    await click('#chain-exit');
+    await require('./check-supply.cjs')(page,click,shot);
     await click('#factory-nav');
     await click('#cmp-exit');
     await page.reload();

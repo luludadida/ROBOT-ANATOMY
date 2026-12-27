@@ -791,6 +791,143 @@ body.has-lab #legend,body.has-lab #hint,body.has-lab #titleblock,body.has-pose #
  .market-branch div{grid-template-columns:1fr}
 }
 
+/* [INPUT]: bom.js 的两条路线、成本项与工作台主题变量
+[OUTPUT]: 总成预算的双栏物料表、成本构成条和窄屏单栏
+[POS]: 产业链成本模拟器专用布局
+[PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
+.bom-lab{font:400 14px/1.5 var(--body);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.bom-lab p{font-size:13px;color:var(--muted);margin:10px 0 16px}
+.bom-settings,.bom-grid{display:grid;gap:24px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.bom-settings{grid-template-columns:minmax(0,1fr) 150px auto;align-items:end;background:var(--wash);padding:12px 16px;gap:14px}
+.bom-lab label{display:grid;gap:5px;color:var(--muted);font-size:13px}
+.bom-lab :is(input,select){display:block;width:100%;min-width:0;background:var(--paper);border:1px solid var(--line);border-radius:4px;color:var(--fg);padding:6px;font:inherit;text-overflow:ellipsis}
+.bom-lab input:invalid{border-color:var(--x)}
+.bom-summary,.bom-head,.bom-result{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.bom-summary{margin-top:14px}
+.bom-summary b,.bom-result strong{color:var(--accent)}
+.bom-grid section{min-width:0;border-top:2px solid var(--accent);padding-top:12px}
+.bom-head h3{font-size:18px;margin:0}
+.bom-head select{width:auto;max-width:100%}
+.bom-result{padding:8px 0}
+.bom-result strong{font-size:24px}
+.bom-stack{display:flex;background:var(--wash);height:10px}
+.bom-color-0{--cost:var(--accent)}
+.bom-color-1{--cost:var(--z)}
+.bom-color-2{--cost:var(--bp)}
+.bom-color-3{--cost:var(--y)}
+.bom-color-4{--cost:var(--bp-line)}
+.bom-color-5{--cost:var(--muted)}
+.bom-color-6{--cost:var(--fg)}
+.bom-color-7{--cost:var(--line)}
+.bom-stack i,.bom-row:not(.bom-label):before{background:var(--cost)}
+.bom-row{display:grid;position:relative;align-items:center;grid-template-columns:minmax(0,2.2fr) minmax(58px,.66fr) minmax(76px,1fr) minmax(80px,1.15fr);gap:10px;border-bottom:1px solid var(--line);padding:8px 0 8px 14px;font-size:13px}
+.bom-row>*{min-width:0}
+.bom-row:not(.bom-label):before{content:"";position:absolute;left:0;top:calc(50% - 4px);width:8px;height:8px;border-radius:50%}
+.bom-label,.bom-row small{color:var(--muted);font-size:12px}
+.bom-row output,.bom-label span:last-child{text-align:right}
+.bom-row output small{display:block}
+.bom-row select{font-size:12px;margin-top:4px}
+.bom-extra span{grid-column:span 2}
+.bom-quote{border:0;background:transparent;color:var(--accent);font:inherit;cursor:pointer;padding:0 5px}
+.bom-quote:hover{text-decoration:underline}
+@media(max-width:1020px){
+  .bom-grid{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:560px){
+  .bom-settings{grid-template-columns:minmax(0,1fr) auto;padding:10px}
+  .bom-settings label:first-child{grid-column:1/-1}
+  .bom-lab :is(input,select){font-size:16px}
+  .bom-row{grid-template-columns:minmax(52px,.75fr) minmax(66px,1fr) minmax(0,1.3fr);gap:6px}
+  .bom-row:not(.bom-extra)>:first-child{grid-column:1/-1}
+  .bom-label>:first-child{display:none}
+  .bom-extra span{grid-column:auto}
+  .bom-summary strong{font-size:13px}
+}
+
+/* [INPUT]: 工作台主题与 risk.js 的风险级别和展开行
+[OUTPUT]: 供应瓶颈热力图及窄屏指标卡
+[POS]: 产业链研究的替代验证对照视图
+[PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
+.risk-matrix{font:400 14px/1.55 var(--body);overflow-wrap:anywhere}
+.risk-heading,.risk-heading>div{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.risk-heading h3{margin:0;font-size:18px}
+.risk-matrix p{color:var(--muted);margin:8px 0 14px}
+.risk-grid{display:grid;grid-template-columns:minmax(0,1.7fr) repeat(5,minmax(0,1fr));gap:6px;align-items:stretch;padding:4px 0}
+.risk-matrix summary{cursor:pointer}
+.risk-matrix summary.risk-grid{list-style:none}
+.risk-grid::-webkit-details-marker{display:none}
+.risk-grid>span:first-child{position:relative;padding:5px 5px 5px 22px}
+.risk-grid>span:first-child:before{content:'›';position:absolute;top:5px;left:4px;font-size:20px;line-height:1;color:var(--accent)}
+.risk-matrix details[open] .risk-grid>span:first-child:before{transform:rotate(90deg)}
+.risk-matrix details[open] .risk-grid,.risk-matrix summary.risk-grid:hover{background:var(--select)}
+.risk-grid small{display:block;color:var(--muted);font-size:12px}
+.risk-head{font-size:13px;color:var(--muted);text-align:center;border-top:2px solid var(--accent);padding:10px 0}
+.risk-head b:first-child{text-align:left;padding-left:22px}
+.risk-matrix [data-risk-level]{display:flex;align-items:center;justify-content:center;flex-direction:column;font-size:13px;font-weight:600;padding:5px;text-align:center;background:var(--wash);color:var(--muted)}
+.risk-matrix [data-risk-level=ready]{background:color-mix(in srgb,var(--y) 22%,var(--paper));color:var(--fg)}
+.risk-matrix [data-risk-level=blocked]{background:color-mix(in srgb,var(--x) 22%,var(--paper));color:var(--fg)}
+.risk-matrix [data-risk-level=watch]{background:var(--select);color:var(--accent)}
+.risk-heading [data-risk-level]{padding:4px 10px;font-size:12px}
+.risk-matrix [data-risk-level] small{display:none}
+.risk-detail{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;padding:16px 20px;border-bottom:1px solid var(--line)}
+.risk-detail h4{margin:0;color:var(--accent)}
+.risk-candidate{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 10px;padding:8px 0;font-size:13px;border-bottom:1px solid var(--line)}
+.risk-candidate small{flex-basis:100%;font-size:12px;color:var(--muted);white-space:pre-wrap}
+.risk-candidate a{color:var(--fg)}
+.risk-detail .supply-actions{margin-top:12px}
+.risk-rules{border-top:1px solid var(--line);margin:12px 0;padding-top:12px}
+.risk-rules summary{color:var(--accent)}
+@media(max-width:800px){
+ .risk-detail{grid-template-columns:minmax(0,1fr);padding:12px 4px}
+ .risk-head{display:none}
+ .risk-grid{grid-template-columns:repeat(3,minmax(0,1fr));padding:10px 0;border-top:1px solid var(--line)}
+ .risk-grid>span:first-child{grid-column:1/-1}
+ .risk-matrix [data-risk-level] small{display:block;font-size:11px;font-weight:400}
+}
+@media(max-width:470px){
+ .risk-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .risk-grid>span:last-child{grid-column:1/-1}
+}
+
+/* [INPUT]: 工作台配色、项目操作和对照数据
+[OUTPUT]: 项目状态条、版本列表与双列差异布局
+[POS]: 产业链的本地研究项目视图
+[PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
+.research-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0;color:var(--muted);font-size:12px}
+#chain .research-bar .btn{padding:4px 8px;font-size:12px;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+#research-export{margin-left:auto}
+#chain .research-bar+.chain-note{margin:8px 0 12px}
+.history-layout{display:grid;grid-template-columns:minmax(260px,1fr) minmax(0,2fr);gap:36px;font:400 14px/1.55 var(--body);overflow-wrap:anywhere}
+.history-layout section{min-width:0;border-top:2px solid var(--accent)}
+.history-layout h3{margin:16px 0 12px;font-size:17px}
+.history-layout p,.history-layout small{font-size:13px;color:var(--muted)}
+.history-layout :is(form,.compare-picks,.version-list>div){display:flex;align-items:center;gap:8px;margin:9px 0}
+.history-layout :is(input,select){width:100%;min-width:0;border:1px solid var(--line);padding:8px;border-radius:4px;background:var(--paper);color:var(--fg);font:inherit}
+#chain .history-layout .btn{font-size:13px;padding:7px 10px}
+.history-layout form .btn,.version-list .btn{flex:none}
+.version-list{max-height:248px;overflow:auto}
+.version-list>div{justify-content:space-between;border-bottom:1px solid var(--line);padding:8px 0}
+.version-list small{display:block}
+.compare-picks label{display:flex;align-items:center;gap:6px;color:var(--accent);min-width:0;flex:1}
+.version-diff{margin-bottom:14px;font-variant-numeric:tabular-nums}
+.version-diff>div{display:grid;grid-template-columns:1.15fr 1fr 1fr;border-bottom:1px solid var(--line)}
+.version-diff :is(b,span){padding:9px;white-space:pre-wrap;min-width:0}
+.version-diff b{font-weight:550;background:var(--wash)}
+.version-diff .changed{background:var(--select);color:var(--accent)}
+@media(max-width:960px){
+ .history-layout{grid-template-columns:minmax(0,1fr);gap:18px}
+ #chain .supply-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0}
+ #chain .supply-nav button{padding:8px 0}
+}
+@media(max-width:600px){
+ .compare-picks{flex-direction:column}
+ .compare-picks label{width:100%}
+ .history-layout :is(input,select){font-size:16px}
+ .version-diff>div{grid-template-columns:1fr 1fr}
+ .version-diff b{grid-column:1/-1}
+ #research-export{margin-left:0}
+}
+
 /* [INPUT]: 工作台挂载点、部件树、主题与模型浮层
 [OUTPUT]: 三栏桌面工作区、线性图标、底部操作栏与移动端抽屉
 [POS]: 研究工作台的响应式布局
@@ -8265,7 +8402,7 @@ function evidencePanel(){
 }
 
 /* [INPUT]: locale.js 的 tr、knee-evidence.js 的 kneeEvidence 与浏览器本地存储
-[OUTPUT]: downloadReview 导出共享清单，renderKneeReview 在右栏呈现评审清单、记录目标工况和讨论并导出 Markdown
+[OUTPUT]: downloadReview 导出共享清单与项目文件，renderKneeReview 在右栏呈现评审清单、记录目标工况和讨论并导出 Markdown
 [POS]: G1 低位起身场景的研发评审记录，复用膝关节档案的证据条目
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
 const kneeReviewKey='g1-lab:29dof-mode15:left-knee:rise:v1';
@@ -8370,9 +8507,9 @@ function renderKneeReview(host){
   };
 }
 
-function downloadReview(lines,filename){
+function downloadReview(lines,filename,mime='text/markdown'){
   const link=document.createElement('a');
-  link.href=URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/markdown;charset=utf-8'}));
+  link.href=URL.createObjectURL(new Blob([lines.join('\n')],{type:mime+';charset=utf-8'}));
   link.download=filename;
   document.body.append(link);
   link.click();
@@ -9589,7 +9726,7 @@ function candidateResult(plan,e){
   return {cost,delivery,status,score:null};
 }
 
-/* [INPUT]: sourcing.js 的研究情景、supply.js 的导航与下载清单
+/* [INPUT]: sourcing.js 的研究情景、supply.js 的导航与下载清单、项目保存
 [OUTPUT]: marketTabs、renderMarket 和 marketReport
 [POS]: 企业关系、成本与选型共用同一部件上下文及候选顺序
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
@@ -9707,6 +9844,7 @@ function renderMarket(view,p,parts){
       const value=el.validity.valid?el.value:'';
       if(Array.isArray(target[k]))target[k][[...(row||root).querySelectorAll('[data-field='+k+']')].indexOf(el)]=value;
       else target[k]=value;
+      saveResearch();
       refresh();
     };
   }
@@ -9754,7 +9892,7 @@ function marketReport(p){
   return lines;
 }
 function marketDisclaimer(){
-  return tr('厂商公开资料仅作候选筛选，企业所在地不代表产地或 G1 供应关系。输入仅在本次页面有效，刷新前请导出。','Published candidates only. Company location does not establish production origin or G1 supply. Export inputs before reloading.');
+  return tr('厂商公开资料仅作候选筛选，企业所在地不代表产地或 G1 供应关系。报价和评分来自项目输入。','Published candidates only. Company location does not establish production origin or G1 supply. Quotes and ratings are project inputs.');
 }
 
 function marketNetwork(parts){
@@ -9771,9 +9909,9 @@ function marketBoundary(id){
   return tr('通用加工案例与各候选实际生产线需分别核验。','Validate each production line independently of generic process examples.');
 }
 
-/* [INPUT]: supplyMap、market.js 的企业评审、工艺案例、模型目录、教学场景及 downloadReview
-[OUTPUT]: openChain、supplyButton、supplyNav 与 bindSupplyNav
-[POS]: 产业研究导航，联动三维场景、工序来源和会话评审清单
+/* [INPUT]: supplyMap、market.js 的企业评审、工艺案例、模型目录、教学场景、总成、供应风险与本地项目
+[OUTPUT]: openChain、supplyButton、supplyNav、visitMarket 与 supplyReport
+[POS]: 产业研究导航，联动三维场景、工序来源和项目评审清单
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
 const supplyModels=['motor','harmonic','roller','encoder'];
 const supply={module:0,id:'planetary',stage:1,saved:new Set()};
@@ -9797,8 +9935,16 @@ function openChain(id){
   dialog.showModal();
   dialog.scrollTop=0;
 }
+function researchTabs(){
+  return [['bom',tr('总成模拟','Assembly')],['risk',tr('替代与风险','Risk map')],['history',tr('项目与版本','Projects')]];
+}
+function visitMarket(id,view){
+  Object.assign(supply,{module:0,id});
+  renderSupply(view);
+  $('#chain').scrollTop=0;
+}
 function supplyNav(view){
-  const items=[['map',tr('产业全景','Industry map')],['cases',tr('工艺案例','Processes')],...marketTabs(),['review',tr('研究清单','Review')+' · '+supply.saved.size]];
+  const items=[['map',tr('产业全景','Industry map')],['cases',tr('工艺案例','Processes')],...marketTabs(),...researchTabs(),['review',tr('研究清单','Review')+' · '+supply.saved.size]];
   return '<nav class="supply-nav">'+items.map(([key,label])=>`<button data-supply-view="${key}" aria-pressed="${key===view}">${label}</button>`).join('')+'</nav>';
 }
 function bindSupplyNav(view){
@@ -9878,7 +10024,7 @@ function supplyReview(parts){
     `<section class="supply-overview"><button class="btn" data-supply-part="${p.id}">${p.name} →</button><p>${p.risk}</p><b>${p.ask}</b>
     <div class="chain-links">${p.refs.map(supplySource).join('')}<button class="btn" data-remove="${p.id}">${tr('移除','Remove')}</button></div></section>`).join('');
 }
-function exportSupply(parts){
+function supplyReport(parts){
   const labels=supplyStages();
   const lines=['# '+tr('执行器供应链评审','Actuator supply review'),'',supplyScope()];
   for(const p of parts.filter(x=>supply.saved.has(x.id))){
@@ -9886,26 +10032,30 @@ function exportSupply(parts){
     p.stages.forEach((s,i)=>lines.push('- '+labels[i]+' · '+s.name+' — '+s.detail+' '+(s.ref==null?tr('待核','Unverified'):'['+(s.ref+1)+']')));
     lines.push('',tr('量产风险 · 待验证','Risk to verify')+' · '+p.risk,'','- [ ] '+p.ask,'',...p.refs.map((r,i)=>(i+1)+'. '+r.title+' <'+r.url+'>'));
   }
-  downloadReview(lines,'actuator-supply-review.md');
+  return lines;
 }
 function renderSupply(view='map'){
   if(view==='cases')return renderChain();
   const dialog=$('#chain'),{parts,modules}=supplyMap();
   const p=parts.find(x=>x.id===supply.id),m=modules[supply.module];
+  const research=researchTabs().find(([key])=>key===view);
   const map=view==='map',market=marketTabs().find(([key])=>key===view);
   dialog.innerHTML=`<div class="chain-wrap">
     <div class="chain-head">
       <div><div class="eyebrow">ROBOT ANATOMY　 /　 ${tr('产业链','SUPPLY CHAIN')}</div>
-        <h2 id="chain-heading">${market?p.name+' · '+market[1]:map?tr('机器人产业链','Robot supply chain'):tr('执行器研究清单','Actuator review')}</h2></div>
+        <h2 id="chain-heading">${research?research[1]:market?p.name+' · '+market[1]:map?tr('机器人产业链','Robot supply chain'):tr('执行器研究清单','Actuator review')}</h2></div>
       <button class="btn" id="chain-language">${lineIcon('language')}${tr('EN','简中')}</button>
       <button class="btn" id="chain-exit" autofocus>${lineIcon('back')}${tr('返回','Back')}</button>
     </div>
     ${supplyNav(view)}
-    <p class="chain-note">${market?marketDisclaimer():map?tr('执行器已展开，其他模块为研究提纲。','Actuation is detailed. Other modules are outlines. '):tr('清单仅保留至页面刷新。','Saved until reload. ')}${market?'':supplyScope()}</p>
-    ${market?'<div id="market"></div>':map?`<div class="supply-modules">${modules.map((x,i)=>`<button data-module="${i}" aria-pressed="${x===m}">${lineIcon(x.icon)}${x.name}</button>`).join('')}</div>
+    ${researchBar()}
+    <p class="chain-note">${research?'':market?marketDisclaimer():map?tr('执行器已展开，其他模块为研究提纲。','Actuation is detailed. Other modules are outlines. '):''}${market||research?'':supplyScope()}</p>
+    ${research?'<div id="research-panel"></div>':market?'<div id="market"></div>':map?`<div class="supply-modules">${modules.map((x,i)=>`<button data-module="${i}" aria-pressed="${x===m}">${lineIcon(x.icon)}${x.name}</button>`).join('')}</div>
       ${supply.module?supplyOverview(m,parts):supplyDetail(p,parts)}`:supplyReview(parts)}
     </div>`;
   bindSupplyNav(view);
+  bindResearchBar(parts);
+  if(research)return ({bom:renderAssembly,risk:renderRisk,history:renderHistory})[view]($('#research-panel'),parts);
   if(market)return renderMarket(view,p,parts);
   const diagram=dialog.querySelector('[data-diagram]');
   if(diagram){
@@ -9934,14 +10084,16 @@ function renderSupply(view='map'){
   };
   for(const b of dialog.querySelectorAll('[data-remove]'))b.onclick=()=>{
     supply.saved.delete(b.dataset.remove);
+    saveResearch();
     redraw('[data-supply-view=review]');
   };
   if($('#supply-vendors'))$('#supply-vendors').onclick=()=>$('#chain [data-supply-view=vendors]').click();
   if($('#supply-save'))$('#supply-save').onclick=()=>{
     if(!supply.saved.delete(p.id))supply.saved.add(p.id);
+    saveResearch();
     redraw('#supply-save');
   };
-  if($('#supply-export'))$('#supply-export').onclick=()=>exportSupply(parts);
+  if($('#supply-export'))$('#supply-export').onclick=()=>downloadReview(supplyReport(parts),'actuator-supply-review.md');
   const process=dialog.querySelector('[data-process]');
   if(process)process.onclick=()=>{
     Object.assign(chainState,{family:+process.dataset.process,part:0});
@@ -9972,6 +10124,600 @@ function renderSupply(view='map'){
     if(state.sel?.id===locate.dataset.id)approachPart();
   });
   if($('#supply-knee'))$('#supply-knee').onclick=()=>onRobot(()=>openKneeStudy('profile'));
+}
+
+/* [INPUT]: sourcing.js 的候选报价和批量核算、marketMoney、候选评审与研究项目的 assembly 与 saveResearch
+[OUTPUT]: newAssembly、validAssembly、assemblyTotals、renderAssembly 和 assemblyReport
+[POS]: 执行器双路线物料与工装摊销模型，供方案历史和采购评审复用
+[PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
+const bomRoutes={rotary:['planetary','harmonic'],linear:['roller','ball']};
+const bomSupport=['motor','encoder','bearing'];
+function bomExtras(){
+  return {
+    housing:tr('壳体与辅料','Housing & supplies'),
+    electronics:tr('驱动与线束','Drive & wiring'),
+    labor:tr('装配与检测','Assembly & testing'),
+    setup:tr('整批工装','Lot tooling')
+  };
+}
+function newAssembly(){
+  function scenario(demo){
+    const sample={planetary:300,harmonic:350,roller:500,ball:380,motor:250,encoder:100,bearing:50};
+    const cfg={volume:demo?'100':'',task:''};
+    for(const [side,drives] of Object.entries(bomRoutes)){
+      const route={drive:drives[0]};
+      for(const id of [...drives,...bomSupport]){
+        route[id]={model:'',qty:id==='bearing'?'2':'1',price:demo?String(sample[id]):''};
+      }
+      cfg[side]={...route,housing:demo?'80':'',electronics:demo?'100':'',labor:demo?'60':'',setup:demo?'1000':''};
+    }
+    return cfg;
+  }
+  return {mode:'project',project:scenario(false),example:scenario(true)};
+}
+function bomBounds(key){
+  if(key==='volume')return [1,100000,true];
+  if(key==='qty')return [0,100,true];
+  if(key==='driveQty')return [1,100,true];
+  return [0,1e9,false];
+}
+function validAssembly(config){
+  if(!['project','example'].includes(config.mode))return false;
+  const valid=(k,v)=>v===''||(/^[0-9]+(?:\.[0-9]+)?(?:e[-+]?\d+)?$/i.test(v)&&validAmount(v,...bomBounds(k)));
+  for(const name of ['project','example']){
+    const scenario=config[name];
+    if(!valid('volume',scenario.volume))return false;
+    for(const [side,drives] of Object.entries(bomRoutes)){
+      const route=scenario[side];
+      if(!drives.includes(route.drive))return false;
+      for(const k of Object.keys(bomExtras()))if(!valid(k,route[k]))return false;
+      for(const id of [...drives,...bomSupport]){
+        const line=route[id];
+        if(!valid(drives.includes(id)?'driveQty':'qty',line.qty)||!valid('price',line.price))return false;
+        if(line.model&&(name==='example'||!marketRows(id).some(r=>r.model===line.model)))return false;
+      }
+    }
+  }
+  return true;
+}
+function bomPlans(){
+  return Object.fromEntries([...Object.values(bomRoutes).flat(),...bomSupport].map(id=>[id,sourcingPlan(id)]));
+}
+function bomBreakdown(scenario,side,plans){
+  const route=scenario[side],n=+scenario.volume;
+  const volumeOK=validAmount(scenario.volume,...bomBounds('volume'));
+  const rows=[route.drive,...bomSupport].map(id=>{
+    const line=route[id],qty=+line.qty;
+    const result={id,cost:null};
+    if(!validAmount(line.qty,...bomBounds('qty')))return result;
+    if(qty===0){
+      if(bomSupport.includes(id))result.cost=0;
+      return result;
+    }
+    if(!line.model){
+      if(validAmount(line.price,...bomBounds('price')))result.cost=qty*line.price;
+      return result;
+    }
+    const idx=marketRows(id).findIndex(r=>r.model===line.model);
+    const plan=plans[id],quote=plan?.entries[idx];
+    if(!quote||!volumeOK)return result;
+    result.review=candidateResult(plan,quote).status;
+    if(+plan.volume!==n*qty)result.review+=' · '+tr('批量需复核','Recheck volume');
+    const order=lotCost(plan,quote,n*qty);
+    if(order){
+      result.cost=order.total/n;
+      result.order=order.qty;
+    }
+    return result;
+  });
+  for(const id of Object.keys(bomExtras())){
+    const divisor=id==='setup'?n:1;
+    const value=route[id];
+    rows.push({id,cost:divisor&&validAmount(value,...bomBounds(id))?value/divisor:null});
+  }
+  const missing=rows.filter(row=>row.cost===null).length;
+  const unit=!volumeOK||missing?null:rows.reduce((sum,row)=>sum+row.cost,0);
+  return {rows,missing,unit};
+}
+function assemblyTotals(config,plans){
+  return Object.keys(bomRoutes).map(side=>bomBreakdown(config[config.mode],side,plans).unit);
+}
+function bomSide(side){
+  return side==='rotary'?tr('旋转执行器','Rotary actuator'):tr('直线执行器','Linear actuator');
+}
+function bomDelta(rotary,linear){
+  if(rotary===null||linear===null)return tr('补齐批量及两套物料表后显示差额','Complete both bills and lot size to see the difference');
+  const difference=linear-rotary;
+  return tr('直线 − 旋转','Linear − rotary')+'　'+(difference<0?'−':difference>0?'+':'')+marketMoney(Math.abs(difference));
+}
+function bomNumber(key,value,label,bounds=key){
+  const [min,max,whole]=bomBounds(bounds);
+  return `<input type="number" inputmode="${whole?'numeric':'decimal'}" aria-label="${esc(label)}" data-bom-field="${key}" min="${min}" max="${max}" step="${whole?'1':'any'}" value="${esc(value)}" placeholder="—">`;
+}
+function bomPanel(scenario,side,parts,demo){
+  const route=scenario[side];
+  const name=id=>parts.find(p=>p.id===id).name;
+  const selected=(v,current,label)=>`<option value="${esc(v)}" ${current===v?'selected':''}>${esc(label)}</option>`;
+  const row=id=>{
+    const {qty,price,model}=route[id];
+    const options=marketRows(id).map(r=>selected(r.model,model,r.company+' · '+r.model)).join('');
+    return `<div data-bom-id="${id}" class="bom-row">
+      <div><b>${name(id)}</b>
+      ${demo?'':`<button class="bom-quote" data-bom-quote="${id}">${tr('报价','Quote')} ↗</button>
+      <select data-bom-field="model" aria-label="${name(id)} · ${tr('价格来源','Price source')}">${selected('',model,tr('手填含费单价','Manual landed price'))}${options}</select>`}</div>
+      ${bomNumber('qty',qty,name(id)+' · '+tr('数量','Qty'),id===route.drive?'driveQty':'qty')}
+      ${model?`<small>${tr('报价联动','Linked')}<br>${esc(model)}</small>`:bomNumber('price',price,name(id)+' · '+tr('含费单价','Landed unit price'))}
+      <output></output></div>`;
+  };
+  return `<section data-bom-side="${side}">
+    <div class="bom-head"><h3>${bomSide(side)}</h3><select data-bom-field="drive" aria-label="${bomSide(side)}">${bomRoutes[side].map(id=>selected(id,route.drive,name(id))).join('')}</select></div>
+    <div class="bom-result"><strong data-bom-total="${side}"></strong><span></span></div>
+    <div class="bom-stack" aria-hidden="true"></div>
+    <div class="bom-row bom-label"><span>${tr('物料与来源','Part & source')}</span><span>${tr('用量','Qty')}</span><span>${tr('单价','Price')}</span><span>${tr('每套成本','Per set')}</span></div>
+    ${[route.drive,...bomSupport].map(row).join('')}
+    ${Object.entries(bomExtras()).map(([id,label])=>`<div class="bom-row bom-extra" data-bom-id="${id}"><span>${label}</span>${bomNumber(id,route[id],label)}<output></output></div>`).join('')}
+  </section>`;
+}
+function bomScope(){
+  return tr('同任务下比较预算，须另核行程、推力、扭矩及安装空间。两种路线独立采购，未计整机成本。','Compare budgets for one task. Validate travel, force, torque and packaging separately. Each route is purchased independently. Robot-level costs are excluded.');
+}
+function bomMode(){
+  return assembly.mode==='example'?tr('教学试算 · 虚构价格','Practice · Fictional prices'):tr('项目预算','Project budget');
+}
+function renderAssembly(root,parts){
+  const scenario=assembly[assembly.mode],demo=assembly.mode==='example';
+  const plans=bomPlans();
+  root.innerHTML=`<div class="bom-lab">
+    <div class="bom-settings">
+      <label>${tr('共同任务与工况','Shared task and duty')}<input id="bom-task" maxlength="160" value="${esc(scenario.task)}" placeholder="${tr('例如，负载下连续屈伸','Repeated flexion under load')}"></label>
+      <label id="bom-volume-label">${tr('总成批量 / 套','Lot / sets')}${bomNumber('volume',scenario.volume,tr('总成批量','Lot size'))}</label>
+      <button class="btn" id="bom-example">${demo?tr('返回项目','Back to project'):tr('教学试算','Try example')}</button>
+    </div>
+    <div class="bom-summary"><b>${bomMode()}</b><strong id="bom-delta" aria-live="polite"></strong></div>
+    <p>${bomScope()}</p>
+    <div class="bom-grid">${Object.keys(bomRoutes).map(side=>bomPanel(scenario,side,parts,demo)).join('')}</div>
+    <p>${tr('人民币计价。手填单价含物流、验证与损耗。联动报价按批量 × 用量重算起订量和损耗，不代表技术准入。壳体、驱动与装配按每套填，工装按整批填。已集成的配套件用量填 0，空白表示待核。','CNY. Manual prices include freight, qualification and losses. Linked quotes recalculate MOQ and losses at lot × quantity, independent of technical clearance. Enter housing, electronics and labor per set, tooling per lot. Use zero for integrated support parts. Blank means unknown.')}</p>
+    </div>`;
+  root.querySelector('[data-bom-field=volume]').id='bom-volume';
+  function refresh(){
+    const totals=[];
+    for(const panel of root.querySelectorAll('[data-bom-side]')){
+      const {rows,missing,unit}=bomBreakdown(scenario,panel.dataset.bomSide,plans);
+      totals.push(unit);
+      panel.querySelector('[data-bom-total]').textContent=unit===null?'—':marketMoney(unit);
+      panel.querySelector('.bom-result span').textContent=unit===null?
+        (scenario.volume?tr('待补项','Missing')+' · '+missing:tr('待填批量','Enter lot size')):
+        tr('整批','Lot')+' · '+marketMoney(unit*scenario.volume);
+      panel.querySelector('.bom-stack').innerHTML=unit?rows.map(({cost},i)=>`<i class="bom-color-${i}" style="width:${100*cost/unit}%"></i>`).join(''):'';
+      rows.forEach(({id,cost,order,review},i)=>{
+        const row=panel.querySelector('[data-bom-id="'+id+'"]');
+        row.classList.add('bom-color-'+i);
+        row.querySelector('output').innerHTML=cost===null?tr('待核','Pending'):marketMoney(cost)+(order?`<small>${tr('采购','Buy')} ${order}</small>`:'');
+        if(review){
+          const note=document.createElement('small');
+          note.textContent=review;
+          row.querySelector('output').append(note);
+        }
+      });
+    }
+    root.querySelector('#bom-delta').textContent=bomDelta(...totals);
+  }
+  root.querySelector('#bom-example').onclick=()=>{
+    assembly.mode=demo?'project':'example';
+    saveResearch();
+    renderAssembly(root,parts);
+  };
+  root.querySelector('#bom-task').oninput=e=>{
+    scenario.task=e.target.value;
+    saveResearch();
+  };
+  for(const button of root.querySelectorAll('[data-bom-quote]'))button.onclick=()=>visitMarket(button.dataset.bomQuote,'cost');
+  for(const field of root.querySelectorAll('[data-bom-field]')){
+    const k=field.dataset.bomField;
+    const side=field.closest('[data-bom-side]')?.dataset.bomSide;
+    const row=field.closest('[data-bom-id]')?.dataset.bomId;
+    const target=side?scenario[side]:scenario;
+    const holder=['qty','price','model'].includes(k)?target[row]:target;
+    field.oninput=()=>{
+      if(field.tagName==='SELECT'){
+        holder[k]=field.value;
+        saveResearch();
+        renderAssembly(root,parts);
+        const panel=root.querySelector('[data-bom-side="'+side+'"]');
+        (row?panel.querySelector('[data-bom-id="'+row+'"]'):panel).querySelector('[data-bom-field="'+k+'"]').focus({preventScroll:true});
+      }else{
+        holder[k]=field.validity.valid&&field.value!==''?String(+field.value):'';
+        refresh();
+        saveResearch();
+      }
+    };
+  }
+  refresh();
+}
+function assemblyReport(parts){
+  const scenario=assembly[assembly.mode],plans=bomPlans(),extras=bomExtras();
+  const lines=['## '+bomMode(),'',bomScope(),'',tr('任务','Task'),'',...scenario.task.split('\n').map(line=>'    '+(line||'—')),'',
+    tr('批量','Lot')+' · '+(scenario.volume||'—'),bomDelta(...assemblyTotals(assembly,plans))];
+  for(const side of Object.keys(bomRoutes)){
+    const {rows,unit}=bomBreakdown(scenario,side,plans);
+    lines.push('','### '+bomSide(side),'',unit===null?tr('待补成本','Costs pending'):marketMoney(unit)+' / '+tr('套','set')+' · '+tr('整批','Lot')+' '+marketMoney(unit*scenario.volume),'');
+    for(const {id,cost,order,review} of rows){
+      const row=scenario[side][id];
+      const label=extras[id]||parts.find(p=>p.id===id).name;
+      const detail=extras[id]?(row||'—'):(row.qty||'—')+' × '+(row.model||tr('手填','Manual')+' '+(row.price||'—'));
+      lines.push('- '+label+' · '+detail+(order?' · '+tr('采购','Order')+' '+order:'')+' → '+(cost===null?'—':marketMoney(cost))+(review?' · '+review:''));
+    }
+  }
+  return lines;
+}
+
+/* [INPUT]: sourcing.js 的报价与准入结果、部件研究资料、visitMarket 的导航
+[OUTPUT]: partRisk 计算单部件指标，renderRisk 生成替代验证矩阵，riskReport 导出同口径评审行
+[POS]: 采购评审的只读视图，按候选和工况推导证据缺口
+[PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
+function riskLabels(){
+  return [tr('大陆候选进度','Mainland progress'),tr('技术验证','Technical fit'),tr('交期余量','Lead buffer'),
+    tr('成本核算','Cost inputs'),tr('供应备选','Supply options')];
+}
+function riskRules(){
+  return [
+    tr('大陆候选按企业所在地筛选。进度依次为公开候选、技术通过、按期、可评分。产地、国产化比例和量产资格需另核。','Mainland location filters companies. Progress runs from listed to technical pass, timely and scorable. Verify origin, local content and production approval separately.'),
+    tr('其余列含所有地区。技术通过需目标工况、通过记录和书面依据。交期取技术通过者中最大余量。天数缺失时，仅凭部分延期记录不判定全部延期。','Other columns cover all regions. Technical pass needs a task, approval and evidence. Buffer is the best known deadline margin among passes. Missing dates prevent an all-late verdict.'),
+    tr('成本列统计按期且技术通过者中可核算的数量。供应备选按技术通过且按期的候选数量评估，仍需核实共用上游。','Cost coverage counts complete cost inputs among timely technical passes. Supply options count these passes regardless of cost. Check for shared upstream dependencies.')
+  ];
+}
+function partRisk(part,plan=sourcingPlan(part.id)){
+  const rows=marketRows(part.id).map((row,i)=>{
+    const entry=plan.entries[i],result=candidateResult(plan,entry);
+    const pass=!!plan.task.trim()&&entry.gate==='pass'&&!!entry.notes.trim();
+    const failed=!!plan.task.trim()&&entry.gate==='fail'&&!!entry.notes.trim();
+    const timely=pass&&result.delivery!==null&&result.delivery>=0;
+    return {row,entry,result,pass,failed,timely,level:result.score!==null?3:timely?2:pass?1:0};
+  });
+  const local=rows.filter(r=>r.row.cn);
+  const passed=rows.filter(r=>r.pass);
+  const known=passed.filter(r=>r.result.delivery!==null);
+  const timely=passed.filter(r=>r.timely);
+  const costed=timely.filter(r=>r.result.cost);
+  const blocked=rows.length>0&&rows.every(r=>r.failed||(r.pass&&r.result.delivery!==null&&!r.timely));
+  const stage=Math.max(0,...local.map(r=>r.level));
+  const progress=[tr('公开候选','Listed'),tr('技术通过','Passed'),tr('按期','Timely'),tr('可评分','Scorable')];
+  const unknown=['unknown',tr('待核','Unknown')];
+  let maturity=local.length?[['unknown','watch','watch','ready'][stage],progress[stage]]:unknown;
+  if(local.length&&local.every(r=>r.failed))maturity=['blocked',tr('均未通过','All failed')];
+  else if(local.length&&local.every(r=>r.failed||(r.pass&&r.result.delivery!==null&&!r.timely)))maturity=['blocked',tr('无按期项','None timely')];
+  const fit=passed.length?['ready',passed.length+' / '+rows.length+tr(' 通过',' passed')]:
+    rows.length&&rows.every(r=>r.failed)?['blocked',tr('均未通过','All failed')]:unknown;
+  let lead=unknown;
+  if(known.length){
+    const best=Math.max(...known.map(r=>r.result.delivery));
+    if(best>=0||known.length===passed.length)lead=[best<0?'blocked':best===0?'watch':'ready',(best>0?'+':'')+best+tr(' 天',' d')];
+  }
+  const cost=!costed.length?unknown:[costed.length===timely.length?'ready':'watch',costed.length+' / '+timely.length+tr(' 已核算',' costed')];
+  const backup=timely.length? [timely.length===1?'watch':'ready',timely.length+tr(' 项按期',' timely')]:
+    blocked?['blocked',tr('无可用项','No options')]:unknown;
+  const [bottleneck,conditions,action]=sourcingNotes(part.id);
+  return {part,rows,bottleneck,conditions,action,task:plan.task,cells:[maturity,fit,lead,cost,backup]};
+}
+function riskDetail(data){
+  const {part,conditions,action,task,rows}=data;
+  return `<div class="risk-detail">
+    <div><h4>${tr('工况与瓶颈','Duty and bottleneck')}</h4>
+      <p>${esc(task.trim()||tr('尚未录入工况','No duty specified'))}</p>
+      <p>${part.risk}</p><h4>${tr('替代验证','Substitution test')}</h4>
+      <p>${conditions} ${action}</p><b>${part.ask}</b>
+    </div>
+    <div><h4>${tr('逐项核对','Evidence by candidate')}</h4>
+      ${rows.map(({row,entry,result})=>`<div class="risk-candidate">
+        <a href="${esc(row.url)}" target="_blank" rel="noopener noreferrer">${esc(row.company)} · ${esc(row.model)} ↗</a>
+        <span>${result.status}</span>
+        <small>${entry.notes.trim()?esc(entry.notes):tr('待补书面依据','Reviewer evidence missing')}</small>
+      </div>`).join('')}
+      <div class="supply-actions">${marketTabs().map(([key,title])=>`<button class="btn" data-risk-view="${key}">${title} →</button>`).join('')}</div>
+    </div>
+  </div>`;
+}
+function renderRisk(root,parts){
+  const labels=riskLabels();
+  const legend={blocked:tr('受阻','Blocked'),watch:tr('关注','Watch'),ready:tr('本项满足','Met'),unknown:tr('待核','Unknown')};
+  root.innerHTML=`<section class="risk-matrix">
+    <div class="risk-heading"><h3>${tr('国产替代进度与供应瓶颈','Substitution and supply risk')}</h3>
+      <div>${Object.entries(legend).map(([level,label])=>`<span data-risk-level="${level}">${label}</span>`).join('')}</div>
+    </div>
+    <p>${tr('展开部件核对证据。首列仅看中国大陆企业，其余指标覆盖所有候选。灰色表示依据不足。','Expand a part to inspect evidence. Only the first metric filters mainland companies. Grey indicates missing evidence.')}</p>
+    <div class="risk-grid risk-head"><b>${tr('部件与关注工序','Part and process')}</b>${labels.map(l=>`<b>${l}</b>`).join('')}</div>
+    ${parts.map(part=>{
+      const data=partRisk(part);
+      return `<details data-risk-part="${part.id}"><summary class="risk-grid">
+        <span><b>${part.name}</b><small>${data.bottleneck}</small></span>
+        ${data.cells.map(([level,text],i)=>`<span data-risk-level="${level}" aria-label="${labels[i]} · ${legend[level]} · ${text}"><small>${labels[i]}</small>${text}</span>`).join('')}
+      </summary>${riskDetail(data)}</details>`;
+    }).join('')}
+    <details class="risk-rules"><summary>${tr('查看判定依据','How to read the matrix')}</summary>${riskRules().map(rule=>`<p>${rule}</p>`).join('')}</details>
+  </section>`;
+  for(const b of root.querySelectorAll('[data-risk-view]'))b.onclick=()=>visitMarket(b.closest('[data-risk-part]').dataset.riskPart,b.dataset.riskView);
+}
+function riskReport(parts){
+  const lines=['## '+tr('国产替代进度与供应瓶颈','Substitution and supply risk'),'',...riskRules(),''];
+  for(const part of parts){
+    const data=partRisk(part);
+    lines.push('### '+part.name+' · '+data.bottleneck,'',riskLabels().map((label,i)=>label+' · '+data.cells[i][1]).join(' / '),
+      '',part.risk,'',data.conditions+' '+data.action,'','- [ ] '+part.ask,'');
+  }
+  return lines;
+}
+
+/* [INPUT]: sourcingStudy、supply.saved、BOM 配置与浏览器本地存储
+[OUTPUT]: assembly、saveResearch、researchBook、captureResearch 与项目切换、版本恢复、备份导入
+[POS]: 产业研究的本地存储边界。按产品型号核对候选顺序，快照独立于工作副本
+[PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
+const researchKey='robot-anatomy:actuator-projects:v1';
+const researchParts=supplyMap().parts.map(p=>p.id);
+const researchCatalog=researchParts.map(id=>[id,...marketRows(id).map(r=>r.model)]);
+let assembly=newAssembly();
+function copyResearch(value){
+  return JSON.parse(JSON.stringify(value));
+}
+function captureResearch(){
+  return copyResearch({assembly,plans:Object.fromEntries(researchParts.map(id=>[id,sourcingPlan(id)])),saved:[...supply.saved]});
+}
+const blankResearch=captureResearch();
+function loadDraft(draft){
+  const snapshot=copyResearch(draft);
+  assembly=snapshot.assembly;
+  sourcingStudy.clear();
+  for(const id of researchParts)sourcingStudy.set(id,snapshot.plans[id]);
+  supply.saved=new Set(snapshot.saved);
+}
+function newResearchProject(name,draft=blankResearch){
+  return {name,draft:copyResearch(draft),versions:[]};
+}
+const researchBook={active:0,projects:[newResearchProject(tr('执行器研究 01','Actuator study 01'))]};
+const activeProject=()=>researchBook.projects[researchBook.active];
+let lastResearchText=null,researchState='empty';
+function matchesResearchShape(value,shape){
+  if(typeof shape==='string')return typeof value==='string'&&value.length<=2000;
+  if(!value||typeof value!=='object'||Array.isArray(value)!==Array.isArray(shape))return false;
+  const keys=Object.keys(shape);
+  return keys.length===Object.keys(value).length&&keys.every(k=>Object.hasOwn(value,k)&&matchesResearchShape(value[k],shape[k]));
+}
+function validResearchDraft(d){
+  if(!d||!matchesResearchShape(d.plans,blankResearch.plans)||!matchesResearchShape(d.assembly,blankResearch.assembly)||!validAssembly(d.assembly))return false;
+  if(!Array.isArray(d.saved)||d.saved.length>researchParts.length||!d.saved.every(id=>researchParts.includes(id)))return false;
+  const number=v=>v===''||(/^[0-9.eE+-]+$/.test(v)&&Number.isFinite(+v));
+  return Object.values(d.plans).every(p=>number(p.volume)&&number(p.deadline)&&p.weights.every(number)&&p.entries.every(e=>
+    ['','pass','fail'].includes(e.gate)&&['price','freight','days','yield','moq','setup'].every(k=>number(e[k]))&&e.scores.every(number)));
+}
+function validateResearchFile(data){
+  const title=v=>typeof v==='string'&&v.trim()&&v.length<=100;
+  if(data?.schema!==1||JSON.stringify(data.catalog)!==JSON.stringify(researchCatalog)||
+    !Array.isArray(data.projects)||!Number.isInteger(data.active)||!data.projects[data.active]||
+    !data.projects.every(p=>title(p.name)&&validResearchDraft(p.draft)&&Array.isArray(p.versions)&&
+      p.versions.every(v=>title(v.label)&&typeof v.time==='string'&&Number.isFinite(new Date(v.time).getTime())&&validResearchDraft(v.draft))))throw Error('Invalid project');
+  return data;
+}
+function researchFile(projects=researchBook.projects,active=researchBook.active){
+  return {schema:1,catalog:researchCatalog,projects,active};
+}
+function startResearch(){
+  try{
+    const raw=localStorage.getItem(researchKey);
+    if(raw===null)return;
+    const data=validateResearchFile(JSON.parse(raw));
+    researchBook.projects=data.projects;
+    researchBook.active=data.active;
+    loadDraft(activeProject().draft);
+    lastResearchText=raw;
+    researchState='saved';
+  }catch{researchState='unavailable';}
+}
+function researchStatus(){
+  if(researchState==='conflict')return tr('其他页面已更新，当前更改未写入。请备份后刷新。','Another tab saved changes. Back up this draft before reloading.');
+  if(researchState==='unavailable')return tr('本地保存不可用，请导出备份','Local save unavailable. Export a backup.');
+  return researchState==='saved'?tr('已保存到本机','Saved locally'):tr('本机自动保存','Local autosave');
+}
+function saveResearch(){
+  activeProject().draft=captureResearch();
+  try{
+    if(localStorage.getItem(researchKey)!==lastResearchText)researchState='conflict';
+    else{
+      const raw=JSON.stringify(researchFile());
+      localStorage.setItem(researchKey,raw);
+      lastResearchText=raw;
+      researchState='saved';
+    }
+  }catch{researchState='unavailable';}
+  const badge=$('#research-status');
+  if(badge)badge.textContent=researchStatus();
+}
+function chooseProject(index){
+  researchBook.active=index;
+  loadDraft(activeProject().draft);
+  saveResearch();
+}
+function addVersion(label){
+  activeProject().versions.push({label,time:new Date().toISOString(),draft:captureResearch()});
+  saveResearch();
+}
+function restoreVersion(index){
+  const draft=activeProject().versions[index].draft;
+  addVersion(tr('恢复前自动备份','Before restore'));
+  loadDraft(draft);
+  saveResearch();
+}
+async function importResearch(file){
+  if(file.size>10*1024*1024)throw Error('File too large');
+  const data=validateResearchFile(JSON.parse(await file.text()));
+  const offset=researchBook.projects.length;
+  researchBook.projects.push(...data.projects);
+  chooseProject(offset+data.active);
+}
+startResearch();
+
+/* [INPUT]: projects.js 项目与版本、assemblyTotals、partRisk、candidateResult、双语部件名称
+[OUTPUT]: renderHistory、comparisonLines、researchBar 和 bindResearchBar
+[POS]: 产业研究的项目操作、版本对照与本地数据状态
+[PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
+function researchBar(){
+  return `<div class="research-bar"><button class="btn" id="project-link">${lineIcon('layers-toggle')}${esc(activeProject().name)}</button>
+    <span id="research-status" role="status">${researchStatus()}</span>
+    <button class="btn" id="research-export">${tr('导出项目报告','Export project report')} ↓</button></div>`;
+}
+function bindResearchBar(parts){
+  $('#project-link').onclick=()=>visitMarket(supply.id,'history');
+  $('#research-export').onclick=()=>{
+    const lines=['# '+tr('执行器项目','Actuator project'),'','    '+activeProject().name,'',
+      ...assemblyReport(parts),'',...riskReport(parts),'',...parts.flatMap(p=>[...marketReport(p),''])];
+    if(supply.saved.size)lines.push(...supplyReport(parts));
+    downloadReview(lines,'actuator-project.md');
+  };
+}
+function historyChoices(){
+  const options=[];
+  researchBook.projects.forEach((p,i)=>{
+    const prefix=(i+1)+' · '+p.name+' / ';
+    options.push({name:prefix+tr('当前草稿','Draft'),draft:p.draft});
+    p.versions.forEach((v,n)=>options.push({name:prefix+'V'+(n+1)+' '+v.label,draft:v.draft}));
+  });
+  return options;
+}
+function comparisonRows(a,b,parts){
+  const rows=[];
+  const add=(title,x,y,always=false)=>{
+    if(always||x!==y)rows.push([title,x||'—',y||'—']);
+  };
+  const sides=[['rotary',tr('旋转','Rotary')],['linear',tr('直线','Linear')]];
+  const names=Object.fromEntries(parts.map(p=>[p.id,p.name]));
+  const [x,y]=[a,b].map(d=>d.assembly[d.assembly.mode]);
+  const totals=[a,b].map(d=>assemblyTotals(d.assembly,d.plans));
+  const mode=d=>d.assembly.mode==='example'?tr('教学示例','Example'):tr('项目','Project');
+  const money=n=>n==null?tr('待补','Incomplete'):marketMoney(n);
+  add(tr('数据场景','Scenario'),mode(a),mode(b),true);
+  add(tr('目标工况','Task'),x.task,y.task,true);
+  add(tr('总成批量','Lot size'),x.volume,y.volume,true);
+  const extra=bomExtras();
+  sides.forEach(([k,title],i)=>{
+    add(title+tr('单价',' unit cost'),money(totals[0][i]),money(totals[1][i]),true);
+    const left=x[k],right=y[k];
+    add(title+tr('传动',' drive'),names[left.drive],names[right.drive]);
+    if(a.assembly.mode===b.assembly.mode&&x.task===y.task&&x.volume===y.volume&&totals.every(pair=>pair[i]!=null)){
+      const delta=totals[1][i]-totals[0][i];
+      add(title+' · B − A','—',(delta>0?'+':'')+marketMoney(delta),true);
+    }
+    for(const [key,label] of Object.entries(extra))add(title+' · '+label,left[key],right[key]);
+    for(const id of new Set([left.drive,right.drive,...bomSupport])){
+      const describe=s=>{
+        if(![s.drive,...bomSupport].includes(id))return '';
+        const line=s[id];
+        return (line.model||tr('手填 ¥','Manual ¥')+(line.price||'—'))+' × '+(line.qty||'—');
+      };
+      add(title+' · '+names[id],describe(left),describe(right));
+    }
+  });
+  const fields=marketFields();
+  for(const p of parts){
+    const l=a.plans[p.id],r=b.plans[p.id];
+    if(JSON.stringify(l)===JSON.stringify(r))continue;
+    const prefix=p.name+' · ';
+    const [before,after]=[l,r].map(plan=>partRisk(p,plan).cells);
+    riskLabels().forEach((label,i)=>add(prefix+label,before[i][1],after[i][1]));
+    for(const key of ['volume','deadline','task','weights'])add(prefix+(fields[key]||(key==='task'?tr('工况','Duty'):tr('权重','Weights'))),String(l[key]),String(r[key]));
+    marketRows(p.id).forEach((row,i)=>{
+      const label=row.model+' · ';
+      const result=plan=>{
+        const out=candidateResult(plan,plan.entries[i]);
+        return [money(out.cost?.unit),out.status,out.score?.toFixed(1)].filter(Boolean).join(' / ');
+      };
+      add(label+tr('评审','Review'),result(l),result(r));
+      const attrs={gate:tr('准入','Gate'),scores:tr('评分','Ratings'),notes:tr('依据','Evidence')};
+      for(const key of Object.keys(l.entries[i]))add(label+(fields[key]||attrs[key]),String(l.entries[i][key]),String(r.entries[i][key]));
+    });
+  }
+  add(tr('研究清单','Review list'),a.saved.map(id=>names[id]).join(' · '),b.saved.map(id=>names[id]).join(' · '));
+  return rows;
+}
+function comparisonLines(left,right,rows){
+  return ['# '+tr('方案对照','Plan comparison'),'','    A · '+left.name,'    B · '+right.name,'',
+    ...rows.flatMap(([label,x,y])=>[label,'','    A · '+x.replaceAll('\n','\n    '),'    B · '+y.replaceAll('\n','\n    '),''])];
+}
+function renderHistory(root,parts){
+  const project=activeProject(),projects=researchBook.projects;
+  const opts=(items,index)=>items.map((item,i)=>`<option value="${i}" ${i===index?'selected':''}>${esc(item)}</option>`).join('');
+  const choices=historyChoices(),current=choices.findIndex(o=>o.draft===project.draft);
+  const baseline=project.versions.length?current+project.versions.length:current>0?0:choices.length-1;
+  root.innerHTML=`<div class="history-layout"><section>
+    <h3>${tr('本机项目','Local projects')}</h3>
+    <select id="project-select" aria-label="${tr('切换项目','Switch project')}">${opts(projects.map((p,i)=>(i+1)+' · '+p.name),researchBook.active)}</select>
+    <form id="project-editor"><input id="project-name" maxlength="60" value="${esc(project.name)}" required aria-label="${tr('项目名','Project name')}">
+      <button class="btn">${tr('改名','Rename')}</button></form>
+    <div class="supply-actions"><button class="btn" id="project-new">＋ ${tr('新建','New')}</button>
+      <button class="btn" id="project-copy">${tr('复制方案','Duplicate')}</button>
+      <button class="btn" id="project-delete">${tr('删除项目','Delete')}</button></div>
+    <h3>${tr('版本记录','Versions')}</h3>
+    <form id="version-editor"><input maxlength="60" id="version-label" placeholder="${tr('版本说明','Version note')}" aria-label="${tr('版本说明','Version note')}">
+      <button class="btn">${tr('保存版本','Snapshot')}</button></form>
+    <div class="version-list">${project.versions.map((v,i)=>`<div><span>V${i+1}　${esc(v.label)}<small>${new Date(v.time).toLocaleString(tr('zh-CN','en-US'))}</small></span>
+      <button class="btn" data-restore="${i}">${tr('恢复','Restore')}</button></div>`).reverse().join('')||tr('保存首个版本后，可与当前草稿对照。','Save a version to compare against your draft.')}</div>
+    <h3>${tr('数据备份','Backup')}</h3>
+    <div class="supply-actions"><button class="btn" id="backup-file">${tr('导出当前项目 JSON','Export project JSON')}</button>
+    <button class="btn" id="load-file">${tr('导入为新项目','Import as new')}</button><input type="file" id="research-file" accept=".json" hidden></div>
+    <p id="project-notice" role="status">${tr('本机明文保存，备份包含报价、评审记录和全部版本。更换浏览器或文件路径前请备份。','Local data is unencrypted. Backups include quotes, notes and versions. Back up before changing browser or file location.')}</p>
+    </section><section>
+    <h3>${tr('方案与版本对照','Compare projects and versions')}</h3>
+    <div class="compare-picks">${[baseline,current].map((idx,i)=>`<label>${i?'B':'A'}<select id="compare-${i}">${opts(choices.map(c=>c.name),idx)}</select></label>`).join('')}</div>
+    <p>${tr('使用当前计算规则重算。工况、批量或场景不同，先统一口径。下方列出单价指标和变更项。','Recalculated with current rules. Align duty, volume and scenario before comparing. Unit costs and changes appear below.')}</p>
+    <div class="version-diff"></div>
+    <button class="btn" id="diff-export">${tr('导出差异','Export comparison')} ↓ Markdown</button></section></div>`;
+  function compare(){
+    const [left,right]=[0,1].map(i=>choices[+$('#compare-'+i).value]);
+    const rows=comparisonRows(left.draft,right.draft,parts);
+    root.querySelector('.version-diff').innerHTML=rows.map(([label,x,y])=>`<div><b>${esc(label)}</b><span>${esc(x)}</span><span class="${x!==y?'changed':''}">${esc(y)}</span></div>`).join('');
+    $('#diff-export').onclick=()=>downloadReview(comparisonLines(left,right,rows),'actuator-diff.md');
+  }
+  $('#compare-0').onchange=$('#compare-1').onchange=compare;
+  compare();
+  const redraw=()=>renderSupply('history');
+  function activate(i){chooseProject(i);redraw();}
+  $('#project-select').onchange=e=>activate(+e.target.value);
+  $('#project-editor').onsubmit=e=>{
+    e.preventDefault();
+    const name=$('#project-name').value.trim();
+    if(name){project.name=name;saveResearch();redraw();}
+  };
+  $('#version-editor').onsubmit=e=>{
+    e.preventDefault();
+    addVersion($('#version-label').value.trim()||tr('评审快照','Review snapshot'));
+    redraw();
+  };
+  $('#project-new').onclick=()=>{
+    projects.push(newResearchProject(tr('执行器研究 ','Actuator study ')+(projects.length+1)));
+    activate(projects.length-1);
+  };
+  $('#project-copy').onclick=()=>{
+    projects.push(newResearchProject(project.name.slice(0,52)+tr(' 副本',' copy'),project.draft));
+    activate(projects.length-1);
+  };
+  $('#project-delete').onclick=()=>{
+    if(!confirm(tr('删除此项目及全部版本？','Delete this project and all its versions?')+' '+project.name))return;
+    projects.splice(researchBook.active,1);
+    if(!projects.length)projects.push(newResearchProject(tr('执行器研究 01','Actuator study 01')));
+    activate(0);
+  };
+  for(const b of root.querySelectorAll('[data-restore]'))b.onclick=()=>{
+    restoreVersion(+b.dataset.restore);
+    redraw();
+  };
+  $('#backup-file').onclick=()=>downloadReview([JSON.stringify(researchFile([project],0))],'actuator-project.json','application/json');
+  $('#load-file').onclick=()=>$('#research-file').click();
+  $('#research-file').onchange=async e=>{
+    const file=e.target.files[0];
+    if(!file)return;
+    try{await importResearch(file);redraw();}
+    catch{
+      e.target.value='';
+      $('#project-notice').textContent=tr('无法导入。请检查文件、版本和候选目录，文件上限 10 MB。','Import failed. Check the file, version and catalog. Maximum 10 MB.');
+    }
+  };
 }
 
 /* [INPUT]: supply.js 的共用导航、icons.js 的线性图标、manufacturingData 的双语零件资料、drawMechanism 的机构图与 locale.js 的语言选择

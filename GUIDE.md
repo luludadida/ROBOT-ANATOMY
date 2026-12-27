@@ -160,7 +160,9 @@
 
 ## 拆开五个核心部件
 
-从「整机导览 → 动手实验 → 01 核心部件拆解」进入。右侧下拉菜单切换模型。拖动模型旋转，点编号查看零件，选「单件查看」观察细节。点「合拢」再播放，比较输入与输出。
+从「整机导览 → 动手实验 → 01 核心部件拆解」进入。点选缩略图切换部件，或按 Tab 聚焦后用方向键切换。拖动模型旋转，点编号查看零件，选「单件查看」观察细节。点「合拢」再播放，比较输入与输出。
+
+![五种部件与电机拆解 / Component picker and exploded motor](docs/component-guide.png)
 
 ![谐波减速器拆解 / Strain wave reducer](docs/strain-wave.png)
 
@@ -182,7 +184,7 @@
 
 ![电机纵剖 / Motor longitudinal section](docs/motor-section.png)
 
-- 纵剖沿轴线打开前侧，水平剖从上方打开，横截面垂直于轴线。
+- 「纵剖」沿轴线打开前侧，「水平」从上方打开，「横剖」垂直于轴线。
 - 拖动滑块移动剖面。0% 经过模型原点，偏移按该方向的参考半尺寸计算。点「反向」保留另一侧。
 - 橙线标记表面切边，剖面不封口。偏移百分比不表示去除的体积或实际壁厚。
 - 退出剖切可恢复先前的拆解距离。切换部件会重置剖切。
@@ -274,12 +276,12 @@
 Choose **Can the knee handle a low rise?** from the overview. Compare the three left pitch joints at 2 s, scrub the rising motion, then inspect the knee and compare transmissions. **Evidence** separates official model limits, calculated angles, illustrative assumptions and missing hardware data. In **Review**, define the payload, rise time and acceptance criteria. These targets document requirements only. Save the discussion as Markdown before changing devices or if local storage is unavailable.
 
 
-Open **Guide → Experiments → Component lab**. Choose a frameless motor, strain wave reducer, planetary roller screw, incremental encoder or six-axis force/torque sensor. Rotate the model, select a numbered group, then **Isolate** or **Assemble**. Scrub one turn to see −18° at the flexspline, 5 mm of nut travel or 96 counts. Compare force and moment at a quarter cycle. These generic models use illustrative dimensions, approximate roller motion and exaggerated flexure. They do not establish the installed G1 hardware.
+Open **Guide → Experiments → Component lab**. Click a thumbnail or press Tab and use the arrow keys to switch models. Choose a frameless motor, strain wave reducer, planetary roller screw, incremental encoder or six-axis force/torque sensor. Rotate the model, select a numbered group, then **Isolate** or **Assemble**. Scrub one turn to see −18° at the flexspline, 5 mm of nut travel or 96 counts. Compare force and moment at a quarter cycle. These generic models use illustrative dimensions, approximate roller motion and exaggerated flexure. They do not establish the installed G1 hardware.
 
 
 The workspace uses the two buttons flanking **Focus** to fold the catalog and hide the inspector. Select the left knee and choose **Summary**. Double-click the canvas or press **Focus** for a wider view. Escape restores the layout. On mobile use the target icon. Arrow keys move the separation slider by 1% per step.
 
-In **Component lab**, choose **Section** to assemble the model and expose its interior. Select **Longitudinal**, **Horizontal** or **Cross**, drag the offset slider, or **Flip** the retained side. The offset is relative to the reference half-size along the plane normal. Orange edges mark open cuts. Select exposed parts while playing or use **Isolate**. **Exit cut** restores the previous spacing.
+In **Component lab**, choose **Section** to assemble the model and expose its interior. Select **Axial**, **Horiz** or **Cross**, drag the offset slider, or **Flip** the retained side. The offset is relative to the reference half-size along the plane normal. Orange edges mark open cuts. Select exposed parts while playing or use **Isolate**. **Exit cut** restores the previous spacing.
 
 Select the left knee, then choose **Zoom to part** or **Inside the knee**. Seven groups separate along the drive axis. **Back to G1** returns to the close-up. **Previous view** restores the camera. The drive is illustrative. Contact shading conveys proximity to the floor.
 

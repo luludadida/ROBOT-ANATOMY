@@ -11,6 +11,12 @@ members:
   sheet.css: 执行器参数与传动图排版
   motion-chart.css: 关节曲线、标注和深蹲对照图
   catalog.js: 双语零部件目录、搜索及产业链共用的三维选取
+  market.js: 企业图谱、报价、选型与候选报告导出
+  market.css: 企业对照、成本构成图与评审表布局
+  sourcing.js: 部件替代验证、批量成本计算与评分准入
+  market-gear.js: 行星与谐波厂商型号及资料
+  market-motor.js: 电机、编码器与轴承厂商型号及资料
+  market-linear.js: 滚柱与滚珠丝杠厂商型号及资料
   supply.js: 产业全景、节点追溯、三维跳转和清单导出
   supply-map.js: 八个系统研究入口和模型定位索引
   supply-gear.js: 行星与谐波减速器的工艺和来源

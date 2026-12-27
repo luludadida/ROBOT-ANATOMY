@@ -718,6 +718,79 @@ body.has-lab #legend,body.has-lab #hint,body.has-lab #titleblock,body.has-pose #
  .chain-head .btn{flex-shrink:0}
 }
 
+/* [INPUT]: 工作台配色与 market.js 的企业列、报价和评审结果
+[OUTPUT]: 产业链企业对照列与单件成本构成图
+[POS]: 复用 chain.css 导航并适配窄屏
+[PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
+#market{font:400 14px/1.65 var(--body);overflow-wrap:anywhere}
+#market .supply-parts{margin:10px 0 18px}
+.market-flow,.market-cards,.market-config,.market-inputs,.market-weights{display:grid;gap:16px}
+.market-flow{grid-template-columns:1fr 1.5fr 1.6fr;background:var(--wash);padding:16px 20px;gap:24px;border-left:3px solid var(--accent)}
+.market-flow strong{font-size:18px}
+.market-flow .eyebrow{margin-bottom:4px}
+.market-cards{grid-template-columns:repeat(var(--columns),minmax(0,1fr));gap:30px;margin-top:20px}
+.market-cards article{border-top:2px solid var(--accent);padding-top:14px;display:flex;flex-direction:column;align-items:stretch}
+.market-cards h3{margin:6px 0 0;font-size:20px}
+.market-cards article>b{font:600 14px/1.6 var(--mono);color:var(--muted);border-bottom:1px solid var(--line);padding:0 0 10px;margin-bottom:10px}
+.market-cards h4{margin:4px 0 0;color:var(--accent)}
+#market p{margin:3px 0 12px}
+.market-cards a{font-size:13px;color:var(--accent);margin-top:auto;align-self:flex-start}
+.market-config{grid-template-columns:1fr 1fr 3fr;align-items:end;background:var(--wash);padding:12px 16px;margin-bottom:8px}
+.market-config:has(.market-weights){grid-template-columns:2fr 3fr}
+#market .market-config p{margin:0;color:var(--muted);font-size:13px}
+.market-weights{grid-template-columns:repeat(4,1fr);gap:8px}
+.market-inputs{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px;margin:6px 0}
+#market label{min-width:0;color:var(--muted);font-size:13px;display:grid;align-content:end;gap:3px}
+#market :is(input,select,textarea){min-width:0;width:100%;border:1px solid var(--line);border-radius:4px;padding:6px 8px;font:500 14px/1.4 var(--body);color:var(--fg);background:var(--paper)}
+#market input:invalid{border-color:var(--x)}
+#market textarea{resize:vertical}
+#market summary{cursor:pointer;color:var(--accent);font-size:13px}
+.market-out:not(:empty){margin:10px 0;border-top:1px solid var(--line);padding-top:8px;font-variant-numeric:tabular-nums}
+.market-out strong{font-size:20px;color:var(--accent);margin-right:12px}
+.market-out b{font-size:13px}
+.market-bar{display:flex;height:10px;margin:8px 0}
+.market-bar i,.market-key span:before{background:var(--accent)}
+.market-bar i:nth-child(2),.market-key+.market-key span:before{background:var(--z)}
+.market-bar i:nth-child(3),.market-key+.market-key+.market-key span:before{background:var(--bp)}
+.market-bar i:nth-child(4),.market-key+.market-key+.market-key+.market-key span:before{background:var(--y)}
+.market-key{display:flex;justify-content:space-between;font-size:13px}
+.market-key span:before{content:'';display:inline-block;width:8px;height:8px;margin-right:6px}
+#market .supply-actions{margin-top:16px}
+#chain #market-next{background:var(--accent);color:var(--accent-ink)}
+@media(max-width:900px){
+ .market-cards,.market-flow,.market-config:has(.market-weights){grid-template-columns:1fr}
+ .market-config,.market-weights{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .market-config p{grid-column:1/-1}
+ .market-flow{gap:10px}
+ .supply-nav{gap:0 16px}
+ #market .chain-question{display:block}
+ #market .chain-question b{display:block}
+}
+@media(max-width:600px){
+ .supply-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0}
+ .supply-nav button{font-size:12px;padding:9px 0}
+ #market .market-config{padding:10px}
+ #market :is(input,select,textarea){font-size:16px}
+ .chain-head h2{overflow-wrap:anywhere}
+}
+.market-network{margin-bottom:14px}
+.market-network summary{font-weight:600}
+.market-network .line-icon{vertical-align:middle;margin:0 6px}
+.market-branch{display:grid;align-items:center;grid-template-columns:1fr 1fr 3.5fr;padding:7px 0;gap:12px;border-top:1px solid var(--line)}
+.market-branch span,.market-limit{font-size:13px;color:var(--muted)}
+.market-branch strong{position:relative;color:var(--accent)}
+.market-branch strong:after{content:'→';float:right}
+.market-branch div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.market-branch button{color:var(--fg);background:var(--wash);font:inherit;text-align:left;cursor:pointer;border:1px solid transparent;padding:6px 10px}
+.market-branch small{display:block;color:var(--muted)}
+.market-branch button:hover,.market-highlight{outline:1px solid var(--accent);outline-offset:3px}
+#market .market-limit{margin:10px 0}
+@media(max-width:900px){
+ .market-branch{grid-template-columns:1fr;gap:4px}
+ .market-branch strong:after{content:'↓'}
+ .market-branch div{grid-template-columns:1fr}
+}
+
 /* [INPUT]: 工作台挂载点、部件树、主题与模型浮层
 [OUTPUT]: 三栏桌面工作区、线性图标、底部操作栏与移动端抽屉
 [POS]: 研究工作台的响应式布局
@@ -9307,7 +9380,398 @@ function supplyMap(){
   return {parts,modules};
 }
 
-/* [INPUT]: supplyMap、工艺案例、模型目录、教学场景及 downloadReview
+/* [INPUT]: locale.js 的 tr 与厂商公布的速比、扭矩及适用工况
+[OUTPUT]: gearMarket 返回行星与谐波减速器的双语候选记录
+[POS]: 执行器企业图谱的旋转传动分支，按同一速比列出各厂商的扭矩口径
+[PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
+function gearMarket(){
+  return [
+    {
+      part:'planetary',cn:true,company:tr('中大力德','Zhongda Leader'),model:'60ZDWF',
+      spec:tr('单级 5∶1，额定输出扭矩 16 N·m。','Single stage, 5:1. Rated output torque 16 N·m.'),
+      limit:tr('瞬停扭矩为额定值的两倍。连续反转需另核占空比与温升。','Instant stop torque is twice the rating. Verify duty cycle and temperature rise under repeated reversals.'),
+      url:'https://en.zd-motor.com/products_detail/421.html'
+    },
+    {
+      part:'planetary',cn:false,company:tr('纽卡特','Neugart'),model:'PLE060',
+      spec:tr('单级 5∶1，连续扭矩 24 N·m，循环扭矩 40 N·m。','Single stage, 5:1. Continuous torque 24 N·m, cyclic torque 40 N·m.'),
+      limit:tr('持续负载按连续扭矩核算。对照循环扭矩前先匹配加减速及停歇时间。','Use continuous torque for sustained loads. Match acceleration, braking and rest intervals before applying the cyclic rating.'),
+      url:'https://www.neugart.com/fileadmin/user_upload/Downloads/Catalog_Chapters/05_2026/PLE/PLE_2026_05_EN.pdf#page=4'
+    },
+    {
+      part:'planetary',cn:false,company:tr('台湾精锐科技','APEX Dynamics'),model:'AB060',
+      spec:tr('单级 5∶1，额定输出扭矩 60 N·m，单级机重 1.3 kg。','Single stage, 5:1. Nominal output torque 60 N·m, single-stage weight 1.3 kg.'),
+      limit:tr('按 AB060 标准型核对轴端和质量预算。手册轴向载荷对应输出轴中心、100 rpm。','Check the standard AB060 shaft and mass budget. The axial load rating applies at the output shaft center at 100 rpm.'),
+      url:'https://www.apexdyna.com/uploadimages/catalog/16/Gearbox-AB-ABR-Series-tw-20260729-TV1.pdf#page=4'
+    },
+    {
+      part:'harmonic',cn:true,company:tr('绿的谐波','Leaderdrive'),model:'LCS-20',
+      spec:tr('100∶1，输入 2,000 rpm 时额定 38 N·m，启停允许峰值 78 N·m。','100:1. Rated 38 N·m at 2,000 rpm input. Start/stop peak limit 78 N·m.'),
+      limit:tr('取标准杯型 LCS 参数。平均负载扭矩上限 47 N·m，按任务负载谱复核。','Standard LCS cup type. Check the duty profile against the 47 N·m average load torque limit.'),
+      url:'https://www.leaderdrive.com/images/PDF/Strain%20Wave%20Gears/LCS%20Product%20Introduction%20Manual.pdf'
+    },
+    {
+      part:'harmonic',cn:true,company:tr('来福谐波','Laifual'),model:'FSG-20',
+      spec:tr('100∶1，输入 2,000 rpm 时额定 52 N·m，启停允许峰值 107 N·m。','100:1. Rated 52 N·m at 2,000 rpm input. Start/stop peak limit 107 N·m.'),
+      limit:tr('平均负载扭矩上限 64 N·m。替换前核对具体安装型式、输出支承与刚度曲线。','Average load torque limit 64 N·m. Verify mounting variant, output support and stiffness curves before substitution.'),
+      url:'https://www.laifual.com/fsg/'
+    },
+    {
+      part:'harmonic',cn:false,company:tr('哈默纳科','Harmonic Drive'),model:'CSG-20',
+      spec:tr('100∶1，输入 2,000 rpm 时额定 52 N·m，重复峰值上限 107 N·m。','100:1. Rated 52 N·m at 2,000 rpm input. Repeated peak torque limit 107 N·m.'),
+      limit:tr('此处为组件型参数，见表 038-1。核对配套壳体与轴承后再比较整机重量。','Component set ratings, table 038-1. Include the housing and bearings when comparing assembled mass.'),
+      url:'https://www.harmonicdrive.net/_hd/content/documents/CSG-CSF_Component.pdf#page=9'
+    }
+  ];
+}
+
+/* [INPUT]: locale.js 的 tr 与厂商型号页、选型手册
+[OUTPUT]: motorMarket 返回无框电机、编码器与精密轴承的双语候选记录
+[POS]: 执行器企业图谱的动力、反馈与支承分支
+[PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
+function motorMarket(){
+  return [
+    {
+      part:'motor',cn:true,company:tr('南昌酷德 CubeMars','CubeMars'),model:'RO80 KV105',
+      spec:tr('标准版带霍尔，48 V。额定 1.3 N·m，额定转速 3600 rpm，峰值 4 N·m。','Standard with Hall sensors, 48 V. Rated 1.3 N·m at 3600 rpm, peak 4 N·m.'),
+      limit:tr('按标准版产品页取值。锁定图纸版本，索取峰值持续时间及实际壳体下的温升曲线。','Values follow the Standard product page. Confirm the drawing revision, peak duration and temperature rise in the intended housing.'),
+      url:'https://www.cubemars.com/cn/product/ro80-kv105-standard-with-hall-frameless-torque-motor.html'
+    },
+    {
+      part:'motor',cn:false,company:tr('科尔摩根','Kollmorgen'),model:'TBM2G-09413',
+      spec:tr('持续堵转扭矩 2.05 N·m，额定转速 5800 rpm，额定功率 0.87 kW。','Continuous stall torque 2.05 N·m, rated speed 5800 rpm, rated power 0.87 kW.'),
+      limit:tr('堵转与额定转速是两个工况。按所选绕组、母线电压和散热条件核对目标转速下的连续扭矩。','Stall and rated speed are separate conditions. Verify continuous torque at the target speed for the selected winding, bus voltage and cooling.'),
+      url:'https://www.kollmorgen.com/en-us/products/brochures/tbm2g-frameless-motor-brochure/#page=4'
+    },
+    {
+      part:'encoder',cn:true,company:tr('无锡埃斯特磁','Wuxi ESST'),model:'EAS-010B',
+      spec:tr('一体式单圈绝对磁编码器，SSI 接口。分辨率 24 位，重复精度 0.0017°。','Integrated single-turn absolute magnetic encoder with SSI. 24-bit resolution and 0.0017° repeatability.'),
+      limit:tr('重复精度只描述多次定位的一致性。请索取装机后整圈绝对角度误差曲线。','Repeatability describes consistency over repeated moves. Request the full-turn absolute error trace after installation.'),
+      url:'https://www.esstmags.com/products/angle-encoder/integrated/single-turn-abs/265.html'
+    },
+    {
+      part:'encoder',cn:false,company:tr('RLS 磁编码器','RLS'),model:'AksIM-2',
+      spec:tr('分体式绝对磁编码器，最高 20 位。自校准后系统精度范围为 ±0.004° 至 ±0.020°。','Off-axis absolute magnetic encoder, up to 20 bits. System accuracy after self-calibration ranges from ±0.004° to ±0.020°.'),
+      limit:tr('按读头与磁环组合确认精度。要求供应商提供相同安装偏心量下校准前后的误差记录。','Check the readhead and ring pairing. Request error traces before and after calibration at the same mounting eccentricity.'),
+      url:'https://www.rls.si/eng/aksim-2-off-axis-rotary-absolute-encoder'
+    },
+    {
+      part:'bearing',cn:true,company:tr('洛阳盟拓','Luoyang Monton'),model:'RB4010',
+      spec:tr('交叉滚子轴承，内径 × 外径 × 宽度为 40 × 65 × 10 mm。动载荷 C 8.33 kN，静载荷 C₀ 10.6 kN。','Crossed roller bearing, bore × OD × width 40 × 65 × 10 mm. Dynamic rating C 8.33 kN, static rating C₀ 10.6 kN.'),
+      limit:tr('外圈分体。按实际座孔与压紧条件复测预紧、启动扭矩和倾覆刚度。','Split outer ring. Recheck preload, starting torque and tilting stiffness in the intended housing and clamp setup.'),
+      url:'https://www.montonbearing.com/jcgzzc/rbjc.html'
+    },
+    {
+      part:'bearing',cn:false,company:tr('THK 蒂业技凯','THK'),model:'RBU 4010',
+      spec:tr('交叉滚子轴承，内径 × 外径 × 宽度为 40 × 65 × 10 mm。径向动载荷 C 8.33 kN，静载荷 C₀ 10.6 kN。','Crossed roller bearing, bore × OD × width 40 × 65 × 10 mm. Radial ratings C 8.33 kN dynamic and C₀ 10.6 kN static.'),
+      limit:tr('内外圈各为一体式。即使外形与额定载荷相同，也需按关节的轴向、径向及倾覆力矩组合核算寿命。','Both rings are unsplit. Even for matching dimensions and ratings, recalculate life under combined axial, radial and moment loads.'),
+      url:'https://www.thk.com/sites/default/files/EMO2023%20Mobile%20Guidebook.pdf#page=89'
+    }
+  ];
+}
+
+/* [INPUT]: locale.js 的 tr 与厂商公开型号表
+[OUTPUT]: linearMarket 返回滚柱与滚珠丝杠的双语候选记录
+[POS]: 执行器企业图谱的直线传动分支，区分系列与螺母配置
+[PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
+function linearMarket(){
+  return [
+    {
+      part:'roller',cn:true,company:tr('苏州奎源精密','Suzhou Kuiyuan Precision'),model:'Φ8–24 mm',
+      spec:tr('研磨系列，直径 8–24 mm，导程 2–8 mm。厂商称轴向间隙可达 5 μm。','Ground series, 8–24 mm diameter and 2–8 mm lead. The maker reports axial clearance as low as 5 μm.'),
+      limit:tr('系列范围未列出全部组合。索取 8 × 2 mm 的具体图号、额定载荷及间隙测试条件。','The range does not confirm every combination. Request the 8 × 2 mm drawing, load ratings and clearance test conditions.'),
+      url:'https://www.kuiyuanjm.cn/product.html?id=3'
+    },
+    {
+      part:'roller',cn:false,company:tr('Rollvis','Rollvis'),model:'RV 8 × 2',
+      spec:tr('公称直径 8 mm，导程 2 mm。单螺母额定动载 10.0 kN，静载 20.3 kN。','8 mm nominal diameter, 2 mm lead. Single nut rated at 10.0 kN dynamic and 20.3 kN static.'),
+      limit:tr('同规格分体螺母额定动载为 5.5 kN。先锁定螺母形式再比较载荷。','The split nut has a 5.5 kN dynamic rating at the same size. Match nut type before comparing ratings.'),
+      url:'https://rollvis.com/wp-content/uploads/2024/03/Product-Tables-RV-Planetary-Roller-Screw-EN.pdf#page=1'
+    },
+    {
+      part:'roller',cn:false,company:tr('Nook Industries','Nook Industries'),model:'NRS S NW 8x2',
+      spec:tr('直径 8 mm，导程 2 mm。分体圆柱螺母额定动载 4.19 kN，静载 8.90 kN。','8 mm diameter, 2 mm lead. Split cylindrical nut rated at 4.19 kN dynamic and 8.90 kN static.'),
+      limit:tr('该型号无刮刷器。评审时核对防尘方案及预压后的有效承载长度。','This variant has no wipers. Check contamination protection and effective thread engagement under preload.'),
+      url:'https://www.nookindustries.com/ProductDetail/ProductConfig/?id=104928'
+    },
+    {
+      part:'ball',cn:true,company:tr('上海 KGG','Shanghai KGG'),model:'JF0802-4',
+      spec:tr('公称直径 8 mm，导程 2 mm。额定动载 2.9 kN，静载 3.7 kN。','8 mm nominal diameter, 2 mm lead. Rated at 2.9 kN dynamic and 3.7 kN static.'),
+      limit:tr('同表 JF0802.5-4 的额定载荷相同，导程不同。替换前复核每转行程与螺母长度。','JF0802.5-4 shares these ratings but has a different lead. Check travel per turn and nut length before substitution.'),
+      url:'https://www.kggfa.com/cmfzd/'
+    },
+    {
+      part:'ball',cn:false,company:tr('日本 KSS','KSS Japan'),model:'BS 0802 B (2)',
+      spec:tr('直径 8 mm，导程 2 mm。间隙型额定动载 2.40 kN，预压型 1.55 kN。','8 mm diameter, 2 mm lead. Dynamic ratings are 2.40 kN with clearance and 1.55 kN with preload.'),
+      limit:tr('型号尾注 (2) 对应 1.5875 mm 钢球。尾注 (1) 的球径及载荷不同，询价需写全。','Variant (2) uses 1.5875 mm balls. Variant (1) differs in ball size and ratings. Quote the full suffix.'),
+      url:'https://www.kssballscrew.com/cn/pdf/catalog/PBS_Sleeve_type_Single_Nut.pdf#page=2'
+    },
+    {
+      part:'ball',cn:false,company:tr('日本 THK','THK Japan'),model:'BNK 0802-3RRG0+125LC5Y',
+      spec:tr('轴端完成品，导程 2 mm，BNK 0802 规格页列出 DN 值 70,000。','Finished shaft ends and 2 mm lead. The BNK 0802 page lists a DN value of 70,000.'),
+      limit:tr('DN 值不能直接当作转速。核对支承跨距、临界转速和该订货号的额定载荷。','DN is not an rpm rating. Confirm support span, critical speed and load ratings for this order code.'),
+      url:'https://www.thk.com/us/en/products/ball_screw/finished_shaft_end/bnk08/0802/'
+    }
+  ];
+}
+
+/* [INPUT]: 三组 market 数据、supplyMap 的部件标识和 locale.js 的 tr
+[OUTPUT]: sourcingStudy、marketRows、lotCost、candidateResult、sourcingPlan 与 sourcingNotes
+[POS]: 执行器采购情景与评审计算。按部件隔离工况，按产品隔离报价
+[PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
+const sourcingStudy=new Map();
+function marketRows(id){
+  return [...gearMarket(),...linearMarket(),...motorMarket()].filter(row=>row.part===id);
+}
+function sourcingPlan(id){
+  if(!sourcingStudy.has(id))sourcingStudy.set(id,{
+    volume:'',deadline:'',task:'',weights:['35','25','20','20'],
+    entries:marketRows(id).map(()=>({price:'',freight:'',moq:'',yield:'',setup:'',days:'',gate:'',notes:'',scores:['','','','']}))
+  });
+  return sourcingStudy.get(id);
+}
+function sourcingNotes(id){
+  return {
+    planetary:[
+      tr('齿轮配组与行星架孔位','Gear matching and carrier bores'),
+      tr('比较同速比、同支承方式的连续输出扭矩与回差。','Match ratio and support arrangement before comparing continuous output torque and backlash.'),
+      tr('核对法兰、输入轴与轴向长度。用相同负载谱复测温升、均载与磨损，确认配组淘汰率。','Check flange, input shaft and axial length. Repeat thermal, load sharing and wear tests on the same duty cycle. Request matched-set rejects.')],
+    harmonic:[
+      tr('柔轮装夹、齿形与寿命','Cup clamping, tooth form and life'),
+      tr('分清组件与带轴承总成，统一输入转速、速比、额定寿命及刚度区间。','Separate component sets from supported units. Align input speed, ratio, rated life and stiffness range.'),
+      tr('核对波发生器接口与润滑要求，按同一反转次数复测传动误差和柔轮裂纹。','Check wave generator interfaces and lubrication. Retest transmission error and cup cracking after equal reversals.')],
+    motor:[
+      tr('绕组良率与磁材来源','Winding yield and magnet supply'),
+      tr('先统一母线电压、绕组版本、冷却方式和温升限值，再比较持续扭矩。','Match bus voltage, winding, cooling and temperature limits before comparing continuous torque.'),
+      tr('核对磁钢来源和替代料认证周期。更换定转子后复标电流环，复测退磁裕量和温升。','Check magnet provenance and alternate qualification time. Retune the current loop and retest demagnetization margin and temperature.')],
+    encoder:[
+      tr('码盘同心度与标定节拍','Concentricity and calibration time'),
+      tr('分辨率与整机测角精度分列，统一码制、通信协议、采样延迟和温区。','Separate resolution from installed accuracy. Match coding, protocol, sampling latency and temperature range.'),
+      tr('验证安装偏心、供电与读头间隙，再测整圈角误差、断电恢复和通信异常。','Verify eccentricity, power and readhead gap. Test full-turn error, power recovery and communication faults.')],
+    bearing:[
+      tr('套圈磨削与装配预紧','Race grinding and preload'),
+      tr('统一轴承结构、载荷方向、寿命定义与预紧条件，静载荷与动载荷分列。','Match bearing geometry, load direction, life definition and preload. Separate static and dynamic ratings.'),
+      tr('对照配合公差和润滑条件，在同一壳体内复测启动力矩、温升、刚度与跳动。','Match fit and lubrication. Test starting torque, temperature, stiffness and runout in the same housing.')],
+    roller:[
+      tr('螺纹一致性与支撑刚度','Thread matching and support stiffness'),
+      tr('区分标准式与反向式，按同导程、有效行程和载荷谱比较寿命。','Separate standard and inverted designs. Compare life at equal lead, travel and duty cycle.'),
+      tr('核对端部接口、预紧和润滑，在目标峰值推力下测温升、反向间隙及耐久性。','Check shaft ends, preload and lubrication. Retest heat, reversal clearance and endurance under the target thrust cycle.')],
+    ball:[
+      tr('滚道精加工与行程误差','Race finishing and travel error'),
+      tr('统一公称直径、导程、精度等级与回流形式。额定动载荷不能直接当作推力目标。','Match diameter, lead, accuracy class and recirculation. Dynamic rating alone does not define target thrust.'),
+      tr('复核螺母安装和支承，按目标转速及行程测反向间隙、噪声与全程误差。','Check nut mounting and end supports. Measure backlash, noise and travel error at target speed and stroke.')]
+  }[id];
+}
+function validAmount(value,min=0,max=1e9,integer=false){
+  const n=Number(value);
+  return value!==''&&Number.isFinite(n)&&n>=min&&n<=max&&(!integer||Number.isInteger(n));
+}
+function lotCost(plan,e,volume=plan.volume){
+  if(!validAmount(volume,1,1e7,true)||!validAmount(e.moq,1,1e7,true)||
+     !validAmount(e.price,0.01)||!validAmount(e.freight)||!validAmount(e.setup)||!validAmount(e.yield,0.01,100))return null;
+  const qty=Math.max(+e.moq,Math.ceil(volume*100/e.yield));
+  const values=[+e.price,(qty-volume)*e.price/volume,e.freight/volume,e.setup/volume];
+  return {qty,values,unit:values.reduce((a,b)=>a+b,0),total:qty*e.price+Number(e.freight)+Number(e.setup)};
+}
+function candidateResult(plan,e){
+  const cost=lotCost(plan,e);
+  const delivery=validAmount(plan.deadline,1,3650,true)&&validAmount(e.days,1,3650,true)?plan.deadline-e.days:null;
+  const sum=plan.weights.reduce((a,b)=>a+Number(b),0);
+  let status=tr('可评审','Ready for review');
+  if(e.gate==='fail')status=tr('技术不符','Technical fail');
+  else if(delivery!==null&&delivery<0)status=tr('超出交期','Late');
+  else if(!plan.task.trim()||e.gate!=='pass')status=tr('待确认工况与准入','Confirm scope and fit');
+  else if(!cost||delivery===null)status=tr('待补成本或交期','Missing cost or dates');
+  else if(!e.notes.trim())status=tr('待补评审依据','Evidence needed');
+  else if(!sum||!plan.weights.every(w=>validAmount(w,0,100,true)))status=tr('检查权重','Check weights');
+  else if(!e.scores.every(v=>validAmount(v,1,5,true)))status=tr('待评分','Rate all criteria');
+  else return {cost,delivery,status,score:e.scores.reduce((a,b,i)=>a+b*plan.weights[i],0)*20/sum};
+  return {cost,delivery,status,score:null};
+}
+
+/* [INPUT]: sourcing.js 的研究情景、supply.js 的导航与下载清单
+[OUTPUT]: marketTabs、renderMarket 和 marketReport
+[POS]: 企业关系、成本与选型共用同一部件上下文及候选顺序
+[PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
+function marketTabs(){
+  return [['vendors',tr('企业图谱','Suppliers')],['cost',tr('成本与风险','Cost & risk')],['rating',tr('选型评分','Scorecard')]];
+}
+function marketCriteria(){
+  return [tr('性能余量','Performance'),tr('质量一致性','Quality'),tr('落地成本','Cost'),tr('供应保障','Supply')];
+}
+function costLabels(){
+  return [tr('净需求','Base parts'),tr('损耗与多购','Loss & excess'),tr('物流','Freight'),tr('验证','Qualification')];
+}
+function marketMoney(n){
+  return '¥'+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+}
+function marketFields(){
+  return {
+    volume:tr('合格需求量 / 件','Good units needed'),deadline:tr('最晚交期 / 天','Deadline / days'),
+    price:tr('采购单价 / 元','Unit price / CNY'),moq:tr('最小起订量 / 件','MOQ / units'),
+    yield:tr('可用率 / %','Usable yield / %'),freight:tr('整批物流 / 元','Lot freight / CNY'),
+    setup:tr('一次验证 / 元','Qualification / CNY'),days:tr('承诺交期 / 天','Lead time / days')
+  };
+}
+function marketNumber(key,value,label){
+  const decimal=['price','yield','freight','setup'].includes(key);
+  const min=['freight','setup','weights'].includes(key)?0:decimal?0.01:1;
+  const max=({yield:100,weights:100,volume:1e7,moq:1e7,deadline:3650,days:3650})[key]||1e9;
+  return `<label>${label}<input type="number" inputmode="${decimal?'decimal':'numeric'}" data-field="${key}" min="${min}" max="${max}" step="${decimal?'any':1}" placeholder="—" value="${esc(value)}"></label>`;
+}
+function marketChoice(key,value,label,options){
+  return `<label>${label}<select data-field="${key}"><option value="">—</option>${options.map(([v,t])=>`<option value="${v}" ${value===v?'selected':''}>${t}</option>`).join('')}</select></label>`;
+}
+function marketCard(row,i,view,plan){
+  const e=plan.entries[i];
+  const fields=marketFields();
+  const body={
+    vendors:()=>`<h4>${tr('公开规格','Published data')}</h4><p>${row.spec}</p>
+      <h4>${tr('可比性边界','Comparison limits')}</h4><p>${row.limit}</p>`,
+    cost:()=>`<div class="market-inputs">${['price','moq','yield','days','freight','setup'].map(k=>marketNumber(k,e[k],fields[k])).join('')}</div>`,
+    rating:()=>`${marketChoice('gate',e.gate,tr('接口、工况与寿命验证','Interface, duty and life tests'),[['pass',tr('通过','Passed')],['fail',tr('不通过','Failed')]])}
+      <div class="market-inputs">${marketCriteria().map((c,j)=>marketChoice('scores',e.scores[j],c,[1,2,3,4,5].map(n=>[String(n),n]))).join('')}</div>
+      <label>${tr('评审依据 · 型号、报价日期、测试记录','Evidence · SKU, quote date, test ID')}<textarea maxlength="600" data-field="notes" rows="2">${esc(e.notes)}</textarea></label>`
+  };
+  return `<article data-vendor="${i}">
+    <div class="eyebrow">${row.cn?tr('中国大陆企业','MAINLAND CHINA'):tr('其他地区','OTHER REGIONS')}</div>
+    <h3>${esc(row.company)}</h3><b>${esc(row.model)}</b>
+    ${body[view]()}
+    <div class="market-out"></div>
+    <a href="${esc(row.url)}" target="_blank" rel="noopener noreferrer">${tr('查看厂商原文','Manufacturer source')} ↗</a>
+  </article>`;
+}
+function marketSetup(view,plan,p){
+  const [driver,match,test]=sourcingNotes(p.id);
+  const fields=marketFields();
+  if(view==='vendors')return `<div class="market-flow">
+    <div><div class="eyebrow">${tr('上游关注点','UPSTREAM CHECK')}</div><strong>${driver}</strong></div>
+    <div><div class="eyebrow">${tr('可比条件','MATCH CONDITIONS')}</div>${match}</div>
+    <div><div class="eyebrow">${tr('国产替代验证','LOCAL ALTERNATIVE TEST')}</div>${test}</div>
+  </div>`;
+  if(view==='cost')return `<div class="market-config">${['volume','deadline'].map(k=>marketNumber(k,plan[k],fields[k])).join('')}
+      <p>${tr('统一含税人民币、同一批量和交付地点。可用率指到货后可用比例，损耗由买方承担。无费用请填 0。','Use tax-inclusive CNY, one lot and destination. Yield applies after receipt, with buyer-funded losses. Enter 0 for waived fees.')}</p></div>
+    <details><summary>${tr('计算口径与限制','Formula and limits')}</summary><p>${tr('采购量取起订量与需求量除以可用率向上取整的较大值。单件成本为采购、物流和验证总额除以需求量。多购不计残值。倍量情景只改变需求量，单价、物流及验证费保持不变。','Order the larger of MOQ and demand divided by yield rounded up. Divide purchasing, freight and qualification by demand. Excess has no residual value. Double volume holds price, lot freight and qualification fixed.')}</p></details>`;
+  return `<div class="market-config"><label>${tr('目标工况与准入门槛','Duty and acceptance criteria')}<input data-field="task" maxlength="240" placeholder="${tr('填写接口、负载谱和寿命要求','Interface, duty cycle, life')}" value="${esc(plan.task)}"></label>
+    <div class="market-weights">${marketCriteria().map((c,i)=>marketNumber('weights',plan.weights[i],c)).join('')}</div></div>
+    <p>${tr('初始权重可改，按总和归一。1 分为较弱，3 分达标，5 分显著超出。满分 100。需技术通过、交期达标、成本完整且填写依据。评分由评审人给出。','Edit the relative weights. Rate 1 for weak, 3 for meets and 5 for exceeds. Weighted mean × 20. Requires technical pass, timely delivery, complete costs and evidence. Ratings are entered by reviewers.')}</p>`;
+}
+function marketOutput(plan,e,view){
+  const {delivery,cost,status,score}=candidateResult(plan,e);
+  const timing=delivery===null?tr('交期待核','Lead time missing'):delivery<0?tr('延期 ','Late by ')+(-delivery)+tr(' 天',' d'):tr('余量 ','Buffer ')+delivery+tr(' 天',' d');
+  if(view==='vendors')return '';
+  const price=cost?marketMoney(cost.unit):tr('成本待补','Cost missing');
+  if(view==='rating')return `<strong>${score===null?'—':score.toFixed(1)+' / 100'}</strong><b>${status}</b><p>${price} · ${timing}</p>`;
+  if(!cost)return `<b>${price} · ${timing}</b>`;
+  return `<strong>${price} / ${tr('件','unit')}</strong><b>${timing}</b>
+    <p>${tr('采购','Order')} ${cost.qty} · ${marketMoney(cost.total)}</p>
+    <div class="market-bar">${cost.values.map(v=>`<i style="width:${100*v/cost.unit}%"></i>`).join('')}</div>
+    ${costLabels().map((label,i)=>`<div class="market-key"><span>${label}</span>${marketMoney(cost.values[i])}</div>`).join('')}
+    <p>${tr('需求翻倍','Double demand')} · ${plan.volume>5e6?'—':marketMoney(lotCost(plan,e,plan.volume*2).unit)}</p>`;
+}
+function sourcingSummary(plan,rows){
+  const results=plan.entries.map(e=>candidateResult(plan,e));
+  const ready=results.map((r,i)=>({...r,model:rows[i].model})).filter(r=>r.score!==null).sort((a,b)=>b.score-a.score);
+  const count=results.filter((r,i)=>plan.task.trim()&&plan.entries[i].gate==='pass'&&plan.entries[i].notes.trim()&&r.delivery!==null&&r.delivery>=0).length;
+  const risk=[tr('暂无经验证且按期的候选','No verified on-time option'),tr('仅一项通过，需验证备选','Only one verified option. Qualify a backup.')][count]||tr('多项通过，仍需核对共用上游','Several options. Check shared upstream dependencies.');
+  const rank=ready.map(r=>r.model+' · '+r.score.toFixed(1)).join('　/　');
+  return [risk,tr('可评分','Scorable')+' '+ready.length+' / '+rows.length,rank].filter(Boolean).join('　');
+}
+function renderMarket(view,p,parts){
+  const rows=marketRows(p.id),plan=sourcingPlan(p.id);
+  const root=$('#market');
+  root.innerHTML=`<div class="supply-parts">${parts.map(x=>`<button class="btn" data-market-part="${x.id}" aria-pressed="${x.id===p.id}">${x.name} · ${marketRows(x.id).length}</button>`).join('')}</div>
+    ${view==='vendors'?marketNetwork(parts):''}
+    ${marketSetup(view,plan,p)}
+    <div class="market-cards" style="--columns:${rows.length}">${rows.map((r,i)=>marketCard(r,i,view,plan)).join('')}</div>
+    <div class="chain-question" aria-live="polite"></div>
+    <p class="market-limit">${marketBoundary(p.id)}</p>
+    <div class="supply-actions">
+      <button class="btn" id="market-next">${view==='vendors'?tr('核算成本与交期','Check cost and delivery'):view==='cost'?tr('进入选型评分','Rate candidates'):tr('复核公开规格','Revisit specifications')} →</button>
+      <button class="btn" id="market-map">${tr('追溯工艺与来源','Trace processes')}</button>
+      <button class="btn" id="market-export">${tr('导出本部件评审','Export part review')} ↓ Markdown</button>
+      <button class="btn" id="market-all">${tr('导出全部部件','Export all parts')} ↓ Markdown</button>
+    </div>`;
+  function refresh(){
+    root.querySelectorAll('.market-out').forEach((out,i)=>out.innerHTML=marketOutput(plan,plan.entries[i],view));
+    const summary=root.querySelector('.chain-question');
+    summary.textContent=view==='vendors'?p.ask:sourcingSummary(plan,rows);
+    const tag=document.createElement('b');
+    tag.textContent=view==='vendors'?tr('供应商索证','Evidence request'):tr('供应风险','Supply risk');
+    summary.prepend(tag);
+  }
+  for(const el of root.querySelectorAll('[data-field]')){
+    el.oninput=()=>{
+      const row=el.closest('[data-vendor]'),target=row?plan.entries[+row.dataset.vendor]:plan;
+      const k=el.dataset.field;
+      const value=el.validity.valid?el.value:'';
+      if(Array.isArray(target[k]))target[k][[...(row||root).querySelectorAll('[data-field='+k+']')].indexOf(el)]=value;
+      else target[k]=value;
+      refresh();
+    };
+  }
+  for(const node of root.querySelectorAll('[data-network-part]'))node.onclick=()=>{
+    Object.assign(supply,{module:0,id:node.dataset.networkPart});
+    renderSupply('vendors');
+    const target=$('#market [data-vendor="'+node.dataset.networkIndex+'"]');
+    target.classList.add('market-highlight');
+    target.querySelector('a').focus({preventScroll:true});
+    target.scrollIntoView({block:'center'});
+  };
+  for(const b of root.querySelectorAll('[data-market-part]'))b.onclick=()=>{
+    Object.assign(supply,{module:0,id:b.dataset.marketPart});
+    renderSupply(view);
+    $('#market [aria-pressed=true]').focus({preventScroll:true});
+  };
+  $('#market-next').onclick=()=>$('#chain [data-supply-view='+({vendors:'cost',cost:'rating',rating:'vendors'})[view]+']').click();
+  $('#market-map').onclick=()=>{
+    supply.module=0;
+    $('#chain [data-supply-view=map]').click();
+  };
+  $('#market-all').onclick=()=>downloadReview(parts.flatMap(part=>[...marketReport(part),'','---','']),'actuator-sourcing.md');
+  $('#market-export').onclick=()=>downloadReview(marketReport(p),'actuator-'+p.id+'.md');
+  refresh();
+}
+function marketReport(p){
+  const rows=marketRows(p.id),plan=sourcingPlan(p.id),fields=marketFields();
+  const literal=s=>'    '+(s||'—').replaceAll('\n','\n    ');
+  const lines=['# '+p.name+' · '+tr('候选评审','Supplier review'),'',marketDisclaimer(),'',
+    ...sourcingNotes(p.id).map(n=>'- '+n),marketBoundary(p.id),'- [ ] '+p.ask,'',tr('目标工况','Target duty'),'',literal(plan.task),'',
+    fields.volume+' · '+(plan.volume||'—')+' / '+fields.deadline+' · '+(plan.deadline||'—'),
+    tr('权重','Weights')+' · '+marketCriteria().map((c,j)=>c+' '+(plan.weights[j]||'—')).join(' / '),
+    tr('评分为人工 1–5 分的加权均值乘 20。单件成本含多购、物流和验证摊销。','Score = weighted reviewer mean (1–5) × 20. Unit cost includes excess, freight and qualification.'),
+    '',sourcingSummary(plan,rows)];
+  rows.forEach((row,i)=>{
+    const e=plan.entries[i],result=candidateResult(plan,e);
+    lines.push('','## '+row.company+' · '+row.model,'',row.spec,'',row.limit,'','<'+row.url+'>','',
+      ...Object.keys(fields).slice(2).map(k=>'- '+fields[k]+' · '+(e[k]||'—')),
+      '- '+tr('准入','Gate')+' · '+({pass:tr('通过','Pass'),fail:tr('未通过','Fail')}[e.gate]||'—'),
+      '- '+marketCriteria().map((c,j)=>c+' '+(e.scores[j]||'—')).join(' / '),
+      '- '+result.status+' · '+(result.score===null?'—':result.score.toFixed(1)+'/100'));
+    if(result.cost)lines.push('- '+tr('采购量','Order')+' '+result.cost.qty+' · '+marketMoney(result.cost.total)+' / '+marketMoney(result.cost.unit)+tr(' 每件',' per unit'));
+    lines.push('',tr('评审依据','Evidence'),'',literal(e.notes));
+  });
+  return lines;
+}
+function marketDisclaimer(){
+  return tr('厂商公开资料仅作候选筛选，企业所在地不代表产地或 G1 供应关系。输入仅在本次页面有效，刷新前请导出。','Published candidates only. Company location does not establish production origin or G1 supply. Export inputs before reloading.');
+}
+
+function marketNetwork(parts){
+  const node=(p,row,i)=>`<button data-network-part="${p.id}" data-network-index="${i}">
+    <b>${esc(row.company)}</b><small>${esc(row.model)}</small></button>`;
+  return `<details class="market-network"><summary>${lineIcon('chain')}${tr('展开执行器企业关系图','Explore supplier relationships')} · ${parts.length} ${tr('类部件','parts')} / ${parts.reduce((n,p)=>n+marketRows(p.id).length,0)} ${tr('条候选','candidates')}</summary>
+    <p>${tr('按用途查找企业与型号。点击候选定位原始规格。连线只表示产品类别。','Select a candidate to inspect its specifications. Links indicate product categories only.')}</p>
+    ${parts.map(p=>`<div class="market-branch"><span>${supplyUse(p.id)}</span><strong>${p.name}</strong><div>${marketRows(p.id).map((r,i)=>node(p,r,i)).join('')}</div></div>`).join('')}
+    </details>`;
+}
+function marketBoundary(id){
+  if(id==='encoder')return tr('上游案例是光学码盘，候选为磁编码器。替代时需重新确认磁环、标定设备及抗干扰能力。','The process example uses an optical disc. Magnetic candidates require separate ring, calibration and interference checks.');
+  if(id==='bearing')return tr('工艺案例引用深沟球轴承，候选是交叉滚子轴承。须重新验证滚道与预紧工艺。','The process example includes deep-groove ball bearings. Verify raceway and preload processes for these crossed rollers.');
+  return tr('通用加工案例与各候选实际生产线需分别核验。','Validate each production line independently of generic process examples.');
+}
+
+/* [INPUT]: supplyMap、market.js 的企业评审、工艺案例、模型目录、教学场景及 downloadReview
 [OUTPUT]: openChain、supplyButton、supplyNav 与 bindSupplyNav
 [POS]: 产业研究导航，联动三维场景、工序来源和会话评审清单
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
@@ -9334,7 +9798,7 @@ function openChain(id){
   dialog.scrollTop=0;
 }
 function supplyNav(view){
-  const items=[['map',tr('产业全景','Industry map')],['cases',tr('工艺案例','Processes')],['review',tr('研究清单','Review')+' · '+supply.saved.size]];
+  const items=[['map',tr('产业全景','Industry map')],['cases',tr('工艺案例','Processes')],...marketTabs(),['review',tr('研究清单','Review')+' · '+supply.saved.size]];
   return '<nav class="supply-nav">'+items.map(([key,label])=>`<button data-supply-view="${key}" aria-pressed="${key===view}">${label}</button>`).join('')+'</nav>';
 }
 function bindSupplyNav(view){
@@ -9397,6 +9861,7 @@ function supplyDetail(p,parts){
         <h4>${tr('量产风险 · 待验证','Risk to verify')}</h4><p>${p.risk}</p>
         <h4>${tr('向供应商索证','Ask the supplier')}</h4><p>${p.ask}</p>
         <button class="btn" id="supply-save" aria-pressed="${supply.saved.has(p.id)}">${supply.saved.has(p.id)?tr('已加入 · 移除','Saved · Remove'):tr('＋ 加入研究清单','＋ Add to review')}</button>
+        <button class="btn" id="supply-vendors">${tr('查看候选企业','Suppliers')} →</button>
       </section>
     </div>
     <div class="supply-evidence" aria-live="polite">
@@ -9427,20 +9892,21 @@ function renderSupply(view='map'){
   if(view==='cases')return renderChain();
   const dialog=$('#chain'),{parts,modules}=supplyMap();
   const p=parts.find(x=>x.id===supply.id),m=modules[supply.module];
-  const map=view==='map';
+  const map=view==='map',market=marketTabs().find(([key])=>key===view);
   dialog.innerHTML=`<div class="chain-wrap">
     <div class="chain-head">
       <div><div class="eyebrow">ROBOT ANATOMY　 /　 ${tr('产业链','SUPPLY CHAIN')}</div>
-        <h2 id="chain-heading">${map?tr('机器人产业链','Robot supply chain'):tr('执行器研究清单','Actuator review')}</h2></div>
+        <h2 id="chain-heading">${market?p.name+' · '+market[1]:map?tr('机器人产业链','Robot supply chain'):tr('执行器研究清单','Actuator review')}</h2></div>
       <button class="btn" id="chain-language">${lineIcon('language')}${tr('EN','简中')}</button>
       <button class="btn" id="chain-exit" autofocus>${lineIcon('back')}${tr('返回','Back')}</button>
     </div>
     ${supplyNav(view)}
-    <p class="chain-note">${map?tr('执行器已展开，其他模块为研究提纲。','Actuation is detailed. Other modules are outlines. '):tr('清单仅保留至页面刷新。','Saved until reload. ')}${supplyScope()}</p>
-    ${map?`<div class="supply-modules">${modules.map((x,i)=>`<button data-module="${i}" aria-pressed="${x===m}">${lineIcon(x.icon)}${x.name}</button>`).join('')}</div>
+    <p class="chain-note">${market?marketDisclaimer():map?tr('执行器已展开，其他模块为研究提纲。','Actuation is detailed. Other modules are outlines. '):tr('清单仅保留至页面刷新。','Saved until reload. ')}${market?'':supplyScope()}</p>
+    ${market?'<div id="market"></div>':map?`<div class="supply-modules">${modules.map((x,i)=>`<button data-module="${i}" aria-pressed="${x===m}">${lineIcon(x.icon)}${x.name}</button>`).join('')}</div>
       ${supply.module?supplyOverview(m,parts):supplyDetail(p,parts)}`:supplyReview(parts)}
     </div>`;
   bindSupplyNav(view);
+  if(market)return renderMarket(view,p,parts);
   const diagram=dialog.querySelector('[data-diagram]');
   if(diagram){
     const ctx=diagram.getContext('2d'),family=+diagram.dataset.diagram;
@@ -9470,6 +9936,7 @@ function renderSupply(view='map'){
     supply.saved.delete(b.dataset.remove);
     redraw('[data-supply-view=review]');
   };
+  if($('#supply-vendors'))$('#supply-vendors').onclick=()=>$('#chain [data-supply-view=vendors]').click();
   if($('#supply-save'))$('#supply-save').onclick=()=>{
     if(!supply.saved.delete(p.id))supply.saved.add(p.id);
     redraw('#supply-save');

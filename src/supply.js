@@ -1,4 +1,4 @@
-/* [INPUT]: supplyMap、工艺案例、模型目录、教学场景及 downloadReview
+/* [INPUT]: supplyMap、market.js 的企业评审、工艺案例、模型目录、教学场景及 downloadReview
 [OUTPUT]: openChain、supplyButton、supplyNav 与 bindSupplyNav
 [POS]: 产业研究导航，联动三维场景、工序来源和会话评审清单
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
@@ -25,7 +25,7 @@ function openChain(id){
   dialog.scrollTop=0;
 }
 function supplyNav(view){
-  const items=[['map',tr('产业全景','Industry map')],['cases',tr('工艺案例','Processes')],['review',tr('研究清单','Review')+' · '+supply.saved.size]];
+  const items=[['map',tr('产业全景','Industry map')],['cases',tr('工艺案例','Processes')],...marketTabs(),['review',tr('研究清单','Review')+' · '+supply.saved.size]];
   return '<nav class="supply-nav">'+items.map(([key,label])=>`<button data-supply-view="${key}" aria-pressed="${key===view}">${label}</button>`).join('')+'</nav>';
 }
 function bindSupplyNav(view){
@@ -88,6 +88,7 @@ function supplyDetail(p,parts){
         <h4>${tr('量产风险 · 待验证','Risk to verify')}</h4><p>${p.risk}</p>
         <h4>${tr('向供应商索证','Ask the supplier')}</h4><p>${p.ask}</p>
         <button class="btn" id="supply-save" aria-pressed="${supply.saved.has(p.id)}">${supply.saved.has(p.id)?tr('已加入 · 移除','Saved · Remove'):tr('＋ 加入研究清单','＋ Add to review')}</button>
+        <button class="btn" id="supply-vendors">${tr('查看候选企业','Suppliers')} →</button>
       </section>
     </div>
     <div class="supply-evidence" aria-live="polite">
@@ -118,20 +119,21 @@ function renderSupply(view='map'){
   if(view==='cases')return renderChain();
   const dialog=$('#chain'),{parts,modules}=supplyMap();
   const p=parts.find(x=>x.id===supply.id),m=modules[supply.module];
-  const map=view==='map';
+  const map=view==='map',market=marketTabs().find(([key])=>key===view);
   dialog.innerHTML=`<div class="chain-wrap">
     <div class="chain-head">
       <div><div class="eyebrow">ROBOT ANATOMY　 /　 ${tr('产业链','SUPPLY CHAIN')}</div>
-        <h2 id="chain-heading">${map?tr('机器人产业链','Robot supply chain'):tr('执行器研究清单','Actuator review')}</h2></div>
+        <h2 id="chain-heading">${market?p.name+' · '+market[1]:map?tr('机器人产业链','Robot supply chain'):tr('执行器研究清单','Actuator review')}</h2></div>
       <button class="btn" id="chain-language">${lineIcon('language')}${tr('EN','简中')}</button>
       <button class="btn" id="chain-exit" autofocus>${lineIcon('back')}${tr('返回','Back')}</button>
     </div>
     ${supplyNav(view)}
-    <p class="chain-note">${map?tr('执行器已展开，其他模块为研究提纲。','Actuation is detailed. Other modules are outlines. '):tr('清单仅保留至页面刷新。','Saved until reload. ')}${supplyScope()}</p>
-    ${map?`<div class="supply-modules">${modules.map((x,i)=>`<button data-module="${i}" aria-pressed="${x===m}">${lineIcon(x.icon)}${x.name}</button>`).join('')}</div>
+    <p class="chain-note">${market?marketDisclaimer():map?tr('执行器已展开，其他模块为研究提纲。','Actuation is detailed. Other modules are outlines. '):tr('清单仅保留至页面刷新。','Saved until reload. ')}${market?'':supplyScope()}</p>
+    ${market?'<div id="market"></div>':map?`<div class="supply-modules">${modules.map((x,i)=>`<button data-module="${i}" aria-pressed="${x===m}">${lineIcon(x.icon)}${x.name}</button>`).join('')}</div>
       ${supply.module?supplyOverview(m,parts):supplyDetail(p,parts)}`:supplyReview(parts)}
     </div>`;
   bindSupplyNav(view);
+  if(market)return renderMarket(view,p,parts);
   const diagram=dialog.querySelector('[data-diagram]');
   if(diagram){
     const ctx=diagram.getContext('2d'),family=+diagram.dataset.diagram;
@@ -161,6 +163,7 @@ function renderSupply(view='map'){
     supply.saved.delete(b.dataset.remove);
     redraw('[data-supply-view=review]');
   };
+  if($('#supply-vendors'))$('#supply-vendors').onclick=()=>$('#chain [data-supply-view=vendors]').click();
   if($('#supply-save'))$('#supply-save').onclick=()=>{
     if(!supply.saved.delete(p.id))supply.saved.add(p.id);
     redraw('#supply-save');

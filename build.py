@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parent
 VENDOR = ('three.min', 'OrbitControls', 'RoomEnvironment', 'LineSegmentsGeometry',
           'LineGeometry', 'LineMaterial', 'LineSegments2', 'Line2')
 CODE = ('locale', 'icons', 'studio', 'scene', 'motion', 'inspector', 'lab', 'drive', 'component-kit', 'strain-wave', 'roller-screw', 'transducers', 'component-library', 'routes', 'path-player', 'motion-path', 'workbench', 'mission', 'knee-evidence', 'knee-review', 'knee-study',
-        'mechanisms', 'manufacturing', 'comparison', 'catalog', 'supply-gear', 'supply-linear', 'supply-motor', 'supply-map', 'supply', 'chain', 'desk', 'sheet', 'app')
+        'mechanisms', 'manufacturing', 'comparison', 'catalog', 'supply-gear', 'supply-linear', 'supply-motor', 'supply-map', 'market-gear', 'market-motor', 'market-linear', 'sourcing', 'market', 'supply', 'chain', 'desk', 'sheet', 'app')
 
 
 def read(name):
@@ -39,7 +39,7 @@ def assemble():
         '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">',
         '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">',
         read('src/head.html'), '<style>', read('src/lab.css'), read('src/workbench.css'), read('src/component-library.css'), read('src/path-player.css'),
-        read('src/comparison.css'), read('src/chain.css'), read('src/desk.css'),
+        read('src/comparison.css'), read('src/chain.css'), read('src/market.css'), read('src/desk.css'),
         read('src/sheet.css'), read('src/knee-study.css'), read('src/motion-chart.css'), read('src/motion-path.css'), '</style></head><body>',
         read('src/body.html'), *scripts, '<!--', notices, '-->', '</body></html>\n'
     ])

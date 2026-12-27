@@ -18,7 +18,7 @@ members:
   knee-profile.png: 左膝选型档案、当前角度和证据入口
   knee-study.png: 低位起身与三关节角差研究视图
   home.png: 工业白三栏工作台与自由度分布图
-  chain.png: 传动部件的加工、检验与应用示例
+  chain.png: 行星减速器的上游依赖、证据与评审问题
   compare.png: 半蹲与深蹲的三处俯仰角对照
   evidence.png: 行星传动速比的证据判断
   stator.png: 单件视图中的定子与绕组

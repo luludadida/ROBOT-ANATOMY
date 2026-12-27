@@ -57,11 +57,15 @@
 | 系统原理 | 电机如何带动小腿？能量、信号与支撑力如何传递？ |
 | 性能实验 | 深蹲时髋、膝、踝怎样协同？曲线只反映预设运动学。 |
 | 制造工艺 | 同样输入一圈，四种机构如何输出？关键精度怎样检验？ |
-| 产业链 | 八个零件分别需要哪些加工设备？用于哪些场景？ |
+| 产业链 | 一种执行器方案依赖哪些材料、设备、耗材和检测？向供应商索取什么证据？ |
 
-![传动产业链 / Transmission supply chain](docs/chain.png)
+![执行器产业链 / Actuator supply chain](docs/chain.png)
 
-顶部 Unitree G1 打开当前模型资料。GitHub 链接指向上游项目。产业链展示通用工艺及应用示例，未确认 G1 量产供应商。
+从「产业全景」选择执行器，再选择行星减速器。点击「加工设备」核对设备案例，切到「检测与标定」核对测量能力。四类输入并列展示，来自不同案例。其他七个模块提供研究提纲，制造与检测可反查七种部件。
+
+「3D 拆解」对应行星、谐波、电机、编码器和滚柱丝杠。滚珠丝杠可查看二维加工案例，轴承提供截面示意。「工艺案例」保留四类传动、八个零件的原有分析。通过「左膝选型与证据」核对 G1 资料。G1 定位只提供空间参照。
+
+将多个部件加入「研究清单」，在刷新或关闭页面前导出 Markdown。清单包含风险、供应商问题和节点来源。各工艺样本不构成同一条生产线。外部链接需要联网。
 
 ## 第一次使用，建议从一次深蹲开始
 
@@ -204,7 +208,7 @@ In **Motion → Paths**, choose a route and scrub the squat or walk. **Systems �
 
 The industrial white workspace groups 29 modeled degrees of freedom by region, with 14 in the arms, 12 in the legs and 3 in the waist. Motion charts mark the current pitch of the left hip, knee and ankle. The headline compares peak-to-peak ranges across 101 evenly spaced samples of a preset cycle. These are model results, not hardware measurements.
 
-Select a part in the catalog to locate it on the model and open its details. On phones, use the top-left menu. Press **⌘K / Ctrl+K** to search both languages or a URDF identifier. Use the arrow keys and Enter to select a result. **Supply chain** connects manufacturing equipment to parts, inspection and application examples. These examples do not establish G1 supplier relationships.
+Select a part in the catalog to locate it on the model and open its details. On phones, use the top-left menu. Press **⌘K / Ctrl+K** to search both languages or a URDF identifier. Use the arrow keys and Enter to select a result. **Supply chain** maps seven actuator parts to materials, equipment, tooling and inspection. Select a node to check its source. Open a teaching model or locate the joint, then add parts to **Review** and export Markdown before reloading. **Processes** retains the eight original part examples. The other seven modules are research outlines. Links require a connection. These examples do not establish G1 supplier relationships.
 
 Start with **Guided tour · From squat to gears**. On mobile, open **Guide** first. Compare 50% and 100% squat depth at two seconds, inspect the drive, then decide which conclusions the model supports.
 

@@ -71,3 +71,9 @@ All five geometries are procedural teaching examples. These references explain m
 - [Getting visual performance management right](https://www.mckinsey.com/capabilities/operations/our-insights/operations-blog/getting-visual-performance-management-right-measure-twice-cut-once) informed the progression from an overview to part-level measurements and sources.
 
 Both references concern presentation only. The joint counts come from the model above. Motion ranges use 101 samples including both endpoints of one preset cycle.
+
+## Actuator supply research
+
+- [Humanoid Supply Atlas](https://github.com/hansstam86/humanoid-supply-atlas) informed subsystem navigation. [Humanoid robot supply chain](https://github.com/Shnywang/humanoid-robot-supply-chain) informed the separation of process links and verification questions. No supplier tables, rankings or source code were imported.
+- [RO80-IDSPG-16](https://github.com/Yihang-Lv/RO80-IDSPG-16) offers an independent two-stage planetary BOM. [HD20](https://github.com/robrotics/hd20) documents a printed harmonic actuator and distinguishes tested revisions. These are external comparison projects.
+- Each stage in src/supply-gear.js, src/supply-motor.js and src/supply-linear.js points to a source in its own record. A manufacturer example covers a specific operation or capability. The seven routes combine examples from different contexts. Risks and questions guide further verification. The records establish no G1 procurement relationship.

@@ -1,6 +1,6 @@
 /* [INPUT]: 320 × 240 逻辑画布、部件标识、tr 与 mechanisms.js 的 mechanismSpecs
-[OUTPUT]: supplyCaption 标识图中部位。drawSupplyArt 绘制七类执行器部件的剖面示意
-[POS]: 产业链部件页的静态绘图层。径向剖面展示传动与感知，纵剖面区分丝杠接触形式
+[OUTPUT]: supplyCaption 标识图中部位。drawSupplyArt 绘制执行器部件和测力传感器缩图
+[POS]: 产业链与部件实验室共用的静态绘图层。径向剖面展示传动与感知，纵剖面区分丝杠接触形式
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
 function supplyCaption(id){
   return {
@@ -133,6 +133,16 @@ function drawSupplyArt(c,id){
     for(let x=-8;x<=8;x+=4)line(x,-95,x,-78,'#94caff',1.7);
     line(-11,-68,11,-68,light);
   }
+  function force(){
+    disk(86,voidColor,edge);
+    radial(4,0,()=>{
+      box(22,-10,66,20,brushed(70),ink);
+      box(44,-8,22,16,enamel,light);
+    });
+    disk(33,brushed(33),light);
+    radial(8,24,()=>socket(4));
+    bore(12);
+  }
   function bearing(){
     disk(88,brushed(88),ink);disk(82,voidColor,light);
     disk(66,null,enamel,16);
@@ -189,7 +199,7 @@ function drawSupplyArt(c,id){
   if(linear)screw(id==='roller');
   else{
     housing();
-    ({planetary,harmonic,motor,bearing,encoder})[id]();
+    ({planetary,harmonic,motor,bearing,encoder,force})[id]();
   }
   c.restore();
 }

@@ -1,23 +1,61 @@
 /* [INPUT]: workbench 的教学窗口与主题变量
-[OUTPUT]: 部件选择、实时读数、剖切控制、载荷方向与窄屏导航
+[OUTPUT]: 部件缩图单选栏、实时读数、剖切控制、载荷方向与窄屏导航
 [POS]: 部件库的视图样式
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
-#component-model{width:100%;font:600 17px var(--body);color:var(--fg);background:var(--panel);border:1px solid var(--line);padding:10px 4px;margin:12px 0;cursor:pointer}
-#component-result{display:block;color:var(--accent);font:600 18px var(--mono);padding:10px 0;font-variant-numeric:tabular-nums}
 .load-axes{display:grid;grid-template-columns:repeat(6,1fr);gap:3px}
 #bench-card .load-axes .btn{padding:8px 0;text-align:center}
 .library-view .lesson-note a{color:var(--accent)}
 @media(max-width:760px){
- #component-model{margin:0;font-size:14px;padding:5px}
- #component-result{font-size:14px;padding:6px 0}
  #bench .bench-top .btn{min-width:0;padding:7px 4px;font-size:clamp(10px,2.7vw,12px);white-space:normal}
 }
 #section-toggle{position:absolute;top:10px;right:10px;background:var(--panel)}
 #bench-controls #section-row[hidden],#bench-controls #spread-row[hidden]{display:none}
-#section-axis{font:500 13px var(--body);padding:8px;border:1px solid var(--line);border-radius:var(--r);color:var(--fg);background:var(--panel);cursor:pointer}
 #section-value{min-width:4ch;text-align:right}
 @media(max-width:760px){
  #section-toggle{top:2px;right:2px}
- #section-axis{font-size:11px;padding:6px 2px;max-width:32%}
  #bench-controls #section-flip{min-width:44px}
+}
+.component-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#bench-card .component-heading h2{font:650 21px/1.35 var(--body);margin:0;text-wrap:balance}
+.component-heading small{color:var(--muted);font:500 12px var(--mono);white-space:nowrap}
+.bench-choices{display:grid;gap:4px;min-width:0}
+.bench-choices label{position:relative;border-radius:9px;cursor:pointer;border:1px solid transparent;min-width:0}
+.bench-choices input[type=radio]{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;margin:0}
+#component-model{grid-template-columns:repeat(5,minmax(0,1fr));margin:16px 0 18px}
+#component-model label{display:grid;justify-items:center;align-content:center;gap:4px;padding:7px 0;color:var(--muted);font:500 12px/1.4 var(--body);background:var(--ink)}
+#component-model canvas{width:100%;max-width:58px;height:auto}
+#component-model input:focus-visible,#section-axis input:focus-visible{outline:0}
+#bench .bench-choices label:has(:focus-visible){outline:2px solid var(--accent);outline-offset:1px}
+#component-model label:hover,#section-axis label:hover{border-color:#adcaee}
+#component-model label:has(:checked){background:var(--select);border-color:#9cbeed;color:var(--accent);font-weight:650}
+#component-result{display:block;color:var(--accent);font:650 17px/1.45 var(--body);padding:16px 0 0;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+#bench-card #component-result~p{margin:6px 0 14px}
+#bench.library-view .lesson-note{background:var(--ink);border:none;border-radius:var(--r)}
+#bench.library-view .bench-grid{margin:12px 0;gap:6px}
+#bench.library-view .bench-grid .btn{border-radius:8px;padding:9px;justify-content:flex-start}
+#bench.library-view .load-axes{margin-top:10px}
+#bench.library-view .lesson-text{padding:12px 0 16px}
+#bench .bench-top .btn,#bench #bench-field>.btn,#bench-controls .btn{border-radius:8px}
+#bench .bench-top .btn[aria-pressed=true]{color:var(--accent);background:var(--select);border-color:#bfd6f5}
+#bench-controls #section-axis{grid-template-columns:repeat(3,1fr);background:var(--wash);border-radius:9px;padding:3px;gap:2px;flex:none}
+#bench-controls #section-axis label{justify-content:center;padding:7px 10px;color:var(--muted);font-size:13px;border-radius:7px}
+#bench-controls #section-axis label:has(:checked){color:var(--accent);font-weight:600;background:var(--paper);box-shadow:0 1px 3px #1737591c}
+#bench-controls #section-axis input{width:100%;height:100%}
+@media(max-width:1050px){
+ #component-model label{font-size:11px}
+ #bench-controls #section-axis label{padding:7px 5px;font-size:12px}
+}
+@media(max-width:760px),(max-height:510px){
+ #bench-card .component-heading h2{font-size:17px}
+ #component-model{margin:8px 0}
+ #component-model label{padding:4px 0;gap:1px}
+ #component-model canvas{max-width:40px}
+ #component-result{font-size:15px;padding:8px 0 0}
+ #bench-card #component-result~p{margin:4px 0 8px}
+ #bench.library-view .lesson-text{padding:8px 0}
+ #bench-controls #section-axis{padding:2px;gap:0}
+ #bench-controls #section-axis label{padding:6px 4px;font-size:11px}
+}
+@media(max-height:510px) and (orientation:landscape){
+ #component-model span{display:none}
 }

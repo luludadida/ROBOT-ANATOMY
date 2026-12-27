@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- [INPUT]: 页面结构
-[OUTPUT]: 图鉴主题与响应式布局
+[OUTPUT]: 图鉴主题、键盘焦点、列表选项与响应式布局
 [POS]: 基础样式
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md -->
 <title>ROBOT ANATOMY · 宇树 G1</title>
@@ -38,6 +38,23 @@ body { margin: 0; background: var(--ink); color: var(--fg); font: 14px/1.5 var(-
 #stage { position: absolute; inset: 0; display: block; width: 100%; height: 100%; touch-action: none; }
 button { font: inherit; color: inherit; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+select:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+@supports (appearance: base-select) and selector(select::picker(select)) {
+  @media (pointer:fine) {
+    select, select::picker(select) { appearance:base-select; }
+    select { align-items:center; gap:6px; cursor:pointer; }
+    select::picker-icon { color:var(--muted); font-size:.78em; }
+    select::picker(select) {
+      margin-block:5px; padding:5px; background:var(--paper); color:var(--fg);
+      border:1px solid var(--line); border-radius:12px; max-height:min(55vh,360px);
+      box-shadow:0 3px 8px #172c490a,0 14px 36px #172c491a;
+    }
+    select option { border-radius:7px; padding:9px 12px; font:500 14px/1.45 var(--body); gap:9px; }
+    select option:hover { background:var(--wash); }
+    select option:checked { color:var(--accent); background:var(--select); }
+    select option:focus-visible { outline-offset:-2px; }
+  }
+}
 
 .panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
 
@@ -378,7 +395,7 @@ body.has-lab #legend,body.has-lab #hint,body.has-lab #titleblock,body.has-pose #
 #bench .btn{font:500 13px/1.3 var(--body);padding:9px 12px}
 .bench-top{display:flex;grid-column:1/-1;align-items:center;gap:6px}
 #bench-language{margin-left:auto}
-#bench [aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:transparent}
+#bench [aria-pressed=true]{background:var(--select);color:var(--accent);border-color:#bfd6f5}
 #bench [data-route][aria-pressed=true],#bench [data-stop][aria-pressed=true]{background:color-mix(in srgb,var(--trace) 34%,#08233b);color:var(--paper)}
 #bench-field{position:relative;min-height:0;overflow:hidden;border-radius:var(--r);background:var(--wash);border:1px solid var(--line)}
 #bench-reset{position:absolute;top:10px;left:10px;background:var(--panel)}
@@ -386,7 +403,7 @@ body.has-lab #legend,body.has-lab #hint,body.has-lab #titleblock,body.has-pose #
 #bench-art button{position:absolute;top:0;left:0;width:26px;height:26px;border-radius:50%;border:2px solid color-mix(in srgb,var(--trace) 34%,#08233b);background:var(--paper);color:var(--fg);font:600 13px var(--mono);cursor:pointer;pointer-events:auto;padding:0}
 #bench-art [aria-pressed=true]{box-shadow:0 0 0 4px #ffffffad}
 #bench-art polyline{fill:none;stroke-linejoin:round}
-#bench-card{grid-column:2;grid-row:2/4;overflow:auto;padding:22px;border-top:2px solid var(--accent);border-radius:0;box-shadow:none}
+#bench-card{grid-column:2;grid-row:2/4;overflow:auto;padding:22px;border:1px solid var(--line);border-radius:var(--r);box-shadow:none}
 #bench-card h2{font-size:22px;line-height:1.35;margin:10px 0 14px}
 #bench-card p,.lesson-text{font-size:14px;line-height:1.75;color:var(--fg)}
 #bench-card b{color:var(--fg)}
@@ -448,27 +465,65 @@ body.has-lab #legend,body.has-lab #hint,body.has-lab #titleblock,body.has-pose #
 }
 
 /* [INPUT]: workbench 的教学窗口与主题变量
-[OUTPUT]: 部件选择、实时读数、剖切控制、载荷方向与窄屏导航
+[OUTPUT]: 部件缩图单选栏、实时读数、剖切控制、载荷方向与窄屏导航
 [POS]: 部件库的视图样式
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
-#component-model{width:100%;font:600 17px var(--body);color:var(--fg);background:var(--panel);border:1px solid var(--line);padding:10px 4px;margin:12px 0;cursor:pointer}
-#component-result{display:block;color:var(--accent);font:600 18px var(--mono);padding:10px 0;font-variant-numeric:tabular-nums}
 .load-axes{display:grid;grid-template-columns:repeat(6,1fr);gap:3px}
 #bench-card .load-axes .btn{padding:8px 0;text-align:center}
 .library-view .lesson-note a{color:var(--accent)}
 @media(max-width:760px){
- #component-model{margin:0;font-size:14px;padding:5px}
- #component-result{font-size:14px;padding:6px 0}
  #bench .bench-top .btn{min-width:0;padding:7px 4px;font-size:clamp(10px,2.7vw,12px);white-space:normal}
 }
 #section-toggle{position:absolute;top:10px;right:10px;background:var(--panel)}
 #bench-controls #section-row[hidden],#bench-controls #spread-row[hidden]{display:none}
-#section-axis{font:500 13px var(--body);padding:8px;border:1px solid var(--line);border-radius:var(--r);color:var(--fg);background:var(--panel);cursor:pointer}
 #section-value{min-width:4ch;text-align:right}
 @media(max-width:760px){
  #section-toggle{top:2px;right:2px}
- #section-axis{font-size:11px;padding:6px 2px;max-width:32%}
  #bench-controls #section-flip{min-width:44px}
+}
+.component-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#bench-card .component-heading h2{font:650 21px/1.35 var(--body);margin:0;text-wrap:balance}
+.component-heading small{color:var(--muted);font:500 12px var(--mono);white-space:nowrap}
+.bench-choices{display:grid;gap:4px;min-width:0}
+.bench-choices label{position:relative;border-radius:9px;cursor:pointer;border:1px solid transparent;min-width:0}
+.bench-choices input[type=radio]{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;margin:0}
+#component-model{grid-template-columns:repeat(5,minmax(0,1fr));margin:16px 0 18px}
+#component-model label{display:grid;justify-items:center;align-content:center;gap:4px;padding:7px 0;color:var(--muted);font:500 12px/1.4 var(--body);background:var(--ink)}
+#component-model canvas{width:100%;max-width:58px;height:auto}
+#component-model input:focus-visible,#section-axis input:focus-visible{outline:0}
+#bench .bench-choices label:has(:focus-visible){outline:2px solid var(--accent);outline-offset:1px}
+#component-model label:hover,#section-axis label:hover{border-color:#adcaee}
+#component-model label:has(:checked){background:var(--select);border-color:#9cbeed;color:var(--accent);font-weight:650}
+#component-result{display:block;color:var(--accent);font:650 17px/1.45 var(--body);padding:16px 0 0;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+#bench-card #component-result~p{margin:6px 0 14px}
+#bench.library-view .lesson-note{background:var(--ink);border:none;border-radius:var(--r)}
+#bench.library-view .bench-grid{margin:12px 0;gap:6px}
+#bench.library-view .bench-grid .btn{border-radius:8px;padding:9px;justify-content:flex-start}
+#bench.library-view .load-axes{margin-top:10px}
+#bench.library-view .lesson-text{padding:12px 0 16px}
+#bench .bench-top .btn,#bench #bench-field>.btn,#bench-controls .btn{border-radius:8px}
+#bench .bench-top .btn[aria-pressed=true]{color:var(--accent);background:var(--select);border-color:#bfd6f5}
+#bench-controls #section-axis{grid-template-columns:repeat(3,1fr);background:var(--wash);border-radius:9px;padding:3px;gap:2px;flex:none}
+#bench-controls #section-axis label{justify-content:center;padding:7px 10px;color:var(--muted);font-size:13px;border-radius:7px}
+#bench-controls #section-axis label:has(:checked){color:var(--accent);font-weight:600;background:var(--paper);box-shadow:0 1px 3px #1737591c}
+#bench-controls #section-axis input{width:100%;height:100%}
+@media(max-width:1050px){
+ #component-model label{font-size:11px}
+ #bench-controls #section-axis label{padding:7px 5px;font-size:12px}
+}
+@media(max-width:760px),(max-height:510px){
+ #bench-card .component-heading h2{font-size:17px}
+ #component-model{margin:8px 0}
+ #component-model label{padding:4px 0;gap:1px}
+ #component-model canvas{max-width:40px}
+ #component-result{font-size:15px;padding:8px 0 0}
+ #bench-card #component-result~p{margin:4px 0 8px}
+ #bench.library-view .lesson-text{padding:8px 0}
+ #bench-controls #section-axis{padding:2px;gap:0}
+ #bench-controls #section-axis label{padding:6px 4px;font-size:11px}
+}
+@media(max-height:510px) and (orientation:landscape){
+ #component-model span{display:none}
 }
 
 /* [INPUT]: 工作台主题、path-player.js 的站点与三维投影
@@ -802,7 +857,8 @@ body.has-lab #legend,body.has-lab #hint,body.has-lab #titleblock,body.has-pose #
 .minutes-row summary{font-size:13px;cursor:pointer}
 .minutes-form{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(150px,1fr);gap:12px}
 .minutes-form label{min-width:0;font-size:13px;color:var(--muted)}
-.minutes-form :is(input,select,textarea){display:block;width:100%;min-width:0;margin-top:4px;padding:9px 10px;font:400 14px/1.4 var(--body);color:var(--fg);background:var(--paper);border:1px solid #d5dde7;border-radius:var(--r)}
+.minutes-form :is(input,textarea){display:block}
+.minutes-form :is(input,select,textarea){width:100%;min-width:0;margin-top:4px;padding:9px 10px;font:400 14px/1.4 var(--body);color:var(--fg);background:var(--paper);border:1px solid #d5dde7;border-radius:var(--r)}
 .minutes-form :is(input,select,textarea):focus{outline:2px solid var(--accent);background:var(--paper)}
 .minutes-note{grid-column:1/-1}
 .minutes-note textarea{resize:vertical}
@@ -1380,11 +1436,15 @@ body:not(.has-lab) #anatomy,#sections #t-lab[aria-pressed=true]{color:var(--acce
 #app #inspector .btn{font-family:var(--body);min-height:32px}
 #inspector .lessons button{min-height:36px}
 #inspector .lessons button:hover{color:var(--accent);background:var(--wash)}
-#inspector .experiments{gap:0}
+#inspector .experiments{gap:2px}
+#app #inspector .experiments button:hover{color:var(--accent);background:var(--ink)}
+#app #inspector .overview .study-entry{border:1px solid #d5e4f9;border-radius:var(--r);background:linear-gradient(120deg,var(--select),var(--ink));padding:14px 16px}
+#app #inspector .overview .study-entry:hover{border-color:var(--accent)}
+#app #inspector .overview #start-mission{margin-top:9px;border-radius:var(--r)}
 #inspector .experiments button{background:none;border:0;border-bottom:var(--rule);padding:10px 0;border-radius:0;color:var(--fg)}
 #app #inspector .experiments small{line-height:1.45}
 #app .specs{padding:12px 0;margin-top:13px}
-#app .specs b{color:var(--accent);margin-top:2px;font-size:21px}
+#app .specs b{color:var(--fg);margin-top:2px;font-size:21px}
 #app .specs span{font-size:12px}
 #app .tag{background:var(--wash);color:var(--muted);border:none;border-left:2px solid var(--c);border-radius:0}
 #app #stage-tools button{min-height:32px}
@@ -7505,22 +7565,22 @@ function buildForceSensor(kit){
   return {update,readout};
 }
 
-/* [INPUT]: icons.js 的线性图标、component-kit、四个传动与传感模型、workbench 共用场景
-[OUTPUT]: 部件切换、拾取、拆解、单件视角、动态剖切与原理播放
+/* [INPUT]: supply-art.js 的部件缩图、icons.js 的线性图标、component-kit、四个传动与传感模型、workbench 共用场景
+[OUTPUT]: 图形单选栏、部件切换、拾取、拆解、单件视角、动态剖切与原理播放
 [POS]: 通用教学模型与 G1 整机之间的界面边界
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
 const componentLessons=[
   {
-    build:buildMotor,name:['无框力矩电机','Frameless torque motor'],
+    build:buildMotor,short:['电机','Motor'],name:['无框力矩电机','Frameless torque motor'],
     source:['Kollmorgen','https://www.kollmorgen.com/en-us/products/motors/technologies-explained/what-is-a-frameless-motor'],
-    principle:['通电后，绕组产生旋转磁场，带动永磁转子。观察铜线圈与磁体，谁在转？','The windings create a rotating field. Watch which turns with it, the coils or the magnets.'],
+    principle:['铜线圈和磁体，谁在转？绕组通电后产生旋转磁场，带动永磁转子。','What turns, the coils or the magnets? The windings create a rotating field that drives the permanent-magnet rotor.'],
     pieces:[
       ['定子铁芯','Stator core','铁芯引导磁通，齿间留出绕线空间。','The teeth guide flux and leave slots for coils.'],
       ['铜绕组','Windings','三相电流依次变化，线圈本身固定。','Phase currents vary while the coils stay fixed.'],
       ['永磁体','Magnets','磁极沿圆周交替排列，与旋转磁场相互作用。','Alternating poles interact with the rotating field.'],
       ['转子轮毂','Rotor hub','轮毂把转矩传给轴。图中轴为装配示例。','The hub transfers torque to a shaft, shown here as an integration example.']]
   },{
-    build:buildStrainWave,name:['谐波减速器','Strain wave reducer'],
+    build:buildStrainWave,short:['减速器','Gear'],name:['谐波减速器','Strain wave reducer'],
     source:['Harmonic Drive','https://www.harmonicdrive.net/_hd/content/documents/FB_Component.pdf#page=3'],
     principle:['刚轮固定，柔轮比刚轮少 2 齿。波发生器每转一圈，柔轮反转 2 个齿距，即 18°。','With the circular spline fixed, one input turn shifts the 40-tooth flexspline back two teeth, or 18°.'],
     pieces:[
@@ -7528,7 +7588,7 @@ const componentLessons=[
       ['柔轮','Flexspline','杯口随长轴变形。观察标记点缓慢反转。','The cup rim flexes. Its marker turns slowly in reverse.'],
       ['刚轮','Circular spline','42 个内齿固定，提供啮合基准。','The 42 internal teeth provide a stationary reference.']]
   },{
-    build:buildRollerScrew,name:['行星滚柱丝杠','Planetary roller screw'],
+    build:buildRollerScrew,short:['丝杠','Screw'],name:['行星滚柱丝杠','Planetary roller screw'],
     source:['Ewellix','https://medialibrary.ewellix.com/asset/16174#page=86'],
     principle:['丝杠转动，螺母沿轴移动。示例导程为每圈 5 mm，螺纹与滚柱运动已简化。','The nut travels 5 mm per shaft turn in this example. Threads and roller motion are simplified.'],
     pieces:[
@@ -7538,7 +7598,7 @@ const componentLessons=[
       ['右保持架','Right cage','两端保持架共同维持滚柱平行。','Both cages keep the rollers parallel.'],
       ['剖开螺母','Cutaway nut','限制螺母转动后，观察它沿轴向移动。','The nut is constrained against rotation and moves along the shaft.']]
   },{
-    build:buildEncoder,name:['增量式编码器','Incremental encoder'],
+    build:buildEncoder,short:['编码器','Encoder'],name:['增量式编码器','Incremental encoder'],
     source:['Dynapar','https://www.dynapar.com/knowledge/encoder-basics/encoder-output/quadrature-encoders/'],
     principle:['24 槽码盘每圈产生 24 个周期。A、B 两路的上升沿和下降沿都计数，每圈共 96 次。','A 24-slot wheel gives 24 cycles per turn. Counting both edges of A and B gives 96 counts.'],
     pieces:[
@@ -7547,7 +7607,7 @@ const componentLessons=[
       ['双通道接收板','A/B receiver','A、B 相差四分之一周期，先后顺序可区分方向。','A and B differ by a quarter cycle. Their order indicates direction.'],
       ['轴套','Hub','轴套把被测轴的转动传给码盘。','The hub couples the measured shaft to the wheel.']]
   },{
-    build:buildForceSensor,name:['六维力传感器','Six-axis force/torque sensor'],
+    build:buildForceSensor,short:['测力','Force'],name:['六维力传感器','Six-axis force/torque sensor'],
     source:['ATI','https://www.ati-ia.com/products/ft/ft_productDesc.aspx'],
     principle:['切换力 F 与力矩 M，比较弹性体的变形。形变已放大，百分比表示示意载荷幅值。','Switch between force F and moment M. Deformation is exaggerated. Percentages show illustrative load levels.'],
     pieces:[
@@ -7580,7 +7640,7 @@ function bindSection(){
     toggle.setAttribute('aria-pressed',String(section.active));
     $('#spread-row').hidden=section.active;
     $('#section-row').hidden=!section.active;
-    axis.value=section.axis;
+
     offset.value=section.offset;
     $('#section-value').textContent=section.offset+'%';
     flip.setAttribute('aria-pressed',String(section.flip));
@@ -7591,8 +7651,8 @@ function bindSection(){
     sync();
     resetBench(false);
   };
-  axis.onchange=()=>{
-    Object.assign(section,{axis:+axis.value,offset:0,flip:false});
+  axis.onchange=e=>{
+    Object.assign(section,{axis:+e.target.value,offset:0,flip:false});
     sync();
   };
   offset.oninput=()=>{section.offset=+offset.value;sync();};
@@ -7650,12 +7710,22 @@ function selectPiece(index){
   if(benchState.solo)resetBench(false);
   benchState.dirty=true;
 }
+function benchChoices(id,title,options,current){
+  return `<div id="${id}" class="bench-choices" role="radiogroup" aria-label="${title}">
+    ${options.map(({value,label,short,art})=>`<label title="${label}">
+      <input type="radio" name="${id}" value="${value}" aria-label="${label}" ${value===current?'checked':''}>
+      ${art?`<canvas aria-hidden="true" data-thumb="${art}" width="160" height="120"></canvas>`:''}
+      <span>${short||label}</span>
+    </label>`).join('')}</div>`;
+}
 function renderComponent(){
   const c=library,lesson=componentLessons[c.index],force=lesson.build===buildForceSensor;
   const names=lesson.pieces.map(([cn,en])=>tr(cn,en));
   $('#bench-card').innerHTML=`
-    <div class="eyebrow">COMPONENT LAB　 /　 0${c.index+1}　OF　05</div>
-    <select id="component-model" aria-label="${tr('选择部件','Select component')}">${componentLessons.map((l,i)=>`<option value="${i}" ${i===c.index?'selected':''}>0${i+1}　${tr(...l.name)}</option>`).join('')}</select>
+    <div class="component-heading"><h2>${tr(...lesson.name)}</h2><small>0${c.index+1} / 0${componentLessons.length}</small></div>
+    ${benchChoices('component-model',tr('选择部件','Select component'),componentLessons.map((l,value)=>({
+      value,label:tr(...l.name),short:tr(...l.short),art:supplyModels[value]||'force'
+    })),c.index)}
     <output id="component-result"></output>
     ${force?'<div class="load-axes">'+['Fx','Fy','Fz','Mx','My','Mz'].map((a,i)=>`<button class="btn" data-axis="${i}" aria-pressed="${i===c.axis}">${a}</button>`).join('')+'</div>':''}
     <p>${tr(...lesson.principle)}</p>
@@ -7663,9 +7733,15 @@ function renderComponent(){
     <div id="piece-info" class="lesson-text"></div>
     <div class="lesson-note">${tr('通用原理示意，尺寸与参数为教学示例，不能据此判定 G1 的装机配置。','Generic teaching example. Dimensions and values do not establish G1 hardware specifications.')}<br>
     <a target="_blank" rel="noopener noreferrer" href="${lesson.source[1]}">${tr('原理参考','Reference')} · ${lesson.source[0]} ↗</a></div>`;
+  for(const thumb of bench.querySelectorAll('[data-thumb]')){
+    const ctx=thumb.getContext('2d');
+    ctx.scale(.5,.5);
+    drawSupplyArt(ctx,thumb.dataset.thumb);
+  }
   $('#component-model').onchange=e=>{
     Object.assign(c,{index:+e.target.value,selected:0,spread:1,turns:0,axis:0});
     showBench('library');
+    $('#component-model input:checked').focus({preventScroll:true});
   };
   $('#bench-art').innerHTML='<svg width="100%" height="100%">'+names.map(()=>'<line/>').join('')+'</svg>'+
     names.map((name,i)=>`<button class="part-tag" data-piece="${i}" aria-label="${name}">${i+1}<span>　${name}</span></button>`).join('');
@@ -7678,11 +7754,11 @@ function renderComponent(){
   };
   $('#bench-controls').innerHTML=`
     <div id="section-row" hidden>
-      <select id="section-axis" aria-label="${tr('剖切方向','Section plane')}">
-        <option value="2">${tr('纵剖','Longitudinal')}</option>
-        <option value="1">${tr('水平剖','Horizontal')}</option>
-        <option value="0">${tr('横截面','Cross')}</option>
-      </select>
+      ${benchChoices('section-axis',tr('剖切方向','Section plane'),[
+        {value:2,label:tr('纵剖','Longitudinal'),short:tr('纵剖','Axial')},
+        {value:1,label:tr('水平剖','Horizontal'),short:tr('水平','Horiz')},
+        {value:0,label:tr('横截面','Cross section'),short:tr('横剖','Cross')}
+      ],section.axis)}
       <input type="range" id="section-offset" min="-90" max="90" aria-label="${tr('剖面偏移','Plane offset')}">
       <output id="section-value"></output>
       <button class="btn" id="section-flip">${lineIcon('flip')}${tr('反向','Flip')}</button>
@@ -10262,8 +10338,8 @@ function marketBoundary(id){
 }
 
 /* [INPUT]: 320 × 240 逻辑画布、部件标识、tr 与 mechanisms.js 的 mechanismSpecs
-[OUTPUT]: supplyCaption 标识图中部位。drawSupplyArt 绘制七类执行器部件的剖面示意
-[POS]: 产业链部件页的静态绘图层。径向剖面展示传动与感知，纵剖面区分丝杠接触形式
+[OUTPUT]: supplyCaption 标识图中部位。drawSupplyArt 绘制执行器部件和测力传感器缩图
+[POS]: 产业链与部件实验室共用的静态绘图层。径向剖面展示传动与感知，纵剖面区分丝杠接触形式
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
 function supplyCaption(id){
   return {
@@ -10396,6 +10472,16 @@ function drawSupplyArt(c,id){
     for(let x=-8;x<=8;x+=4)line(x,-95,x,-78,'#94caff',1.7);
     line(-11,-68,11,-68,light);
   }
+  function force(){
+    disk(86,voidColor,edge);
+    radial(4,0,()=>{
+      box(22,-10,66,20,brushed(70),ink);
+      box(44,-8,22,16,enamel,light);
+    });
+    disk(33,brushed(33),light);
+    radial(8,24,()=>socket(4));
+    bore(12);
+  }
   function bearing(){
     disk(88,brushed(88),ink);disk(82,voidColor,light);
     disk(66,null,enamel,16);
@@ -10452,7 +10538,7 @@ function drawSupplyArt(c,id){
   if(linear)screw(id==='roller');
   else{
     housing();
-    ({planetary,harmonic,motor,bearing,encoder})[id]();
+    ({planetary,harmonic,motor,bearing,encoder,force})[id]();
   }
   c.restore();
 }

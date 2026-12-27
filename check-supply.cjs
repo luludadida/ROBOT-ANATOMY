@@ -300,6 +300,8 @@ module.exports=async function verifySupply(page,click,shot){
     await page.setViewportSize({width:1440,height:920});
     await click('[data-supply-view=review]');
     const minute=k=>'[data-minutes=planetary] [data-minute='+k+']';
+    const fieldHeight=key=>page.locator(minute(key)).evaluate(el=>el.clientHeight);
+    assert(Math.abs(await fieldHeight('status')-await fieldHeight('supplier'))<=3,'Review fields must align on one row');
     await page.fill(minute('supplier'),'60ZDWF');
     await page.fill(minute('owner'),'PM');
     await page.fill(minute('due'),'2027-01-08');
@@ -347,7 +349,7 @@ module.exports=async function verifySupply(page,click,shot){
     await click('#supply-save');
     await click('#chain [data-supply-part=harmonic]');
     await click('#supply-model');
-    assert.equal(await page.inputValue('#component-model'),'1');
+    assert.equal(await page.inputValue('#component-model input:checked'),'1');
     await click('#bench .supply-entry');
     assert.equal(await page.getAttribute('#chain [data-supply-part=harmonic]','aria-pressed'),'true');
     await click('#supply-context summary');

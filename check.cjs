@@ -1,5 +1,5 @@
 // [INPUT]: check-supply.cjs、Playwright、Chromium、独立部件、传动模型与 docs/index.html
-// [OUTPUT]: 三栏工作台、线性图标、折叠与专注还原、近景与连续拆解、检索、产业链来源、报价、准入评分与评审导出、离线、双语、四种传动与制造、低位起身评审、深蹲任务、部件导览、单件查看、动态剖切、路径播放、动作联动与闭环误差回归检查
+// [OUTPUT]: 三栏工作台、图形单选栏键盘导航、线性图标、折叠与专注还原、近景与连续拆解、检索、产业链来源、报价、准入评分与评审导出、离线、双语、四种传动与制造、低位起身评审、深蹲任务、部件导览、单件查看、动态剖切、路径播放、动作联动与闭环误差回归检查
 // [POS]: 浏览器验收入口
 // [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
 const { chromium } = require('playwright');
@@ -171,7 +171,14 @@ async function verify(){
     await click('#study-close');
     await click('#reset-view');
     await click('#into-library');
-    const selectModel=i=>page.selectOption('#component-model',String(i));
+    const selectModel=i=>click('#component-model label:has(input[value="'+i+'"])');
+    assert.equal(await page.locator('#component-model canvas').count(),5);
+    assert.equal(await page.locator('#bench select').count(),0);
+    await page.locator('#component-model input:checked').press('ArrowRight');
+    assert.equal(await page.inputValue('#component-model input:checked'),'1');
+    await page.keyboard.press('ArrowLeft');
+    assert.equal(await page.inputValue('#component-model input:checked'),'0');
+    await shot('component-guide');
     const setAngle=async degrees=>{
       await page.locator('#component-angle').evaluate((el,n)=>{
         el.value=n;
@@ -203,7 +210,8 @@ async function verify(){
         await click('#solo-part');
         await setAngle(360);
       }
-      await page.selectOption('#section-axis',String(i%2));
+      await click('#section-axis label:has(input[value="'+i%2+'"])');
+      assert.equal(await page.inputValue('#section-axis input:checked'),String(i%2));
       await page.locator('#section-offset').press('ArrowRight');
       assert.equal(await page.innerText('#section-value'),'1%');
       await click('#section-flip');

@@ -29,7 +29,7 @@ members:
   risk.js: 国产替代进度、供应瓶颈与证据核对
   risk.css: 风险热力图、状态图例与窄屏布局
   supplier-facts.js: 供应商三维度规格、型号映射与可比条件
-  supply-art.js: 七类部件的工业剖面示意图与部位提示
+  supply-art.js: 产业链部件示意图、部位提示与实验室缩图
   supply-review.js: 部件会议记录、状态汇总和纪要导出
   market.js: 供应商对照、上游回查、报价、选型与报告导出
   market.css: 供应商三项对照、成本构成与评审布局
@@ -55,8 +55,8 @@ members:
   strain-wave.js: 波发生器、柔轮形变与刚轮啮合示意
   roller-screw.js: 行星滚柱丝杠、保持架与螺母运动
   transducers.js: 光电编码器与六维力传感器的几何和读数
-  component-library.js: 五类教学模型目录、动态剖切与交互控制
-  component-library.css: 零件选择、剖切控制、输入读数与移动布局
+  component-library.js: 五类教学模型图形单选栏、动态剖切与交互控制
+  component-library.css: 缩图导航、剖面方向、部件读数与响应式布局
   routes.js: 站姿快照、五条路径的随动坐标与足底离地高度
   motion-path.js: 动作相位、三维路径、站点与支撑提示联动
   motion-path.css: 动作路径叠层、桌面侧栏与手机读数

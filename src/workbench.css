@@ -12,7 +12,7 @@
 #bench .btn{font:500 13px/1.3 var(--body);padding:9px 12px}
 .bench-top{display:flex;grid-column:1/-1;align-items:center;gap:6px}
 #bench-language{margin-left:auto}
-#bench [aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:transparent}
+#bench [aria-pressed=true]{background:var(--select);color:var(--accent);border-color:#bfd6f5}
 #bench [data-route][aria-pressed=true],#bench [data-stop][aria-pressed=true]{background:color-mix(in srgb,var(--trace) 34%,#08233b);color:var(--paper)}
 #bench-field{position:relative;min-height:0;overflow:hidden;border-radius:var(--r);background:var(--wash);border:1px solid var(--line)}
 #bench-reset{position:absolute;top:10px;left:10px;background:var(--panel)}
@@ -20,7 +20,7 @@
 #bench-art button{position:absolute;top:0;left:0;width:26px;height:26px;border-radius:50%;border:2px solid color-mix(in srgb,var(--trace) 34%,#08233b);background:var(--paper);color:var(--fg);font:600 13px var(--mono);cursor:pointer;pointer-events:auto;padding:0}
 #bench-art [aria-pressed=true]{box-shadow:0 0 0 4px #ffffffad}
 #bench-art polyline{fill:none;stroke-linejoin:round}
-#bench-card{grid-column:2;grid-row:2/4;overflow:auto;padding:22px;border-top:2px solid var(--accent);border-radius:0;box-shadow:none}
+#bench-card{grid-column:2;grid-row:2/4;overflow:auto;padding:22px;border:1px solid var(--line);border-radius:var(--r);box-shadow:none}
 #bench-card h2{font-size:22px;line-height:1.35;margin:10px 0 14px}
 #bench-card p,.lesson-text{font-size:14px;line-height:1.75;color:var(--fg)}
 #bench-card b{color:var(--fg)}

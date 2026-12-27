@@ -1,19 +1,19 @@
-/* [INPUT]: icons.js 的线性图标、component-kit、四个传动与传感模型、workbench 共用场景
-[OUTPUT]: 部件切换、拾取、拆解、单件视角、动态剖切与原理播放
+/* [INPUT]: supply-art.js 的部件缩图、icons.js 的线性图标、component-kit、四个传动与传感模型、workbench 共用场景
+[OUTPUT]: 图形单选栏、部件切换、拾取、拆解、单件视角、动态剖切与原理播放
 [POS]: 通用教学模型与 G1 整机之间的界面边界
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
 const componentLessons=[
   {
-    build:buildMotor,name:['无框力矩电机','Frameless torque motor'],
+    build:buildMotor,short:['电机','Motor'],name:['无框力矩电机','Frameless torque motor'],
     source:['Kollmorgen','https://www.kollmorgen.com/en-us/products/motors/technologies-explained/what-is-a-frameless-motor'],
-    principle:['通电后，绕组产生旋转磁场，带动永磁转子。观察铜线圈与磁体，谁在转？','The windings create a rotating field. Watch which turns with it, the coils or the magnets.'],
+    principle:['铜线圈和磁体，谁在转？绕组通电后产生旋转磁场，带动永磁转子。','What turns, the coils or the magnets? The windings create a rotating field that drives the permanent-magnet rotor.'],
     pieces:[
       ['定子铁芯','Stator core','铁芯引导磁通，齿间留出绕线空间。','The teeth guide flux and leave slots for coils.'],
       ['铜绕组','Windings','三相电流依次变化，线圈本身固定。','Phase currents vary while the coils stay fixed.'],
       ['永磁体','Magnets','磁极沿圆周交替排列，与旋转磁场相互作用。','Alternating poles interact with the rotating field.'],
       ['转子轮毂','Rotor hub','轮毂把转矩传给轴。图中轴为装配示例。','The hub transfers torque to a shaft, shown here as an integration example.']]
   },{
-    build:buildStrainWave,name:['谐波减速器','Strain wave reducer'],
+    build:buildStrainWave,short:['减速器','Gear'],name:['谐波减速器','Strain wave reducer'],
     source:['Harmonic Drive','https://www.harmonicdrive.net/_hd/content/documents/FB_Component.pdf#page=3'],
     principle:['刚轮固定，柔轮比刚轮少 2 齿。波发生器每转一圈，柔轮反转 2 个齿距，即 18°。','With the circular spline fixed, one input turn shifts the 40-tooth flexspline back two teeth, or 18°.'],
     pieces:[
@@ -21,7 +21,7 @@ const componentLessons=[
       ['柔轮','Flexspline','杯口随长轴变形。观察标记点缓慢反转。','The cup rim flexes. Its marker turns slowly in reverse.'],
       ['刚轮','Circular spline','42 个内齿固定，提供啮合基准。','The 42 internal teeth provide a stationary reference.']]
   },{
-    build:buildRollerScrew,name:['行星滚柱丝杠','Planetary roller screw'],
+    build:buildRollerScrew,short:['丝杠','Screw'],name:['行星滚柱丝杠','Planetary roller screw'],
     source:['Ewellix','https://medialibrary.ewellix.com/asset/16174#page=86'],
     principle:['丝杠转动，螺母沿轴移动。示例导程为每圈 5 mm，螺纹与滚柱运动已简化。','The nut travels 5 mm per shaft turn in this example. Threads and roller motion are simplified.'],
     pieces:[
@@ -31,7 +31,7 @@ const componentLessons=[
       ['右保持架','Right cage','两端保持架共同维持滚柱平行。','Both cages keep the rollers parallel.'],
       ['剖开螺母','Cutaway nut','限制螺母转动后，观察它沿轴向移动。','The nut is constrained against rotation and moves along the shaft.']]
   },{
-    build:buildEncoder,name:['增量式编码器','Incremental encoder'],
+    build:buildEncoder,short:['编码器','Encoder'],name:['增量式编码器','Incremental encoder'],
     source:['Dynapar','https://www.dynapar.com/knowledge/encoder-basics/encoder-output/quadrature-encoders/'],
     principle:['24 槽码盘每圈产生 24 个周期。A、B 两路的上升沿和下降沿都计数，每圈共 96 次。','A 24-slot wheel gives 24 cycles per turn. Counting both edges of A and B gives 96 counts.'],
     pieces:[
@@ -40,7 +40,7 @@ const componentLessons=[
       ['双通道接收板','A/B receiver','A、B 相差四分之一周期，先后顺序可区分方向。','A and B differ by a quarter cycle. Their order indicates direction.'],
       ['轴套','Hub','轴套把被测轴的转动传给码盘。','The hub couples the measured shaft to the wheel.']]
   },{
-    build:buildForceSensor,name:['六维力传感器','Six-axis force/torque sensor'],
+    build:buildForceSensor,short:['测力','Force'],name:['六维力传感器','Six-axis force/torque sensor'],
     source:['ATI','https://www.ati-ia.com/products/ft/ft_productDesc.aspx'],
     principle:['切换力 F 与力矩 M，比较弹性体的变形。形变已放大，百分比表示示意载荷幅值。','Switch between force F and moment M. Deformation is exaggerated. Percentages show illustrative load levels.'],
     pieces:[
@@ -73,7 +73,7 @@ function bindSection(){
     toggle.setAttribute('aria-pressed',String(section.active));
     $('#spread-row').hidden=section.active;
     $('#section-row').hidden=!section.active;
-    axis.value=section.axis;
+
     offset.value=section.offset;
     $('#section-value').textContent=section.offset+'%';
     flip.setAttribute('aria-pressed',String(section.flip));
@@ -84,8 +84,8 @@ function bindSection(){
     sync();
     resetBench(false);
   };
-  axis.onchange=()=>{
-    Object.assign(section,{axis:+axis.value,offset:0,flip:false});
+  axis.onchange=e=>{
+    Object.assign(section,{axis:+e.target.value,offset:0,flip:false});
     sync();
   };
   offset.oninput=()=>{section.offset=+offset.value;sync();};
@@ -143,12 +143,22 @@ function selectPiece(index){
   if(benchState.solo)resetBench(false);
   benchState.dirty=true;
 }
+function benchChoices(id,title,options,current){
+  return `<div id="${id}" class="bench-choices" role="radiogroup" aria-label="${title}">
+    ${options.map(({value,label,short,art})=>`<label title="${label}">
+      <input type="radio" name="${id}" value="${value}" aria-label="${label}" ${value===current?'checked':''}>
+      ${art?`<canvas aria-hidden="true" data-thumb="${art}" width="160" height="120"></canvas>`:''}
+      <span>${short||label}</span>
+    </label>`).join('')}</div>`;
+}
 function renderComponent(){
   const c=library,lesson=componentLessons[c.index],force=lesson.build===buildForceSensor;
   const names=lesson.pieces.map(([cn,en])=>tr(cn,en));
   $('#bench-card').innerHTML=`
-    <div class="eyebrow">COMPONENT LAB　 /　 0${c.index+1}　OF　05</div>
-    <select id="component-model" aria-label="${tr('选择部件','Select component')}">${componentLessons.map((l,i)=>`<option value="${i}" ${i===c.index?'selected':''}>0${i+1}　${tr(...l.name)}</option>`).join('')}</select>
+    <div class="component-heading"><h2>${tr(...lesson.name)}</h2><small>0${c.index+1} / 0${componentLessons.length}</small></div>
+    ${benchChoices('component-model',tr('选择部件','Select component'),componentLessons.map((l,value)=>({
+      value,label:tr(...l.name),short:tr(...l.short),art:supplyModels[value]||'force'
+    })),c.index)}
     <output id="component-result"></output>
     ${force?'<div class="load-axes">'+['Fx','Fy','Fz','Mx','My','Mz'].map((a,i)=>`<button class="btn" data-axis="${i}" aria-pressed="${i===c.axis}">${a}</button>`).join('')+'</div>':''}
     <p>${tr(...lesson.principle)}</p>
@@ -156,9 +166,15 @@ function renderComponent(){
     <div id="piece-info" class="lesson-text"></div>
     <div class="lesson-note">${tr('通用原理示意，尺寸与参数为教学示例，不能据此判定 G1 的装机配置。','Generic teaching example. Dimensions and values do not establish G1 hardware specifications.')}<br>
     <a target="_blank" rel="noopener noreferrer" href="${lesson.source[1]}">${tr('原理参考','Reference')} · ${lesson.source[0]} ↗</a></div>`;
+  for(const thumb of bench.querySelectorAll('[data-thumb]')){
+    const ctx=thumb.getContext('2d');
+    ctx.scale(.5,.5);
+    drawSupplyArt(ctx,thumb.dataset.thumb);
+  }
   $('#component-model').onchange=e=>{
     Object.assign(c,{index:+e.target.value,selected:0,spread:1,turns:0,axis:0});
     showBench('library');
+    $('#component-model input:checked').focus({preventScroll:true});
   };
   $('#bench-art').innerHTML='<svg width="100%" height="100%">'+names.map(()=>'<line/>').join('')+'</svg>'+
     names.map((name,i)=>`<button class="part-tag" data-piece="${i}" aria-label="${name}">${i+1}<span>　${name}</span></button>`).join('');
@@ -171,11 +187,11 @@ function renderComponent(){
   };
   $('#bench-controls').innerHTML=`
     <div id="section-row" hidden>
-      <select id="section-axis" aria-label="${tr('剖切方向','Section plane')}">
-        <option value="2">${tr('纵剖','Longitudinal')}</option>
-        <option value="1">${tr('水平剖','Horizontal')}</option>
-        <option value="0">${tr('横截面','Cross')}</option>
-      </select>
+      ${benchChoices('section-axis',tr('剖切方向','Section plane'),[
+        {value:2,label:tr('纵剖','Longitudinal'),short:tr('纵剖','Axial')},
+        {value:1,label:tr('水平剖','Horizontal'),short:tr('水平','Horiz')},
+        {value:0,label:tr('横截面','Cross section'),short:tr('横剖','Cross')}
+      ],section.axis)}
       <input type="range" id="section-offset" min="-90" max="90" aria-label="${tr('剖面偏移','Plane offset')}">
       <output id="section-value"></output>
       <button class="btn" id="section-flip">${lineIcon('flip')}${tr('反向','Flip')}</button>

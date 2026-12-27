@@ -61,17 +61,19 @@
 
 ![执行器产业链 / Actuator supply chain](docs/chain.png)
 
-从「产业全景」选择执行器，再选择行星减速器。点击「加工设备」核对设备案例，切到「检测与标定」核对测量能力。四类输入并列展示，来自不同案例。其他七个模块提供研究提纲，制造与检测可反查七种部件。
+从「产业链 → 看懂部件」选择行星减速器。先回答单个齿轮合格能否保证整组均载，再读量产风险与供应商问题。展开「上游追溯与资料来源」，点击「加工设备」核对设备案例，切到「检测与标定」核对测量能力。四类输入并列展示，来自不同案例。其他七个模块提供研究提纲，制造与检测可反查七种部件。
 
-「3D 拆解」对应行星、谐波、电机、编码器和滚柱丝杠。滚珠丝杠可查看二维加工案例，轴承提供截面示意。「工艺案例」保留四类传动、八个零件的原有分析。通过「左膝选型与证据」核对 G1 资料。G1 定位只提供空间参照。
+「3D 拆解」对应行星、谐波、电机、编码器和滚柱丝杠。滚珠丝杠可查看二维加工案例，轴承提供截面示意。「进阶工具 → 工艺案例」保留四类传动、八个零件的原有分析。展开「在 G1 上定位关节」，通过「左膝选型与证据」核对 G1 资料。G1 定位只提供空间参照。
 
-将多个部件加入「研究清单」，可单独导出 Markdown。清单包含风险、供应商问题和节点来源。各工艺样本不构成同一条生产线。外部链接需要联网。
+将多个部件加入「评审清单」，可单独导出 Markdown。清单包含风险、供应商问题和节点来源。各工艺样本不构成同一条生产线。外部链接需要联网。
 
-### 从企业图谱到选型评审
+### 从候选供应商到选型评审
+
+在「找供应商」核对规格与可比条件。展开「导出供应商评审」下载资料。进阶工具分为验证性能、核算整机、评估供方和整理研究四组。
 
 ![执行器企业关系 / Supplier relationships](docs/supplier-network.png)
 
-1. 打开「企业图谱」，展开关系图。点选型号，查看厂商规格和可比性限制。企业按产品分类，所在地不代表生产地。核对具体料号、图纸版本、接口、寿命和负载谱。
+1. 打开「找供应商」，展开关系图。点选型号，查看厂商规格和可比性限制。企业按产品分类，所在地不代表生产地。核对具体料号、图纸版本、接口、寿命和负载谱。
 2. 转到「成本与风险」。在同一部件内填写合格需求量和最晚交期。各候选分别录入含税单价、起订量、买方承担损耗后的可用率、交期、整批物流和一次验证费。统一使用人民币与自然日。
 3. 试算时可用一组虚拟输入。需求 100 件，最小起订量 120 件，可用率 90%，单价 100 元，整批物流 200 元，验证费 300 元。采购 120 件共花费 12,500 元，每件需求摊销 125 元。需求翻倍时需采购 223 件，每件摊销 114 元。模型不计算残值、返工、库存和阶梯价，也不含执行器其他部件。
 4. 进入「选型评分」。写明目标工况和准入门槛，人工确认技术验证结果，在依据中记录完整型号、报价日期及测试记录。成本与交期完整、交期达标、技术验证通过且依据非空时，才计算四项评分。交期超过上限会直接退出排序。
@@ -82,7 +84,7 @@
 
 #### 性能初筛与整机成本练习
 
-从「产业链 → 性能选型 → 教学试算」开始。也可在「项目与版本」导入[性能选型项目](docs/selection-example.json)。其中 V1 为混合用量，当前草稿为全行星假设。正式数据与示例分开保存。旧版项目导入后保留原有报价和版本，正式场景的新性能参数为空。
+从「产业链 → 进阶工具 → 性能选型 → 教学试算」开始。也可在「项目与版本」导入[性能选型项目](docs/selection-example.json)。其中 V1 为混合用量，当前草稿为全行星假设。正式数据与示例分开保存。旧版项目导入后保留原有报价和版本，正式场景的新性能参数为空。
 
 ![工作点与性能限值](docs/sizing.png)
 
@@ -101,7 +103,7 @@
 
 #### 16 个执行器如何在预算内取舍
 
-在「产业链 → 项目与版本」导入[多目标教学项目](docs/tradeoff-example.json)。恢复 V1 可重现下图。教学数据不代表 G1 装机、报价或续航。
+在「产业链 → 进阶工具 → 项目与版本」导入[多目标教学项目](docs/tradeoff-example.json)。恢复 V1 可重现下图。教学数据不代表 G1 装机、报价或续航。
 
 1. **任务负载谱**。行走、深蹲、负重搬运和爬楼梯均为合成练习。导入自己的 CSV 时使用表头 `duration_s,torque_Nm,speed_rad_s`。每行给出持续秒数、同一轴向的带符号扭矩与角速度。支持 2–5000 行、最多 30 万字符。导出的项目 JSON 会保留原始日志，分享前请检查权限。
 2. **整机预算**。本例用 660 Wh 可用电量和 90 W 基载。将滚柱丝杠总成固定损耗设为每套 3 W，成本上限设为 27,000 元，续航下限设为 1.32 小时。质量、功率和散热上限留空。用未舍入值筛选。
@@ -281,13 +283,15 @@ Select a part in the catalog to locate it on the model and open its details. On 
 
 ### Supplier qualification
 
+Start in **Supply chain → Parts**. Read the production risk, open the upstream sources and add a question to **Review**. Use **Tools** for sizing, cost models, qualification and saved projects.
+
 Open **Suppliers** and expand the network to inspect 18 candidate records. Check the exact variant and duty cycle. **Cost & risk** divides the order value, lot freight and one-time qualification by required good units. Purchase quantity is the larger of MOQ and demand divided by usable yield rounded up. Double demand holds lot fees and price constant. All inputs use tax-inclusive CNY and calendar days.
 
 **Scorecard** requires a task, technical approval, complete cost inputs, on-time delivery and a reviewer note. Rate performance, quality, cost and supply from 1 to 5. The weighted mean times 20 gives a score out of 100. Revisit ratings when assumptions change. The supply warning counts technically approved, documented, on-time options independently of price. Export one part or all parts. The process checklist is separate.
 
 ### Load profile, budgets and Pareto analysis
 
-Import the [16-actuator exercise](docs/tradeoff-example.json) in **Supply chain → Projects** and restore V1. The four built-in waveforms are fictional. Import 2–5000 synchronized intervals with the header `duration_s,torque_Nm,speed_rad_s` (300,000 characters maximum). Use signed torque and speed on the same axis. Project backups include the raw log.
+Import the [16-actuator exercise](docs/tradeoff-example.json) in **Supply chain → Tools → Projects** and restore V1. The four built-in waveforms are fictional. Import 2–5000 synchronized intervals with the header `duration_s,torque_Nm,speed_rad_s` (300,000 characters maximum). Use signed torque and speed on the same axis. Project backups include the raw log.
 
 With a 3 W fixed loss per roller assembly, a CNY 27,000 cap and a 1.32 h runtime floor, 27 of 64 designs qualify and 17 are non-dominated. Select a grey point to inspect a better alternative. Changing the projection keeps all five objectives active. Applying a design snapshots the draft. Compare V1 with the all-planetary draft in **Projects**.
 

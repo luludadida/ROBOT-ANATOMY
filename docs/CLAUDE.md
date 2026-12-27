@@ -18,7 +18,7 @@ members:
   knee-profile.png: 左膝选型档案、当前角度和证据入口
   knee-study.png: 低位起身与三关节角差研究视图
   home.png: 工业白三栏工作台与自由度分布图
-  chain.png: 行星减速器的上游依赖、证据与评审问题
+  chain.png: 行星减速器的作用、量产风险与索证问题
   tradeoff-example.json: 行走教学工况的混合版本与全行星草稿
   load-profile.png: 行走教学片段的三条同步曲线
   budget.png: 整机质量与能量分配教学图

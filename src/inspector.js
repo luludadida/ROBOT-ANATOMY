@@ -1,5 +1,5 @@
 /* [INPUT]: icons.js 的线性图标、knee-study 的场景研究、场景拾取、执行器档案、部件目录和教学资料
-[OUTPUT]: 部件卡片、实验入口、图层开关和标注
+[OUTPUT]: jointRegions、部件卡片、实验入口、图层开关和标注
 [POS]: 部件交互层
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
 /* ---------------- inspector ---------------- */
@@ -14,18 +14,17 @@ const MODE_TEXT = {
   skeleton: 'The kinematic skeleton: how the 29 joints connect and which way each one turns. Each sphere is a joint axis, coloured by the axis it turns around.',
   blueprint: 'An engineering X-ray. The official outline is drawn in lines, with actuator modules, circuit boards and colour-coded wiring inside. Click any module, board or wire. Internal layouts are illustrative.'
 };
+const jointRegions=[/^(shoulder|elbow|wrist)/,/^(hip|knee|ankle)/,/^waist/];
 function distributionExhibit(){
   const groups=[
-    [tr('双臂','Arms'),/^(shoulder|elbow|wrist)/],
-    [tr('双腿','Legs'),/^(hip|knee|ankle)/],
-    [tr('腰部','Waist'),/^waist/]
-  ].map(([label,pattern])=>({label,n:RJ.filter(j=>pattern.test(j.key)).length}));
+    tr('双臂','Arms'),tr('双腿','Legs'),tr('腰部','Waist')
+  ].map((label,i)=>({label,n:RJ.filter(j=>jointRegions[i].test(j.key)).length}));
   const limbs=groups[0].n+groups[1].n;
   const maximum=Math.max(...groups.map(g=>g.n));
   return `<figure class="distribution">
     <figcaption>${tr(`${RJ.length} 个自由度中，四肢占 ${limbs} 个`,`Arms and legs account for ${limbs} of ${RJ.length} degrees of freedom`)}</figcaption>
     <div class="chart-unit">${tr('各部位自由度数量','Degrees of freedom by region')}</div>
-    ${groups.map(g=>`<div class="dist-row"><span>${g.label}</span><span class="dist-plot"><i style="width:${100*g.n/maximum}%"></i><b>${g.n}</b></span></div>`).join('')}
+    ${groups.map((g,i)=>`<div class="dist-row" tabindex="0" data-region="${i}"><span>${g.label}</span><span class="dist-plot"><i style="width:${100*g.n/maximum}%"></i><b>${g.n}</b></span></div>`).join('')}
     <div class="chart-note">${tr('来源：宇树 G1 模型 · 每个旋转关节计 1 个自由度','Source: Unitree G1 URDF · One degree per revolute joint')}</div>
   </figure>`;
 }

@@ -1,5 +1,5 @@
 // [INPUT]: readme-shots.cjs、check-supply.cjs、Playwright、Chromium、独立部件、传动模型与 docs/index.html
-// [OUTPUT]: 三栏工作台、自由度图配色、深色视图标题对比度、图形单选栏键盘导航、线性图标、折叠与专注还原、近景与连续拆解、检索、产业链来源、报价、准入评分与评审导出、离线、双语、四种传动与制造、低位起身评审、深蹲任务、部件导览、单件查看、动态剖切、路径播放、动作联动与闭环误差回归检查
+// [OUTPUT]: 三栏工作台、关节投影、滑杆进度、自由度图配色、深色视图标题对比度、图形单选栏键盘导航、线性图标、折叠与专注还原、近景与连续拆解、检索、产业链来源、报价、准入评分与评审导出、离线、双语、四种传动与制造、低位起身评审、深蹲任务、部件导览、单件查看、动态剖切、路径播放、动作联动与闭环误差回归检查
 // [POS]: 浏览器验收与 README 截图入口
 // [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
 const { chromium } = require('playwright');
@@ -106,6 +106,17 @@ async function verify(){
       return;
     }
     await shot('home');
+    const regions=page.locator('.dist-row');
+    await regions.first().hover();
+    await page.waitForSelector('#joint-marks i:visible');
+    assert.equal(await page.locator('#joint-marks i').count(),14);
+    await page.mouse.move(1,1);
+    for(const [i,n] of [[1,12],[2,3]]){
+      await regions.nth(i).focus();
+      assert.equal(await page.locator('#joint-marks i').count(),n);
+    }
+    await regions.last().blur();
+    assert.equal(await page.locator('#joint-marks i').count(),0);
     const checkIcons=async selector=>assert(await page.evaluate(selector=>{
       const buttons=[...document.querySelectorAll(selector)];
       return buttons.length>0&&buttons.every(b=>{
@@ -129,6 +140,7 @@ async function verify(){
     await shot('study');
     await page.locator('#rise-time').press('End');
     assert.equal(await kneeDeg(),17.2);
+    assert.equal(await page.locator('#rise-time').evaluate(el=>el.style.getPropertyValue('--progress')),'100%');
     await page.locator('#rise-time').press('Home');
     await click('[data-study-joint="2"]');
     assert.equal(await page.evaluate(()=>window.__g1.state.sel.id),'left_ankle_pitch_joint');
@@ -442,6 +454,11 @@ async function verify(){
     for(const [i,count] of stationCounts.entries()){
       await click('[data-route="'+i+'"]');
       assert.equal(await page.locator('.route-list button').count(),count);
+      if(i===4){
+        const nodes=await page.locator('.route-list button').evaluateAll(list=>list.map(b=>b.getBoundingClientRect()));
+        assert(nodes[0].right<nodes[1].left && nodes[1].bottom<nodes[2].top &&
+          nodes[3].right<nodes[2].left && nodes[0].bottom<nodes[3].top);
+      }
       await click('#path-next');
       assert.match(await page.innerText('#path-counter'),/^2/);
       await page.waitForFunction(()=>document.querySelector('.trace-run').hasAttribute('points'));

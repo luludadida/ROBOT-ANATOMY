@@ -1,4 +1,4 @@
-/* [INPUT]: mission 的角差、lab 的深蹲轨迹、sheet 的角度标尺、执行器选取、证据、产业链与评审记录
+/* [INPUT]: interaction 的滑杆进度、mission 的角差、lab 的深蹲轨迹、sheet 的角度标尺、执行器选取、证据、产业链与评审记录
 [OUTPUT]: openKneeStudy、renderKneeStudy 与低位起身研究导航
 [POS]: 通过当前关节选择保留研究步骤，连接整机、传动和评审
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
@@ -46,9 +46,11 @@ function studyScene(sel){
 }
 function bindStudyScene(sel){
   const s=sel.study,slider=$('#rise-time');
+  syncRange(slider);
   function update(){
     const pose=sampleSquat(s.phase,s.depth);
     slider.value=Math.round(s.phase*400);
+    syncRange(slider);
     slider.nextElementSibling.textContent=(s.phase*4).toFixed(2)+' s';
     for(const b of ins.querySelectorAll('[data-start-depth]'))b.setAttribute('aria-pressed',String(+b.dataset.startDepth===s.depth));
     anim.tween=anim.loop=anim.sweep=null;

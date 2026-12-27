@@ -1,9 +1,10 @@
-/* [INPUT]: icons.js 的线性图标、工作台、场景、部件目录与教学实验
+/* [INPUT]: interaction.js 的关节投影和控件进度、icons.js 的线性图标、工作台、场景、部件目录与教学实验
 [OUTPUT]: 界面事件、部件导览和逐帧渲染
 [POS]: 浏览器启动入口
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
 /* ---------------- UI wiring ---------------- */
 function bindUI() {
+  bindInteraction();
   bindDesk(); localizeShell();
   $('#home').onclick = $('#guide').onclick = ()=>{
     if (lab.active) closeLab();
@@ -132,7 +133,7 @@ function frame(now) {
   requestAnimationFrame(frame);
   if($('#chain').open)return;
   if(comparison.open){paintComparison(now);return;}
-  if(bench.open){paintBench(now);return;}
+  if(bench.open){paintBench(now);syncBenchRanges();return;}
   if(lab.active) stepLab(now); else stepAnim(now);
   stepCam(now);
   if(bench.open)return;
@@ -142,7 +143,7 @@ function frame(now) {
   needsFrame=false;
   updateDynamic();
   render();
-  updateLabels(); placePins(); drawTour(); locatePart();
+  updateLabels(); placePins(); drawTour(); locatePart(); drawJointPreview();
 }
 
 async function boot() {

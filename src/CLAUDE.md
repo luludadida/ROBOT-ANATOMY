@@ -2,6 +2,8 @@ module: src/
 level: L2
 parent: ../CLAUDE.md
 members:
+  interaction.js: 三维关节预览、模式选中位置与滑杆进度同步
+  interaction.css: 操作反馈、关节比较图和控制闭环布局
   knee-study.js: 低位起身研究、关节定位、选型与产业链入口
   knee-study.css: 研究面板、角差图、证据与评审表单
   knee-evidence.js: 左膝证据条目、分级标记与来源图例

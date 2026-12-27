@@ -1,0 +1,88 @@
+/* [INPUT]: 工作台颜色与表面令牌
+[OUTPUT]: 操作反馈、两组比较图与控制闭环
+[POS]: 工作台控件和交互图表
+[PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
+.study-depth:has([data-start-depth]){--offset:4px;--size:calc(50% - 5px)}
+.study-depth:has([data-start-depth="1"][aria-pressed=true]){--offset:calc(100% + 6px)}
+body{font-variant-numeric:tabular-nums}
+#app :is(#stage-tools,#views,#part-tools){border:1px solid #dde3ec;border-radius:12px;box-shadow:var(--soft-shadow);background:#fff}
+#app #views button{border-radius:7px}
+#app :is(#stage-tools,#views,#top) button:hover,#bench .bench-top button:hover{background:var(--wash);color:var(--accent)}
+#app #dock>button,#app #layout-tools,#bench .bench-top .btn{border-color:#dce2ea;border-radius:9px;box-shadow:0 1px 2px #17273b0d;background:linear-gradient(#fff,#f8f9fb)}
+#app #dock>button:hover,#app #layout-tools button:hover{background:var(--select);color:var(--accent)}
+#app :is(#dock,#layout-tools,#top,#views,#stage-tools) button:active,#bench button.btn:active,#inspector button.btn:active{transform:translateY(1px);box-shadow:inset 0 1px 3px #11243f1c}
+#app :is(button,input):focus-visible,#bench :is(button,input):focus-visible,.dist-row:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#app #dock #modes,#inspector .study-depth:has([data-start-depth]){position:relative;isolation:isolate;background:#edf1f6;border:0;border-radius:11px;padding:4px;gap:2px;box-shadow:inset 0 1px 2px #18325110}
+#app #modes:before,.study-depth:has([data-start-depth]):before{content:"";position:absolute;inset:4px auto 4px 0;width:var(--size);transform:translateX(var(--offset));background:white;box-shadow:0 1px 4px #13294a22,0 0 0 1px #152d4910;border-radius:8px;z-index:-1}
+#app #dock #modes button,#inspector .study-depth:has([data-start-depth]) button.btn{background:none;box-shadow:none;border-color:transparent;color:var(--muted);font-weight:550}
+#app #dock #modes button[aria-pressed=true],#inspector .study-depth:has([data-start-depth]) button.btn[aria-pressed=true],#app #dock #modes button:hover,#inspector .study-depth:has([data-start-depth]) button.btn:hover{color:var(--accent)}
+#inspector .study-depth:has([data-start-depth]) button.btn{flex:1;padding:7px 3px}
+#app #catalog{background:#f8fafc}
+#app #inspector .specs b{font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+#app #inspector .study-entry{border:0;border-radius:10px;background:var(--wash);padding:14px;margin-top:15px}
+#app #inspector .study-entry:hover{background:var(--select)}
+#app #inspector .distribution{margin:18px 0 0}
+.distribution .chart-unit,.distribution .chart-note{font-size:12px;line-height:1.5}
+.distribution .chart-unit{margin:6px 0 9px}
+.distribution .chart-note{margin:9px 0;color:var(--muted)}
+.distribution .dist-row{font-size:14px;min-height:30px;border-radius:5px;cursor:crosshair}
+.distribution .dist-row:is(:hover,:focus-visible){background:var(--wash)}
+.distribution .dist-plot{margin-right:34px;min-height:30px;border-color:#ccd5df}
+.distribution .dist-plot i{height:10px;border-radius:0 2px 2px 0}
+.distribution .dist-plot b{padding-left:9px;font:650 14px var(--body)}
+.distribution .dist-row:is(:hover,:focus-visible) i{box-shadow:0 0 0 2px #1662ce1a}
+#joint-marks{position:fixed;inset:0;pointer-events:none;z-index:5;overflow:hidden}
+#joint-marks i{position:absolute;top:-5px;left:-5px;width:10px;height:10px;border:1.5px solid white;background:var(--accent);border-radius:50%;box-shadow:0 0 0 5px #1662ce33,0 1px 4px #0f213c52}
+#app .knee-study .study-finding b{font:650 36px/1.2 var(--body);letter-spacing:-.04em}
+#app .study-chart{margin:16px 0 12px}
+#app .study-chart>*{grid-template-columns:1fr .95fr 1fr 1.25fr;font:13px/1.5 var(--body);font-variant-numeric:tabular-nums;padding:7px 8px;gap:2px}
+#app .study-chart>div{font-size:12px;color:var(--muted);padding-block:3px}
+#app .study-chart button{border:none;border-radius:7px;padding-block:9px}
+#app .study-chart button:hover{background:var(--wash)}
+#app .study-chart strong{color:var(--fg);font-weight:550}
+#app .study-chart [aria-pressed=true]{background:var(--select)}
+#app .study-chart [aria-pressed=true] strong{color:var(--accent);font-weight:650}
+#app .study-chart b{background:linear-gradient(#9cabbf,#9cabbf) left bottom/var(--bar) 4px no-repeat;padding:0 0 6px}
+#app .study-chart [data-study-joint="1"] b{background-image:linear-gradient(var(--accent),var(--accent))}
+#app .study-time input,#bench #sample-angle,#bench #path-scrub{accent-color:var(--accent);cursor:pointer}
+#app .study-time output{font-variant-numeric:tabular-nums}
+#bench.path-view:has(#error-example) .route-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 24px;padding:5px 0}
+#bench.path-view:has(#error-example) .route-list button{position:relative;display:grid;grid-template-columns:auto 1fr;gap:5px 6px;padding:10px 7px;background:var(--wash);color:var(--fg);border-radius:9px;font-size:13px;white-space:normal}
+#bench.path-view:has(#error-example) .route-list small{grid-column:1/-1;margin:0;text-align:left;font-size:12px}
+#bench.path-view:has(#error-example) .route-list button:nth-child(3){grid-area:2/2}
+#bench.path-view:has(#error-example) .route-list button:nth-child(4){grid-area:2/1}
+#bench.path-view:has(#error-example) .route-list button:after{content:"→";position:absolute;left:100%;width:24px;top:50%;transform:translateY(-50%);text-align:center;color:var(--accent);font:18px/24px var(--body)}
+#bench.path-view:has(#error-example) .route-list button:nth-child(2):after{content:"↓";left:calc(50% - 12px);top:calc(100% + 13px)}
+#bench.path-view:has(#error-example) .route-list button:nth-child(3):after{content:"←";left:-24px}
+#bench.path-view:has(#error-example) .route-list button:nth-child(4):after{content:"↑";left:calc(50% - 12px);top:-13px}
+#bench.path-view:has(#error-example) .route-list button:hover{box-shadow:inset 0 0 0 1px #b3cdee}
+#bench.path-view:has(#error-example) .route-list button[aria-pressed=true]{background:var(--select);color:var(--accent)}
+#bench.path-view:has(#error-example) .route-list button[aria-pressed=true] i{background:var(--accent);border-color:transparent;color:white}
+#bench #error-example{border-color:var(--line);border-radius:12px;box-shadow:var(--soft-shadow)}
+@media(prefers-reduced-motion:no-preference){
+ #app #modes:before,.study-depth:has([data-start-depth]):before{transition:transform var(--reveal),width var(--reveal)}
+ #app .study-chart button,.route-list button,.dist-row,#bench .btn,#app .btn{transition:background-color var(--feedback),color var(--feedback),box-shadow var(--feedback),transform 90ms ease-out}
+ #bench #path-info>div,.study-finding,.distribution,#part-info{animation:read-in var(--reveal)}
+ @keyframes read-in{from{opacity:.6;transform:translateY(3px)}}
+}
+@media(max-width:760px){
+ #app #inspector .distribution{margin-top:10px}
+ #app .knee-study .study-finding b{font-size:25px}
+ #app .study-chart>*{padding-inline:4px;font-size:12px}
+ #app #dock #modes{padding:3px}
+ #app #modes:before{top:3px;bottom:3px}
+}
+#bench #component-model{background:var(--wash);border-radius:12px;padding:4px;gap:3px}
+#bench #component-model label{background:transparent;border:1px solid transparent;border-radius:9px}
+#bench #component-model label:hover{background:#ffffff9c;color:var(--accent)}
+#bench #component-model label:has(:checked){background:#fff;border-color:#dce4ed;box-shadow:var(--soft-shadow)}
+#app #catalog .catalog-tree button[aria-current=true]{box-shadow:inset 2px 0 var(--accent);border-radius:5px}
+#app #inspector .study-time input,#bench input[type=range]{appearance:none;height:24px;border:none;min-width:0;background:linear-gradient(90deg,var(--accent) var(--progress,0%),#d6dee8 var(--progress,0%)) center/100% 4px no-repeat;cursor:pointer;padding:0}
+:is(#bench input[type=range],#rise-time)::-webkit-slider-thumb{appearance:none;width:16px;height:16px;border-radius:50%;background:radial-gradient(circle,var(--accent) 2.5px,#fff 3px);border:1px solid #98a9bd;box-shadow:0 1px 4px #13244226}
+:is(#bench input[type=range],#rise-time)::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:white;border:1px solid var(--accent)}
+:is(#bench input[type=range],#rise-time):active::-webkit-slider-thumb{box-shadow:0 0 0 5px #1662ce24}
+@media(prefers-reduced-motion:no-preference){
+ #component-model label,.catalog-tree button,#app #views button{transition:background-color var(--feedback),box-shadow var(--feedback),color var(--feedback)}
+ #joint-marks i{animation:point-in var(--feedback)}
+ @keyframes point-in{from{opacity:0}}
+}

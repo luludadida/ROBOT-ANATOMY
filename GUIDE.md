@@ -99,6 +99,23 @@
 
 练习使用虚构参数和价格。100 台、每台 12 套旋转与 4 套直线执行器的混合方案，单台成本 25,760 元。将 16 套全部改为行星方案，单台预算为 24,950 元。这个差额包含工装摊销变化，不能当作 G1 的实际降本空间。
 
+#### 16 个执行器如何在预算内取舍
+
+在「产业链 → 项目与版本」导入[多目标教学项目](docs/tradeoff-example.json)。恢复 V1 可重现下图。教学数据不代表 G1 装机、报价或续航。
+
+1. **任务负载谱**。行走、深蹲、负重搬运和爬楼梯均为合成练习。导入自己的 CSV 时使用表头 `duration_s,torque_Nm,speed_rad_s`。每行给出持续秒数、同一轴向的带符号扭矩与角速度。支持 2–5000 行、最多 30 万字符。导出的项目 JSON 会保留原始日志，分享前请检查权限。
+2. **整机预算**。本例用 660 Wh 可用电量和 90 W 基载。将滚柱丝杠总成固定损耗设为每套 3 W，成本上限设为 27,000 元，续航下限设为 1.32 小时。质量、功率和散热上限留空。用未舍入值筛选。
+3. **帕累托前沿**。64 种配置中 27 种可行，17 种位于前沿。点击灰点查看支配它的方案。切换纵轴不会改变五个目标上的支配关系。导出 CSV 可核对全部配置。采用方案会先保存版本。
+4. **项目与版本**。比较 V1 和草稿。12 套行星与 4 套滚柱丝杠改为 16 套行星，单机成本下降 810 元，质量下降 0.52 kg。需另核每个关节能否安装和完成相同行程。
+
+![任务曲线](docs/load-profile.png)
+
+![整机预算](docs/budget.png)
+
+![前沿与被支配方案](docs/frontier.png)
+
+同一片段重复施加到全部目标关节。负机械功按制动耗散，静止保持计入 RMS。模型估算周期平均功率和热量，未模拟各关节相位、峰值母线电流、局部温升和降额。短片段外推续航仅供比较。
+
 #### 物料与项目操作
 
 
@@ -267,6 +284,16 @@ Select a part in the catalog to locate it on the model and open its details. On 
 Open **Suppliers** and expand the network to inspect 18 candidate records. Check the exact variant and duty cycle. **Cost & risk** divides the order value, lot freight and one-time qualification by required good units. Purchase quantity is the larger of MOQ and demand divided by usable yield rounded up. Double demand holds lot fees and price constant. All inputs use tax-inclusive CNY and calendar days.
 
 **Scorecard** requires a task, technical approval, complete cost inputs, on-time delivery and a reviewer note. Rate performance, quality, cost and supply from 1 to 5. The weighted mean times 20 gives a score out of 100. Revisit ratings when assumptions change. The supply warning counts technically approved, documented, on-time options independently of price. Export one part or all parts. The process checklist is separate.
+
+### Load profile, budgets and Pareto analysis
+
+Import the [16-actuator exercise](docs/tradeoff-example.json) in **Supply chain → Projects** and restore V1. The four built-in waveforms are fictional. Import 2–5000 synchronized intervals with the header `duration_s,torque_Nm,speed_rad_s` (300,000 characters maximum). Use signed torque and speed on the same axis. Project backups include the raw log.
+
+With a 3 W fixed loss per roller assembly, a CNY 27,000 cap and a 1.32 h runtime floor, 27 of 64 designs qualify and 17 are non-dominated. Select a grey point to inspect a better alternative. Changing the projection keeps all five objectives active. Applying a design snapshots the draft. Compare V1 with the all-planetary draft in **Projects**.
+
+Each actuator repeats one trace. Braking dissipates energy and holds contribute to RMS. Check joint packaging, local temperatures and bus peaks separately. The exercise does not establish G1 hardware, pricing or endurance.
+
+![Pareto projection](docs/frontier.png)
 
 ### Assembly and projects
 

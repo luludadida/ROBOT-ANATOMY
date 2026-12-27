@@ -91,3 +91,11 @@ The 18 product records link to manufacturer pages and catalogs in [market-gear.j
 - [THK on ball screw drive torque](https://www.thk.com/eu/en/products/ball_screw/selection/0013/) informs the direct screw conversion. The model uses thrust T/r, travel speed ωr and equivalent reduction 2πr/lead. A fixed effective moment arm is a local approximation. Both screw examples use an entered efficiency. Preload, friction variation, buckling and critical speed require separate checks.
 - [maxon on drive efficiency](https://www.maxongroup.com/en-au/knowledge-and-support/blog/on-the-efficiency-of-drive-components-26298) provides context for mechanical losses. For positive power transfer with constant efficiency η and ratio i, shaft torque is T/(iη), shaft speed is ωi and shaft power is Tω/η. Average transmission loss excludes motor and electronics.
 - The app checks independent limits. A simultaneous torque-speed operating point, cooling, dynamic loads and peak time still require manufacturer curves and validation. The 16-joint practice mix, per-robot costs and motor limits are fictional. They are independent of the illustrated G1 and of listed vendors.
+
+## Actuator duty and multi-objective study
+
+The four task traces, battery, base loads, masses, losses and prices in the practice project are synthetic. User logs remain local and travel in project backups. No robot telemetry is distributed in the application.
+
+- [maxon motor constants](https://support.maxongroup.com/hc/en-us/articles/360005873794-Motor-constants) informs the torque/current convention. Copper loss uses an editable factor times squared RMS motor torque. The factor and drive efficiencies are scenario assumptions.
+- The model integrates positive and negative joint work separately by interval duration. Equal forward and reverse efficiency, dissipative braking, a fixed lever arm and all-heat auxiliary loads are explicit simplifications.
+- Each family uses one drive type. Fixed joint count and usable energy define the comparison set. Among feasible configurations, componentwise minimization covers cost, mass, average input power, heat and maximum performance-limit utilization. Runtime is a constraint and an inverse transformation of average power. The scatter plot projects this finite set.

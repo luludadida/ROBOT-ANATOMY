@@ -19,6 +19,10 @@ members:
   knee-study.png: 低位起身与三关节角差研究视图
   home.png: 工业白三栏工作台与自由度分布图
   chain.png: 行星减速器的上游依赖、证据与评审问题
+  tradeoff-example.json: 行走教学工况的混合版本与全行星草稿
+  load-profile.png: 行走教学片段的三条同步曲线
+  budget.png: 整机质量与能量分配教学图
+  frontier.png: 成本与平均功率的帕累托投影
   selection-example.json: 混合用量版本与全行星路线教学草稿
   sizing.png: 同一工况下的旋转与直线性能初筛
   decision.png: 四种传动的约束、目标排序和预算对照

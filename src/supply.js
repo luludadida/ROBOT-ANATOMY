@@ -1,4 +1,4 @@
-/* [INPUT]: supplyMap、market.js 的企业评审、工艺案例、模型目录、教学场景、性能选型、总成、整机成本、供应风险与本地项目
+/* [INPUT]: supplyMap、market.js 的企业评审、工艺案例、模型目录、教学场景、负载谱、多目标预算与前沿、性能选型、总成、整机成本、供应风险与本地项目
 [OUTPUT]: openChain、supplyButton、supplyNav、visitMarket 与 supplyReport
 [POS]: 产业研究导航，联动三维场景、工序来源和项目评审清单
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
@@ -25,8 +25,8 @@ function openChain(id){
   dialog.scrollTop=0;
 }
 function researchTabs(){
-  return [['performance',tr('性能选型','Sizing')],['decision',tr('路线决策','Routes')],
-    ['bom',tr('总成模拟','Assembly')],['robot',tr('整机成本','Robot cost')],['risk',tr('替代与风险','Risk map')],['history',tr('项目与版本','Projects')]];
+  return [['loads',tr('任务负载谱','Load profile')],['performance',tr('性能选型','Sizing')],['decision',tr('路线决策','Routes')],
+    ['bom',tr('总成模拟','Assembly')],['robot',tr('整机成本','Robot cost')],['budget',tr('整机预算','Budgets')],['frontier',tr('帕累托前沿','Pareto')],['risk',tr('替代与风险','Risk map')],['history',tr('项目与版本','Projects')]];
 }
 function visitMarket(id,view){
   Object.assign(supply,{module:0,id});
@@ -145,7 +145,8 @@ function renderSupply(view='map'){
     </div>`;
   bindSupplyNav(view);
   bindResearchBar(parts);
-  if(research)return ({performance:renderEngineering,decision:renderDecision,robot:renderRobotStudy,bom:renderAssembly,risk:renderRisk,history:renderHistory})[view]($('#research-panel'),parts);
+  if(view==='budget')return renderBudget(studyFrame($('#research-panel'),view),parts);
+  if(research)return ({loads:renderLoads,frontier:renderFrontier,performance:renderEngineering,decision:renderDecision,robot:renderRobotStudy,bom:renderAssembly,risk:renderRisk,history:renderHistory})[view]($('#research-panel'),parts);
   if(market)return renderMarket(view,p,parts);
   const diagram=dialog.querySelector('[data-diagram]');
   if(diagram){

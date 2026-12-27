@@ -1,4 +1,4 @@
-/* [INPUT]: engineering.js 工作点、bom.js 物料、robot-cost.js 整机模型和项目保存
+/* [INPUT]: 任务谱、engineering.js 工作点、bom.js 物料、robot-cost.js 整机模型和项目保存
 [OUTPUT]: renderEngineering、renderDecision、renderRobotStudy、selectionReport
 [POS]: 性能约束、路线选择与整机预算的交互和报告入口
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
@@ -21,7 +21,15 @@ function studyFrame(root,view){
     assembly.mode=assembly.mode==='example'?'project':'example';
     saveResearch();renderSupply(view);
   };
-  if(assembly.mode==='example'&&view!=='robot'){
+  if(view!=='loads'){
+    const trace=document.createElement('button');
+    trace.className='btn';
+    trace.textContent=loadLabel(s);
+    trace.id='active-profile';
+    trace.onclick=()=>visitMarket(supply.id,'loads');
+    $('#eng-demo').before(trace);
+  }
+  if(assembly.mode==='example'&&['performance','decision'].includes(view)&&!loadStats(s)){
     const presets=document.createElement('div');
     presets.className='eng-presets';
     presets.innerHTML=`<small>${tr('替换示例工况','Set practice duty')}</small>`+taskPresets().map(([name],i)=>
@@ -55,7 +63,7 @@ function engineeringBars(result){
 function renderEngineering(root,parts){
   const panel=studyFrame(root,'performance'),scenario=assembly[assembly.mode],e=scenario.engineering;
   const name=id=>parts.find(p=>p.id===id).name;
-  panel.innerHTML=`<div class="eng-duty">${engineeringInputs('duty',e.duty)}</div>
+  panel.innerHTML=`<div class="eng-duty">${engineeringInputs('duty',loadStats(scenario)?{arm:e.duty.arm}:e.duty)}</div>
     <div class="eng-columns">${Object.entries(bomRoutes).map(([side,ids])=>{
       const id=scenario[side].drive;
       return `<section><div class="eng-title"><h3>${bomSide(side)}</h3>
@@ -67,10 +75,10 @@ function renderEngineering(root,parts){
     }).join('')}</div>
     <div class="eng-actions"><button class="btn primary" id="eng-next">${tr('对照四条技术路线','Compare four routes')} →</button>
       <button class="btn" id="eng-bom">${tr('查看总成物料','Assembly BOM')} →</button></div>
-    <p>${engineeringScope()} ${tr('限值均需自行核实，更换型号后请复核。切换传动同步更新物料表。','Verify limits for each model. Changing a drive also updates the BOM.')}</p>
+    <p>${engineeringScope(scenario)} ${tr('限值均需自行核实，更换型号后请复核。切换传动同步更新物料表。','Verify limits for each model. Changing a drive also updates the BOM.')}</p>
     <details><summary>${tr('计算口径与参考资料','Equations and sources')}</summary>
       <p>${tr('旋转路线取减速比 i。丝杠按直联、恒定有效力臂 r 估算，推力 F = T/r，等效速比 i = 2πr/导程。r 与导程使用相同长度单位，算推力时 r 用米。','Rotary uses ratio i. For a direct screw and constant arm r, F = T/r and i = 2πr/lead. Use metres for thrust and matching units for r and lead.')}</p>
-      <p>Tₘ = T/(iη)　·　n = 30ωi/π　·　Pₘ = Tω/η　·　Tᵣₘₛ = Tₘ√D　·　Pₗₒₛₛ = (Pₘ − Tω)D</p>
+      ${loadStats(scenario)?`<p>${loadScope()} · Tₘ = T/(iη) ⇄ Tη/i　·　RMS = √(ΣTₘ²Δt / ΣΔt)</p>`:`<p>Tₘ = T/(iη)　·　n = 30ωi/π　·　Pₘ = Tω/η　·　Tᵣₘₛ = Tₘ√D　·　Pₗₒₛₛ = (Pₘ − Tω)D</p>`}
       <p>${tr('η 与 D 为效率和占空比的小数值。损耗只计传动，不含电机及驱动器。','η and D are fractional efficiency and duty. Loss excludes motor and inverter.')}</p>
       <div class="chain-links">${engineeringSources().map(([title,url])=>supplySource({title,url})).join('')}</div></details>`;
   function refresh(){
@@ -152,7 +160,7 @@ function renderDecision(root,parts){
   const d=s.engineering.duty;
   panel.innerHTML=`<div class="eng-title"><label>${tr('优先目标','Objective')} <select id="decision-priority">${Object.entries(selectionOptions()).map(([k,v])=>`<option value="${k}" ${s.priority===k?'selected':''}>${v}</option>`).join('')}</select></label>
     <span>${tr('单机目标关节','Target joints')} · ${plan.count??'—'}　/　${tr('整机批量','Robot lot')} · ${s.robot.units||'—'}</span></div>
-    <div class="eng-answer">${decisionSummary(plan)}<small>${d.torque||'—'} N·m　/　${d.speed||'—'} rad/s　/　${tr('占空比','Duty')} ${d.duty||'—'}%　/　${d.arm||'—'} mm</small></div>
+    <div class="eng-answer">${decisionSummary(plan)}<small>${loadStats(s)?esc(loadLabel(s)):`${d.torque||'—'} N·m　/　${d.speed||'—'} rad/s　/　${tr('占空比','Duty')} ${d.duty||'—'}%　/　${d.arm||'—'} mm`}</small></div>
     <div class="eng-routes">${plan.rows.map(r=>{
       const {side,id,part,result,unit}=r;
       const badge=r.blocks.length?tr('供应受阻','Supply blocked'):result.label;
@@ -189,10 +197,11 @@ function renderDecision(root,parts){
 }
 function selectionReport(parts){
   const s=assembly[assembly.mode],plan=routePlan(s,bomPlans(),parts),fields=engineeringFields();
-  const lines=['## '+tr('性能与路线初筛','Performance and routes')+' · '+bomMode(),'',engineeringScope(),decisionScope(),'',
+  const lines=['## '+tr('性能与路线初筛','Performance and routes')+' · '+bomMode(),'',engineeringScope(s),decisionScope(),'',
     selectionOptions()[s.priority]+' · '+decisionSummary(plan),'',
     tr('总成批量','Assembly lot')+' · '+(s.volume||'—')+' / '+tr('全量替换关节数','Joints switched')+' · '+(plan.count??'—'),''];
-  for(const [group,values] of Object.entries(s.engineering)){
+  for(const [group,params] of Object.entries(s.engineering)){
+    const values=group==='duty'&&loadStats(s)?{arm:params.arm}:params;
     const label=group==='duty'?tr('工况','Duty'):parts.find(p=>p.id===group)?.name||bomSide(group);
     lines.push('- '+label+' · '+Object.entries(values).map(([key,v])=>fields[key][0]+' '+(v||'—')+' '+fields[key][1]).join(' / '));
   }

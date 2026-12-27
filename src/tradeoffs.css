@@ -1,0 +1,36 @@
+/* [INPUT]: 工作台主题、任务片段与方案筛选状态
+[OUTPUT]: 负载波形、预算入口和交互式前沿布局
+[POS]: 产业研究的时序与多目标视图样式
+[PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
+#chain .supply-nav{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:0}
+#chain .supply-nav button{padding:8px 0}
+#chain #active-profile{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.profile-picker{display:flex;flex-wrap:wrap;gap:8px}
+#chain .profile-picker button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
+#wave-error{color:#af352b}
+.wave-scroll{overflow:auto}
+.wave-chart{display:block;min-width:610px;width:100%;max-width:1060px;margin:auto}
+.wave-chart text,.pareto-plot text{font:12px var(--mono);fill:var(--muted)}
+.wave-metrics{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px;margin:16px 0}
+.wave-metrics span{color:var(--muted);font-size:13px;border-top:2px solid var(--accent);padding-top:8px}
+.wave-metrics b{display:block;color:var(--fg);font-size:20px}
+.pareto-main{display:grid;grid-template-columns:minmax(0,2fr) minmax(300px,1fr);gap:22px}
+.pareto-main section{border-top:2px solid var(--accent);padding-top:10px;min-width:0}
+.pareto-plot{width:100%;overflow:visible}
+.pareto-plot circle{cursor:pointer;fill:var(--muted);opacity:.4;stroke:var(--paper);stroke-width:1px}
+.pareto-plot .efficient{fill:var(--accent);opacity:1}
+.pareto-plot .chosen,.pareto-plot circle:hover{stroke:var(--bp);stroke-width:3px;opacity:1;fill:var(--y)}
+#pareto-detail>div{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding:6px 0}
+#pareto-detail h3{margin-top:12px;color:var(--accent)}
+#pareto-detail button{white-space:normal;margin:2px}
+#pareto-design{width:100%}
+@media(max-width:1080px){
+ #chain .supply-nav{grid-template-columns:repeat(5,minmax(0,1fr))}
+ .pareto-main{grid-template-columns:1fr}
+}
+@media(max-width:670px){
+ #chain .supply-nav{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #chain .supply-nav button{font-size:12px;padding:6px 0}
+ .wave-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .pareto-plot text{font-size:16px}
+}

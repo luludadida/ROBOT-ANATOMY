@@ -14,6 +14,11 @@ members:
   projects.js: 项目自动保存、版本恢复、备份与导入校验
   history.js: 项目与版本操作、成本与风险差异对照和汇总报告
   history.css: 本地数据状态栏、版本列表与差异布局
+  loads.js: 同步关节记录导入、时长加权统计与波形
+  budget.js: 整机质量、功耗、发热与续航约束计算
+  budget.css: 整机指标、能量分配与约束布局
+  frontier.js: 整数配比枚举、帕累托支配判定与方案应用
+  tradeoffs.css: 负载谱与前沿图的响应式样式
   engineering.js: 关节工况换算、传动损耗与周期负载初筛
   selection.js: 四路线筛选、全量替换情景和性能报告
   selection.css: 工况编辑、需求利用率与候选对照列

@@ -1,4 +1,4 @@
-/* [INPUT]: projects.js 项目与版本、总成、性能与整机预算、partRisk、candidateResult、双语部件名称
+/* [INPUT]: projects.js 项目与版本、任务谱、前沿、总成、性能与整机预算、partRisk、candidateResult、双语部件名称
 [OUTPUT]: renderHistory、comparisonLines、researchBar 和 bindResearchBar
 [POS]: 产业研究的项目操作、版本对照与本地数据状态
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
@@ -11,7 +11,7 @@ function bindResearchBar(parts){
   $('#project-link').onclick=()=>visitMarket(supply.id,'history');
   $('#research-export').onclick=()=>{
     const lines=['# '+tr('执行器项目','Actuator project'),'','    '+activeProject().name,'',
-      ...selectionReport(parts),'',...assemblyReport(parts),'',...robotCostReport(parts),'',...riskReport(parts),'',...parts.flatMap(p=>[...marketReport(p),''])];
+      ...loadReport(assembly[assembly.mode]),'',...budgetReport(parts),'',...frontierReport(assembly[assembly.mode],bomPlans()),'',...selectionReport(parts),'',...assemblyReport(parts),'',...robotCostReport(parts),'',...riskReport(parts),'',...parts.flatMap(p=>[...marketReport(p),''])];
     if(supply.saved.size)lines.push(...supplyReport(parts));
     downloadReview(lines,'actuator-project.md');
   };
@@ -44,6 +44,14 @@ function comparisonRows(a,b,parts){
   add(tr('目标差额','Target gap'),...vehicles.map(v=>robotGapLabel(v.gap)));
   add(tr('优先目标','Objective'),selectionOptions()[x.priority],selectionOptions()[y.priority]);
   for(const [key,label] of Object.entries(robotCostLabels()))add(label,x.robot[key],y.robot[key]);
+  add(tr('负载谱','Load profile'),loadLabel(x),loadLabel(y),true);
+  const profiles=[x,y].map(loadStats);
+  for(const [field,label] of [['seconds','s'],['rms','RMS N·m'],['positive','+ W'],['negative','− W']])
+    add(label,...profiles.map(v=>engineeringNumber(v?.[field])));
+  const budgets=[a,b].map(d=>budgetResult(d.assembly[d.assembly.mode],d.plans));
+  for(const [k,[label]] of Object.entries(budgetMetrics()))if(k!=='cost')add(label,...budgets.map(v=>budgetValue(k,v[k])),true);
+  add(tr('预算核验','Constraints'),...budgets.map(budgetStatus));
+  for(const [k,label] of Object.entries(budgetFields()))add(label,x.budget[k],y.budget[k]);
   const fieldsByKey=engineeringFields();
   for(const [group,values] of Object.entries(x.engineering)){
     const prefix=group==='duty'?tr('工况','Duty'):names[group]||bomSide(group);
@@ -56,7 +64,7 @@ function comparisonRows(a,b,parts){
     const verdict=s=>{const r=engineeringVerdict(s,k);return [r.label,r.reason].filter(Boolean).join(' · ');};
     add(title+tr('性能',' performance'),verdict(x),verdict(y),true);
     add(title+tr('传动',' drive'),names[left.drive],names[right.drive]);
-    if(a.assembly.mode===b.assembly.mode&&x.task===y.task&&JSON.stringify(x.engineering.duty)===JSON.stringify(y.engineering.duty)&&x.volume===y.volume&&totals.every(pair=>pair[i]!=null)){
+    if(a.assembly.mode===b.assembly.mode&&x.task===y.task&&JSON.stringify(x.loads)===JSON.stringify(y.loads)&&JSON.stringify(x.engineering.duty)===JSON.stringify(y.engineering.duty)&&x.volume===y.volume&&totals.every(pair=>pair[i]!=null)){
       const delta=totals[1][i]-totals[0][i];
       add(title+' · B − A','—',(delta>0?'+':'')+marketMoney(delta),true);
     }

@@ -1027,6 +1027,85 @@ body.has-lab #legend,body.has-lab #hint,body.has-lab #titleblock,body.has-pose #
   .robot-step{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.3fr);font-size:12px;column-gap:6px}
 }
 
+/* [INPUT]: 工作台配色、budget.js 的指标、约束和贡献数据
+[OUTPUT]: 多目标预算、质量和能量构成条及移动端编辑布局
+[POS]: 执行器预算对照视图，与整机采购页共享布局尺度
+[PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
+.multi-budget{font:400 14px/1.55 var(--body);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.budget-kpis,.budget-main,.budget-base,.budget-limits,.budget-row{display:grid;gap:14px;grid-template-columns:repeat(5,minmax(0,1fr))}
+.budget-kpis>div{border-top:2px solid var(--accent);padding:10px 0;color:var(--muted)}
+.budget-kpis strong{display:block;color:var(--accent);font-size:clamp(16px,1.65vw,25px)}
+.budget-kpis .over,.budget-kpis .over strong,#budget-status.over{color:#af352b;border-color:currentColor}
+#budget-status{padding:9px 14px;background:var(--wash);border-left:3px solid var(--accent);font-weight:550;color:var(--accent)}
+.budget-main{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;border-bottom:1px solid var(--line);padding-bottom:10px}
+.multi-budget h3{margin:16px 0 10px;font-size:16px}
+.multi-budget label,.multi-budget p,.multi-budget small,.budget-row b{font-size:12px;color:var(--muted)}
+.budget-base{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;align-items:end}
+.multi-budget input{display:block;width:100%;min-width:0;border:1px solid var(--line);border-radius:4px;padding:6px 8px;font:500 14px/1.4 var(--body);color:var(--fg);background:var(--paper)}
+.multi-budget label input{margin-top:4px}
+.multi-budget input:invalid{border-color:var(--x)}
+.budget-row{grid-template-columns:1.3fr .8fr 1fr 1fr;align-items:center;font-size:13px;gap:8px;margin:6px 0}
+.budget-limits{background:var(--wash);padding:12px;align-items:end}
+.budget-stack{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,3fr);font-size:13px;align-items:center;margin:10px 0;gap:8px}
+.budget-stack>div{display:flex;background:var(--wash);color:var(--muted);font-size:12px;line-height:16px}
+.budget-stack i{height:16px;display:block}
+.budget-stack i:first-child,#budget-detail>div:first-child b:before{background:var(--bp)}
+.budget-stack i:nth-child(2),#budget-detail>div:nth-child(2) b:before{background:var(--accent)}
+.budget-stack i:nth-child(3),#budget-detail>div:nth-child(3) b:before{background:var(--y)}
+#budget-detail>div{display:grid;gap:2px;border-top:1px solid var(--line);padding:8px 0;font-size:13px}
+#budget-detail b:before{content:"";display:inline-block;height:9px;width:9px;margin-right:8px}
+.multi-budget summary{margin-top:14px;color:var(--accent);cursor:pointer}
+.multi-budget .supply-actions .btn{white-space:normal}
+@media(max-width:960px){
+  .budget-main{grid-template-columns:minmax(0,1fr);gap:0}
+  .budget-kpis,.budget-limits{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:600px){
+  .budget-kpis,.budget-base,.budget-limits{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+  .budget-kpis>div{padding:5px 0}
+  .multi-budget input{font-size:16px;padding:6px 2px}
+  .budget-row{gap:5px;grid-template-columns:1.2fr 1fr 1fr 1fr}
+  .budget-stack{grid-template-columns:minmax(0,1fr) minmax(0,2fr)}
+  #chain .multi-budget .supply-actions .btn{white-space:normal}
+}
+
+/* [INPUT]: 工作台主题、任务片段与方案筛选状态
+[OUTPUT]: 负载波形、预算入口和交互式前沿布局
+[POS]: 产业研究的时序与多目标视图样式
+[PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
+#chain .supply-nav{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:0}
+#chain .supply-nav button{padding:8px 0}
+#chain #active-profile{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.profile-picker{display:flex;flex-wrap:wrap;gap:8px}
+#chain .profile-picker button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
+#wave-error{color:#af352b}
+.wave-scroll{overflow:auto}
+.wave-chart{display:block;min-width:610px;width:100%;max-width:1060px;margin:auto}
+.wave-chart text,.pareto-plot text{font:12px var(--mono);fill:var(--muted)}
+.wave-metrics{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px;margin:16px 0}
+.wave-metrics span{color:var(--muted);font-size:13px;border-top:2px solid var(--accent);padding-top:8px}
+.wave-metrics b{display:block;color:var(--fg);font-size:20px}
+.pareto-main{display:grid;grid-template-columns:minmax(0,2fr) minmax(300px,1fr);gap:22px}
+.pareto-main section{border-top:2px solid var(--accent);padding-top:10px;min-width:0}
+.pareto-plot{width:100%;overflow:visible}
+.pareto-plot circle{cursor:pointer;fill:var(--muted);opacity:.4;stroke:var(--paper);stroke-width:1px}
+.pareto-plot .efficient{fill:var(--accent);opacity:1}
+.pareto-plot .chosen,.pareto-plot circle:hover{stroke:var(--bp);stroke-width:3px;opacity:1;fill:var(--y)}
+#pareto-detail>div{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding:6px 0}
+#pareto-detail h3{margin-top:12px;color:var(--accent)}
+#pareto-detail button{white-space:normal;margin:2px}
+#pareto-design{width:100%}
+@media(max-width:1080px){
+ #chain .supply-nav{grid-template-columns:repeat(5,minmax(0,1fr))}
+ .pareto-main{grid-template-columns:1fr}
+}
+@media(max-width:670px){
+ #chain .supply-nav{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #chain .supply-nav button{font-size:12px;padding:6px 0}
+ .wave-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .pareto-plot text{font-size:16px}
+}
+
 /* [INPUT]: 工作台挂载点、部件树、主题与模型浮层
 [OUTPUT]: 三栏桌面工作区、线性图标、底部操作栏与移动端抽屉
 [POS]: 研究工作台的响应式布局
@@ -10008,7 +10087,7 @@ function marketBoundary(id){
   return tr('通用加工案例与各候选实际生产线需分别核验。','Validate each production line independently of generic process examples.');
 }
 
-/* [INPUT]: supplyMap、market.js 的企业评审、工艺案例、模型目录、教学场景、性能选型、总成、整机成本、供应风险与本地项目
+/* [INPUT]: supplyMap、market.js 的企业评审、工艺案例、模型目录、教学场景、负载谱、多目标预算与前沿、性能选型、总成、整机成本、供应风险与本地项目
 [OUTPUT]: openChain、supplyButton、supplyNav、visitMarket 与 supplyReport
 [POS]: 产业研究导航，联动三维场景、工序来源和项目评审清单
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
@@ -10035,8 +10114,8 @@ function openChain(id){
   dialog.scrollTop=0;
 }
 function researchTabs(){
-  return [['performance',tr('性能选型','Sizing')],['decision',tr('路线决策','Routes')],
-    ['bom',tr('总成模拟','Assembly')],['robot',tr('整机成本','Robot cost')],['risk',tr('替代与风险','Risk map')],['history',tr('项目与版本','Projects')]];
+  return [['loads',tr('任务负载谱','Load profile')],['performance',tr('性能选型','Sizing')],['decision',tr('路线决策','Routes')],
+    ['bom',tr('总成模拟','Assembly')],['robot',tr('整机成本','Robot cost')],['budget',tr('整机预算','Budgets')],['frontier',tr('帕累托前沿','Pareto')],['risk',tr('替代与风险','Risk map')],['history',tr('项目与版本','Projects')]];
 }
 function visitMarket(id,view){
   Object.assign(supply,{module:0,id});
@@ -10155,7 +10234,8 @@ function renderSupply(view='map'){
     </div>`;
   bindSupplyNav(view);
   bindResearchBar(parts);
-  if(research)return ({performance:renderEngineering,decision:renderDecision,robot:renderRobotStudy,bom:renderAssembly,risk:renderRisk,history:renderHistory})[view]($('#research-panel'),parts);
+  if(view==='budget')return renderBudget(studyFrame($('#research-panel'),view),parts);
+  if(research)return ({loads:renderLoads,frontier:renderFrontier,performance:renderEngineering,decision:renderDecision,robot:renderRobotStudy,bom:renderAssembly,risk:renderRisk,history:renderHistory})[view]($('#research-panel'),parts);
   if(market)return renderMarket(view,p,parts);
   const diagram=dialog.querySelector('[data-diagram]');
   if(diagram){
@@ -10226,7 +10306,7 @@ function renderSupply(view='map'){
   if($('#supply-knee'))$('#supply-knee').onclick=()=>onRobot(()=>openKneeStudy('profile'));
 }
 
-/* [INPUT]: sourcing.js 的候选报价和批量核算、marketMoney、工程与整机情景、候选评审与研究项目的 assembly 与 saveResearch
+/* [INPUT]: sourcing.js 的候选报价和批量核算、marketMoney、任务谱、工程与整机预算情景、候选评审与研究项目的 assembly 与 saveResearch
 [OUTPUT]: newAssembly、validAssembly、assemblyTotals、renderAssembly 和 assemblyReport
 [POS]: 执行器双路线物料与工装摊销模型，供方案历史和采购评审复用
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
@@ -10243,7 +10323,7 @@ function bomExtras(){
 function newAssembly(){
   function scenario(demo){
     const sample={planetary:300,harmonic:350,roller:500,ball:380,motor:250,encoder:100,bearing:50};
-    const cfg={volume:demo?'100':'',task:'',engineering:newEngineering(demo),robot:newRobotCost(demo),priority:'budget'};
+    const cfg={volume:demo?'100':'',task:'',engineering:newEngineering(demo),loads:newLoads(),budget:newBudget(demo),robot:newRobotCost(demo),priority:'budget'};
     for(const [side,drives] of Object.entries(bomRoutes)){
       const route={drive:drives[0]};
       for(const id of [...drives,...bomSupport]){
@@ -10266,7 +10346,7 @@ function validAssembly(config){
   const valid=(k,v)=>v===''||(/^[0-9]+(?:\.[0-9]+)?(?:e[-+]?\d+)?$/i.test(v)&&validAmount(v,...bomBounds(k)));
   for(const name of ['project','example']){
     const scenario=config[name];
-    if(!valid('volume',scenario.volume)||!validEngineering(scenario.engineering)||!validRobotCost(scenario.robot)||
+    if(!valid('volume',scenario.volume)||!validEngineering(scenario.engineering)||!validLoads(scenario.loads)||!validBudget(scenario.budget)||!validRobotCost(scenario.robot)||
        !Object.hasOwn(selectionOptions(),scenario.priority))return false;
     for(const [side,drives] of Object.entries(bomRoutes)){
       const route=scenario[side];
@@ -10452,9 +10532,136 @@ function assemblyReport(parts){
   return lines;
 }
 
-/* [INPUT]: bomRoutes 传动分类、validAmount 数值边界与双语单位
+/* [INPUT]: 持续时间、带符号的关节扭矩与角速度，工作台项目和双语标签
+[OUTPUT]: newLoads、validLoads、loadStats、loadLabel、renderLoads 和 loadReport
+[POS]: 任务时间序列导入、波形和时间加权统计，供工程与整机模型复用
+[PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
+function newLoads(){return {mode:'point',csv:'',source:''};}
+const loadHeader='duration_s,torque_Nm,speed_rad_s';
+function taskWaves(){
+  return {
+    walk:[tr('行走','Walk'),[[.10,26,1.3],[.12,34,-1.2],[.12,16,-.6],[.16,10,1.4],[.1,-8,-3],[.15,-13,-3.6],[.14,10,2.8],[.11,-9,2]]],
+    squat:[tr('深蹲','Squat'),[[.4,10,-.4],[.55,30,-1],[.4,48,-.8],[.4,55,0],[.5,54,1.2],[.5,35,1.1],[.45,12,.3],[.8,0,0]]],
+    carry:[tr('负重搬运','Carry'),[[.25,18,.6],[.5,40,1.5],[.75,38,0],[.3,44,-.6],[.3,35,1.1],[.5,36,0],[.4,28,-1.2],[.5,0,0]]],
+    stairs:[tr('爬楼梯','Stairs'),[[.2,10,-1.6],[.2,25,-1.3],[.15,56,1],[.23,58,2],[.18,36,1.7],[.15,14,.6],[.12,-9,-2.2],[.17,4,-1]]]
+  };
+}
+function readLoadCSV(text){
+  const lines=text.trim().split(/\r?\n/);
+  if(lines.shift()?.trim()!==loadHeader||lines.length<2||lines.length>5000||text.length>300000)throw Error(tr('请使用模板列名并提供 2–5000 行。','Use the template header and 2–5000 rows.'));
+  return lines.map((line,i)=>{
+    const cells=line.split(',').map(v=>v.trim());
+    const [dt,t,w]=cells.map(Number);
+    if(cells.length!==3||cells.some(v=>!/^[-+]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(v))||
+      !(dt>=1e-7&&dt<=86400&&Math.abs(t)<=1e6&&Math.abs(w)<=1e5))
+      throw Error(tr('检查 CSV 第 ','Check CSV line ')+(i+2)+tr(' 行的数值与时长。',' for valid values and positive duration.'));
+    return [dt,t,w];
+  });
+}
+function validLoads(profile){
+  if(!['point','csv',...Object.keys(taskWaves())].includes(profile.mode)||profile.source.length>160)return false;
+  if(!profile.csv)return profile.mode!=='csv';
+  try{readLoadCSV(profile.csv);return true;}catch{return false;}
+}
+function loadLabel(s){
+  const p=s.loads;
+  if(!p||p.mode==='point')return tr('单点工况','Single point');
+  return p.mode==='csv'?tr('导入 · ','Imported · ')+p.source:tr('教学 · ','Practice · ')+taskWaves()[p.mode][0];
+}
+function loadRows(p){
+  if(p.mode==='csv')return readLoadCSV(p.csv);
+  return taskWaves()[p.mode][1];
+}
+function summarizeLoad(rows){
+  let seconds=0,torque=0,speed=0,positive=0,negative=0,posPeak=0,negPeak=0,posSq=0,negSq=0,posTorque=0,negTorque=0;
+  for(const [dt,t,w] of rows){
+    const power=t*w;
+    seconds+=dt;
+    torque=Math.max(torque,Math.abs(t));
+    speed=Math.max(speed,Math.abs(w));
+    if(power<0){
+      negative-=power*dt;negPeak=Math.max(negPeak,-power);
+      negTorque=Math.max(negTorque,Math.abs(t));negSq+=t*t*dt;
+    }else{
+      positive+=power*dt;posPeak=Math.max(posPeak,power);
+      posTorque=Math.max(posTorque,Math.abs(t));posSq+=t*t*dt;
+    }
+  }
+  return {seconds,torque,speed,positive:positive/seconds,negative:negative/seconds,posPeak,negPeak,posTorque,negTorque,
+    posSq:posSq/seconds,negSq:negSq/seconds,rms:Math.sqrt((posSq+negSq)/seconds)};
+}
+let cachedLoad;
+function loadStats(s){
+  const p=s.loads;
+  if(!p||p.mode==='point')return null;
+  if(cachedLoad?.mode!==p.mode||cachedLoad.csv!==p.csv)cachedLoad={mode:p.mode,csv:p.csv,stats:summarizeLoad(loadRows(p))};
+  return cachedLoad.stats;
+}
+function loadScope(){
+  return tr('按每段时长加权，逐段计算扭矩与角速度的乘积。负功按制动处理，假设正反向传动效率相同、能量不回收。静止保持仍计入 RMS。','Time-weighted synchronous samples. Negative work is braking with equal forward and reverse efficiency and no recovery. Holding torque contributes to RMS.');
+}
+function loadReport(s){
+  const a=loadStats(s);
+  return ['## '+tr('任务负载谱','Task profile'),'','    '+loadLabel(s),'',...(a?[loadScope(),
+    tr('片段时长','Duration')+' '+engineeringNumber(a.seconds)+' s · RMS '+engineeringNumber(a.rms)+' N·m',
+    tr('平均正功率 / 平均吸收功率','Mean positive / absorbed power')+' · '+engineeringNumber(a.positive)+' / '+engineeringNumber(a.negative)+' W',
+    tr('同一片段重复用于所有目标关节。导入数据的来源和标定由使用者核验。','The same segment repeats on all modeled joints. Confirm provenance and calibration of imported data.')]:[])];
+}
+function waveChart(rows){
+  const a=summarizeLoad(rows);
+  const paths=[[tr('扭矩','Torque'),'N·m',a.torque],[tr('角速度','Speed'),'rad/s',a.speed],[tr('机械功率','Power'),'W',Math.max(a.posPeak,a.negPeak)]];
+  return `<svg class="wave-chart" viewBox="0 0 940 313" role="img" aria-label="${tr('同步负载曲线','Synchronized task traces')}">
+    ${paths.map(([label,unit,max],i)=>{
+      const y=48+98*i;
+      let time=0;
+      const points=rows.map(([dt,t,w])=>{
+        const yv=y-38*[t,w,t*w][i]/(max||1);
+        const x=108+810*time/a.seconds;
+        time+=dt;
+        return `${x.toFixed(2)},${yv.toFixed(2)} ${(108+810*time/a.seconds).toFixed(2)},${yv.toFixed(2)}`;
+      }).join(' ');
+      return `<text x="0" y="${y-5}">${label}</text><text x="0" y="${y+15}">±${engineeringNumber(max)} ${unit}</text>
+      <path d="M108 ${y}h810" stroke="var(--line)"/><polyline points="${points}" fill="none" stroke="${['var(--accent)','var(--bp)','var(--y)'][i]}" stroke-width="2"/>`;
+    }).join('')}
+    ${Array.from({length:6},(_,i)=>`<text x="${108+i*162}" y="308" text-anchor="middle">${engineeringNumber(i*a.seconds/5)} s</text>`).join('')}</svg>`;
+}
+function renderLoads(root){
+  const panel=studyFrame(root,'loads'),s=assembly[assembly.mode],p=s.loads;
+  const waves=taskWaves(),a=loadStats(s);
+  const choices=[['point',tr('单点','Point')],...Object.keys(waves).map(k=>[k,waves[k][0]]),...(p.csv?[['csv',tr('导入记录','Imported')]]:[])];
+  const rows=a?loadRows(p):waves.walk[1];
+  panel.innerHTML=`<div class="profile-picker">${choices.map(([key,label])=>`<button class="btn" data-wave="${key}" aria-pressed="${key===p.mode}">${label}</button>`).join('')}
+    <button class="btn" id="wave-import">${tr('导入 CSV','Import CSV')}</button><input id="wave-file" type="file" accept=".csv,text/csv" hidden>
+    <button class="btn" id="wave-download">${a?tr('导出片段','Export segment'):tr('下载 CSV 模板','CSV template')}</button></div>
+    <p role="alert" id="wave-error"></p>
+    <div class="eng-answer">${esc(loadLabel(s))}<small>${tr('四种内置波形均为虚构教学数据。实测请导入同步关节日志。','All four presets are illustrative. Import a synchronized joint log for measured data.')}</small></div>
+    ${a?`<div class="wave-metrics">${[[tr('片段时长','Duration'),a.seconds,'s'],[tr('峰值扭矩','Peak torque'),a.torque,'N·m'],['RMS',a.rms,'N·m'],[tr('正功率均值','Mean positive'),a.positive,'W'],[tr('吸收功率均值','Mean absorbed'),a.negative,'W']].map(([label,v,unit])=>`<span>${label}<b>${engineeringNumber(v)} ${unit}</b></span>`).join('')}</div>
+    <div class="wave-scroll">${waveChart(rows)}</div>`:`<p>${tr('当前沿用性能选型的单点与占空比。选择一条曲线或导入数据即切换计算依据。','Sizing uses a single operating point and duty. Select a trace or import a file to switch the calculation.')}</p>`}
+    <p>${loadScope()}</p>
+    <p><code>${loadHeader}</code> · ${tr('每行是一个持续区间，单位为秒、N·m、rad/s。保留正负号，扭矩和速度用同一轴向。2–5000 行。文件名作为来源标识，原始数据随项目备份。','Each row spans one interval in seconds, N·m, rad/s. Use the same signed axis. 2–5000 rows. Filename and samples are kept in project backups.')}</p>
+    <div class="eng-actions"><button class="btn primary" data-load-next="performance">${tr('复核性能','Check limits')} →</button><button class="btn" data-load-next="budget">${tr('查看整机预算','View budget')} →</button></div>`;
+  for(const b of panel.querySelectorAll('[data-wave]'))b.onclick=()=>{p.mode=b.dataset.wave;saveResearch();renderLoads(root);};
+  for(const b of panel.querySelectorAll('[data-load-next]'))b.onclick=()=>visitMarket(supply.id,b.dataset.loadNext);
+  $('#wave-download').onclick=()=>downloadReview([loadHeader,...rows.map(r=>r.join(','))],'joint-load.csv','text/csv');
+  $('#wave-import').onclick=()=>$('#wave-file').click();
+  $('#wave-file').onchange=async event=>{
+    const file=event.target.files[0];
+    if(!file)return;
+    try{
+      if(file.size>300000)throw Error(tr('CSV 超过 300 KB','CSV exceeds 300 KB'));
+      const csv=await file.text();
+      readLoadCSV(csv);
+      if(!panel.isConnected||s!==assembly[assembly.mode])return;
+      if(p.csv&&p.csv!==csv)addVersion(tr('替换负载谱前','Before replacing profile'));
+      Object.assign(p,{mode:'csv',source:file.name.slice(0,160),csv});
+      saveResearch();renderLoads(root);
+    }catch(error){event.target.value='';panel.querySelector('#wave-error').textContent=error.message;}
+  };
+}
+
+/* [INPUT]: loadStats 任务负载、bomRoutes 传动分类、validAmount 数值边界与双语单位
 [OUTPUT]: newEngineering、validEngineering、driveDemand、engineeringVerdict 和 engineeringFields
-[POS]: 关节工作点到电机轴的正向驱动初筛，供选型、物料和整机预算共用
+[POS]: 单点与时序负载的驱动和制动初筛，供选型、物料和整机预算共用
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
 function engineeringFields(){
   return {
@@ -10497,12 +10704,18 @@ function driveDemand(scenario,side,id=scenario[side].drive){
   const eta=drive.efficiency/100,r=d.arm/1000;
   // rad at the motor per rad at the joint. Direct screw coupling, constant moment arm.
   const ratio=linear?(r&&drive.lead?2*Math.PI*r*1000/drive.lead:null):+drive.ratio||null;
-  const load=d.torque&&(!linear||r)?d.torque/(linear?r:1):null;
-  const torque=ratio&&eta&&d.torque?d.torque/(ratio*eta):null;
-  const rpm=ratio&&d.speed?d.speed*ratio*30/Math.PI:null;
-  const rms=torque&&d.duty?torque*Math.sqrt(d.duty/100):null;
-  const output=d.torque&&d.speed?d.torque*d.speed:null;
-  const power=output&&eta?output/eta:null;
+  const trace=scenario.loads?loadStats(scenario):null;
+  const t=trace?.torque??(+d.torque||null),w=trace?.speed??(+d.speed||null);
+  const load=t!==null&&(!linear||r)?t/(linear?r:1):null;
+  const rpm=ratio&&w!==null?w*ratio*30/Math.PI:null;
+  const output=trace?Math.max(trace.posPeak,trace.negPeak):t!==null&&w!==null?t*w:null;
+  const averageOutput=trace?.positive??(output!==null&&d.duty?output*d.duty/100:null);
+  const braking=trace?eta?trace.negative*eta:null:0;
+  const loss=averageOutput!==null&&eta?averageOutput*(1/eta-1)+(trace?.negative||0)*(1-eta):null;
+  const power=output!==null&&eta?(trace?Math.max(trace.posPeak/eta,trace.negPeak*eta):output/eta):null;
+  const torque=ratio&&eta&&t!==null?(trace?Math.max(trace.posTorque/eta,trace.negTorque*eta):t/eta)/ratio:null;
+  const rms=torque===null?null:trace?Math.sqrt(trace.posSq/eta**2+trace.negSq*eta**2)/ratio:
+    d.duty?torque*Math.sqrt(d.duty/100):null;
   const checks=[
     [linear?tr('轴向力','Axial force'):tr('关节扭矩','Joint torque'),load,linear?drive.thrust:drive.capacity,linear?'N':'N·m'],
     [tr('峰值扭矩','Peak torque'),torque,motor.peak,'N·m'],
@@ -10516,7 +10729,7 @@ function driveDemand(scenario,side,id=scenario[side].drive){
   const label={fail:tr('超限','Over limit'),unknown:tr('待补参数','Incomplete'),pass:tr('初筛通过','Within limits')}[level];
   const reason=[failed.length?tr('超限项 · ','Over · ')+failed.map(c=>c.name).join(' / '):'',
     missing.length?tr('待核项 · ','Missing · ')+missing.map(c=>c.name).join(' / '):''].filter(Boolean).join(' · ');
-  return {checks,level,label,reason,ratio,output,power,rms,rpm,torque,load,loss:power&&d.duty?(power-output)*d.duty/100:null};
+  return {checks,level,label,reason,ratio,output,power,rms,rpm,torque,load,loss,averageOutput,braking};
 }
 function engineeringVerdict(scenario,side){
   return driveDemand(scenario,side);
@@ -10526,7 +10739,8 @@ function engineeringNumber(n){
   if(n!==0&&Math.abs(n)<.01)return n.toExponential(2);
   return Number(n.toFixed(2)).toLocaleString('en-US',{maximumFractionDigits:2});
 }
-function engineeringScope(){
+function engineeringScope(s){
+  if(s&&loadStats(s))return tr('逐段正向驱动或反向制动。峰值取绝对值，RMS 按时长加权。另核热容量、速度曲线与实际力臂。','Signed work per interval, absolute peaks and time-weighted RMS. Check thermal capacity, speed curves and actual moment arm.');
   return tr('按恒定扭矩与速度同时出现、其余时间卸载估算。RMS 仅筛查热负荷，不预测温升。另核电机扭矩转速曲线、峰值时长、加速惯量、行程、散热与寿命。','Constant simultaneous torque and speed, unloaded otherwise. RMS screens thermal load only. Check torque–speed curves, peak duration, inertia, stroke, cooling and life.');
 }
 function engineeringSources(){
@@ -10685,7 +10899,7 @@ function robotCostReport(parts){
     labels.cut+' · '+(cfg.cut||'—'),robotSensitivityNote(),'',...impacts.map(r=>'- '+r.label+' · '+marketMoney(r.saving)),''];
 }
 
-/* [INPUT]: engineering.js 工作点、bom.js 物料、robot-cost.js 整机模型和项目保存
+/* [INPUT]: 任务谱、engineering.js 工作点、bom.js 物料、robot-cost.js 整机模型和项目保存
 [OUTPUT]: renderEngineering、renderDecision、renderRobotStudy、selectionReport
 [POS]: 性能约束、路线选择与整机预算的交互和报告入口
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
@@ -10708,7 +10922,15 @@ function studyFrame(root,view){
     assembly.mode=assembly.mode==='example'?'project':'example';
     saveResearch();renderSupply(view);
   };
-  if(assembly.mode==='example'&&view!=='robot'){
+  if(view!=='loads'){
+    const trace=document.createElement('button');
+    trace.className='btn';
+    trace.textContent=loadLabel(s);
+    trace.id='active-profile';
+    trace.onclick=()=>visitMarket(supply.id,'loads');
+    $('#eng-demo').before(trace);
+  }
+  if(assembly.mode==='example'&&['performance','decision'].includes(view)&&!loadStats(s)){
     const presets=document.createElement('div');
     presets.className='eng-presets';
     presets.innerHTML=`<small>${tr('替换示例工况','Set practice duty')}</small>`+taskPresets().map(([name],i)=>
@@ -10742,7 +10964,7 @@ function engineeringBars(result){
 function renderEngineering(root,parts){
   const panel=studyFrame(root,'performance'),scenario=assembly[assembly.mode],e=scenario.engineering;
   const name=id=>parts.find(p=>p.id===id).name;
-  panel.innerHTML=`<div class="eng-duty">${engineeringInputs('duty',e.duty)}</div>
+  panel.innerHTML=`<div class="eng-duty">${engineeringInputs('duty',loadStats(scenario)?{arm:e.duty.arm}:e.duty)}</div>
     <div class="eng-columns">${Object.entries(bomRoutes).map(([side,ids])=>{
       const id=scenario[side].drive;
       return `<section><div class="eng-title"><h3>${bomSide(side)}</h3>
@@ -10754,10 +10976,10 @@ function renderEngineering(root,parts){
     }).join('')}</div>
     <div class="eng-actions"><button class="btn primary" id="eng-next">${tr('对照四条技术路线','Compare four routes')} →</button>
       <button class="btn" id="eng-bom">${tr('查看总成物料','Assembly BOM')} →</button></div>
-    <p>${engineeringScope()} ${tr('限值均需自行核实，更换型号后请复核。切换传动同步更新物料表。','Verify limits for each model. Changing a drive also updates the BOM.')}</p>
+    <p>${engineeringScope(scenario)} ${tr('限值均需自行核实，更换型号后请复核。切换传动同步更新物料表。','Verify limits for each model. Changing a drive also updates the BOM.')}</p>
     <details><summary>${tr('计算口径与参考资料','Equations and sources')}</summary>
       <p>${tr('旋转路线取减速比 i。丝杠按直联、恒定有效力臂 r 估算，推力 F = T/r，等效速比 i = 2πr/导程。r 与导程使用相同长度单位，算推力时 r 用米。','Rotary uses ratio i. For a direct screw and constant arm r, F = T/r and i = 2πr/lead. Use metres for thrust and matching units for r and lead.')}</p>
-      <p>Tₘ = T/(iη)　·　n = 30ωi/π　·　Pₘ = Tω/η　·　Tᵣₘₛ = Tₘ√D　·　Pₗₒₛₛ = (Pₘ − Tω)D</p>
+      ${loadStats(scenario)?`<p>${loadScope()} · Tₘ = T/(iη) ⇄ Tη/i　·　RMS = √(ΣTₘ²Δt / ΣΔt)</p>`:`<p>Tₘ = T/(iη)　·　n = 30ωi/π　·　Pₘ = Tω/η　·　Tᵣₘₛ = Tₘ√D　·　Pₗₒₛₛ = (Pₘ − Tω)D</p>`}
       <p>${tr('η 与 D 为效率和占空比的小数值。损耗只计传动，不含电机及驱动器。','η and D are fractional efficiency and duty. Loss excludes motor and inverter.')}</p>
       <div class="chain-links">${engineeringSources().map(([title,url])=>supplySource({title,url})).join('')}</div></details>`;
   function refresh(){
@@ -10839,7 +11061,7 @@ function renderDecision(root,parts){
   const d=s.engineering.duty;
   panel.innerHTML=`<div class="eng-title"><label>${tr('优先目标','Objective')} <select id="decision-priority">${Object.entries(selectionOptions()).map(([k,v])=>`<option value="${k}" ${s.priority===k?'selected':''}>${v}</option>`).join('')}</select></label>
     <span>${tr('单机目标关节','Target joints')} · ${plan.count??'—'}　/　${tr('整机批量','Robot lot')} · ${s.robot.units||'—'}</span></div>
-    <div class="eng-answer">${decisionSummary(plan)}<small>${d.torque||'—'} N·m　/　${d.speed||'—'} rad/s　/　${tr('占空比','Duty')} ${d.duty||'—'}%　/　${d.arm||'—'} mm</small></div>
+    <div class="eng-answer">${decisionSummary(plan)}<small>${loadStats(s)?esc(loadLabel(s)):`${d.torque||'—'} N·m　/　${d.speed||'—'} rad/s　/　${tr('占空比','Duty')} ${d.duty||'—'}%　/　${d.arm||'—'} mm`}</small></div>
     <div class="eng-routes">${plan.rows.map(r=>{
       const {side,id,part,result,unit}=r;
       const badge=r.blocks.length?tr('供应受阻','Supply blocked'):result.label;
@@ -10876,10 +11098,11 @@ function renderDecision(root,parts){
 }
 function selectionReport(parts){
   const s=assembly[assembly.mode],plan=routePlan(s,bomPlans(),parts),fields=engineeringFields();
-  const lines=['## '+tr('性能与路线初筛','Performance and routes')+' · '+bomMode(),'',engineeringScope(),decisionScope(),'',
+  const lines=['## '+tr('性能与路线初筛','Performance and routes')+' · '+bomMode(),'',engineeringScope(s),decisionScope(),'',
     selectionOptions()[s.priority]+' · '+decisionSummary(plan),'',
     tr('总成批量','Assembly lot')+' · '+(s.volume||'—')+' / '+tr('全量替换关节数','Joints switched')+' · '+(plan.count??'—'),''];
-  for(const [group,values] of Object.entries(s.engineering)){
+  for(const [group,params] of Object.entries(s.engineering)){
+    const values=group==='duty'&&loadStats(s)?{arm:params.arm}:params;
     const label=group==='duty'?tr('工况','Duty'):parts.find(p=>p.id===group)?.name||bomSide(group);
     lines.push('- '+label+' · '+Object.entries(values).map(([key,v])=>fields[key][0]+' '+(v||'—')+' '+fields[key][1]).join(' / '));
   }
@@ -10888,6 +11111,316 @@ function selectionReport(parts){
     '- '+tr('平均传动损耗','Mean loss')+' · '+engineeringNumber(r.result.loss)+' W',
     '- '+tr('每套 / 全量替换后每台','Per set / per robot after switch')+' · '+selectionMoney(r.unit)+' / '+selectionMoney(r.cost));
   return [...lines,'',...engineeringSources().map(([title,url])=>title+' <'+url+'>')];
+}
+
+/* [INPUT]: 工况平均功率与等效扭矩、整机物料成本、采购准入和研究项目
+[OUTPUT]: newBudget、validBudget、budgetFields、budgetResult、renderBudget 和 budgetReport
+[POS]: 整机约束与能量平衡。多目标视图和方案前沿共用同一计算口径
+[PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
+function budgetDrivers(){
+  return {
+    planetary:tr('行星减速器','Planetary'),
+    harmonic:tr('谐波减速器','Strain wave'),
+    roller:tr('行星滚柱丝杠','Roller screw'),
+    ball:tr('滚珠丝杠','Ball screw')
+  };
+}
+function budgetMetrics(){
+  return {
+    cost:[tr('单机成本','Unit cost'),'CNY','maxCost'],
+    mass:[tr('整机质量','Robot mass'),'kg','maxMass'],
+    power:[tr('平均电功率','Avg. input'),'W','maxPower'],
+    heat:[tr('平均散热需求','Avg. heat'),'W','maxHeat'],
+    runtime:[tr('估算续航','Runtime'),'h','minRuntime']
+  };
+}
+function budgetFields(){
+  const labels={
+    baseMass:tr('含电池基体 / kg','Base incl. battery / kg'),
+    basePower:tr('非执行器基载 / W','Other loads / W'),
+    energy:tr('可用电量 / Wh','Usable energy / Wh'),
+    maxCost:tr('成本上限 / 元','Cost cap / CNY'),
+    maxMass:tr('质量上限 / kg','Mass cap / kg'),
+    maxPower:tr('平均功率上限 / W','Input cap / W'),
+    maxHeat:tr('平均散热能力 / W','Cooling capacity / W'),
+    minRuntime:tr('最低续航 / h','Runtime floor / h')
+  };
+  for(const [id,name] of Object.entries(budgetDrivers())){
+    labels[id+'Mass']=name+tr('总成 / kg',' assembly / kg');
+    labels[id+'Copper']=name+tr('铜耗系数',' copper factor')+' · W/(N·m)²';
+    labels[id+'Idle']=name+tr('固定损耗 / W',' fixed loss / W');
+  }
+  return labels;
+}
+function newBudget(demo){
+  const cfg={
+    baseMass:'18.2',basePower:'90',energy:'660',
+    maxCost:'',maxMass:'',maxPower:'',maxHeat:'',minRuntime:'',
+    planetaryMass:'0.92',planetaryCopper:'3',planetaryIdle:'2',
+    harmonicMass:'0.68',harmonicCopper:'5',harmonicIdle:'2',
+    rollerMass:'1.05',rollerCopper:'3',rollerIdle:'1.5',
+    ballMass:'0.78',ballCopper:'3.5',ballIdle:'1.8'
+  };
+  if(!demo)for(const k of Object.keys(cfg))cfg[k]='';
+  return cfg;
+}
+function budgetMinimum(k){
+  return (k==='energy'||(k.endsWith('Mass')&&k!=='maxMass'))?0.0001:0;
+}
+function validBudget(cfg){
+  return Object.keys(newBudget(false)).every(k=>{
+    const v=cfg?.[k];
+    return v===''||(typeof v==='string'&&/^[0-9]+(?:\.[0-9]+)?(?:e[-+]?\d+)?$/i.test(v)&&validAmount(v,budgetMinimum(k)));
+  });
+}
+function budgetSum(values){
+  return values.every(Number.isFinite)?values.reduce((sum,v)=>sum+v,0):null;
+}
+function budgetResult(scenario,plans){
+  const cfg=scenario.budget,issues=[],drivers=budgetDrivers();
+  const read=k=>validAmount(cfg[k],budgetMinimum(k))?+cfg[k]:null;
+  const base=read('basePower'),energy=read('energy');
+  const rows=[{label:tr('基体与其他系统','Base and auxiliaries'),mass:read('baseMass'),power:base,heat:base}];
+  for(const side of Object.keys(bomRoutes)){
+    const n=scenario.robot[side],route=scenario[side],id=route.drive;
+    if(!validAmount(n,...robotBounds(side))){
+      issues.push(bomSide(side)+tr('用量待填',' count missing'));
+      rows.push({label:bomSide(side),mass:null,power:null,heat:null});
+      continue;
+    }
+    if(+n===0)continue;
+    const d=engineeringVerdict(scenario,side);
+    if(d.level!=='pass')issues.push(drivers[id]+' · '+(d.reason||d.label));
+    for(const part of [id,...bomSupport]){
+      const line=route[part];
+      if(!line.model||!+line.qty)continue;
+      const plan=plans[part],entry=plan.entries[marketRows(part).findIndex(r=>r.model===line.model)];
+      if(!entry)continue;
+      const result=candidateResult(plan,entry);
+      if(entry.gate==='fail'||result.delivery!==null&&result.delivery<0)issues.push(line.model+' · '+result.status);
+    }
+    const kg=read(id+'Mass'),factor=read(id+'Copper'),idle=read(id+'Idle');
+    const eta=scenario.engineering[id].efficiency/100;
+    const copper=factor!==null&&Number.isFinite(d.rms)?factor*d.rms*d.rms:null;
+    // Braking heat comes from the load, not from the battery.
+    const shaft=eta>0&&Number.isFinite(d.averageOutput)?d.averageOutput/eta:null;
+    const input=budgetSum([shaft,copper,idle]),heat=budgetSum([d.loss,d.braking,copper,idle]);
+    const scale=v=>v===null?null:v*n;
+    rows.push({label:drivers[id]+' × '+n,mass:scale(kg),power:scale(input),heat:scale(heat),
+      copper:scale(copper),idle:scale(idle),loss:scale(d.loss??null),braking:scale(d.braking??null)});
+  }
+  if(rows.length===1)issues.push(tr('至少配置一个执行器','At least one actuator is required'));
+  const sum=k=>budgetSum(rows.map(row=>row[k]));
+  const power=sum('power');
+  const result={rows,cost:robotCostTotal(scenario,plans),mass:sum('mass'),power,heat:sum('heat'),
+    runtime:power>0&&energy!==null?energy/power:null};
+  const gaps={};
+  for(const [k,[name,unit,key]] of Object.entries(budgetMetrics())){
+    const limit=read(key),actual=result[k];
+    const gap=limit===null||actual===null?null:k==='runtime'?actual-limit:limit-actual;
+    gaps[k]=gap;
+    if(actual===null)issues.push(name+tr('待核',' missing'));
+    else if(gap!==null&&gap < -1e-9)issues.push(name+tr('差额 ',' shortfall ')+engineeringNumber(-gap)+' '+unit);
+  }
+  return {...result,gaps,issues,feasible:issues.length===0};
+}
+function budgetScope(){
+  return tr('每个在用总成重复相同负载谱。电池与非执行器部件计入基体，仅填写可供使用的电量。总成质量含电机、传动、支承和驱动。更换电池后需同步更新基体质量和整机成本。','Each installed actuator repeats the same duty. Include the battery in base mass. Enter usable energy only. Assembly mass includes motor, drive, support and electronics. Update base mass and cost when changing batteries.');
+}
+function budgetTheory(){
+  return tr('铜耗 = 系数 × 电机等效扭矩²。系数按实测拟合，或由一致电流口径的绕组电阻除以扭矩常数平方估算。电功率计正向机械输出除以传动效率、铜耗、固定损耗和基载。制动不回收，轴端吸收功率与双向传动损耗均按发热计，另加铜耗、固定损耗和全转热基载。续航为可用电量除以平均电功率。仅作稳态估算，需另核峰值电流、局部温升与降额。','Copper loss = factor × squared RMS motor torque. Fit the factor or estimate resistance divided by the squared torque constant using consistent current conventions. Battery draw includes positive output divided by drive efficiency, copper, fixed losses and base loads. No regeneration. Heat includes absorbed braking, bidirectional transmission losses, copper, fixed losses and all base loads. Runtime = usable Wh / mean W. Check peak current, local temperature and derating separately.');
+}
+function budgetConstraints(){
+  return tr('硬约束留空表示不限。整机成本页的目标仅供对照。如需排除超预算方案，请填成本上限。','Blank limits are inactive. The robot cost target is advisory. Enter a cost cap to exclude over-budget options.');
+}
+function budgetValue(k,v){
+  if(v===null)return '—';
+  return k==='cost'?marketMoney(v):engineeringNumber(v)+' '+budgetMetrics()[k][1];
+}
+function budgetStatus(result){
+  return result.feasible?tr('通过已设约束','Meets active constraints'):result.issues.join(' · ');
+}
+function renderBudget(root,parts){
+  const s=assembly[assembly.mode],cfg=s.budget,plans=bomPlans(),labels=budgetFields(),metrics=budgetMetrics();
+  const input=k=>`<input type="number" data-budget-field="${k}" aria-label="${labels[k]}" min="${budgetMinimum(k)}" max="1000000000" step="any" inputmode="decimal" placeholder="—" value="${esc(cfg[k])}">`;
+  const field=k=>`<label>${labels[k]}${input(k)}</label>`;
+  root.innerHTML=`<section class="multi-budget">
+    <div class="budget-kpis">${Object.entries(metrics).map(([k,[name]])=>`<div>${name}<strong id="budget-${k}"></strong><small></small></div>`).join('')}</div>
+    <div id="budget-status" role="status"></div>
+    <div class="budget-main">
+      <div><h3>${tr('质量与能量分配','Mass and energy breakdown')}</h3>
+        <div id="budget-bars"></div>
+        <div id="budget-detail"></div>
+      </div>
+      <div><h3>${tr('负载与电量','Base loads and energy')}</h3>
+        <div class="budget-base">${['baseMass','basePower','energy'].map(field).join('')}</div>
+        <h3>${tr('单套执行器参数','Per-actuator inputs')}</h3>
+        <div class="budget-row"><b>${tr('路线','Drive')}</b><b>kg</b><b>${tr('铜耗系数','Copper factor')}</b><b>${tr('固定损耗','Fixed loss')} W</b></div>
+        ${Object.entries(budgetDrivers()).map(([id,name])=>`<div class="budget-row"><span>${name}</span>${input(id+'Mass')}${input(id+'Copper')}${input(id+'Idle')}</div>`).join('')}
+        <p>${tr('铜耗系数单位','Copper factor unit')} · W/(N·m)²</p>
+      </div>
+    </div>
+    <h3>${tr('硬约束','Hard limits')}</h3>
+    <div class="budget-limits">${Object.values(metrics).map(([, ,key])=>field(key)).join('')}</div>
+    <p>${budgetConstraints()}</p>
+    <div class="supply-actions">
+      <button class="btn primary" data-budget-nav="frontier">${tr('查看帕累托前沿','Explore Pareto frontier')} →</button>
+      <button class="btn" data-budget-nav="robot">${tr('调整用量与成本','Edit quantities and costs')}</button>
+      <button class="btn" data-budget-nav="loads">${tr('核对负载谱','Review duty cycle')}</button>
+    </div>
+    <details><summary>${tr('计算依据与适用边界','Model and limitations')}</summary><p>${budgetScope()}</p><p>${budgetTheory()}</p>
+      ${supplySource({title:'maxon · '+tr('电机常数','Motor constants'),url:'https://support.maxongroup.com/hc/en-us/articles/360005873794-Motor-constants'})}</details>
+  </section>`;
+  function refresh(){
+    const result=budgetResult(s,plans);
+    for(const k of Object.keys(metrics)){
+      const value=root.querySelector('#budget-'+k),gap=result.gaps[k];
+      value.textContent=budgetValue(k,result[k]);
+      value.parentElement.classList.toggle('over',gap!==null&&gap < -1e-9);
+      value.nextElementSibling.textContent=gap===null?tr('余量未核','No margin calculated'):
+        (gap < -1e-9?tr('缺口 ','Shortfall '):tr('余量 ','Margin '))+budgetValue(k,Math.abs(gap));
+    }
+    const status=root.querySelector('#budget-status');
+    status.textContent=budgetStatus(result);
+    status.classList.toggle('over',!result.feasible);
+    root.querySelector('#budget-bars').innerHTML=['mass','power','heat'].map(k=>{
+      const sum=result.rows.reduce((total,r)=>total+(r[k]??0),0);
+      return `<div class="budget-stack"><b>${metrics[k][0]}</b><div>${result[k]===null?tr('待核','Pending'):result.rows.map(r=>`<i style="width:${sum?100*r[k]/sum:0}%"></i>`).join('')}</div></div>`;
+    }).join('');
+    root.querySelector('#budget-detail').innerHTML=result.rows.map(r=>`<div><b>${esc(r.label)}</b>
+      <span>${['mass','power','heat'].map(k=>metrics[k][0]+' '+budgetValue(k,r[k])).join(' · ')}</span>
+      ${r.copper===undefined?'':`<small>${tr('铜耗','Copper')} ${engineeringNumber(r.copper)} W · ${tr('传动','Drive')} ${engineeringNumber(r.loss)} W · ${tr('制动','Braking')} ${engineeringNumber(r.braking)} W · ${tr('固定','Fixed')} ${engineeringNumber(r.idle)} W</small>`}</div>`).join('');
+  }
+  for(const el of root.querySelectorAll('[data-budget-field]'))el.oninput=()=>{
+    cfg[el.dataset.budgetField]=el.validity.valid&&el.value!==''?String(Number(el.value)):'';
+    refresh();saveResearch();
+  };
+  for(const button of root.querySelectorAll('[data-budget-nav]'))button.onclick=()=>visitMarket(supply.id,button.dataset.budgetNav);
+  refresh();
+}
+function budgetReport(parts){
+  const s=assembly[assembly.mode],r=budgetResult(s,bomPlans()),metrics=budgetMetrics();
+  return ['## '+tr('整机多目标预算','Whole-robot budgets')+' · '+bomMode(),'',budgetStatus(r),'',
+    ...Object.entries(metrics).map(([k,[name]])=>'- '+name+' · '+budgetValue(k,r[k])),'',
+    ...r.rows.map(row=>'- '+row.label+' · '+['mass','power','heat'].map(k=>metrics[k][0]+' '+budgetValue(k,row[k])).join(' / ')),'',
+    ...Object.entries(budgetFields()).map(([k,label])=>'- '+label+' · '+(s.budget[k]||'—')),'',
+    budgetConstraints(),budgetScope(),budgetTheory(),'https://support.maxongroup.com/hc/en-us/articles/360005873794-Motor-constants',''];
+}
+
+/* [INPUT]: budgetResult、engineeringVerdict、bomRoutes 与项目版本
+[OUTPUT]: frontierStudy、dominatesDesign、renderFrontier 和 frontierReport
+[POS]: 固定任务及关节总数下枚举整数配比，筛选可行解并解释支配关系
+[PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
+const frontierKeys=['cost','mass','power','heat','use'];
+function dominatesDesign(a,b){
+  return frontierKeys.every(k=>a[k]<=b[k])&&frontierKeys.some(k=>a[k]<b[k]);
+}
+function frontierStudy(s,plans){
+  const n=+s.robot.rotary+ +s.robot.linear,rows=[];
+  if(s.robot.rotary!==''&&s.robot.linear!==''&&n>0){
+    for(let rotary=Math.max(0,n-100);rotary<=Math.min(100,n);rotary++){
+      const linear=n-rotary;
+      for(const r of rotary?bomRoutes.rotary:[s.rotary.drive]){
+        for(const l of linear?bomRoutes.linear:[s.linear.drive]){
+          const robot={...s.robot,rotary:String(rotary),linear:String(linear)};
+          const trial={...s,robot,rotary:{...s.rotary,drive:r},linear:{...s.linear,drive:l}};
+          const result=budgetResult(trial,plans);
+          const used=Object.keys(bomRoutes).filter(k=>+robot[k]>0);
+          const ratios=used.flatMap(k=>engineeringVerdict(trial,k).checks.map(c=>c.use));
+          const use=ratios.every(Number.isFinite)?Math.max(...ratios)*100:null;
+          const current=rotary===+s.robot.rotary&&s.rotary.drive===r&&s.linear.drive===l;
+          rows.push({...result,robot,r,l,current,use,index:rows.length});
+        }
+      }
+    }
+  }
+  const eligible=rows.filter(row=>row.feasible&&frontierKeys.every(k=>Number.isFinite(row[k])));
+  for(const row of eligible)row.witness=eligible.find(b=>dominatesDesign(b,row))?.index;
+  const front=eligible.filter(r=>r.witness===undefined);
+  return {rows,eligible,front};
+}
+function designName(r){
+  const labels=budgetDrivers();
+  return [+r.robot.rotary?labels[r.r]+' × '+r.robot.rotary:'',+r.robot.linear?labels[r.l]+' × '+r.robot.linear:''].filter(Boolean).join(' + ');
+}
+function frontierScope(){
+  return tr('固定任务、关节总数与电池，分别枚举旋转和直线各一种传动及整数用量。仅在可行方案中同时最小化成本、质量、功率、散热与最高性能利用率。续航随功率反向变化。二维投影不改变前沿。','Fixed task, joint count and battery. Enumerate integer splits with one drive per family. Minimize cost, mass, power, heat and highest limit utilization among feasible designs. Runtime varies inversely with power. Projection does not change membership.');
+}
+function designValue(key,v){
+  return key==='use'?(v==null?'—':engineeringNumber(v)+'%'):budgetValue(key,v);
+}
+function frontierChart(data,key,chosen){
+  const rows=data.eligible;
+  if(!rows.length)return `<p>${tr('暂无可行点。请检查任务、用量、限值与物料成本。','No feasible points. Check duty, quantities, limits and BOM.')}</p>`;
+  function axis(k){
+    const vals=rows.map(r=>r[k]),low=Math.min(...vals),high=Math.max(...vals);
+    const pad=(high-low)*.08||Math.max(1,high*.02);
+    return {min:low-pad,range:high-low+2*pad};
+  }
+  const x=axis('cost'),y=axis(key);
+  const ticks=Array.from({length:5},(_,i)=>i/4);
+  const order=[...rows].sort((a,b)=>(a.index===chosen?2:a.witness==null?1:0)-(b.index===chosen?2:b.witness==null?1:0));
+  return `<svg viewBox="0 0 690 320" class="pareto-plot" aria-label="${tr('成本与目标投影','Cost and objective projection')}">
+    ${ticks.map(t=>`<path d="M80 ${20+246*t}h574 M${80+t*574} 20v246" stroke="var(--line)"/>
+      <text x="70" y="${24+t*246}" text-anchor="end">${engineeringNumber(y.min+(1-t)*y.range)}</text>
+      <text x="${80+574*t}" y="286" text-anchor="middle">${engineeringNumber(x.min+t*x.range)}</text>`).join('')}
+    <text x="360" y="313" text-anchor="middle">${tr('单机成本','Unit cost')} · CNY</text>
+    ${order.map(r=>`<circle data-design="${r.index}" cx="${80+(r.cost-x.min)/x.range*574}" cy="${266-(r[key]-y.min)/y.range*246}" r="${r.index===chosen?8:5}" class="${r.witness==null?'efficient':''} ${r.index===chosen?'chosen':''}"><title>${esc(designName(r))} · ${marketMoney(r.cost)} · ${designValue(key,r[key])}</title></circle>`).join('')}
+    </svg>`;
+}
+function renderFrontier(root){
+  const panel=studyFrame(root,'frontier'),s=assembly[assembly.mode],data=frontierStudy(s,bomPlans());
+  const {rows,eligible,front}=data;
+  const metrics={...budgetMetrics(),use:[tr('最高性能利用率','Peak utilization'),'%']};
+  const ordered=[...front,...eligible.filter(r=>r.witness!=null),...rows.filter(r=>!r.feasible)];
+  const tag=r=>!r.feasible?tr('排除','Excluded'):r.witness!=null?tr('被支配','Dominated'):tr('前沿','Frontier');
+  const options=ordered.map(r=>`<option value="${r.index}">${r.current?'★ ':''}${tag(r)} · ${esc(designName(r))}</option>`).join('');
+  panel.innerHTML=`<div class="eng-answer">${tr('枚举','Tested')} ${rows.length}　→　${tr('可行','Feasible')} ${eligible.length}　→　${tr('帕累托前沿','Pareto frontier')} ${front.length}
+    <small>${tr('蓝色为前沿，灰色为被支配方案。★ 当前配置','Blue frontier · Grey dominated · ★ Current design')}</small></div>
+    <div class="pareto-main"><div><label>${tr('纵轴','Y axis')} <select id="pareto-axis">${['power','mass','heat','use','runtime'].map(k=>`<option value="${k}">${metrics[k].slice(0,2).join(' · ')}</option>`).join('')}</select></label><div id="pareto-chart"></div></div>
+    <section><select id="pareto-design" aria-label="${tr('选择配置','Choose a design')}">${options}</select>
+    <div id="pareto-detail"></div></section></div>
+    <p>${frontierScope()} ${tr('若另一方案各项不差且至少一项更好，当前方案被支配。未核验量产与机构等效性。','A design is dominated if another is no worse on all objectives and better on at least one. Production and physical equivalence remain unverified.')}</p>
+    <div class="eng-actions"><button class="btn" id="frontier-budget">${tr('调整预算约束','Adjust constraints')}</button><button class="btn" id="frontier-robot">${tr('调整关节用量','Edit joint counts')}</button>
+    <button class="btn" id="frontier-download">${tr('导出全部方案','Export all designs')} ↓ CSV</button></div>`;
+  const pick=$('#pareto-design'),axis=$('#pareto-axis');
+  function focus(index){
+    const r=rows[index];
+    $('#pareto-chart').innerHTML=frontierChart(data,axis.value,index);
+    if(!r)return;
+    pick.value=String(index);
+    const better=rows[r.witness];
+    $('#pareto-detail').innerHTML=`<h3>${tag(r)}</h3>${Object.entries(metrics).map(([k,[label]])=>`<div><span>${label}</span><b>${designValue(k,r[k])}</b></div>`).join('')}
+      <p>${esc(better?tr('支配该方案的示例 · ','Dominated by ')+designName(better):budgetStatus(r))}</p>
+      ${better?`<button class="btn" data-design="${better.index}">${tr('查看更优方案','Inspect alternative')}</button>`:''}
+      <button class="btn primary" id="pareto-use" ${!r.feasible||r.current?'disabled':''}>${r.current?tr('当前配置','Current'):tr('保存版本并采用','Snapshot & apply')}</button>`;
+    $('#pareto-use').onclick=()=>{
+      if(!r.feasible||r.current)return;
+      addVersion(tr('采用前沿分析方案前','Before applying design'));
+      s.rotary.drive=r.r;s.linear.drive=r.l;s.robot=r.robot;
+      saveResearch();visitMarket(supply.id,'budget');
+    };
+  }
+  panel.onclick=e=>{
+    const node=e.target.closest('[data-design]');
+    if(node)focus(+node.dataset.design);
+  };
+  pick.onchange=axis.onchange=()=>focus(+pick.value);
+  $('#frontier-budget').onclick=()=>visitMarket(supply.id,'budget');
+  $('#frontier-robot').onclick=()=>visitMarket(supply.id,'robot');
+  $('#frontier-download').onclick=()=>{
+    const quote=v=>'"'+String(v??'').replaceAll('"','""')+'"';
+    downloadReview(['\uFEFFrotary,rotary_count,linear,linear_count,cost_CNY,mass_kg,power_W,heat_W,runtime_h,use_pct,status,reason',
+      ...ordered.map(r=>[r.r,r.robot.rotary,r.l,r.robot.linear,r.cost,r.mass,r.power,r.heat,r.runtime,r.use,tag(r),r.witness==null?budgetStatus(r):designName(rows[r.witness])].map(quote).join(','))],'pareto.csv','text/csv');
+  };
+  focus(eligible.find(r=>r.current)?.index??ordered[0]?.index);
+}
+function frontierReport(s,plans){
+  const {rows,eligible,front}=frontierStudy(s,plans);
+  return ['## '+tr('帕累托前沿','Pareto frontier'),'',frontierScope(),'',
+    tr('枚举 / 可行 / 前沿','Tested / feasible / frontier')+' · '+[rows.length,eligible.length,front.length].join(' / '),'',
+    tr('单机成本 / 整机质量 / 平均电功率 / 平均散热需求 / 最高性能利用率 / 估算续航','Unit cost / mass / mean input / mean heat / peak utilization / runtime'),'',
+    ...front.map(r=>'- '+designName(r)+' · '+[...frontierKeys,'runtime'].map(k=>designValue(k,r[k])).join(' / '))];
 }
 
 /* [INPUT]: sourcing.js 的报价与准入结果、部件研究资料、visitMarket 的导航
@@ -10986,7 +11519,7 @@ function riskReport(parts){
   return lines;
 }
 
-/* [INPUT]: sourcingStudy、supply.saved、BOM、工程与整机情景及浏览器本地存储
+/* [INPUT]: sourcingStudy、supply.saved、BOM、任务谱与整机预算情景及浏览器本地存储
 [OUTPUT]: assembly、saveResearch、researchBook、captureResearch 与项目切换、版本恢复、备份导入
 [POS]: 产业研究的本地存储边界。按产品型号核对候选顺序，快照独立于工作副本
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
@@ -11014,11 +11547,11 @@ function newResearchProject(name,draft=blankResearch){
 const researchBook={active:0,projects:[newResearchProject(tr('执行器研究 01','Actuator study 01'))]};
 const activeProject=()=>researchBook.projects[researchBook.active];
 let lastResearchText=null,researchState='empty';
-function matchesResearchShape(value,shape){
-  if(typeof shape==='string')return typeof value==='string'&&value.length<=2000;
+function matchesResearchShape(value,shape,key=''){
+  if(typeof shape==='string')return typeof value==='string'&&value.length<=(key==='csv'?300000:2000);
   if(!value||typeof value!=='object'||Array.isArray(value)!==Array.isArray(shape))return false;
   const keys=Object.keys(shape);
-  return keys.length===Object.keys(value).length&&keys.every(k=>Object.hasOwn(value,k)&&matchesResearchShape(value[k],shape[k]));
+  return keys.length===Object.keys(value).length&&keys.every(k=>Object.hasOwn(value,k)&&matchesResearchShape(value[k],shape[k],k));
 }
 function validResearchDraft(d){
   if(!d||!matchesResearchShape(d.plans,blankResearch.plans)||!matchesResearchShape(d.assembly,blankResearch.assembly)||!validAssembly(d.assembly))return false;
@@ -11042,14 +11575,24 @@ function validateResearchFile(data){
     }
     data.schema=2;
   }
-  if(data?.schema!==2||JSON.stringify(data.catalog)!==JSON.stringify(researchCatalog)||
+  if(data?.schema===2){
+    for(const project of data.projects)for(const {draft} of [project,...project.versions]){
+      for(const mode of ['project','example']){
+        const scenario=draft.assembly[mode];
+        scenario.loads=newLoads();
+        scenario.budget=newBudget(mode==='example');
+      }
+    }
+    data.schema=3;
+  }
+  if(data?.schema!==3||JSON.stringify(data.catalog)!==JSON.stringify(researchCatalog)||
     !Array.isArray(data.projects)||!Number.isInteger(data.active)||!data.projects[data.active]||
     !data.projects.every(p=>title(p.name)&&validResearchDraft(p.draft)&&Array.isArray(p.versions)&&
       p.versions.every(v=>title(v.label)&&typeof v.time==='string'&&Number.isFinite(new Date(v.time).getTime())&&validResearchDraft(v.draft))))throw Error('Invalid project');
   return data;
 }
 function researchFile(projects=researchBook.projects,active=researchBook.active){
-  return {schema:2,catalog:researchCatalog,projects,active};
+  return {schema:3,catalog:researchCatalog,projects,active};
 }
 function startResearch(){
   try{
@@ -11106,7 +11649,7 @@ async function importResearch(file){
 }
 startResearch();
 
-/* [INPUT]: projects.js 项目与版本、总成、性能与整机预算、partRisk、candidateResult、双语部件名称
+/* [INPUT]: projects.js 项目与版本、任务谱、前沿、总成、性能与整机预算、partRisk、candidateResult、双语部件名称
 [OUTPUT]: renderHistory、comparisonLines、researchBar 和 bindResearchBar
 [POS]: 产业研究的项目操作、版本对照与本地数据状态
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
@@ -11119,7 +11662,7 @@ function bindResearchBar(parts){
   $('#project-link').onclick=()=>visitMarket(supply.id,'history');
   $('#research-export').onclick=()=>{
     const lines=['# '+tr('执行器项目','Actuator project'),'','    '+activeProject().name,'',
-      ...selectionReport(parts),'',...assemblyReport(parts),'',...robotCostReport(parts),'',...riskReport(parts),'',...parts.flatMap(p=>[...marketReport(p),''])];
+      ...loadReport(assembly[assembly.mode]),'',...budgetReport(parts),'',...frontierReport(assembly[assembly.mode],bomPlans()),'',...selectionReport(parts),'',...assemblyReport(parts),'',...robotCostReport(parts),'',...riskReport(parts),'',...parts.flatMap(p=>[...marketReport(p),''])];
     if(supply.saved.size)lines.push(...supplyReport(parts));
     downloadReview(lines,'actuator-project.md');
   };
@@ -11152,6 +11695,14 @@ function comparisonRows(a,b,parts){
   add(tr('目标差额','Target gap'),...vehicles.map(v=>robotGapLabel(v.gap)));
   add(tr('优先目标','Objective'),selectionOptions()[x.priority],selectionOptions()[y.priority]);
   for(const [key,label] of Object.entries(robotCostLabels()))add(label,x.robot[key],y.robot[key]);
+  add(tr('负载谱','Load profile'),loadLabel(x),loadLabel(y),true);
+  const profiles=[x,y].map(loadStats);
+  for(const [field,label] of [['seconds','s'],['rms','RMS N·m'],['positive','+ W'],['negative','− W']])
+    add(label,...profiles.map(v=>engineeringNumber(v?.[field])));
+  const budgets=[a,b].map(d=>budgetResult(d.assembly[d.assembly.mode],d.plans));
+  for(const [k,[label]] of Object.entries(budgetMetrics()))if(k!=='cost')add(label,...budgets.map(v=>budgetValue(k,v[k])),true);
+  add(tr('预算核验','Constraints'),...budgets.map(budgetStatus));
+  for(const [k,label] of Object.entries(budgetFields()))add(label,x.budget[k],y.budget[k]);
   const fieldsByKey=engineeringFields();
   for(const [group,values] of Object.entries(x.engineering)){
     const prefix=group==='duty'?tr('工况','Duty'):names[group]||bomSide(group);
@@ -11164,7 +11715,7 @@ function comparisonRows(a,b,parts){
     const verdict=s=>{const r=engineeringVerdict(s,k);return [r.label,r.reason].filter(Boolean).join(' · ');};
     add(title+tr('性能',' performance'),verdict(x),verdict(y),true);
     add(title+tr('传动',' drive'),names[left.drive],names[right.drive]);
-    if(a.assembly.mode===b.assembly.mode&&x.task===y.task&&JSON.stringify(x.engineering.duty)===JSON.stringify(y.engineering.duty)&&x.volume===y.volume&&totals.every(pair=>pair[i]!=null)){
+    if(a.assembly.mode===b.assembly.mode&&x.task===y.task&&JSON.stringify(x.loads)===JSON.stringify(y.loads)&&JSON.stringify(x.engineering.duty)===JSON.stringify(y.engineering.duty)&&x.volume===y.volume&&totals.every(pair=>pair[i]!=null)){
       const delta=totals[1][i]-totals[0][i];
       add(title+' · B − A','—',(delta>0?'+':'')+marketMoney(delta),true);
     }

@@ -1,0 +1,41 @@
+/* [INPUT]: 工作台配色、budget.js 的指标、约束和贡献数据
+[OUTPUT]: 多目标预算、质量和能量构成条及移动端编辑布局
+[POS]: 执行器预算对照视图，与整机采购页共享布局尺度
+[PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
+.multi-budget{font:400 14px/1.55 var(--body);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.budget-kpis,.budget-main,.budget-base,.budget-limits,.budget-row{display:grid;gap:14px;grid-template-columns:repeat(5,minmax(0,1fr))}
+.budget-kpis>div{border-top:2px solid var(--accent);padding:10px 0;color:var(--muted)}
+.budget-kpis strong{display:block;color:var(--accent);font-size:clamp(16px,1.65vw,25px)}
+.budget-kpis .over,.budget-kpis .over strong,#budget-status.over{color:#af352b;border-color:currentColor}
+#budget-status{padding:9px 14px;background:var(--wash);border-left:3px solid var(--accent);font-weight:550;color:var(--accent)}
+.budget-main{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;border-bottom:1px solid var(--line);padding-bottom:10px}
+.multi-budget h3{margin:16px 0 10px;font-size:16px}
+.multi-budget label,.multi-budget p,.multi-budget small,.budget-row b{font-size:12px;color:var(--muted)}
+.budget-base{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;align-items:end}
+.multi-budget input{display:block;width:100%;min-width:0;border:1px solid var(--line);border-radius:4px;padding:6px 8px;font:500 14px/1.4 var(--body);color:var(--fg);background:var(--paper)}
+.multi-budget label input{margin-top:4px}
+.multi-budget input:invalid{border-color:var(--x)}
+.budget-row{grid-template-columns:1.3fr .8fr 1fr 1fr;align-items:center;font-size:13px;gap:8px;margin:6px 0}
+.budget-limits{background:var(--wash);padding:12px;align-items:end}
+.budget-stack{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,3fr);font-size:13px;align-items:center;margin:10px 0;gap:8px}
+.budget-stack>div{display:flex;background:var(--wash);color:var(--muted);font-size:12px;line-height:16px}
+.budget-stack i{height:16px;display:block}
+.budget-stack i:first-child,#budget-detail>div:first-child b:before{background:var(--bp)}
+.budget-stack i:nth-child(2),#budget-detail>div:nth-child(2) b:before{background:var(--accent)}
+.budget-stack i:nth-child(3),#budget-detail>div:nth-child(3) b:before{background:var(--y)}
+#budget-detail>div{display:grid;gap:2px;border-top:1px solid var(--line);padding:8px 0;font-size:13px}
+#budget-detail b:before{content:"";display:inline-block;height:9px;width:9px;margin-right:8px}
+.multi-budget summary{margin-top:14px;color:var(--accent);cursor:pointer}
+.multi-budget .supply-actions .btn{white-space:normal}
+@media(max-width:960px){
+  .budget-main{grid-template-columns:minmax(0,1fr);gap:0}
+  .budget-kpis,.budget-limits{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:600px){
+  .budget-kpis,.budget-base,.budget-limits{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+  .budget-kpis>div{padding:5px 0}
+  .multi-budget input{font-size:16px;padding:6px 2px}
+  .budget-row{gap:5px;grid-template-columns:1.2fr 1fr 1fr 1fr}
+  .budget-stack{grid-template-columns:minmax(0,1fr) minmax(0,2fr)}
+  #chain .multi-budget .supply-actions .btn{white-space:normal}
+}

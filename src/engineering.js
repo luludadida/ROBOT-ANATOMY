@@ -1,6 +1,6 @@
-/* [INPUT]: bomRoutes 传动分类、validAmount 数值边界与双语单位
+/* [INPUT]: loadStats 任务负载、bomRoutes 传动分类、validAmount 数值边界与双语单位
 [OUTPUT]: newEngineering、validEngineering、driveDemand、engineeringVerdict 和 engineeringFields
-[POS]: 关节工作点到电机轴的正向驱动初筛，供选型、物料和整机预算共用
+[POS]: 单点与时序负载的驱动和制动初筛，供选型、物料和整机预算共用
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
 function engineeringFields(){
   return {
@@ -43,12 +43,18 @@ function driveDemand(scenario,side,id=scenario[side].drive){
   const eta=drive.efficiency/100,r=d.arm/1000;
   // rad at the motor per rad at the joint. Direct screw coupling, constant moment arm.
   const ratio=linear?(r&&drive.lead?2*Math.PI*r*1000/drive.lead:null):+drive.ratio||null;
-  const load=d.torque&&(!linear||r)?d.torque/(linear?r:1):null;
-  const torque=ratio&&eta&&d.torque?d.torque/(ratio*eta):null;
-  const rpm=ratio&&d.speed?d.speed*ratio*30/Math.PI:null;
-  const rms=torque&&d.duty?torque*Math.sqrt(d.duty/100):null;
-  const output=d.torque&&d.speed?d.torque*d.speed:null;
-  const power=output&&eta?output/eta:null;
+  const trace=scenario.loads?loadStats(scenario):null;
+  const t=trace?.torque??(+d.torque||null),w=trace?.speed??(+d.speed||null);
+  const load=t!==null&&(!linear||r)?t/(linear?r:1):null;
+  const rpm=ratio&&w!==null?w*ratio*30/Math.PI:null;
+  const output=trace?Math.max(trace.posPeak,trace.negPeak):t!==null&&w!==null?t*w:null;
+  const averageOutput=trace?.positive??(output!==null&&d.duty?output*d.duty/100:null);
+  const braking=trace?eta?trace.negative*eta:null:0;
+  const loss=averageOutput!==null&&eta?averageOutput*(1/eta-1)+(trace?.negative||0)*(1-eta):null;
+  const power=output!==null&&eta?(trace?Math.max(trace.posPeak/eta,trace.negPeak*eta):output/eta):null;
+  const torque=ratio&&eta&&t!==null?(trace?Math.max(trace.posTorque/eta,trace.negTorque*eta):t/eta)/ratio:null;
+  const rms=torque===null?null:trace?Math.sqrt(trace.posSq/eta**2+trace.negSq*eta**2)/ratio:
+    d.duty?torque*Math.sqrt(d.duty/100):null;
   const checks=[
     [linear?tr('轴向力','Axial force'):tr('关节扭矩','Joint torque'),load,linear?drive.thrust:drive.capacity,linear?'N':'N·m'],
     [tr('峰值扭矩','Peak torque'),torque,motor.peak,'N·m'],
@@ -62,7 +68,7 @@ function driveDemand(scenario,side,id=scenario[side].drive){
   const label={fail:tr('超限','Over limit'),unknown:tr('待补参数','Incomplete'),pass:tr('初筛通过','Within limits')}[level];
   const reason=[failed.length?tr('超限项 · ','Over · ')+failed.map(c=>c.name).join(' / '):'',
     missing.length?tr('待核项 · ','Missing · ')+missing.map(c=>c.name).join(' / '):''].filter(Boolean).join(' · ');
-  return {checks,level,label,reason,ratio,output,power,rms,rpm,torque,load,loss:power&&d.duty?(power-output)*d.duty/100:null};
+  return {checks,level,label,reason,ratio,output,power,rms,rpm,torque,load,loss,averageOutput,braking};
 }
 function engineeringVerdict(scenario,side){
   return driveDemand(scenario,side);
@@ -72,7 +78,8 @@ function engineeringNumber(n){
   if(n!==0&&Math.abs(n)<.01)return n.toExponential(2);
   return Number(n.toFixed(2)).toLocaleString('en-US',{maximumFractionDigits:2});
 }
-function engineeringScope(){
+function engineeringScope(s){
+  if(s&&loadStats(s))return tr('逐段正向驱动或反向制动。峰值取绝对值，RMS 按时长加权。另核热容量、速度曲线与实际力臂。','Signed work per interval, absolute peaks and time-weighted RMS. Check thermal capacity, speed curves and actual moment arm.');
   return tr('按恒定扭矩与速度同时出现、其余时间卸载估算。RMS 仅筛查热负荷，不预测温升。另核电机扭矩转速曲线、峰值时长、加速惯量、行程、散热与寿命。','Constant simultaneous torque and speed, unloaded otherwise. RMS screens thermal load only. Check torque–speed curves, peak duration, inertia, stroke, cooling and life.');
 }
 function engineeringSources(){

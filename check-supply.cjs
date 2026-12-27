@@ -1,4 +1,4 @@
-// [INPUT]: 工程筛选公式与 check.cjs 的离线页面、点击与截图工具
+// [INPUT]: 负载谱、帕累托支配与工程筛选公式与 check.cjs 的离线页面、点击与截图工具
 // [OUTPUT]: verifySupply 核验报价、性能选型、路线、整机与总成预算、替代风险、项目恢复和三维往返
 // [POS]: 产业链回归模块，复用主测试的浏览器会话
 // [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
@@ -6,8 +6,18 @@ const assert=require('node:assert/strict');
 const path=require('node:path');
 function verifyDriveDemand(){
   const fs=require('node:fs'),vm=require('node:vm');
-  const source=['sourcing','engineering'].map(n=>fs.readFileSync(path.join(__dirname,'src',n+'.js'),'utf8')).join('\n');
-  const {newEngineering,driveDemand}=vm.runInNewContext(source+'\n;({newEngineering,driveDemand})',{tr:(cn,en)=>en});
+  const source=['sourcing','engineering','loads','frontier'].map(n=>fs.readFileSync(path.join(__dirname,'src',n+'.js'),'utf8')).join('\n');
+  const {newEngineering,driveDemand,readLoadCSV,summarizeLoad,dominatesDesign}=vm.runInNewContext(source+'\n;({newEngineering,driveDemand,readLoadCSV,summarizeLoad,dominatesDesign})',{tr:(cn,en)=>en});
+  const header='duration_s,torque_Nm,speed_rad_s\n';
+  const wave=summarizeLoad(readLoadCSV(header+'1,20,2\n3,10,-2'));
+  assert.equal(wave.positive,10);
+  assert.equal(wave.negative,15);
+  assert.equal(wave.rms,Math.sqrt(175));
+  assert.throws(()=>readLoadCSV(header+'0,20,2\n3,10,-2'));
+  const a={cost:1,mass:2,power:3,heat:4,use:5};
+  assert(!dominatesDesign(a,a));
+  assert(dominatesDesign(a,{...a,cost:2}));
+  assert(!dominatesDesign(a,{...a,cost:2,use:4}));
   const engineering=newEngineering(true);
   for(const [side,drives] of Object.entries({rotary:['harmonic','planetary'],linear:['roller','ball']})){
     for(const id of drives)for(const duty of [5,25,75,100]){
@@ -104,6 +114,35 @@ module.exports=async function verifySupply(page,click,shot){
   assert.equal(await total('rotary'),'¥1,000.00');
   assert.equal(await total('linear'),'¥1,200.00');
   await shot('assembly');
+  await tab('loads');
+  await click('[data-wave=walk]');
+  await shot('load-profile');
+  await tab('budget');
+  assert.match(await page.innerText('#budget-mass'),/33\.44/);
+  await shot('budget');
+  const cap='[data-budget-field=maxCost]';
+  await page.fill(cap,'1');
+  await tab('frontier');
+  assert.equal(await page.locator('circle[data-design]').count(),0);
+  await tab('budget');
+  await page.fill(cap,'');
+  await page.fill('[data-budget-field=rollerIdle]','3');
+  await tab('frontier');
+  assert.equal(await page.locator('#pareto-design option').count(),64);
+  assert(await page.locator('circle[data-design]').count()>0);
+  assert(await page.locator('circle[data-design]:not(.efficient)').count()>0);
+  await shot('frontier');
+  await page.selectOption('#pareto-axis','mass');
+  await tab('budget');
+  await page.fill('[data-budget-field=rollerIdle]','1.5');
+  await tab('loads');
+  const upload=text=>page.setInputFiles('#wave-file',{name:'synthetic.csv',mimeType:'text/csv',buffer:Buffer.from(text)});
+  await upload('duration_s,torque_Nm,speed_rad_s\n1,20,2\n3,10,-2');
+  await page.waitForSelector('[data-wave=csv][aria-pressed=true]');
+  await upload('invalid');
+  await page.waitForSelector('#wave-error:not(:empty)');
+  assert.equal(await page.getAttribute('[data-wave=csv]','aria-pressed'),'true');
+  await click('[data-wave=point]');
   await tab('performance');
   const eng=(group,key)=>'[data-eng="'+group+'.'+key+'"]';
   const verdict=side=>page.getAttribute('[data-eng-result='+side+'] b[data-level]','data-level');
@@ -189,7 +228,7 @@ module.exports=async function verifySupply(page,click,shot){
   assert.match(await page.innerText(row+' output'),/125\.00/);
   await click('#chain-language');
   await page.setViewportSize({width:320,height:780});
-  for(const view of ['bom','history','risk','performance','decision','robot']){
+  for(const view of ['bom','history','risk','performance','decision','robot','loads','budget','frontier']){
     await tab(view);
     assert(await page.evaluate(()=>document.querySelector('#chain').scrollWidth<=320),view);
   }

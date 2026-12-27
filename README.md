@@ -59,6 +59,7 @@ The **Component lab** also includes a planetary roller screw, a quadrature encod
 | How power, feedback and commands reach the knee | **Systems → System paths** · follow five routes across 19 stops |
 | What one input revolution produces | **Processes** · compare planetary, strain wave, cycloidal and ball screw examples side by side |
 | How a part is made and inspected | **Supply chain** · Explore seven actuator parts, trace 28 inputs to sources, and export supplier questions as Markdown |
+| Which candidates pass the sourcing review? | **Suppliers → Cost & risk → Scorecard** · Compare 18 product records, lot costs, delivery and qualification evidence |
 
 The viewer uses prescribed motion and approximate foot grounding. It does not solve contact forces, validate balance or certify payload capacity. [See the model revision, evidence and assumptions.](SOURCES.md)
 

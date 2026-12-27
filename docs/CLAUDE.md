@@ -19,6 +19,7 @@ members:
   knee-study.png: 低位起身与三关节角差研究视图
   home.png: 工业白三栏工作台与自由度分布图
   chain.png: 行星减速器的上游依赖、证据与评审问题
+  supplier-network.png: 执行器用途、七类部件与候选企业关系
   compare.png: 半蹲与深蹲的三处俯仰角对照
   evidence.png: 行星传动速比的证据判断
   stator.png: 单件视图中的定子与绕组

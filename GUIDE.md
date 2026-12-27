@@ -67,6 +67,18 @@
 
 将多个部件加入「研究清单」，在刷新或关闭页面前导出 Markdown。清单包含风险、供应商问题和节点来源。各工艺样本不构成同一条生产线。外部链接需要联网。
 
+### 从企业图谱到选型评审
+
+![执行器企业关系 / Supplier relationships](docs/supplier-network.png)
+
+1. 打开「企业图谱」，展开关系图。点选型号，查看厂商规格和可比性限制。企业按产品分类，所在地不代表生产地。核对具体料号、图纸版本、接口、寿命和负载谱。
+2. 转到「成本与风险」。在同一部件内填写合格需求量和最晚交期。各候选分别录入含税单价、起订量、买方承担损耗后的可用率、交期、整批物流和一次验证费。统一使用人民币与自然日。
+3. 试算时可用一组虚拟输入。需求 100 件，最小起订量 120 件，可用率 90%，单价 100 元，整批物流 200 元，验证费 300 元。采购 120 件共花费 12,500 元，每件需求摊销 125 元。需求翻倍时需采购 223 件，每件摊销 114 元。模型不计算残值、返工、库存和阶梯价，也不含执行器其他部件。
+4. 进入「选型评分」。写明目标工况和准入门槛，人工确认技术验证结果，在依据中记录完整型号、报价日期及测试记录。成本与交期完整、交期达标、技术验证通过且依据非空时，才计算四项评分。交期超过上限会直接退出排序。
+5. 默认权重为性能余量 35、质量一致性 25、落地成本 20、供应保障 20，各项按 1 至 5 分人工评价。加权平均乘 20 为百分制结果。修改工况、报价或权重后须复核人工判断。企业身份和所在地不计分。供应风险按有工况、有依据、技术通过且交期达标的候选数量提示，仍需核查共同上游。
+6. 「导出本部件评审」和「导出全部部件」保留输入与来源。采购评审与工艺研究清单分别导出。刷新前请保存，输入不会上传。
+
+
 ## 第一次使用，建议从一次深蹲开始
 
 在首页选择「跟着一次深蹲，拆懂膝关节」。手机先点「导览」。在第 2 秒切换 50% 和 100%，比较三个关节的角度。随后拆开膝关节，让输入轴转一圈，回答两道题。点「回到深蹲对照」可继续观察当前姿态。
@@ -209,6 +221,13 @@ In **Motion → Paths**, choose a route and scrub the squat or walk. **Systems �
 The industrial white workspace groups 29 modeled degrees of freedom by region, with 14 in the arms, 12 in the legs and 3 in the waist. Motion charts mark the current pitch of the left hip, knee and ankle. The headline compares peak-to-peak ranges across 101 evenly spaced samples of a preset cycle. These are model results, not hardware measurements.
 
 Select a part in the catalog to locate it on the model and open its details. On phones, use the top-left menu. Press **⌘K / Ctrl+K** to search both languages or a URDF identifier. Use the arrow keys and Enter to select a result. **Supply chain** maps seven actuator parts to materials, equipment, tooling and inspection. Select a node to check its source. Open a teaching model or locate the joint, then add parts to **Review** and export Markdown before reloading. **Processes** retains the eight original part examples. The other seven modules are research outlines. Links require a connection. These examples do not establish G1 supplier relationships.
+
+### Supplier qualification
+
+Open **Suppliers** and expand the network to inspect 18 candidate records. Check the exact variant and duty cycle. **Cost & risk** divides the order value, lot freight and one-time qualification by required good units. Purchase quantity is the larger of MOQ and demand divided by usable yield rounded up. Double demand holds lot fees and price constant. All inputs use tax-inclusive CNY and calendar days.
+
+**Scorecard** requires a task, technical approval, complete cost inputs, on-time delivery and a reviewer note. Rate performance, quality, cost and supply from 1 to 5. The weighted mean times 20 gives a score out of 100. Revisit ratings when assumptions change. The supply warning counts technically approved, documented, on-time options independently of price. Export one part or all parts before reloading. The process checklist is separate.
+
 
 Start with **Guided tour · From squat to gears**. On mobile, open **Guide** first. Compare 50% and 100% squat depth at two seconds, inspect the drive, then decide which conclusions the model supports.
 

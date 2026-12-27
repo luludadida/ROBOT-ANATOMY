@@ -11,6 +11,7 @@ body.has-lab,body.has-pose{--left:330px}
 #top button,#sections button,#dock button,#stage-tools button{font:500 14px var(--body);background:transparent;border:0;cursor:pointer;color:var(--muted);padding:8px 12px;text-decoration:none;white-space:nowrap}
 #top #home{padding:0;display:block}
 #home b{color:var(--fg);font-size:18px;font-weight:750}
+#sections button,#top #language,#top #spec-menu{display:inline-flex;align-items:center;justify-content:center;gap:6px}
 #top #spec-menu{border-left:var(--rule);padding-left:22px}
 #top #search-trigger{margin-left:auto;display:flex;gap:15px;justify-content:space-between;align-items:center;border:var(--rule);background:var(--wash);border-radius:7px;color:var(--muted);width:clamp(175px,21vw,340px);text-align:left;padding:7px 12px;font-size:13px}
 #top kbd{font:12px var(--mono);color:var(--muted)}
@@ -50,7 +51,7 @@ body:not(.has-lab) #anatomy,#sections #t-lab[aria-pressed=true]{color:var(--acce
 #stage-tools button{font-size:12px;padding:7px 10px}
 #app #legend{bottom:12px;left:12px;right:auto;max-width:min(330px,94%);max-height:75%;overflow:auto;display:block}
 #credit,#titleblock{display:none}
-#app #hint{font:11px var(--body);background:none;border:0;padding:0;bottom:10px}
+#app #hint{font:var(--caption-size) var(--body);background:none;border:0;padding:0;bottom:10px}
 #app #about,#app #loading{position:fixed}
 #app #about{z-index:30}
 #app #loading{z-index:35}
@@ -152,8 +153,8 @@ body:not(.has-lab) #anatomy,#sections #t-lab[aria-pressed=true]{color:var(--acce
 #inspector .lessons button:hover{color:var(--accent);background:var(--wash)}
 #inspector .experiments{gap:2px}
 #app #inspector .experiments button:hover{color:var(--accent);background:var(--ink)}
-#app #inspector .overview .study-entry{border:1px solid #d5e4f9;border-radius:var(--r);background:linear-gradient(120deg,var(--select),var(--ink));padding:14px 16px}
-#app #inspector .overview .study-entry:hover{border-color:var(--accent)}
+#app #inspector .overview .study-entry{border:0;border-radius:var(--r);background:var(--wash);padding:12px 14px;gap:4px}
+#app #inspector .overview .study-entry:hover{background:var(--select)}
 #app #inspector .overview #start-mission{margin-top:9px;border-radius:var(--r)}
 #inspector .experiments button{background:none;border:0;border-bottom:var(--rule);padding:10px 0;border-radius:0;color:var(--fg)}
 #app #inspector .experiments small{line-height:1.45}
@@ -176,9 +177,16 @@ body:not(.has-lab) #anatomy,#sections #t-lab[aria-pressed=true]{color:var(--acce
 #app #tour button:focus-visible{color:var(--accent);background:var(--paper)}
 #app #hint{color:#384f68}
 #app #model-caption{position:absolute;left:26px;top:20px;display:grid;gap:4px;pointer-events:none}
-#model-caption span,#model-caption small{font:11px var(--mono);color:var(--muted);letter-spacing:.1em}
+#model-caption span,#model-caption small{font:500 var(--caption-size) var(--mono);color:var(--muted);letter-spacing:.075em}
 #model-caption strong{font:400 42px/1 var(--display);color:var(--accent);letter-spacing:-.04em}
-html:not([data-mode=real]) #model-caption{display:none}
+html:is([data-mode=skeleton],[data-mode=blueprint]) #app :is(#model-caption,#hint){
+  color:#e6f0ff;
+  --fg:#fff;--muted:#d6e6fa;text-shadow:0 1px 4px #041324;
+}
+html:is([data-mode=skeleton],[data-mode=blueprint]) #app :is(#views,#stage-tools){
+  --muted:#e6f0ff;--select:#254e74;--accent:#fff;
+  background:#102539ed;border-color:#ffffff38;
+}
 #part-search .search-head{background:var(--paper)}
 #app #tip{background:var(--paper)}
 #app #loading{background:var(--paper)}
@@ -295,8 +303,8 @@ body.focused.has-inspector #app,body.focused #app{height:calc(100% - var(--roof)
  #top #home b{white-space:nowrap}
 }
 @media(prefers-reduced-motion:no-preference){
- #app :is(#layout-tools,#dock,#stage-tools) button{transition:background-color .14s,color .14s,box-shadow .14s,transform .1s}
- #inspector:not([hidden]) .ins-body,.actuator-sheet{animation:detail-in .18s ease-out}
+ #app :is(#layout-tools,#dock,#stage-tools) button{transition:background-color var(--feedback),color var(--feedback),box-shadow var(--feedback),transform .1s}
+ #inspector:not([hidden]) .ins-body,.actuator-sheet{animation:detail-in var(--reveal)}
  @keyframes detail-in{from{opacity:.45;transform:translateY(4px)}}
 }
 #part-tools{position:absolute;bottom:31px;left:50%;transform:translateX(-50%);display:flex;gap:4px;padding:4px;border:var(--rule);border-radius:11px;background:var(--paper);box-shadow:0 3px 10px #1b314414;z-index:4}
@@ -311,8 +319,8 @@ body:is(.has-lab,.has-pose) #part-tools{display:none}
 }
 
 /* Keep labels readable when compact controls lose their decorative glyphs. */
-.line-icon{width:16px;height:16px;flex:none;vertical-align:-.18em;pointer-events:none}
-#language>.line-icon,#spec-menu>.line-icon,#sections button>.line-icon,.btn>.line-icon{margin-inline-end:6px}
+.line-icon{width:16px;height:16px;flex:none;vertical-align:middle;pointer-events:none}
+.btn>.line-icon{margin-inline-end:6px;vertical-align:-.19em}
 :is(#path-next,#path-prev)>.line-icon{margin:0;vertical-align:middle}
 .close>.line-icon,#catalog-close>.line-icon,#catalog-toggle>.line-icon{display:block;margin:auto}
 @media(max-width:1080px){

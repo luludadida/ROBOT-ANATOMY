@@ -11,7 +11,7 @@
 .history-layout h3{margin:16px 0 12px;font-size:17px}
 .history-layout p,.history-layout small{font-size:13px;color:var(--muted)}
 .history-layout :is(form,.compare-picks,.version-list>div){display:flex;align-items:center;gap:8px;margin:9px 0}
-.history-layout :is(input,select){width:100%;min-width:0;border:1px solid var(--line);padding:8px;border-radius:4px;background:var(--paper);color:var(--fg);font:inherit}
+.history-layout :is(input,select){width:100%;min-width:0;border:1px solid transparent;padding:8px;border-radius:var(--field-radius);background:var(--field-bg);color:var(--fg);font:inherit}
 #chain .history-layout .btn{font-size:13px;padding:7px 10px}
 .history-layout form .btn,.version-list .btn{flex:none}
 .version-list{max-height:248px;overflow:auto}

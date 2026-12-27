@@ -1,12 +1,18 @@
 /* [INPUT]: 320 × 240 逻辑画布、机构序号和输入圈数
-[OUTPUT]: mechanismSpecs 提供教学参数。drawMechanism 绘制行星、谐波、摆线和滚珠丝杠的运动截面
+[OUTPUT]: mechanismSpecs 提供教学参数，transmissionFinish 提供传动配色。drawMechanism 绘制行星、谐波、摆线和滚珠丝杠的运动截面
 [POS]: 传动对比与工艺案例的无状态绘图层，齿廓与滚珠回流为示意
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
 const mechanismSpecs=[{sun:12,ring:36},{flex:40,rigid:42},{lobes:10,pins:11},{lead:5}];
+const transmissionFinish={
+  input:['#fff4bd','#ffbc55','#bf6113'],
+  output:['#cbffed','#61f4cd','#1eb494','#378a85'],
+  shaft:['#ad5d19','#ffcd77','#fff1ba','#e3a24b','#98531b'],
+  fixed:['#b9cede','#50687e','#829aae','#344e63','#97b1c3']
+};
 function drawMechanism(ctx,index,turns){
   const c=ctx, {sin,cos,PI}=Math, tau=PI*2, input=tau*turns;
   const dark='#091828', edge='#0b1c29', shine='#c6d9ea', white='#ffffff';
-  const gold='#ffbc55', mint='#61f4cd';
+  const gold=transmissionFinish.input[1], mint=transmissionFinish.output[1];
   c.save();
   c.translate(160,120);
   c.lineJoin='round';
@@ -16,10 +22,10 @@ function drawMechanism(ctx,index,turns){
     colors.forEach((color,i)=>g.addColorStop(i/(colors.length-1),color));
     return g;
   }
-  const steel=metal(103,['#b9cede','#50687e','#829aae','#344e63','#97b1c3']);
+  const steel=metal(103,transmissionFinish.fixed);
   const alloy=metal(65,['#d9edff','#90a7b9','#607e95','#a5bfcf']);
-  const brass=metal(37,['#fff4bd',gold,'#bf6113']);
-  const jade=metal(58,['#cbffed',mint,'#1eb494','#378a85']);
+  const brass=metal(37,transmissionFinish.input);
+  const jade=metal(58,transmissionFinish.output);
   function finish(fill,stroke=edge,width=1){
     if(fill){c.fillStyle=fill;c.fill('evenodd');}
     if(stroke){c.strokeStyle=stroke;c.lineWidth=width;c.stroke();}
@@ -152,7 +158,7 @@ function drawMechanism(ctx,index,turns){
       c.beginPath();c.rect(x,y,w,h);finish(fill,border);
     }
     const shaft=c.createLinearGradient(0,-20,0,20);
-    ['#ad5d19','#ffcd77','#fff1ba','#e3a24b','#98531b'].forEach((color,i)=>shaft.addColorStop(i/4,color));
+    transmissionFinish.shaft.forEach((color,i)=>shaft.addColorStop(i/4,color));
     // The helix advances by exactly one pitch per turn under the non-rotating nut.
     box(-108,-19,216,38,shaft);
     c.save();c.clip();

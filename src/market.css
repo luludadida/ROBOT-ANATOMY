@@ -18,12 +18,12 @@
 .market-weights{grid-template-columns:repeat(4,1fr);gap:8px}
 .market-inputs{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px;margin:6px 0}
 #market label{min-width:0;color:var(--muted);font-size:13px;display:grid;align-content:end;gap:3px}
-#market :is(input,select,textarea){min-width:0;width:100%;border:1px solid var(--line);border-radius:4px;padding:6px 8px;font:500 14px/1.4 var(--body);color:var(--fg);background:var(--paper)}
+#market :is(input,select,textarea){min-width:0;width:100%;border:1px solid transparent;border-radius:var(--field-radius);padding:6px 8px;font:500 14px/1.4 var(--body);color:var(--fg);background:var(--field-bg)}
 #market input:invalid{border-color:var(--x)}
 #market textarea{resize:vertical}
 #market summary{cursor:pointer;color:var(--accent);font-size:13px}
 .market-out:not(:empty){margin:10px 0;border-top:1px solid var(--line);padding-top:8px;font-variant-numeric:tabular-nums}
-.market-out strong{font-size:20px;color:var(--accent);margin-right:12px}
+.market-out strong{font-size:20px;color:var(--reading);margin-right:12px}
 .market-out b{font-size:13px}
 .market-bar{display:flex;height:10px;margin:8px 0}
 .market-bar i,.market-key span:before{background:var(--accent)}
@@ -72,12 +72,12 @@
 .supplier-columns header{gap:3px}
 .supplier-columns header,.supplier-key>b{background:var(--ink)}
 .supplier-key span{font-weight:550}
-.supplier-columns article>div:nth-of-type(1){background:linear-gradient(90deg,#f5f9ff,#f9fbff)}
+.supplier-columns article>div:nth-of-type(1){background:var(--paper)}
 #market .supplier-matrix .market-limit{margin:10px 0 0}
 #market:has(.supplier-matrix) .chain-question{margin-top:8px;border-radius:0 var(--r) var(--r) 0}
 #market:has(.supplier-matrix) .supply-actions{margin-top:18px}
 .supplier-columns article>div b{font-weight:450}
-.supplier-columns article>div:first-of-type b{font-size:17px;font-weight:600;color:var(--accent)}
+.supplier-columns article>div:first-of-type b{font-size:16px;font-weight:600;color:var(--fg)}
 .supplier-columns article span{display:none}
 .supplier-columns article:hover{background:var(--ink)}
 .supplier-columns a{color:var(--accent);text-decoration:none;font-size:13px;padding:10px 14px}

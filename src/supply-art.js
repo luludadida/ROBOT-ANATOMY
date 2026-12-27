@@ -1,21 +1,21 @@
-/* [INPUT]: 320 × 240 逻辑画布、部件标识、tr 与 mechanisms.js 的 mechanismSpecs
+/* [INPUT]: 320 × 240 逻辑画布、部件标识、tr 与 mechanisms.js 的 mechanismSpecs 与 transmissionFinish
 [OUTPUT]: supplyCaption 标识图中部位。drawSupplyArt 绘制执行器部件和测力传感器缩图
 [POS]: 产业链与部件实验室共用的静态绘图层。径向剖面展示传动与感知，纵剖面区分丝杠接触形式
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
 function supplyCaption(id){
   return {
-    planetary:tr('中央蓝色齿轮是太阳轮','The blue center gear is the sun gear'),
-    harmonic:tr('蓝色薄壁齿圈是柔轮','The thin blue gear is the flexspline'),
+    planetary:tr('橙色太阳轮输入，青色行星架输出','Orange sun input · Teal carrier output'),
+    harmonic:tr('橙色波发生器输入，青色柔轮输出','Orange wave generator input · Teal flexspline output'),
     motor:tr('铜色部分是定子绕组','Copper indicates the stator windings'),
     encoder:tr('光学码盘示意 · 上方是读头','Optical disc example · read head at top'),
     bearing:tr('深沟球轴承示意 · 钢球位于内外圈之间','Deep groove bearing · balls between the rings'),
-    roller:tr('蓝色带螺纹的滚柱传递载荷','Blue threaded rollers carry the load'),
-    ball:tr('蓝色钢球沿回流通道循环','Blue balls circulate through the return path')
+    roller:tr('滚柱在橙色丝杠与青色螺母间传力','Rollers carry load between the orange screw and teal nut'),
+    ball:tr('钢球沿青色螺母上的回流通道循环','Balls recirculate through the teal nut')
   }[id];
 }
 function drawSupplyArt(c,id){
   const {PI,sin,cos}=Math,turn=2*PI;
-  const ink='#243950',edge='#526980',light='#f8fcff',blue='#1662ce',voidColor='#14273b';
+  const ink='#243950',edge='#526980',light='#f8fcff',blue='#32577b',voidColor='#14273b';
   function gradient(g,colors){
     colors.forEach((color,i)=>g.addColorStop(i/(colors.length-1),color));
     return g;
@@ -28,7 +28,10 @@ function drawSupplyArt(c,id){
     return gradient(c.createLinearGradient(0,y-r,0,y+r),
       ['#4e657e','#b9d0e2','#fff','#c5d6e5','#9bb1c5','#526a83','#334c65','#dbe7f4']);
   }
-  const enamel=gradient(c.createLinearGradient(-42,-68,58,62),['#85c8ff','#266dd6','#134d9b','#508be3']);
+  const enamel=gradient(c.createLinearGradient(-42,-68,58,62),['#95c0db','#436886','#263f5c','#7396b3']);
+  function transmissionMetal(radius,colors){
+    return gradient(c.createLinearGradient(-radius,-radius,radius,radius),colors);
+  }
   function finish(fill,stroke=edge,width=.75){
     if(fill){c.fillStyle=fill;c.fill('evenodd');}
     if(stroke){c.strokeStyle=stroke;c.lineWidth=width;c.stroke();}
@@ -47,10 +50,9 @@ function drawSupplyArt(c,id){
       c.save();c.rotate(turn*i/count);c.translate(offset,0);draw(i);c.restore();
     }
   }
-  function ball(x,y,r,accent=false){
+  function ball(x,y,r){
     const g=c.createRadialGradient(x-r*.35,y-r*.47,0,x,y,r);
-    disk(r,gradient(g,accent?[light,'#65b5ff',blue,'#093871','#81b3f1']:
-      ['#fff','#d4e5f6','#839bb3',ink,'#cbd8e6']),voidColor,.6,x,y);
+    disk(r,gradient(g,['#fff','#d4e5f6','#839bb3',ink,'#cbd8e6']),voidColor,.6,x,y);
   }
   function socket(r){
     disk(r,ink,light,.85);disk(r*.8,brushed(r),edge,.5);
@@ -60,7 +62,7 @@ function drawSupplyArt(c,id){
   }
   function housing(){
     for(let d=9;d>0;d--)disk(105,d===7?ink:brushed(105),null,0,0,d);
-    disk(105,brushed(105),edge);
+    disk(105,transmissionMetal(105,transmissionFinish.fixed),edge);
     disk(103,null,light);disk(94,null,edge);
     radial(12,98.5,()=>socket(3.6));
     disk(92,brushed(92),light);
@@ -88,23 +90,26 @@ function drawSupplyArt(c,id){
       gear(planet,planet*unit,PI/planet,brushed(27));
       disk(20,null,light);disk(19,null,edge);
       radial(6,15,()=>disk(3.1,ink,light,.65));
-      disk(9,brushed(9),ink);socket(6);
+      const arm=-(sun+planet)*unit;
+      line(arm,0,0,0,ink,10);
+      line(arm,0,0,0,transmissionFinish.output[1],6);
+      disk(10,transmissionMetal(10,transmissionFinish.output),ink);socket(6);
     });
     c.restore();
-    gear(sun,sun*unit,0,enamel);disk(20,null,'#91caff');
-    radial(6,16,()=>disk(2.1,'#0e3c78','#7eb6ff',.6));
+    gear(sun,sun*unit,0,transmissionMetal(37,transmissionFinish.input));disk(20,null,'#9b581d');
+    radial(6,16,()=>disk(2.1,'#643c28','#fff0c7',.6));
     bore(8);
   }
   function harmonic(){
     const {rigid,flex}=mechanismSpecs[1];
     function oval(r,fill,stroke){c.beginPath();c.ellipse(0,0,r+5.5,r-5.5,0,0,turn);finish(fill,stroke);}
     gear(rigid,84,PI/rigid,voidColor,true);
-    gear(flex,78.5,0,enamel,false,5.5);
-    oval(71,null,'#88beff');oval(68,voidColor,light);
+    gear(flex,78.5,0,transmissionMetal(58,transmissionFinish.output),false,5.5);
+    oval(71,null,transmissionFinish.output[1]);oval(68,voidColor,light);
     for(let i=0;i<36;i++){
       const a=turn*i/36;ball(68*cos(a),57*sin(a),4.6);
     }
-    oval(57,brushed(58),light);oval(53,null,edge);
+    oval(57,transmissionMetal(58,transmissionFinish.input),light);oval(53,null,edge);
     radial(2,40,()=>socket(7));
     c.rotate(PI/2);radial(2,32,()=>disk(6,ink,light));c.rotate(-PI/2);
     bore(18);
@@ -154,38 +159,39 @@ function drawSupplyArt(c,id){
   function screw(rollers){
     c.rotate(-PI/10);
     box(-145,-12,290,24,cylinder(0,12));
-    box(-130,-19,260,38,cylinder(0,19),ink);
+    box(-130,-19,260,38,gradient(c.createLinearGradient(0,-19,0,19),transmissionFinish.shaft),ink);
     const pitch=rollers?10:mechanismSpecs[3].lead*4;
     c.save();c.clip();
     for(let x=-130;x<=130;x+=pitch){
       c.beginPath();
       for(let i=-10;i<=10;i++)c.lineTo(x+pitch*i/40,19*sin(PI*i/20));
-      finish(null,light,rollers?3:6);finish(null,edge,rollers?2:4);finish(null,ink,.8);
+      finish(null,'#643c28',rollers?3:6);finish(null,'#bd752c',rollers?1.5:3);
     }
     c.restore();
+    const nut=transmissionMetal(58,transmissionFinish.output);
     for(const sign of [-1,1]){
       c.save();c.scale(1,sign);
-      box(-64,20,128,35,cylinder(35,24),ink);
+      box(-64,20,128,35,nut,ink);
       box(-54,20,108,19,voidColor);
-      box(-70,20,12,45,brushed(50),ink);
-      box(53,20,10,35,brushed(42),ink);
+      box(-70,20,12,45,nut,ink);
+      box(53,20,10,35,nut,ink);
       for(let x=-50;x<52;x+=5)line(x,54,x+9,40,'#607e9a',.55);
       if(rollers){
-        box(-53,20,106,18,enamel,light);
+        box(-53,20,106,18,cylinder(29,9),light);
         for(let x=-47;x<47;x+=5){
-          line(x,21,x-3,37,ink,2);line(x+1,21,x-2,37,'#89c7ff');
+          line(x,21,x-3,37,ink,2);line(x+1,21,x-2,37,light);
         }
         box(-52,20,6,18,brushed(52));box(46,20,6,18,brushed(52));
       }else{
-        for(let i=-2;i<=2;i++)ball(i*pitch+5,26,8,true);
+        for(let i=-2;i<=2;i++)ball(i*pitch+5,26,8);
       }
       c.restore();
     }
     if(!rollers){
       c.beginPath();c.moveTo(-35,-26);c.lineTo(-35,-61);c.lineTo(45,-61);c.lineTo(45,-26);
       finish(null,ink,17);finish(null,'#c7dbee',14);finish(null,voidColor,11);
-      for(let x=-35;x<=45;x+=10)ball(x,-61,4.6,true);
-      for(const x of [-35,45])for(let y=-51;y<=-41;y+=10)ball(x,y,4.6,true);
+      for(let x=-35;x<=45;x+=10)ball(x,-61,4.6);
+      for(const x of [-35,45])for(let y=-51;y<=-41;y+=10)ball(x,y,4.6);
     }
   }
   c.save();

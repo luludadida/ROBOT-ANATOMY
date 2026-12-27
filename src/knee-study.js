@@ -30,9 +30,9 @@ function studyScene(sel){
     tr('踝关节调整小腿与足部的夹角。检查脚跟是否离地，并核对足底接触。','The ankle sets the shin angle relative to the foot. Check heel lift and foot contact.')
   ];
   return `<div class="study-finding">${evidenceBadge('C')}
-    <strong>${tr('两种起身姿态，左膝角度差最大','The knee has the largest starting angle gap')}</strong>
+    <strong>${tr('深蹲比半蹲多屈膝','Extra knee flexion in a full vs. half squat')}</strong>
     <b>${knee.delta.toFixed(1)}°</b>
-    <small>${tr('预设第 2 秒 · 仅比较左侧三个俯仰关节','Preset at 2 s · Three left pitch joints only')}</small></div>
+    <small>${tr('预设第 2 秒 · 左膝角差在髋、膝、踝中最大','At 2 s · Largest gap among the three left joints')}</small></div>
     <div class="study-depth">${[.5,1].map(d=>`<button class="btn" data-start-depth="${d}" aria-pressed="${study.depth===d}">${d===1?tr('深蹲','Full'):tr('半蹲','Half')} · ${d*100}%</button>`).join('')}</div>
     <label class="study-time">${tr('起身进度','Rise')}<input id="rise-time" type="range" min="200" max="400" value="${study.phase*400}"><output></output></label>
     <div class="study-chart">

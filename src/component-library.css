@@ -10,7 +10,6 @@
 }
 #section-toggle{position:absolute;top:10px;right:10px;background:var(--panel)}
 #bench-controls #section-row[hidden],#bench-controls #spread-row[hidden]{display:none}
-#section-value{min-width:4ch;text-align:right}
 @media(max-width:760px){
  #section-toggle{top:2px;right:2px}
  #bench-controls #section-flip{min-width:44px}
@@ -28,7 +27,7 @@
 #bench .bench-choices label:has(:focus-visible){outline:2px solid var(--accent);outline-offset:1px}
 #component-model label:hover,#section-axis label:hover{border-color:#adcaee}
 #component-model label:has(:checked){background:var(--select);border-color:#9cbeed;color:var(--accent);font-weight:650}
-#component-result{display:block;color:var(--accent);font:650 17px/1.45 var(--body);padding:16px 0 0;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+#component-result{display:block;color:var(--reading);font:650 17px/1.45 var(--body);padding:16px 0 0;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
 #bench-card #component-result~p{margin:6px 0 14px}
 #bench.library-view .lesson-note{background:var(--ink);border:none;border-radius:var(--r)}
 #bench.library-view .bench-grid{margin:12px 0;gap:6px}

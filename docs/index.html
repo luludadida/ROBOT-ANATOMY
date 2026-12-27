@@ -17,6 +17,15 @@
   --fg: #181b20;
   --muted: #596575;
   --accent: #1662ce;
+  --field-bg: #f3f6f9;
+  --field-radius: 7px;
+  --reading: #106c68;
+  --reading-soft: #edf7f5;
+  --caption-size: 12px;
+  --text-size: 14px;
+  --title-size: 22px;
+  --feedback: 150ms ease-out;
+  --reveal: 180ms ease-out;
   --accent-ink: #fff;
   --select: #e9f1ff;
   --x: #e5574f;
@@ -37,7 +46,19 @@ body { margin: 0; background: var(--ink); color: var(--fg); font: 14px/1.5 var(-
 #app { position: relative; height: 100%; width: 100%; overflow: hidden; }
 #stage { background:radial-gradient(ellipse at 48% 35%,#fff 5%,#f2f5f9 57%,#dce4ed 100%); position: absolute; inset: 0; display: block; width: 100%; height: 100%; touch-action: none; }
 button { font: inherit; color: inherit; }
+output, .specs, .sheet-values, .metric, .study-finding { font-variant-numeric:tabular-nums; }
+@media(prefers-reduced-motion:no-preference){
+  :where(button,.btn,summary,input,textarea,select,.bench-choices label,#tour path){
+    transition:background-color var(--feedback),color var(--feedback),border-color var(--feedback),stroke var(--feedback),box-shadow var(--feedback);
+  }
+  :is(#bench,#comparison,#chain)[open],.supply-brief,.supplier-matrix,.knee-study,#factory{
+    animation:surface-in var(--reveal);
+  }
+  @keyframes surface-in{from{opacity:.7}}
+}
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+:where(input,textarea,select):focus { --field-bg: var(--paper); }
+:where(input,textarea,select):hover:not(:focus) { --field-bg: #ebf0f6; }
 select:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 @supports (appearance: base-select) and selector(select::picker(select)) {
   @media (pointer:fine) {
@@ -103,7 +124,7 @@ dl.kv dd { margin: 0; font-family: var(--mono); font-size: 12.5px; font-variant-
 .ctrl output { font: 500 13px/1 var(--mono); min-width: 64px; text-align: right; font-variant-numeric: tabular-nums; }
 .ctrl input[type=range] { flex: 1; min-width: 0; accent-color: var(--accent); }
 .btns { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
-.btn { border: 1px solid var(--line); background: transparent; border-radius: 6px; padding: 6px 10px; cursor: pointer; font: 500 12px/1 var(--mono); }
+.btn { border: 1px solid var(--line); background: transparent; border-radius: 6px; padding: 6px 10px; cursor: pointer; font: 500 13px/1.25 var(--body); }
 .btn:hover { border-color: var(--muted); }
 .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 .src a { color: var(--accent); overflow-wrap: anywhere; }
@@ -404,19 +425,21 @@ body.has-lab #legend,body.has-lab #hint,body.has-lab #titleblock,body.has-pose #
 #bench-art [aria-pressed=true]{box-shadow:0 0 0 4px #ffffffad}
 #bench-art polyline{fill:none;stroke-linejoin:round}
 #bench-card{grid-column:2;grid-row:2/4;overflow:auto;padding:22px;border:1px solid var(--line);border-radius:var(--r);box-shadow:none}
-#bench-card h2{font-size:22px;line-height:1.35;margin:10px 0 14px}
+#bench-card h2{font-size:var(--title-size);line-height:1.35;margin:10px 0 14px}
 #bench-card p,.lesson-text{font-size:14px;line-height:1.75;color:var(--fg)}
 #bench-card b{color:var(--fg)}
-.bench-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:18px 0}
+.bench-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:16px 0}
+#bench .bench-grid .btn[aria-pressed=false]{background:var(--wash);border-color:transparent}
+#bench .bench-grid .btn[aria-pressed=false]:hover{background:var(--select);color:var(--accent)}
 #bench-card .btn{white-space:normal;text-align:left}
 .lesson-text{border-top:1px solid var(--line);padding:18px 0}
-.lesson-note{padding:12px;background:var(--wash);border-left:2px solid var(--accent);color:var(--muted);font-size:13px;line-height:1.65}
+.lesson-note{padding:12px;background:var(--wash);border-radius:var(--r);color:var(--muted);font-size:13px;line-height:1.65}
 #bench-controls{width:100%;max-width:850px;justify-self:center;padding:15px 22px}
 #bench-controls>div,#bench-controls label{display:flex;align-items:center;gap:12px;font-size:13px;white-space:nowrap}
 #bench-controls>div+div{margin-top:8px}
 #bench-controls label[hidden]{display:none}
 #bench-controls label,#bench-controls input{min-width:0;flex:1;accent-color:var(--accent);cursor:pointer}
-#bench-controls output{font:550 13px var(--mono);color:var(--accent);margin-left:auto;font-variant-numeric:tabular-nums;text-align:right}
+#bench-controls output{font:550 13px var(--mono);color:var(--reading);margin-left:auto;font-variant-numeric:tabular-nums;text-align:right}
 #bench-controls :is(#component-position,#component-percent){min-width:6ch}
 #bench-controls :is(#spread-val,#section-value){min-width:5ch}
 #bench-controls #transmission{min-width:19ch}
@@ -486,7 +509,6 @@ body.has-lab #legend,body.has-lab #hint,body.has-lab #titleblock,body.has-pose #
 }
 #section-toggle{position:absolute;top:10px;right:10px;background:var(--panel)}
 #bench-controls #section-row[hidden],#bench-controls #spread-row[hidden]{display:none}
-#section-value{min-width:4ch;text-align:right}
 @media(max-width:760px){
  #section-toggle{top:2px;right:2px}
  #bench-controls #section-flip{min-width:44px}
@@ -504,7 +526,7 @@ body.has-lab #legend,body.has-lab #hint,body.has-lab #titleblock,body.has-pose #
 #bench .bench-choices label:has(:focus-visible){outline:2px solid var(--accent);outline-offset:1px}
 #component-model label:hover,#section-axis label:hover{border-color:#adcaee}
 #component-model label:has(:checked){background:var(--select);border-color:#9cbeed;color:var(--accent);font-weight:650}
-#component-result{display:block;color:var(--accent);font:650 17px/1.45 var(--body);padding:16px 0 0;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+#component-result{display:block;color:var(--reading);font:650 17px/1.45 var(--body);padding:16px 0 0;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
 #bench-card #component-result~p{margin:6px 0 14px}
 #bench.library-view .lesson-note{background:var(--ink);border:none;border-radius:var(--r)}
 #bench.library-view .bench-grid{margin:12px 0;gap:6px}
@@ -630,7 +652,7 @@ body.has-lab #legend,body.has-lab #hint,body.has-lab #titleblock,body.has-pose #
 .mechanism-title,.mechanism-result{justify-content:space-between;color:var(--muted);font-size:13px}
 .mechanism-title b{font-size:16px;color:var(--fg)}
 .mechanism-title span,.mechanism-result output,#cmp-value,.equation{font-family:var(--mono)}
-.mechanism-result output{color:var(--accent);font-size:19px;font-weight:600}
+.mechanism-result output{color:var(--reading);font-size:19px;font-weight:600}
 .compare-key{color:var(--muted);font-size:13px;flex-wrap:wrap}
 .compare-key span:before{content:'';display:inline-block;width:8px;height:8px;background:#98acbf;border-radius:50%;margin-right:6px}
 .compare-key span:first-child:before{background:#ffbc55}
@@ -643,12 +665,13 @@ body.has-lab #legend,body.has-lab #hint,body.has-lab #titleblock,body.has-pose #
 #factory small,.compare-key small{color:var(--muted);font-size:12px}
 #factory h3{font-size:16px;margin:16px 0 12px;padding-top:14px;border-top:1px solid var(--line)}
 #factory p{margin:12px 0;color:var(--fg)}
-.equation{background:var(--wash);border-left:2px solid var(--accent);padding:8px 12px;margin-bottom:6px;color:var(--accent)}
+.equation{background:var(--reading-soft);border-radius:var(--r);padding:10px 12px;margin-bottom:6px;color:var(--reading)}
 .factory-parts button{flex:1;white-space:normal}
 .factory-parts [aria-pressed=true]{color:var(--accent-ink);background:var(--accent)}
 #factory dl{margin:10px 0}
 #factory dl div{display:grid;grid-template-columns:6em 1fr;padding:9px 0;border-bottom:1px solid var(--line);gap:5px}
-#factory dt,#factory a{color:var(--accent)}
+#factory dt{color:var(--muted);font-weight:550}
+#factory a{color:var(--accent)}
 #factory dd{margin:0}
 #factory details{margin-top:12px;font-size:13px}
 #factory summary{cursor:pointer}
@@ -804,7 +827,7 @@ body.has-lab #legend,body.has-lab #hint,body.has-lab #titleblock,body.has-pose #
 .supply-brief dt:last-of-type{color:var(--accent);border-top:1px solid var(--line);padding-top:18px}
 .supply-brief dd:last-child{color:var(--fg);font-weight:550}
 #chain .supply-basic .supply-actions .btn{padding:10px 15px}
-@media(prefers-reduced-motion:no-preference){.supply-basic button{transition:background-color .15s,border-color .15s,transform .15s}}
+@media(prefers-reduced-motion:no-preference){.supply-basic button{transition:background-color var(--feedback),border-color var(--feedback),color var(--feedback),transform var(--feedback)}}
 #chain .supply-lesson .btn:active{transform:scale(.97)}
 .supply-deeper{border-top:1px solid var(--line)}
 .supply-basic .supply-deeper summary{display:flex;align-items:center;justify-content:space-between;list-style:none;padding:15px 0}
@@ -868,7 +891,7 @@ body.has-lab #legend,body.has-lab #hint,body.has-lab #titleblock,body.has-pose #
 .minutes-form{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(150px,1fr);gap:12px}
 .minutes-form label{min-width:0;font-size:13px;color:var(--muted)}
 .minutes-form :is(input,textarea){display:block}
-.minutes-form :is(input,select,textarea){width:100%;min-width:0;margin-top:4px;padding:9px 10px;font:400 14px/1.4 var(--body);color:var(--fg);background:var(--paper);border:1px solid #d5dde7;border-radius:var(--r)}
+.minutes-form :is(input,select,textarea){width:100%;min-width:0;margin-top:4px;padding:9px 10px;font:400 14px/1.4 var(--body);color:var(--fg);background:var(--field-bg);border:1px solid transparent;border-radius:var(--field-radius)}
 .minutes-form :is(input,select,textarea):focus{outline:2px solid var(--accent);background:var(--paper)}
 .minutes-note{grid-column:1/-1}
 .minutes-note textarea{resize:vertical}
@@ -908,12 +931,12 @@ body.has-lab #legend,body.has-lab #hint,body.has-lab #titleblock,body.has-pose #
 .market-weights{grid-template-columns:repeat(4,1fr);gap:8px}
 .market-inputs{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px;margin:6px 0}
 #market label{min-width:0;color:var(--muted);font-size:13px;display:grid;align-content:end;gap:3px}
-#market :is(input,select,textarea){min-width:0;width:100%;border:1px solid var(--line);border-radius:4px;padding:6px 8px;font:500 14px/1.4 var(--body);color:var(--fg);background:var(--paper)}
+#market :is(input,select,textarea){min-width:0;width:100%;border:1px solid transparent;border-radius:var(--field-radius);padding:6px 8px;font:500 14px/1.4 var(--body);color:var(--fg);background:var(--field-bg)}
 #market input:invalid{border-color:var(--x)}
 #market textarea{resize:vertical}
 #market summary{cursor:pointer;color:var(--accent);font-size:13px}
 .market-out:not(:empty){margin:10px 0;border-top:1px solid var(--line);padding-top:8px;font-variant-numeric:tabular-nums}
-.market-out strong{font-size:20px;color:var(--accent);margin-right:12px}
+.market-out strong{font-size:20px;color:var(--reading);margin-right:12px}
 .market-out b{font-size:13px}
 .market-bar{display:flex;height:10px;margin:8px 0}
 .market-bar i,.market-key span:before{background:var(--accent)}
@@ -962,12 +985,12 @@ body.has-lab #legend,body.has-lab #hint,body.has-lab #titleblock,body.has-pose #
 .supplier-columns header{gap:3px}
 .supplier-columns header,.supplier-key>b{background:var(--ink)}
 .supplier-key span{font-weight:550}
-.supplier-columns article>div:nth-of-type(1){background:linear-gradient(90deg,#f5f9ff,#f9fbff)}
+.supplier-columns article>div:nth-of-type(1){background:var(--paper)}
 #market .supplier-matrix .market-limit{margin:10px 0 0}
 #market:has(.supplier-matrix) .chain-question{margin-top:8px;border-radius:0 var(--r) var(--r) 0}
 #market:has(.supplier-matrix) .supply-actions{margin-top:18px}
 .supplier-columns article>div b{font-weight:450}
-.supplier-columns article>div:first-of-type b{font-size:17px;font-weight:600;color:var(--accent)}
+.supplier-columns article>div:first-of-type b{font-size:16px;font-weight:600;color:var(--fg)}
 .supplier-columns article span{display:none}
 .supplier-columns article:hover{background:var(--ink)}
 .supplier-columns a{color:var(--accent);text-decoration:none;font-size:13px;padding:10px 14px}
@@ -998,7 +1021,8 @@ body.has-lab #legend,body.has-lab #hint,body.has-lab #titleblock,body.has-pose #
 .bom-settings,.bom-grid{display:grid;gap:24px;grid-template-columns:repeat(2,minmax(0,1fr))}
 .bom-settings{grid-template-columns:minmax(0,1fr) 150px auto;align-items:end;background:var(--wash);padding:12px 16px;gap:14px}
 .bom-lab label{display:grid;gap:5px;color:var(--muted);font-size:13px}
-.bom-lab :is(input,select){display:block;width:100%;min-width:0;background:var(--paper);border:1px solid var(--line);border-radius:4px;color:var(--fg);padding:6px;font:inherit;text-overflow:ellipsis}
+.bom-lab input{display:block}
+.bom-lab :is(input,select){width:100%;min-width:0;background:var(--field-bg);border:1px solid transparent;border-radius:var(--field-radius);color:var(--fg);padding:6px;font:inherit;text-overflow:ellipsis}
 .bom-lab input:invalid{border-color:var(--x)}
 .bom-summary,.bom-head,.bom-result{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .bom-summary{margin-top:14px}
@@ -1100,7 +1124,7 @@ body.has-lab #legend,body.has-lab #hint,body.has-lab #titleblock,body.has-pose #
 .history-layout h3{margin:16px 0 12px;font-size:17px}
 .history-layout p,.history-layout small{font-size:13px;color:var(--muted)}
 .history-layout :is(form,.compare-picks,.version-list>div){display:flex;align-items:center;gap:8px;margin:9px 0}
-.history-layout :is(input,select){width:100%;min-width:0;border:1px solid var(--line);padding:8px;border-radius:4px;background:var(--paper);color:var(--fg);font:inherit}
+.history-layout :is(input,select){width:100%;min-width:0;border:1px solid transparent;padding:8px;border-radius:var(--field-radius);background:var(--field-bg);color:var(--fg);font:inherit}
 #chain .history-layout .btn{font-size:13px;padding:7px 10px}
 .history-layout form .btn,.version-list .btn{flex:none}
 .version-list{max-height:248px;overflow:auto}
@@ -1307,6 +1331,7 @@ body.has-lab,body.has-pose{--left:330px}
 #top button,#sections button,#dock button,#stage-tools button{font:500 14px var(--body);background:transparent;border:0;cursor:pointer;color:var(--muted);padding:8px 12px;text-decoration:none;white-space:nowrap}
 #top #home{padding:0;display:block}
 #home b{color:var(--fg);font-size:18px;font-weight:750}
+#sections button,#top #language,#top #spec-menu{display:inline-flex;align-items:center;justify-content:center;gap:6px}
 #top #spec-menu{border-left:var(--rule);padding-left:22px}
 #top #search-trigger{margin-left:auto;display:flex;gap:15px;justify-content:space-between;align-items:center;border:var(--rule);background:var(--wash);border-radius:7px;color:var(--muted);width:clamp(175px,21vw,340px);text-align:left;padding:7px 12px;font-size:13px}
 #top kbd{font:12px var(--mono);color:var(--muted)}
@@ -1346,7 +1371,7 @@ body:not(.has-lab) #anatomy,#sections #t-lab[aria-pressed=true]{color:var(--acce
 #stage-tools button{font-size:12px;padding:7px 10px}
 #app #legend{bottom:12px;left:12px;right:auto;max-width:min(330px,94%);max-height:75%;overflow:auto;display:block}
 #credit,#titleblock{display:none}
-#app #hint{font:11px var(--body);background:none;border:0;padding:0;bottom:10px}
+#app #hint{font:var(--caption-size) var(--body);background:none;border:0;padding:0;bottom:10px}
 #app #about,#app #loading{position:fixed}
 #app #about{z-index:30}
 #app #loading{z-index:35}
@@ -1448,8 +1473,8 @@ body:not(.has-lab) #anatomy,#sections #t-lab[aria-pressed=true]{color:var(--acce
 #inspector .lessons button:hover{color:var(--accent);background:var(--wash)}
 #inspector .experiments{gap:2px}
 #app #inspector .experiments button:hover{color:var(--accent);background:var(--ink)}
-#app #inspector .overview .study-entry{border:1px solid #d5e4f9;border-radius:var(--r);background:linear-gradient(120deg,var(--select),var(--ink));padding:14px 16px}
-#app #inspector .overview .study-entry:hover{border-color:var(--accent)}
+#app #inspector .overview .study-entry{border:0;border-radius:var(--r);background:var(--wash);padding:12px 14px;gap:4px}
+#app #inspector .overview .study-entry:hover{background:var(--select)}
 #app #inspector .overview #start-mission{margin-top:9px;border-radius:var(--r)}
 #inspector .experiments button{background:none;border:0;border-bottom:var(--rule);padding:10px 0;border-radius:0;color:var(--fg)}
 #app #inspector .experiments small{line-height:1.45}
@@ -1472,9 +1497,16 @@ body:not(.has-lab) #anatomy,#sections #t-lab[aria-pressed=true]{color:var(--acce
 #app #tour button:focus-visible{color:var(--accent);background:var(--paper)}
 #app #hint{color:#384f68}
 #app #model-caption{position:absolute;left:26px;top:20px;display:grid;gap:4px;pointer-events:none}
-#model-caption span,#model-caption small{font:11px var(--mono);color:var(--muted);letter-spacing:.1em}
+#model-caption span,#model-caption small{font:500 var(--caption-size) var(--mono);color:var(--muted);letter-spacing:.075em}
 #model-caption strong{font:400 42px/1 var(--display);color:var(--accent);letter-spacing:-.04em}
-html:not([data-mode=real]) #model-caption{display:none}
+html:is([data-mode=skeleton],[data-mode=blueprint]) #app :is(#model-caption,#hint){
+  color:#e6f0ff;
+  --fg:#fff;--muted:#d6e6fa;text-shadow:0 1px 4px #041324;
+}
+html:is([data-mode=skeleton],[data-mode=blueprint]) #app :is(#views,#stage-tools){
+  --muted:#e6f0ff;--select:#254e74;--accent:#fff;
+  background:#102539ed;border-color:#ffffff38;
+}
 #part-search .search-head{background:var(--paper)}
 #app #tip{background:var(--paper)}
 #app #loading{background:var(--paper)}
@@ -1591,8 +1623,8 @@ body.focused.has-inspector #app,body.focused #app{height:calc(100% - var(--roof)
  #top #home b{white-space:nowrap}
 }
 @media(prefers-reduced-motion:no-preference){
- #app :is(#layout-tools,#dock,#stage-tools) button{transition:background-color .14s,color .14s,box-shadow .14s,transform .1s}
- #inspector:not([hidden]) .ins-body,.actuator-sheet{animation:detail-in .18s ease-out}
+ #app :is(#layout-tools,#dock,#stage-tools) button{transition:background-color var(--feedback),color var(--feedback),box-shadow var(--feedback),transform .1s}
+ #inspector:not([hidden]) .ins-body,.actuator-sheet{animation:detail-in var(--reveal)}
  @keyframes detail-in{from{opacity:.45;transform:translateY(4px)}}
 }
 #part-tools{position:absolute;bottom:31px;left:50%;transform:translateX(-50%);display:flex;gap:4px;padding:4px;border:var(--rule);border-radius:11px;background:var(--paper);box-shadow:0 3px 10px #1b314414;z-index:4}
@@ -1607,8 +1639,8 @@ body:is(.has-lab,.has-pose) #part-tools{display:none}
 }
 
 /* Keep labels readable when compact controls lose their decorative glyphs. */
-.line-icon{width:16px;height:16px;flex:none;vertical-align:-.18em;pointer-events:none}
-#language>.line-icon,#spec-menu>.line-icon,#sections button>.line-icon,.btn>.line-icon{margin-inline-end:6px}
+.line-icon{width:16px;height:16px;flex:none;vertical-align:middle;pointer-events:none}
+.btn>.line-icon{margin-inline-end:6px;vertical-align:-.19em}
 :is(#path-next,#path-prev)>.line-icon{margin:0;vertical-align:middle}
 .close>.line-icon,#catalog-close>.line-icon,#catalog-toggle>.line-icon{display:block;margin:auto}
 @media(max-width:1080px){
@@ -1654,7 +1686,7 @@ body:is(.has-lab,.has-pose) #part-tools{display:none}
 #sheet-sources a{display:block;color:var(--accent);padding:11px 0;text-decoration:none;border-bottom:1px solid var(--line)}
 #sheet-sources a:hover{text-decoration:underline}
 #sheet-sources button{margin-top:15px}
-.sheet-values dd{color:var(--accent)}
+.sheet-values dd{color:var(--reading);font-weight:600}
 @media(max-width:1100px),(max-height:800px){
  #app #inspector .sheet-heading h2{font-size:21px;margin-top:6px}
  .sheet-tabs,.sheet-action{margin:10px 0}
@@ -1664,7 +1696,7 @@ body:is(.has-lab,.has-pose) #part-tools{display:none}
 }
 .angle-band{padding:11px 0 8px}
 .angle-band>div{display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}
-#angle-now{font:600 14px var(--mono);color:var(--accent)}
+#angle-now{font:600 14px var(--mono);color:var(--reading)}
 .travel{position:relative;background:#bfcee0;height:4px;margin:13px 2px 7px}
 #angle-pin{position:absolute;top:50%;width:12px;height:12px;border-radius:50%;background:var(--accent);border:2px solid var(--paper);box-shadow:0 0 0 1px var(--accent);transform:translate(-50%,-50%)}
 .travel+div span{font:12px var(--mono)}
@@ -1673,11 +1705,11 @@ body:is(.has-lab,.has-pose) #part-tools{display:none}
 .distribution{margin:16px 0 0}
 .distribution figcaption{font-size:17px;font-weight:650;line-height:1.45;color:var(--fg);letter-spacing:-.01em}
 .chart-unit,.chart-note{font-size:12px;color:var(--muted);margin:6px 0;line-height:1.55}
-.chart-note{font-size:11.5px;margin-top:10px}
+.chart-note{font-size:var(--caption-size);margin-top:8px}
 .dist-row{display:flex;align-items:center;font-size:13px;min-height:27px}
 .dist-row>span:first-child{width:4em}
 .dist-plot{display:flex;align-items:center;flex:1;margin-right:29px;border-left:1px solid #b7c5d4;min-height:27px}
-.dist-plot i{height:14px;flex:none;background:#0057b8}
+.dist-plot i{height:12px;flex:none;background:var(--reading);border-radius:0 3px 3px 0}
 .dist-plot b{padding-left:7px;font:600 13px var(--mono)}
 .dist-row:nth-last-child(2) i{background:#95a8be}
 
@@ -1690,7 +1722,7 @@ body:is(.has-lab,.has-pose) #part-tools{display:none}
 .study-entry strong{font-size:16px}
 .study-entry span,.knee-study small,#review-save,.ev-list p{font-size:12px;color:var(--muted)}
 .study-link{margin-bottom:14px;width:100%}
-.knee-study{font:13px/1.65 var(--body);color:var(--fg);overflow-wrap:anywhere}
+.knee-study{font:var(--text-size)/1.65 var(--body);color:var(--fg);overflow-wrap:anywhere}
 #app #inspector .knee-study h2{font:650 23px/1.25 var(--display);margin:13px 0 0;text-transform:none;letter-spacing:-.02em}
 #app #inspector .knee-study h3{font:620 15px/1.45 var(--body);margin:16px 0 6px;text-transform:none;letter-spacing:0}
 .knee-study .sheet-tabs{margin:8px 0 15px}
@@ -1702,9 +1734,9 @@ body:is(.has-lab,.has-pose) #part-tools{display:none}
 #study-next,#review-export,#study-path{width:100%;margin-top:9px}
 #study-sheet{display:block;background:none;border:0;color:var(--accent);padding:12px 0;font:12px var(--body)}
 .study-finding{display:grid;grid-template-columns:auto 1fr;gap:3px 8px;align-items:center}
-.study-finding strong{font-size:14px}
+.study-finding strong{font-size:16px}
 .study-finding b,.study-finding small{grid-column:1/-1}
-.study-finding b{font:600 32px/1.15 var(--mono);color:var(--accent)}
+.study-finding b{font:600 34px/1.2 var(--mono);color:var(--reading);letter-spacing:-.04em}
 .study-depth{display:flex;gap:6px;margin:14px 0 10px}
 .study-depth button{flex:1}
 .study-depth [aria-pressed=true]{color:var(--accent);border-color:var(--accent);background:var(--select)}
@@ -1712,7 +1744,7 @@ body:is(.has-lab,.has-pose) #part-tools{display:none}
 .study-time input{flex:1;min-width:0;accent-color:var(--accent)}
 .study-time output{font:12px var(--mono)}
 .study-chart{margin:14px 0 10px}
-.study-chart>*{display:grid;grid-template-columns:1fr 1fr 1fr 1.1fr;align-items:center;text-align:right;width:100%;padding:6px;font:12px/1.5 var(--mono);font-variant-numeric:tabular-nums;color:var(--muted)}
+.study-chart>*{display:grid;grid-template-columns:1fr 1fr 1fr 1.1fr;align-items:center;text-align:right;width:100%;padding:6px;font:13px/1.5 var(--mono);font-variant-numeric:tabular-nums;color:var(--muted)}
 .study-chart button{border:0;border-top:1px solid var(--line);background:transparent;color:var(--fg)}
 .study-chart button:hover,.study-chart button[aria-pressed=true],.ev-target,.study-spec:hover{background:var(--select)}
 .study-chart div span:first-child,.study-chart strong{text-align:left;font-family:var(--body)}
@@ -1735,7 +1767,7 @@ body:is(.has-lab,.has-pose) #part-tools{display:none}
 .ev-legend div{margin-top:6px}
 .review-item{display:flex;gap:7px;align-items:baseline;cursor:pointer}
 .review-item input{accent-color:var(--accent);margin:0;flex:none}
-.knee-review textarea,.review-targets input{display:block;box-sizing:border-box;width:100%;padding:8px;margin:5px 0;resize:vertical;font:13px/1.5 var(--body);color:var(--fg);background:var(--wash);border:1px solid var(--line);border-radius:5px}
+.knee-review textarea,.review-targets input{display:block;box-sizing:border-box;width:100%;padding:8px;margin:5px 0;resize:vertical;font:13px/1.5 var(--body);color:var(--fg);background:var(--field-bg);border:1px solid transparent;border-radius:var(--field-radius)}
 @media(max-width:760px){
  #app #inspector .knee-study h2{font-size:18px;margin:4px 0}
  .knee-study .sheet-tabs{margin:3px 0 8px}
@@ -6558,7 +6590,7 @@ function labelFor(ud) {
 const lab = {active:false, playing:false, action:'squat', phase:0.36, rate:0.5, depth:1, last:0};
 const traces = [
   ['left_hip_pitch_joint','#00766e','髋','Hip'],
-  ['left_knee_joint','#0057b8','膝','Knee'],
+  ['left_knee_joint','#354d80','膝','Knee'],
   ['left_ankle_pitch_joint','#854481','踝','Ankle']
 ];
 const center = new T.Vector3();
@@ -6706,9 +6738,10 @@ function plotLab(){
   });
   const largest=series.reduce((a,b)=>a.range>b.range?a:b);
   const delta=largest.range.toFixed(1)+'°';
-  $('#motion-finding').textContent=tr(
-    `左腿三个关节中，${largest.label}关节变幅最大（${delta}）`,
-    `Left leg · ${largest.label} has the largest range (${delta})`);
+  const depth=Math.round(lab.depth*100);
+  $('#motion-finding').textContent=lab.action==='squat'
+    ?tr(`${depth}% 下蹲 · 左${largest.label}角变化最大，达 ${delta}`,`${depth}% squat · Left ${largest.label.toLowerCase()} has the largest range (${delta})`)
+    :tr(`一个步态周期内，左${largest.label}角变化最大，达 ${delta}`,`One stride · Left ${largest.label.toLowerCase()} has the largest range (${delta})`);
   const paths=series.map(({points,color,index})=>
     `<polyline points="${points}" stroke="${color}" stroke-width="${index===largest.index?2.6:1.9}"
       stroke-dasharray="${['6 2','none','2 3'][index]}" stroke-linecap="round" fill="none"/>`);
@@ -8942,9 +8975,9 @@ function studyScene(sel){
     tr('踝关节调整小腿与足部的夹角。检查脚跟是否离地，并核对足底接触。','The ankle sets the shin angle relative to the foot. Check heel lift and foot contact.')
   ];
   return `<div class="study-finding">${evidenceBadge('C')}
-    <strong>${tr('两种起身姿态，左膝角度差最大','The knee has the largest starting angle gap')}</strong>
+    <strong>${tr('深蹲比半蹲多屈膝','Extra knee flexion in a full vs. half squat')}</strong>
     <b>${knee.delta.toFixed(1)}°</b>
-    <small>${tr('预设第 2 秒 · 仅比较左侧三个俯仰关节','Preset at 2 s · Three left pitch joints only')}</small></div>
+    <small>${tr('预设第 2 秒 · 左膝角差在髋、膝、踝中最大','At 2 s · Largest gap among the three left joints')}</small></div>
     <div class="study-depth">${[.5,1].map(d=>`<button class="btn" data-start-depth="${d}" aria-pressed="${study.depth===d}">${d===1?tr('深蹲','Full'):tr('半蹲','Half')} · ${d*100}%</button>`).join('')}</div>
     <label class="study-time">${tr('起身进度','Rise')}<input id="rise-time" type="range" min="200" max="400" value="${study.phase*400}"><output></output></label>
     <div class="study-chart">
@@ -9041,14 +9074,20 @@ function renderKneeStudy(sel){
 }
 
 /* [INPUT]: 320 × 240 逻辑画布、机构序号和输入圈数
-[OUTPUT]: mechanismSpecs 提供教学参数。drawMechanism 绘制行星、谐波、摆线和滚珠丝杠的运动截面
+[OUTPUT]: mechanismSpecs 提供教学参数，transmissionFinish 提供传动配色。drawMechanism 绘制行星、谐波、摆线和滚珠丝杠的运动截面
 [POS]: 传动对比与工艺案例的无状态绘图层，齿廓与滚珠回流为示意
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
 const mechanismSpecs=[{sun:12,ring:36},{flex:40,rigid:42},{lobes:10,pins:11},{lead:5}];
+const transmissionFinish={
+  input:['#fff4bd','#ffbc55','#bf6113'],
+  output:['#cbffed','#61f4cd','#1eb494','#378a85'],
+  shaft:['#ad5d19','#ffcd77','#fff1ba','#e3a24b','#98531b'],
+  fixed:['#b9cede','#50687e','#829aae','#344e63','#97b1c3']
+};
 function drawMechanism(ctx,index,turns){
   const c=ctx, {sin,cos,PI}=Math, tau=PI*2, input=tau*turns;
   const dark='#091828', edge='#0b1c29', shine='#c6d9ea', white='#ffffff';
-  const gold='#ffbc55', mint='#61f4cd';
+  const gold=transmissionFinish.input[1], mint=transmissionFinish.output[1];
   c.save();
   c.translate(160,120);
   c.lineJoin='round';
@@ -9058,10 +9097,10 @@ function drawMechanism(ctx,index,turns){
     colors.forEach((color,i)=>g.addColorStop(i/(colors.length-1),color));
     return g;
   }
-  const steel=metal(103,['#b9cede','#50687e','#829aae','#344e63','#97b1c3']);
+  const steel=metal(103,transmissionFinish.fixed);
   const alloy=metal(65,['#d9edff','#90a7b9','#607e95','#a5bfcf']);
-  const brass=metal(37,['#fff4bd',gold,'#bf6113']);
-  const jade=metal(58,['#cbffed',mint,'#1eb494','#378a85']);
+  const brass=metal(37,transmissionFinish.input);
+  const jade=metal(58,transmissionFinish.output);
   function finish(fill,stroke=edge,width=1){
     if(fill){c.fillStyle=fill;c.fill('evenodd');}
     if(stroke){c.strokeStyle=stroke;c.lineWidth=width;c.stroke();}
@@ -9194,7 +9233,7 @@ function drawMechanism(ctx,index,turns){
       c.beginPath();c.rect(x,y,w,h);finish(fill,border);
     }
     const shaft=c.createLinearGradient(0,-20,0,20);
-    ['#ad5d19','#ffcd77','#fff1ba','#e3a24b','#98531b'].forEach((color,i)=>shaft.addColorStop(i/4,color));
+    transmissionFinish.shaft.forEach((color,i)=>shaft.addColorStop(i/4,color));
     // The helix advances by exactly one pitch per turn under the non-rotating nut.
     box(-108,-19,216,38,shaft);
     c.save();c.clip();
@@ -10354,24 +10393,24 @@ function marketBoundary(id){
   return tr('通用加工案例与各候选实际生产线需分别核验。','Validate each production line independently of generic process examples.');
 }
 
-/* [INPUT]: 320 × 240 逻辑画布、部件标识、tr 与 mechanisms.js 的 mechanismSpecs
+/* [INPUT]: 320 × 240 逻辑画布、部件标识、tr 与 mechanisms.js 的 mechanismSpecs 与 transmissionFinish
 [OUTPUT]: supplyCaption 标识图中部位。drawSupplyArt 绘制执行器部件和测力传感器缩图
 [POS]: 产业链与部件实验室共用的静态绘图层。径向剖面展示传动与感知，纵剖面区分丝杠接触形式
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
 function supplyCaption(id){
   return {
-    planetary:tr('中央蓝色齿轮是太阳轮','The blue center gear is the sun gear'),
-    harmonic:tr('蓝色薄壁齿圈是柔轮','The thin blue gear is the flexspline'),
+    planetary:tr('橙色太阳轮输入，青色行星架输出','Orange sun input · Teal carrier output'),
+    harmonic:tr('橙色波发生器输入，青色柔轮输出','Orange wave generator input · Teal flexspline output'),
     motor:tr('铜色部分是定子绕组','Copper indicates the stator windings'),
     encoder:tr('光学码盘示意 · 上方是读头','Optical disc example · read head at top'),
     bearing:tr('深沟球轴承示意 · 钢球位于内外圈之间','Deep groove bearing · balls between the rings'),
-    roller:tr('蓝色带螺纹的滚柱传递载荷','Blue threaded rollers carry the load'),
-    ball:tr('蓝色钢球沿回流通道循环','Blue balls circulate through the return path')
+    roller:tr('滚柱在橙色丝杠与青色螺母间传力','Rollers carry load between the orange screw and teal nut'),
+    ball:tr('钢球沿青色螺母上的回流通道循环','Balls recirculate through the teal nut')
   }[id];
 }
 function drawSupplyArt(c,id){
   const {PI,sin,cos}=Math,turn=2*PI;
-  const ink='#243950',edge='#526980',light='#f8fcff',blue='#1662ce',voidColor='#14273b';
+  const ink='#243950',edge='#526980',light='#f8fcff',blue='#32577b',voidColor='#14273b';
   function gradient(g,colors){
     colors.forEach((color,i)=>g.addColorStop(i/(colors.length-1),color));
     return g;
@@ -10384,7 +10423,10 @@ function drawSupplyArt(c,id){
     return gradient(c.createLinearGradient(0,y-r,0,y+r),
       ['#4e657e','#b9d0e2','#fff','#c5d6e5','#9bb1c5','#526a83','#334c65','#dbe7f4']);
   }
-  const enamel=gradient(c.createLinearGradient(-42,-68,58,62),['#85c8ff','#266dd6','#134d9b','#508be3']);
+  const enamel=gradient(c.createLinearGradient(-42,-68,58,62),['#95c0db','#436886','#263f5c','#7396b3']);
+  function transmissionMetal(radius,colors){
+    return gradient(c.createLinearGradient(-radius,-radius,radius,radius),colors);
+  }
   function finish(fill,stroke=edge,width=.75){
     if(fill){c.fillStyle=fill;c.fill('evenodd');}
     if(stroke){c.strokeStyle=stroke;c.lineWidth=width;c.stroke();}
@@ -10403,10 +10445,9 @@ function drawSupplyArt(c,id){
       c.save();c.rotate(turn*i/count);c.translate(offset,0);draw(i);c.restore();
     }
   }
-  function ball(x,y,r,accent=false){
+  function ball(x,y,r){
     const g=c.createRadialGradient(x-r*.35,y-r*.47,0,x,y,r);
-    disk(r,gradient(g,accent?[light,'#65b5ff',blue,'#093871','#81b3f1']:
-      ['#fff','#d4e5f6','#839bb3',ink,'#cbd8e6']),voidColor,.6,x,y);
+    disk(r,gradient(g,['#fff','#d4e5f6','#839bb3',ink,'#cbd8e6']),voidColor,.6,x,y);
   }
   function socket(r){
     disk(r,ink,light,.85);disk(r*.8,brushed(r),edge,.5);
@@ -10416,7 +10457,7 @@ function drawSupplyArt(c,id){
   }
   function housing(){
     for(let d=9;d>0;d--)disk(105,d===7?ink:brushed(105),null,0,0,d);
-    disk(105,brushed(105),edge);
+    disk(105,transmissionMetal(105,transmissionFinish.fixed),edge);
     disk(103,null,light);disk(94,null,edge);
     radial(12,98.5,()=>socket(3.6));
     disk(92,brushed(92),light);
@@ -10444,23 +10485,26 @@ function drawSupplyArt(c,id){
       gear(planet,planet*unit,PI/planet,brushed(27));
       disk(20,null,light);disk(19,null,edge);
       radial(6,15,()=>disk(3.1,ink,light,.65));
-      disk(9,brushed(9),ink);socket(6);
+      const arm=-(sun+planet)*unit;
+      line(arm,0,0,0,ink,10);
+      line(arm,0,0,0,transmissionFinish.output[1],6);
+      disk(10,transmissionMetal(10,transmissionFinish.output),ink);socket(6);
     });
     c.restore();
-    gear(sun,sun*unit,0,enamel);disk(20,null,'#91caff');
-    radial(6,16,()=>disk(2.1,'#0e3c78','#7eb6ff',.6));
+    gear(sun,sun*unit,0,transmissionMetal(37,transmissionFinish.input));disk(20,null,'#9b581d');
+    radial(6,16,()=>disk(2.1,'#643c28','#fff0c7',.6));
     bore(8);
   }
   function harmonic(){
     const {rigid,flex}=mechanismSpecs[1];
     function oval(r,fill,stroke){c.beginPath();c.ellipse(0,0,r+5.5,r-5.5,0,0,turn);finish(fill,stroke);}
     gear(rigid,84,PI/rigid,voidColor,true);
-    gear(flex,78.5,0,enamel,false,5.5);
-    oval(71,null,'#88beff');oval(68,voidColor,light);
+    gear(flex,78.5,0,transmissionMetal(58,transmissionFinish.output),false,5.5);
+    oval(71,null,transmissionFinish.output[1]);oval(68,voidColor,light);
     for(let i=0;i<36;i++){
       const a=turn*i/36;ball(68*cos(a),57*sin(a),4.6);
     }
-    oval(57,brushed(58),light);oval(53,null,edge);
+    oval(57,transmissionMetal(58,transmissionFinish.input),light);oval(53,null,edge);
     radial(2,40,()=>socket(7));
     c.rotate(PI/2);radial(2,32,()=>disk(6,ink,light));c.rotate(-PI/2);
     bore(18);
@@ -10510,38 +10554,39 @@ function drawSupplyArt(c,id){
   function screw(rollers){
     c.rotate(-PI/10);
     box(-145,-12,290,24,cylinder(0,12));
-    box(-130,-19,260,38,cylinder(0,19),ink);
+    box(-130,-19,260,38,gradient(c.createLinearGradient(0,-19,0,19),transmissionFinish.shaft),ink);
     const pitch=rollers?10:mechanismSpecs[3].lead*4;
     c.save();c.clip();
     for(let x=-130;x<=130;x+=pitch){
       c.beginPath();
       for(let i=-10;i<=10;i++)c.lineTo(x+pitch*i/40,19*sin(PI*i/20));
-      finish(null,light,rollers?3:6);finish(null,edge,rollers?2:4);finish(null,ink,.8);
+      finish(null,'#643c28',rollers?3:6);finish(null,'#bd752c',rollers?1.5:3);
     }
     c.restore();
+    const nut=transmissionMetal(58,transmissionFinish.output);
     for(const sign of [-1,1]){
       c.save();c.scale(1,sign);
-      box(-64,20,128,35,cylinder(35,24),ink);
+      box(-64,20,128,35,nut,ink);
       box(-54,20,108,19,voidColor);
-      box(-70,20,12,45,brushed(50),ink);
-      box(53,20,10,35,brushed(42),ink);
+      box(-70,20,12,45,nut,ink);
+      box(53,20,10,35,nut,ink);
       for(let x=-50;x<52;x+=5)line(x,54,x+9,40,'#607e9a',.55);
       if(rollers){
-        box(-53,20,106,18,enamel,light);
+        box(-53,20,106,18,cylinder(29,9),light);
         for(let x=-47;x<47;x+=5){
-          line(x,21,x-3,37,ink,2);line(x+1,21,x-2,37,'#89c7ff');
+          line(x,21,x-3,37,ink,2);line(x+1,21,x-2,37,light);
         }
         box(-52,20,6,18,brushed(52));box(46,20,6,18,brushed(52));
       }else{
-        for(let i=-2;i<=2;i++)ball(i*pitch+5,26,8,true);
+        for(let i=-2;i<=2;i++)ball(i*pitch+5,26,8);
       }
       c.restore();
     }
     if(!rollers){
       c.beginPath();c.moveTo(-35,-26);c.lineTo(-35,-61);c.lineTo(45,-61);c.lineTo(45,-26);
       finish(null,ink,17);finish(null,'#c7dbee',14);finish(null,voidColor,11);
-      for(let x=-35;x<=45;x+=10)ball(x,-61,4.6,true);
-      for(const x of [-35,45])for(let y=-51;y<=-41;y+=10)ball(x,y,4.6,true);
+      for(let x=-35;x<=45;x+=10)ball(x,-61,4.6);
+      for(const x of [-35,45])for(let y=-51;y<=-41;y+=10)ball(x,y,4.6);
     }
   }
   c.save();

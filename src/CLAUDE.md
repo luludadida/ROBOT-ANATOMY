@@ -49,7 +49,7 @@ members:
   comparison.js: 四种传动同步输入、运动读数和零件选择
   comparison.css: 对比实验的绘图区和工艺侧栏
   manufacturing.js: 四类传动的双语工艺资料及来源
-  mechanisms.js: 四种传动参数与运动图
+  mechanisms.js: 四种传动参数、运动图和产业链插图共用配色
   drive.js: 行星传动与共享电机几何、材质和减速比
   component-kit.js: 部件组、剖切边缘材质、环体几何及无框电机
   strain-wave.js: 波发生器、柔轮形变与刚轮啮合示意

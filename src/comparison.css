@@ -17,7 +17,7 @@
 .mechanism-title,.mechanism-result{justify-content:space-between;color:var(--muted);font-size:13px}
 .mechanism-title b{font-size:16px;color:var(--fg)}
 .mechanism-title span,.mechanism-result output,#cmp-value,.equation{font-family:var(--mono)}
-.mechanism-result output{color:var(--accent);font-size:19px;font-weight:600}
+.mechanism-result output{color:var(--reading);font-size:19px;font-weight:600}
 .compare-key{color:var(--muted);font-size:13px;flex-wrap:wrap}
 .compare-key span:before{content:'';display:inline-block;width:8px;height:8px;background:#98acbf;border-radius:50%;margin-right:6px}
 .compare-key span:first-child:before{background:#ffbc55}
@@ -30,12 +30,13 @@
 #factory small,.compare-key small{color:var(--muted);font-size:12px}
 #factory h3{font-size:16px;margin:16px 0 12px;padding-top:14px;border-top:1px solid var(--line)}
 #factory p{margin:12px 0;color:var(--fg)}
-.equation{background:var(--wash);border-left:2px solid var(--accent);padding:8px 12px;margin-bottom:6px;color:var(--accent)}
+.equation{background:var(--reading-soft);border-radius:var(--r);padding:10px 12px;margin-bottom:6px;color:var(--reading)}
 .factory-parts button{flex:1;white-space:normal}
 .factory-parts [aria-pressed=true]{color:var(--accent-ink);background:var(--accent)}
 #factory dl{margin:10px 0}
 #factory dl div{display:grid;grid-template-columns:6em 1fr;padding:9px 0;border-bottom:1px solid var(--line);gap:5px}
-#factory dt,#factory a{color:var(--accent)}
+#factory dt{color:var(--muted);font-weight:550}
+#factory a{color:var(--accent)}
 #factory dd{margin:0}
 #factory details{margin-top:12px;font-size:13px}
 #factory summary{cursor:pointer}

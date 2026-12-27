@@ -7,7 +7,7 @@
 .study-entry strong{font-size:16px}
 .study-entry span,.knee-study small,#review-save,.ev-list p{font-size:12px;color:var(--muted)}
 .study-link{margin-bottom:14px;width:100%}
-.knee-study{font:13px/1.65 var(--body);color:var(--fg);overflow-wrap:anywhere}
+.knee-study{font:var(--text-size)/1.65 var(--body);color:var(--fg);overflow-wrap:anywhere}
 #app #inspector .knee-study h2{font:650 23px/1.25 var(--display);margin:13px 0 0;text-transform:none;letter-spacing:-.02em}
 #app #inspector .knee-study h3{font:620 15px/1.45 var(--body);margin:16px 0 6px;text-transform:none;letter-spacing:0}
 .knee-study .sheet-tabs{margin:8px 0 15px}
@@ -19,9 +19,9 @@
 #study-next,#review-export,#study-path{width:100%;margin-top:9px}
 #study-sheet{display:block;background:none;border:0;color:var(--accent);padding:12px 0;font:12px var(--body)}
 .study-finding{display:grid;grid-template-columns:auto 1fr;gap:3px 8px;align-items:center}
-.study-finding strong{font-size:14px}
+.study-finding strong{font-size:16px}
 .study-finding b,.study-finding small{grid-column:1/-1}
-.study-finding b{font:600 32px/1.15 var(--mono);color:var(--accent)}
+.study-finding b{font:600 34px/1.2 var(--mono);color:var(--reading);letter-spacing:-.04em}
 .study-depth{display:flex;gap:6px;margin:14px 0 10px}
 .study-depth button{flex:1}
 .study-depth [aria-pressed=true]{color:var(--accent);border-color:var(--accent);background:var(--select)}
@@ -29,7 +29,7 @@
 .study-time input{flex:1;min-width:0;accent-color:var(--accent)}
 .study-time output{font:12px var(--mono)}
 .study-chart{margin:14px 0 10px}
-.study-chart>*{display:grid;grid-template-columns:1fr 1fr 1fr 1.1fr;align-items:center;text-align:right;width:100%;padding:6px;font:12px/1.5 var(--mono);font-variant-numeric:tabular-nums;color:var(--muted)}
+.study-chart>*{display:grid;grid-template-columns:1fr 1fr 1fr 1.1fr;align-items:center;text-align:right;width:100%;padding:6px;font:13px/1.5 var(--mono);font-variant-numeric:tabular-nums;color:var(--muted)}
 .study-chart button{border:0;border-top:1px solid var(--line);background:transparent;color:var(--fg)}
 .study-chart button:hover,.study-chart button[aria-pressed=true],.ev-target,.study-spec:hover{background:var(--select)}
 .study-chart div span:first-child,.study-chart strong{text-align:left;font-family:var(--body)}
@@ -52,7 +52,7 @@
 .ev-legend div{margin-top:6px}
 .review-item{display:flex;gap:7px;align-items:baseline;cursor:pointer}
 .review-item input{accent-color:var(--accent);margin:0;flex:none}
-.knee-review textarea,.review-targets input{display:block;box-sizing:border-box;width:100%;padding:8px;margin:5px 0;resize:vertical;font:13px/1.5 var(--body);color:var(--fg);background:var(--wash);border:1px solid var(--line);border-radius:5px}
+.knee-review textarea,.review-targets input{display:block;box-sizing:border-box;width:100%;padding:8px;margin:5px 0;resize:vertical;font:13px/1.5 var(--body);color:var(--fg);background:var(--field-bg);border:1px solid transparent;border-radius:var(--field-radius)}
 @media(max-width:760px){
  #app #inspector .knee-study h2{font-size:18px;margin:4px 0}
  .knee-study .sheet-tabs{margin:3px 0 8px}

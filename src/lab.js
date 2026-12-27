@@ -5,7 +5,7 @@
 const lab = {active:false, playing:false, action:'squat', phase:0.36, rate:0.5, depth:1, last:0};
 const traces = [
   ['left_hip_pitch_joint','#00766e','髋','Hip'],
-  ['left_knee_joint','#0057b8','膝','Knee'],
+  ['left_knee_joint','#354d80','膝','Knee'],
   ['left_ankle_pitch_joint','#854481','踝','Ankle']
 ];
 const center = new T.Vector3();
@@ -153,9 +153,10 @@ function plotLab(){
   });
   const largest=series.reduce((a,b)=>a.range>b.range?a:b);
   const delta=largest.range.toFixed(1)+'°';
-  $('#motion-finding').textContent=tr(
-    `左腿三个关节中，${largest.label}关节变幅最大（${delta}）`,
-    `Left leg · ${largest.label} has the largest range (${delta})`);
+  const depth=Math.round(lab.depth*100);
+  $('#motion-finding').textContent=lab.action==='squat'
+    ?tr(`${depth}% 下蹲 · 左${largest.label}角变化最大，达 ${delta}`,`${depth}% squat · Left ${largest.label.toLowerCase()} has the largest range (${delta})`)
+    :tr(`一个步态周期内，左${largest.label}角变化最大，达 ${delta}`,`One stride · Left ${largest.label.toLowerCase()} has the largest range (${delta})`);
   const paths=series.map(({points,color,index})=>
     `<polyline points="${points}" stroke="${color}" stroke-width="${index===largest.index?2.6:1.9}"
       stroke-dasharray="${['6 2','none','2 3'][index]}" stroke-linecap="round" fill="none"/>`);

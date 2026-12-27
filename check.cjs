@@ -1,5 +1,5 @@
 // [INPUT]: check-supply.cjs、Playwright、Chromium、独立部件、传动模型与 docs/index.html
-// [OUTPUT]: 三栏工作台、图形单选栏键盘导航、线性图标、折叠与专注还原、近景与连续拆解、检索、产业链来源、报价、准入评分与评审导出、离线、双语、四种传动与制造、低位起身评审、深蹲任务、部件导览、单件查看、动态剖切、路径播放、动作联动与闭环误差回归检查
+// [OUTPUT]: 三栏工作台、深色视图标题对比度、图形单选栏键盘导航、线性图标、折叠与专注还原、近景与连续拆解、检索、产业链来源、报价、准入评分与评审导出、离线、双语、四种传动与制造、低位起身评审、深蹲任务、部件导览、单件查看、动态剖切、路径播放、动作联动与闭环误差回归检查
 // [POS]: 浏览器验收入口
 // [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
 const { chromium } = require('playwright');
@@ -84,8 +84,19 @@ async function verify(){
       if(process.env.G1_SHOTS)await page.screenshot({path:path.join(process.env.G1_SHOTS,name+'.png')});
     };
     const mode=async name=>{
-      await click('[data-mode='+name+']');
+      await click('#modes [data-mode='+name+']');
       await page.waitForFunction(m=>window.__g1.state.mode===m,name);
+      const dark=['skeleton','blueprint'].includes(name);
+      const contrast=await page.locator('#model-caption > *, #hint').evaluateAll((labels,dark)=>{
+        const luminance=rgb=>rgb.map(v=>v/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4)
+          .reduce((sum,v,i)=>sum+v*[.2126,.7152,.0722][i],0);
+        const bg=luminance(dark?[15,62,112]:[220,228,237]);
+        return labels.map(el=>{
+          const fg=luminance(getComputedStyle(el).color.match(/\d+/g).slice(0,3));
+          return (Math.max(fg,bg)+.05)/(Math.min(fg,bg)+.05);
+        });
+      },dark);
+      assert(contrast.length>=4 && contrast.every(ratio=>ratio>=4.5),name+' caption contrast: '+contrast);
     };
     await page.goto(pathToFileURL(path.resolve('docs/index.html')).href);
     await page.waitForFunction(()=>window.__g1);

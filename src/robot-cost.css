@@ -13,7 +13,7 @@
 .robot-inputs input:invalid{border-color:var(--x)}
 .robot-metrics{grid-template-columns:repeat(3,minmax(0,1fr));color:var(--muted);font-size:13px}
 .robot-metrics>div{border-top:2px solid var(--accent);padding:10px 0}
-.robot-metrics strong{display:block;color:var(--accent);font-size:clamp(17px,1.7vw,26px)}
+.robot-metrics strong{display:block;color:var(--reading);font-size:clamp(17px,1.7vw,26px)}
 .robot-plots{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:36px;border-block:1px solid var(--line);padding-bottom:12px}
 .robot-step{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr) minmax(0,1fr);align-items:center;gap:0 10px;font-size:13px;line-height:1.35;min-height:30px;padding:4px 0}
 .robot-step b{text-align:right;font-weight:550}
@@ -21,7 +21,7 @@
 .robot-step>div{height:12px;background:var(--wash);position:relative}
 .robot-step i{display:block;position:absolute;inset-block:0;background:var(--z)}
 #robot-waterfall .robot-step:nth-child(-n+2) i,.robot-sum i,#robot-impacts .robot-step:first-child i{background:var(--accent)}
-.robot-sum{border-top:1px solid var(--line);color:var(--accent);font-weight:600}
+.robot-sum{border-top:1px solid var(--line);color:var(--reading);font-weight:600}
 @media(max-width:960px){
   .robot-plots{grid-template-columns:minmax(0,1fr);gap:0}
   .robot-inputs{grid-template-columns:repeat(3,minmax(0,1fr))}

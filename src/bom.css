@@ -12,7 +12,7 @@
 .bom-lab input:invalid{border-color:var(--x)}
 .bom-summary,.bom-head,.bom-result{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .bom-summary{margin-top:14px}
-.bom-summary b,.bom-result strong{color:var(--accent)}
+.bom-summary b,.bom-result strong{color:var(--reading)}
 .bom-grid section{min-width:0;border-top:2px solid var(--accent);padding-top:12px}
 .bom-head h3{font-size:18px;margin:0}
 .bom-head select{width:auto;max-width:100%}

@@ -19,7 +19,7 @@
 .eng h4{margin:14px 0 6px;font-size:13px}
 .eng-title{margin-bottom:12px}
 [data-eng-result]{margin-top:18px}
-.eng [data-level]{color:var(--accent)}
+.eng [data-level]{color:var(--reading)}
 .eng [data-level=fail]{color:#af352b}
 .eng [data-level=unknown]{color:var(--muted)}
 .eng-meter{display:grid;grid-template-columns:1.1fr 1.3fr 1.8fr .7fr;align-items:center;gap:10px;font-size:13px;min-height:32px;text-align:right}

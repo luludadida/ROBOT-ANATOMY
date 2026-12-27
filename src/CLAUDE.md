@@ -28,19 +28,19 @@ members:
   bom.css: 双路线物料表、成本构成与批量模拟布局
   risk.js: 国产替代进度、供应瓶颈与证据核对
   risk.css: 风险热力图、状态图例与窄屏布局
-  market.js: 企业图谱、报价、选型与候选报告导出
+  market.js: 供应商对照、上游回查、报价、选型与报告导出
   market.css: 企业对照、成本构成图与评审表布局
   sourcing.js: 部件替代验证、批量成本计算与评分准入
   market-gear.js: 行星与谐波厂商型号及资料
   market-motor.js: 电机、编码器与轴承厂商型号及资料
   market-linear.js: 滚柱与滚珠丝杠厂商型号及资料
-  supply.js: 产业全景、节点追溯、三维跳转和清单导出
+  supply.js: 部件评审、工具分组、节点追溯、三维跳转和清单导出
   supply-map.js: 八个系统研究入口和模型定位索引
   supply-gear.js: 行星与谐波减速器的工艺和来源
   supply-motor.js: 电机、编码器和轴承的工艺和来源
   supply-linear.js: 滚柱和滚珠丝杠的工艺和来源
   chain.js: 四种传动的加工、检验与应用案例
-  chain.css: 产业全景、工艺案例与评审清单布局
+  chain.css: 产业链分层导航、部件评审和工艺案例布局
   desk.js: 侧栏、选中部件近景、模型定位与快捷键
   desk.css: 工作台分栏、图标尺寸、专注视图与手机抽屉
   comparison.js: 四种传动同步输入、运动读数和零件选择

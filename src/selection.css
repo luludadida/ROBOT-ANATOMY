@@ -2,7 +2,6 @@
 [OUTPUT]: 工况输入、利用率标尺和路线对照视图
 [POS]: 产业链性能、决策与整机预算的共享界面
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
-#chain .supply-nav{gap:0 18px}
 .eng{font:400 14px/1.55 var(--body);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .eng-tools,.eng-title,.eng-actions{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .eng-tools{background:var(--wash);padding:10px 14px;margin-bottom:16px}
@@ -41,12 +40,10 @@
 .eng-routes button{margin-top:auto}
 .eng-routes button:disabled{opacity:.5;cursor:not-allowed}
 @media(max-width:1140px){
- #chain .supply-nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0}
  .eng-columns{grid-template-columns:minmax(0,1fr)}
  .eng-routes{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(max-width:640px){
- #chain .supply-nav{grid-template-columns:repeat(3,minmax(0,1fr))}
  .eng-routes{grid-template-columns:minmax(0,1fr)}
  .eng-tools label{width:100%;flex-basis:100%}
  .eng-meter{grid-template-columns:1.2fr 1.6fr .8fr;font-size:12px;gap:4px}

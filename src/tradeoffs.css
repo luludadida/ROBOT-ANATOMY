@@ -2,8 +2,6 @@
 [OUTPUT]: 负载波形、预算入口和交互式前沿布局
 [POS]: 产业研究的时序与多目标视图样式
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
-#chain .supply-nav{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:0}
-#chain .supply-nav button{padding:8px 0}
 #chain #active-profile{max-width:100%;white-space:normal;overflow-wrap:anywhere}
 .profile-picker{display:flex;flex-wrap:wrap;gap:8px}
 #chain .profile-picker button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
@@ -25,12 +23,9 @@
 #pareto-detail button{white-space:normal;margin:2px}
 #pareto-design{width:100%}
 @media(max-width:1080px){
- #chain .supply-nav{grid-template-columns:repeat(5,minmax(0,1fr))}
  .pareto-main{grid-template-columns:1fr}
 }
 @media(max-width:670px){
- #chain .supply-nav{grid-template-columns:repeat(3,minmax(0,1fr))}
- #chain .supply-nav button{font-size:12px;padding:6px 0}
  .wave-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
  .pareto-plot text{font-size:16px}
 }

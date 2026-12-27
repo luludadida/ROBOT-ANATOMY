@@ -1,4 +1,4 @@
-/* [INPUT]: sourcing.js 的研究情景、supply.js 的导航与下载清单、项目保存
+/* [INPUT]: sourcing.js 的研究情景、supply.js 的导航、部件选择与下载清单、项目保存
 [OUTPUT]: marketTabs、renderMarket 和 marketReport
 [POS]: 企业关系、成本与选型共用同一部件上下文及候选顺序
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
@@ -89,7 +89,7 @@ function sourcingSummary(plan,rows){
 function renderMarket(view,p,parts){
   const rows=marketRows(p.id),plan=sourcingPlan(p.id);
   const root=$('#market');
-  root.innerHTML=`<div class="supply-parts">${parts.map(x=>`<button class="btn" data-market-part="${x.id}" aria-pressed="${x.id===p.id}">${x.name} · ${marketRows(x.id).length}</button>`).join('')}</div>
+  root.innerHTML=`${supplyPicker(parts,p,true)}
     ${view==='vendors'?marketNetwork(parts):''}
     ${marketSetup(view,plan,p)}
     <div class="market-cards" style="--columns:${rows.length}">${rows.map((r,i)=>marketCard(r,i,view,plan)).join('')}</div>
@@ -98,9 +98,12 @@ function renderMarket(view,p,parts){
     <div class="supply-actions">
       <button class="btn" id="market-next">${view==='vendors'?tr('核算成本与交期','Check cost and delivery'):view==='cost'?tr('进入选型评分','Rate candidates'):tr('复核公开规格','Revisit specifications')} →</button>
       <button class="btn" id="market-map">${tr('追溯工艺与来源','Trace processes')}</button>
+    </div>
+    <details class="supply-deeper market-files"><summary>${tr('导出供应商评审','Export supplier reviews')}</summary>
+    <div class="supply-actions">
       <button class="btn" id="market-export">${tr('导出本部件评审','Export part review')} ↓ Markdown</button>
       <button class="btn" id="market-all">${tr('导出全部部件','Export all parts')} ↓ Markdown</button>
-    </div>`;
+    </div></details>`;
   function refresh(){
     root.querySelectorAll('.market-out').forEach((out,i)=>out.innerHTML=marketOutput(plan,plan.entries[i],view));
     const summary=root.querySelector('.chain-question');
@@ -137,6 +140,8 @@ function renderMarket(view,p,parts){
   $('#market-map').onclick=()=>{
     supply.module=0;
     $('#chain [data-supply-view=map]').click();
+    $('#supply-trace').open=true;
+    $('#supply-trace').scrollIntoView({block:'nearest'});
   };
   $('#market-all').onclick=()=>downloadReview(parts.flatMap(part=>[...marketReport(part),'','---','']),'actuator-sourcing.md');
   $('#market-export').onclick=()=>downloadReview(marketReport(p),'actuator-'+p.id+'.md');

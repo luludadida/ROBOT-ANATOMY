@@ -8,9 +8,38 @@ A 3D workbench for robotics product managers to explore how the Unitree G1 is bu
 
 </div>
 
-![Unitree G1 in a full squat with a comparison of left hip, knee and ankle angles](docs/rise-en.png)
+## Five systems make up the humanoid body
 
-## A loaded rise requires separate checks for joint travel, torque and heat
+In **Anatomy**, select a part on the 3D model or find it in the catalog to see where it sits, what it does and how it connects to neighboring parts. The catalog groups the Unitree G1’s components into five systems.
+
+![Unitree G1 with the parts catalog, camera and joint labels, and a breakdown of degrees of freedom](docs/home-en.png)
+
+| System | Representative components | Role in the robot |
+| --- | --- | --- |
+| Perception | Depth camera, 3D lidar, torso and pelvis inertial measurement units (IMUs) | Measure distances to surrounding objects and sense body acceleration and angular velocity. |
+| Actuation | Shoulder, elbow, wrist, waist, hip, knee and ankle actuators | Move the limbs and torso to raise an arm, turn or bend a knee. |
+| Compute & I/O | Motion control computer, internal Ethernet switch and I/O ports | Process sensor readings, compute joint commands and transmit them to the drives. |
+| Power | Battery pack, battery management system (BMS) and power distribution board | Store and distribute energy and monitor battery condition. |
+| Structure | Torso, pelvis, thighs, lower legs and feet | Connect the joints, support the body and transfer loads. |
+
+**Follow the left leg.** Select **Left Thigh**, **Left Knee** and **Left Calf** in the catalog to see how the knee actuator connects the two load-bearing segments. In **Systems → System paths**, trace power and commands to the knee and see how joint feedback returns to the controller.
+
+The G1 model has **29 degrees of freedom** across the arms (14), legs (12) and waist (3). These count independent axes of motion. A single joint region can have several axes, as each hip does with its three axes of rotation.
+
+## Inside the joint actuator
+
+The exploded knee model shows the drive board, stator windings, permanent magnet rotor and planetary gears. In this example, the motor turns the sun gear four times for every turn of the carrier. Assessing continuous joint torque also requires the motor’s sustained output at the corresponding speed, transmission efficiency and cooling conditions.
+
+| Frameless torque motor | Strain wave reducer |
+| :--- | :--- |
+| [![Longitudinal section of a frameless torque motor](docs/cut-en.png)](docs/cut-en.png) | [![Exploded strain wave reducer](docs/reducer-en.png)](docs/reducer-en.png) |
+| Moving the section plane reveals the stationary copper windings and the magnets that rotate with the rotor. | With the 42-tooth circular spline fixed, one revolution of the wave generator turns the 40-tooth flexspline back two tooth pitches. |
+
+The **Component lab** also includes a planetary roller screw, a quadrature encoder and a six-axis force/torque sensor. All five models support rotation, exploded views, part isolation and cross sections. These examples illustrate general principles. The G1’s installed components and gear ratios cannot be inferred from them.
+
+## Product review example — rising with a payload
+
+![Unitree G1 in a full squat with a comparison of left hip, knee and ankle angles](docs/rise-en.png)
 
 Consider a warehouse robot that must stand up holding a box and repeat the lift throughout a shift. An unloaded squat shows the starting posture. To assess the task, the product team also needs to specify the weight and position of the box, the time allowed for each lift and the work cycle.
 
@@ -25,17 +54,6 @@ In the preset motion, the left knee flexes 65.9° in a half squat and 114.6° in
 | Repeated lifts | A single cycle cannot establish thermal performance. | Temperature rise, derating and time per lift at the target duty cycle |
 
 Use **Review** to record the payload, rise time and acceptance criteria, then export the brief as Markdown. These inputs document requirements and leave the preset motion unchanged. The viewer approximates foot placement. It does not solve contact forces or verify balance or payload capacity.
-
-## Continuous torque depends on more than the gear ratio
-
-In the knee teaching model, the input shaft turns four times for each turn of the output. Assessing continuous joint torque also requires the motor’s sustained output at the corresponding speed, transmission efficiency and cooling conditions.
-
-| Frameless torque motor | Strain wave reducer |
-| :--- | :--- |
-| [![Longitudinal section of a frameless torque motor](docs/cut-en.png)](docs/cut-en.png) | [![Exploded strain wave reducer](docs/reducer-en.png)](docs/reducer-en.png) |
-| Moving the section plane reveals the stationary copper windings and the magnets that rotate with the rotor. | With the 42-tooth circular spline fixed, one revolution of the wave generator turns the 40-tooth flexspline back two tooth pitches. |
-
-The **Component lab** also includes a planetary roller screw, a quadrature encoder and a six-axis force/torque sensor. All five models support rotation, exploded views, part isolation and cross sections. These examples illustrate general principles. The G1’s installed components and gear ratios cannot be inferred from them.
 
 ## Three planetary gearboxes share a 5:1 ratio but use different torque ratings
 

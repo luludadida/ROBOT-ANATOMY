@@ -1,5 +1,5 @@
 // [INPUT]: check.cjs 离线浏览器、check-supply.cjs 场景和中英文 README
-// [OUTPUT]: captureReadme 生成两份介绍页引用的 PNG
+// [OUTPUT]: captureReadme 生成整机首图与两份介绍页的案例截图
 // [POS]: 发布截图生成与完整性校验
 // [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
 const assert=require('node:assert/strict');
@@ -38,6 +38,7 @@ module.exports=async function captureReadme(page,click,faults){
   for(const lang of ['zh-CN','en']){
     const en=lang==='en';
     if(en)await click('#language');
+    await capture(en?'home-en':'home',lang);
     await click('#start-study');
     await click('[data-start-depth="1"]');
     assert.equal(await page.innerText('.study-finding b'),'48.7°');

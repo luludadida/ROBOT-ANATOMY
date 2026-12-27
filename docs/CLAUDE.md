@@ -18,6 +18,7 @@ members:
   manufacturing.png: 波发生器凸轮的制造和检验示例
   knee-profile.png: 左膝选型档案、当前角度和证据入口
   knee-study.png: 低位起身与三关节角差研究视图
+  home-en.png: 英文整机目录、关节标注与自由度分布图
   home.png: 工业白三栏工作台与自由度分布图
   chain-en.png: 英文行星减速器部件与均载问题
   suppliers-en.png: 英文候选型号和三项扭矩口径对照

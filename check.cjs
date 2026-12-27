@@ -257,11 +257,10 @@ async function verify(){
     await page.locator('#inspector').evaluate(e=>e.scrollTop=0);
 
     assert.deepEqual(await page.locator('.dist-row b').allTextContents(),['14','12','3']);
-    const [arms,legs,waist]=await page.locator('.dist-plot i').evaluateAll(bars=>
-      bars.map(bar=>getComputedStyle(bar).backgroundColor.match(/\d+/g).map(Number)));
-    assert.deepEqual(arms,legs,'The limb total groups arms and legs');
-    assert(arms[2]>arms[1] && arms[1]>arms[0] && waist[0]>arms[0] && waist[1]>arms[1],
-      'Emphasize the limbs in blue against a quieter waist bar');
+    const bars=await page.locator('.dist-plot i').evaluateAll(nodes=>
+      nodes.map(node=>getComputedStyle(node).backgroundColor));
+    const accent=await page.locator('#start-mission').evaluate(el=>getComputedStyle(el).backgroundColor);
+    assert.deepEqual(bars,[accent,accent,'rgb(149, 168, 190)']);
     assert.equal(await page.locator('#swatches,[data-pick]').count(),0);
     assert.equal(await page.evaluate(()=>getComputedStyle(document.querySelector('#inspector')).backgroundColor),'rgb(255, 255, 255)');
     assert.equal(await page.locator('#catalog [data-kind=module]').count(),29);

@@ -22,7 +22,7 @@
 .budget-stack i{height:16px;display:block}
 .budget-stack i:first-child,#budget-detail>div:first-child b:before{background:var(--bp)}
 .budget-stack i:nth-child(2),#budget-detail>div:nth-child(2) b:before{background:var(--accent)}
-.budget-stack i:nth-child(3),#budget-detail>div:nth-child(3) b:before{background:var(--chart-context)}
+.budget-stack i:nth-child(3),#budget-detail>div:nth-child(3) b:before{background:var(--y)}
 #budget-detail>div{display:grid;gap:2px;border-top:1px solid var(--line);padding:8px 0;font-size:13px}
 #budget-detail b:before{content:"";display:inline-block;height:9px;width:9px;margin-right:8px}
 .multi-budget summary{margin-top:14px;color:var(--accent);cursor:pointer}

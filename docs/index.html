@@ -19,10 +19,8 @@
   --accent: #1662ce;
   --field-bg: #f3f6f9;
   --field-radius: 7px;
-  --chart-focus: #205799;
-  --chart-context: #8294ac;
-  --reading: #173e70;
-  --reading-soft: #eef3fa;
+  --reading: #106c68;
+  --reading-soft: #edf7f5;
   --caption-size: 12px;
   --text-size: 14px;
   --title-size: 22px;
@@ -944,7 +942,7 @@ body.has-lab #legend,body.has-lab #hint,body.has-lab #titleblock,body.has-pose #
 .market-bar i,.market-key span:before{background:var(--accent)}
 .market-bar i:nth-child(2),.market-key+.market-key span:before{background:var(--z)}
 .market-bar i:nth-child(3),.market-key+.market-key+.market-key span:before{background:var(--bp)}
-.market-bar i:nth-child(4),.market-key+.market-key+.market-key+.market-key span:before{background:var(--chart-context)}
+.market-bar i:nth-child(4),.market-key+.market-key+.market-key+.market-key span:before{background:var(--y)}
 .market-key{display:flex;justify-content:space-between;font-size:13px}
 .market-key span:before{content:'';display:inline-block;width:8px;height:8px;margin-right:6px}
 #market .supply-actions{margin-top:16px}
@@ -1038,7 +1036,7 @@ body.has-lab #legend,body.has-lab #hint,body.has-lab #titleblock,body.has-pose #
 .bom-color-0{--cost:var(--accent)}
 .bom-color-1{--cost:var(--z)}
 .bom-color-2{--cost:var(--bp)}
-.bom-color-3{--cost:var(--chart-context)}
+.bom-color-3{--cost:var(--y)}
 .bom-color-4{--cost:var(--bp-line)}
 .bom-color-5{--cost:var(--muted)}
 .bom-color-6{--cost:var(--fg)}
@@ -1270,7 +1268,7 @@ body.has-lab #legend,body.has-lab #hint,body.has-lab #titleblock,body.has-pose #
 .budget-stack i{height:16px;display:block}
 .budget-stack i:first-child,#budget-detail>div:first-child b:before{background:var(--bp)}
 .budget-stack i:nth-child(2),#budget-detail>div:nth-child(2) b:before{background:var(--accent)}
-.budget-stack i:nth-child(3),#budget-detail>div:nth-child(3) b:before{background:var(--chart-context)}
+.budget-stack i:nth-child(3),#budget-detail>div:nth-child(3) b:before{background:var(--y)}
 #budget-detail>div{display:grid;gap:2px;border-top:1px solid var(--line);padding:8px 0;font-size:13px}
 #budget-detail b:before{content:"";display:inline-block;height:9px;width:9px;margin-right:8px}
 .multi-budget summary{margin-top:14px;color:var(--accent);cursor:pointer}
@@ -1711,9 +1709,9 @@ body:is(.has-lab,.has-pose) #part-tools{display:none}
 .dist-row{display:flex;align-items:center;font-size:13px;min-height:27px}
 .dist-row>span:first-child{width:4em}
 .dist-plot{display:flex;align-items:center;flex:1;margin-right:29px;border-left:1px solid #b7c5d4;min-height:27px}
-.dist-plot i{height:12px;flex:none;background:var(--chart-focus);border-radius:0 3px 3px 0}
+.dist-plot i{height:12px;flex:none;background:var(--accent);border-radius:0 3px 3px 0}
 .dist-plot b{padding-left:7px;font:600 13px var(--mono)}
-.dist-row:nth-last-child(2) i{background:var(--chart-context)}
+.dist-row:nth-last-child(2) i{background:#95a8be}
 
 /* [INPUT]: 工业白主题、执行器页签与膝关节研究视图
 [OUTPUT]: 场景入口、角差对照图、证据类型和评审清单
@@ -6591,9 +6589,9 @@ function labelFor(ud) {
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
 const lab = {active:false, playing:false, action:'squat', phase:0.36, rate:0.5, depth:1, last:0};
 const traces = [
-  ['left_hip_pitch_joint','#526d8b','髋','Hip'],
-  ['left_knee_joint','var(--chart-focus)','膝','Knee'],
-  ['left_ankle_pitch_joint','#414653','踝','Ankle']
+  ['left_hip_pitch_joint','#00766e','髋','Hip'],
+  ['left_knee_joint','#354d80','膝','Knee'],
+  ['left_ankle_pitch_joint','#854481','踝','Ankle']
 ];
 const center = new T.Vector3();
 const localMassPoint = new T.Vector3();

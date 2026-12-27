@@ -1,5 +1,5 @@
 // [INPUT]: 负载谱、帕累托支配与工程筛选公式与 check.cjs 的离线页面、点击与截图工具
-// [OUTPUT]: verifySupply 核验窄屏图文对齐、部件插图、会议纪要、四组十类部件、供方对照与旧项目迁移、分层导航、报价、性能选型、路线、整机与总成预算、替代风险、项目恢复和三维往返
+// [OUTPUT]: verifySupply 核验窄屏图文对齐、部件插图、会议纪要、四组十一类部件、供方对照与旧项目迁移、分层导航、报价、性能选型、路线、整机与总成预算、替代风险、项目恢复和三维往返
 // [POS]: 产业链回归模块，复用主测试的浏览器会话
 // [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
 const assert=require('node:assert/strict');
@@ -32,7 +32,7 @@ function verifyDriveDemand(){
 verifyDriveDemand();
 module.exports=async function verifySupply(page,click,shot){
     await click('#chain-nav');
-    const groups={power:['motor','driver'],drive:['planetary','harmonic','roller','ball'],sense:['encoder','torque','force'],support:['bearing']};
+    const groups={power:['motor','driver'],drive:['planetary','harmonic','roller','ball'],sense:['encoder','torque','force'],support:['bearing','brake']};
     const choose=async (id,market=false)=>{
       const key=Object.keys(groups).find(k=>groups[k].includes(id));
       const attr=market?'data-market-part':'data-supply-part';
@@ -58,7 +58,7 @@ module.exports=async function verifySupply(page,click,shot){
     await click('#supply-vendors');
     await shot('suppliers');
     await click('.market-network summary');
-    assert.equal(await page.locator('[data-network-part]').count(),24);
+    assert.equal(await page.locator('[data-network-part]').count(),26);
     await page.locator('.market-network').evaluate(n=>n.scrollIntoView({block:'center'}));
     await shot('supplier-network');
     await click('[data-network-part=roller][data-network-index="1"]');
@@ -66,11 +66,11 @@ module.exports=async function verifySupply(page,click,shot){
     await click('.market-files summary');
     const [allParts]=await Promise.all([page.waitForEvent('download'),click('#market-all')]);
     const allText=require('node:fs').readFileSync(await allParts.path(),'utf8');
-    assert.equal(allText.match(/^## /gm).length,24);
-    assert.equal(allText.match(/^# /gm).length,10);
+    assert.equal(allText.match(/^## /gm).length,26);
+    assert.equal(allText.match(/^# /gm).length,11);
     if(process.env.G1_SHOTS)await allParts.saveAs(path.join(process.env.G1_SHOTS,'actuator-sourcing.md'));
     let marketCount=0;
-    for(const key of ['harmonic','motor','driver','encoder','torque','force','bearing','roller','ball','planetary']){
+    for(const key of ['harmonic','motor','driver','encoder','torque','force','bearing','brake','roller','ball','planetary']){
       await choose(key,true);
       const sources=await page.locator('#market article a').evaluateAll(links=>links.map(a=>a.href));
       assert(sources.length>=2&&sources.every(url=>url.startsWith('https://')));
@@ -79,7 +79,7 @@ module.exports=async function verifySupply(page,click,shot){
       marketCount+=sources.length;
       assert(!/undefined|null/.test(await page.innerText('#market')));
     }
-    assert.equal(marketCount,24);
+    assert.equal(marketCount,26);
     await click('#market-next');
     const firstVendor='[data-vendor="0"] ';
     const marketField=k=>'[data-field='+k+']';
@@ -124,7 +124,7 @@ module.exports=async function verifySupply(page,click,shot){
     assert(reportText.includes('超出交期')&&reportText.includes('125.00')&&reportText.includes('60ZDWF'));
 
   await tab('risk');
-  assert.equal(await page.locator('[data-risk-part]').count(),10);
+  assert.equal(await page.locator('[data-risk-part]').count(),11);
   const kneeRisk='[data-risk-part=planetary]';
   assert(await page.locator(kneeRisk+' summary [data-risk-level=blocked]').count()>=1);
   await shot('risk');
@@ -281,9 +281,18 @@ module.exports=async function verifySupply(page,click,shot){
     await click('#chain [data-supply-part=planetary]');
     assert.equal(await page.getAttribute('[data-stage="3"]','aria-pressed'),'true');
     assert(await page.locator('.supply-evidence').isVisible());
-    for(const id of ['planetary','harmonic','motor','driver','encoder','torque','force','bearing','roller','ball']){
+    for(const id of ['planetary','harmonic','motor','driver','encoder','torque','force','bearing','brake','roller','ball']){
       await choose(id);
       assert(!/undefined|null/.test(await page.innerText('.supply-lesson')));
+      if(id==='brake'){
+        const image=()=>page.locator('[data-diagram]').evaluate(el=>el.toDataURL());
+        const off=await image();
+        await click('[data-brake="1"]');
+        assert(off!==await image());
+        assert.match(await page.innerText('.supply-part span'),/间隙/);
+        await click('[data-brake="0"]');
+        assert(off===await image());
+      }
       if(['encoder','bearing'].includes(id))assert(await page.locator('.chain-links a[href^="https://www.unitree.com/g1"]').count());
       assert.equal(await page.getAttribute('[data-diagram]','data-diagram'),id);
       if(process.env.G1_SHOTS)await page.locator('[data-diagram]').screenshot({path:path.join(process.env.G1_SHOTS,'art-'+id+'.png')});
@@ -353,11 +362,11 @@ module.exports=async function verifySupply(page,click,shot){
     await tab('history');
     const before=await page.locator('#project-select option').count();
     const legacy=JSON.parse(require('node:fs').readFileSync(await meetingBackup.path(),'utf8'));
-    assert.equal(legacy.schema,5);
+    assert.equal(legacy.schema,6);
     legacy.schema=4;
     legacy.catalog=legacy.catalog.slice(0,7);
     for(const project of legacy.projects)for(const {draft} of [project,...project.versions]){
-      for(const id of ['driver','torque','force']){
+      for(const id of ['driver','torque','force','brake']){
         delete draft.plans[id];
         delete draft.minutes[id];
       }

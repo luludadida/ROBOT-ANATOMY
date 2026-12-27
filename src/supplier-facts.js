@@ -33,6 +33,14 @@ function supplierFacts(id){
       },
       takeaway:tr('堵转时转速为零。请在相同转速和散热条件下比较连续扭矩。','Stall occurs at zero speed. Compare continuous torque at matching speed and cooling.')
     },
+    brake:{
+      axes:[tr('力矩口径','Torque basis'),tr('线圈电压','Coil voltage'),tr('最高转速','Max speed')],
+      values:{
+        'ROBA servostop Cobot 80':[tr('标称 4 N·m','Rated 4 N·m'),tr('过励磁 24 V · 保持释放 8 V','24 V boost · 8 V hold'),'5500 rpm'],
+        'KS 10006A00-0001':[tr('静态 3.3 N·m','Static 3.3 N·m'),tr('额定 24 V','Nominal 24 V'),'8000 rpm']
+      },
+      takeaway:tr('先核对力矩定义与线圈供电方式。最高转速不能用来判断急停能力。','Match torque definitions and coil supply conditions. Maximum speed does not establish stopping capacity.')
+    },
     driver:{
       axes:[tr('供电电压','Supply'),tr('电流口径','Current basis'),tr('短时能力','Short duty')],
       values:{

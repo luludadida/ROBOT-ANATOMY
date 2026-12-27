@@ -223,3 +223,6 @@
 .joint-evidence svg{width:100%;max-width:420px;font:550 13px var(--body);color:var(--accent);background:var(--wash);border-radius:var(--r)}
 .joint-evidence p{margin:6px 0;color:var(--muted)}
 @media(max-width:680px){.joint-evidence{grid-template-columns:minmax(0,1fr);gap:12px}}
+
+#chain .supply-part .supply-actions [data-brake][aria-pressed=true]{background:var(--select);color:var(--accent);border-color:#b7d0f4;font-weight:650}
+@media(max-width:440px){.part-groups button span+span{line-height:1.2}}

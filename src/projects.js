@@ -1,5 +1,5 @@
 /* [INPUT]: sourcingStudy、supply.saved、会议纪要、BOM、任务谱与整机预算情景及浏览器本地存储
-[OUTPUT]: assembly、saveResearch、researchBook、captureResearch 与项目切换、版本恢复、七类部件备份迁移
+[OUTPUT]: assembly、saveResearch、researchBook、captureResearch 与项目切换、版本恢复、旧目录备份迁移
 [POS]: 产业研究的本地存储边界。按产品型号核对候选顺序，快照独立于工作副本
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
 const researchKey='robot-anatomy:actuator-projects:v1';
@@ -70,8 +70,9 @@ function validateResearchFile(data){
     for(const project of data.projects)for(const {draft} of [project,...project.versions])draft.minutes=newMinutes();
     data.schema=4;
   }
-  if(data?.schema===4){
+  if(data?.schema===4||data?.schema===5){
     const prior=['planetary','harmonic','motor','encoder','bearing','roller','ball'];
+    if(data.schema===5)prior.push('driver','torque','force');
     const oldCatalog=researchCatalog.filter(([id])=>prior.includes(id));
     if(JSON.stringify(data.catalog)!==JSON.stringify(oldCatalog))throw Error('Unknown catalog');
     for(const project of data.projects)for(const {draft} of [project,...project.versions]){
@@ -82,16 +83,16 @@ function validateResearchFile(data){
       }
     }
     data.catalog=researchCatalog;
-    data.schema=5;
+    data.schema=6;
   }
-  if(data?.schema!==5||JSON.stringify(data.catalog)!==JSON.stringify(researchCatalog)||
+  if(data?.schema!==6||JSON.stringify(data.catalog)!==JSON.stringify(researchCatalog)||
     !Array.isArray(data.projects)||!Number.isInteger(data.active)||!data.projects[data.active]||
     !data.projects.every(p=>title(p.name)&&validResearchDraft(p.draft)&&Array.isArray(p.versions)&&
       p.versions.every(v=>title(v.label)&&typeof v.time==='string'&&Number.isFinite(new Date(v.time).getTime())&&validResearchDraft(v.draft))))throw Error('Invalid project');
   return data;
 }
 function researchFile(projects=researchBook.projects,active=researchBook.active){
-  return {schema:5,catalog:researchCatalog,projects,active};
+  return {schema:6,catalog:researchCatalog,projects,active};
 }
 function startResearch(){
   try{

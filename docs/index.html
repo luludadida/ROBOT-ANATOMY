@@ -928,6 +928,9 @@ body.has-lab #legend,body.has-lab #hint,body.has-lab #titleblock,body.has-pose #
 .joint-evidence p{margin:6px 0;color:var(--muted)}
 @media(max-width:680px){.joint-evidence{grid-template-columns:minmax(0,1fr);gap:12px}}
 
+#chain .supply-part .supply-actions [data-brake][aria-pressed=true]{background:var(--select);color:var(--accent);border-color:#b7d0f4;font-weight:650}
+@media(max-width:440px){.part-groups button span+span{line-height:1.2}}
+
 /* [INPUT]: 工作台配色与 market.js 的企业列、报价和评审结果
 [OUTPUT]: 产业链三项规格对照与单件成本构成图
 [POS]: 复用 chain.css 导航并适配窄屏
@@ -9981,8 +9984,8 @@ function motorSupply(){
 }
 
 /* [INPUT]: locale.js 的 tr、关节驱动参考设计与传感器厂商资料
-[OUTPUT]: controlSupply 返回驱动器、关节力矩和六维力传感器的双语条目
-[POS]: 执行器产业链的电流控制与力觉反馈分支
+[OUTPUT]: controlSupply 返回驱动器、力觉传感器与失电制动器的双语条目
+[POS]: 执行器产业链的电流控制、力觉反馈与失电保持分支
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
 function controlSupply(){
   const bonding={title:tr('Micro-Measurements · 应变片粘接与固化','Micro-Measurements · Gauge bonding and curing'),url:'https://docs.micro-measurements.com/?id=16721#page=3'};
@@ -10042,6 +10045,25 @@ function controlSupply(){
         bonding,
         {title:tr('ATI · 标定矩阵','ATI · Calibration matrix'),url:'https://www.ati-ia.com/app_content/documents/9610-05-1017%20DAQ.pdf#page=25'},
         {title:tr('ATI · 六轴测量与坐标变换','ATI · Six-axis sensing and tool transforms'),url:'https://www.ati-ia.com/products/ft/ft_productDesc.aspx'}
+      ]
+    },
+    {
+      id:'brake',
+      name:tr('电磁制动器','Electromagnetic brake'),
+      role:tr('以弹簧加压型为例。断电时，弹簧推动衔铁夹紧摩擦盘。通电后，电磁铁吸回衔铁，轴可转动。G1 是否装配未核实。','In a spring-applied brake, springs clamp the friction disc when power is off. Energizing the coil retracts the armature and frees the shaft. G1 installation is unverified.'),
+      risk:tr('静态保持力矩合格，仍需单独验证运动中制动的能量和温升。气隙偏差还会影响释放可靠性。','Static torque alone does not establish stopping energy or thermal limits. Air gap variation can also affect release.'),
+      ask:tr('能否提供热态最小保持力矩、断电到抱紧的时间，以及允许的单次制动功和累计制动功？','Can you document minimum hot holding torque, engagement time after power loss and allowable work per stop and over the service life?'),
+      stages:[
+        {name:tr('摩擦材料与对偶钢片','Friction lining and steel plate'),detail:tr('摩擦材料与对偶面配套选型。核对干式工况下的材料组合、磨损与污染敏感性。','Match the lining to the counterface. Check wear and contamination sensitivity under dry conditions.'),ref:0},
+        {name:tr('端面磨床','Face grinder'),detail:tr('圆盘端面磨削示例。核对磨后平面度与平行度，设备案例来自车辆压盘加工。','Check flatness and parallelism after face grinding. The equipment example covers vehicle pressure plates.'),ref:1},
+        {name:tr('磨削砂轮','Grinding wheel'),detail:tr('砂轮加工金属对偶面。按材料复核砂轮规格、表面粗糙度和热损伤。','For the metal counterface, verify wheel specification, surface roughness and thermal damage.'),ref:1},
+        {name:tr('静态保持与动态制动','Holding and stopping tests'),detail:tr('分别索取静态防滑移试验和指定转速、惯量下的制动记录。最高转速不等于允许急停转速。','Request a static slip test and stopping records for the specified speed and inertia. Maximum running speed is not an emergency-stop rating.'),ref:2}
+      ],
+      refs:[
+        {title:tr('Ortlinghaus · 摩擦副','Ortlinghaus · Friction pairs'),url:'https://www.ortlinghaus.com/english/products/plates/plates.html'},
+        {title:tr('COMEC · 压盘磨削','COMEC · Plate grinding'),url:'https://www.comecpn.com/en/brakeclutch-line/rtv612-flywheel-and-clutch-pressure-plate-grinder'},
+        {title:tr('mayr · 保持与动态制动','mayr · Holding and dynamic braking'),url:'https://www.mayr.com/en/products/more-products/product-glossary/brakes/brake-systems'},
+        {title:tr('Kendrion · 弹簧制动原理','Kendrion · Spring-applied brakes'),url:'https://www.kendrion.com/en/products-services/industrial-brakes/spring-applied-brakes/servo-line'}
       ]
     }
   ];
@@ -10218,9 +10240,9 @@ function linearMarket(){
   ];
 }
 
-/* [INPUT]: locale.js 的 tr、驱动器与传感器厂商规格页
-[OUTPUT]: controlMarket 返回六条候选记录，controlSourcingNotes 返回工况与复核项
-[POS]: 执行器产业链的驱动与力觉供方数据
+/* [INPUT]: locale.js 的 tr、驱动器、制动器与传感器厂商规格页
+[OUTPUT]: controlMarket 返回八条候选记录，controlSourcingNotes 返回工况与复核项
+[POS]: 执行器产业链的驱动、制动与力觉供方数据
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
 function controlMarket(){
   return [
@@ -10259,11 +10281,27 @@ function controlMarket(){
       spec:tr('SI-290-10 标定下，Fx、Fy 各 290 N，Fz 为 580 N，三个力矩轴各 10 N·m。','With SI-290-10 calibration, Fx and Fy are each rated at 290 N, Fz at 580 N and each moment axis at 10 N·m.'),
       limit:tr('按传感器坐标系分解工具载荷，计入工具偏心产生的力矩，再核对组合载荷边界。','Resolve tool loads in the sensor frame, include the moment from the tool offset and check the combined-load envelope.'),
       url:'https://ati-ia.com/products/ft/ft_models.aspx?id=Mini45'
+    },
+    {
+      part:'brake',cn:false,company:'mayr',model:'ROBA servostop Cobot 80',
+      spec:tr('规格 80，标称制动力矩 4 N·m。过励磁 24 V DC，维持释放 8 V DC，最高转速 5500 rpm。','Size 80. Rated braking torque 4 N·m. Overexcitation 24 V DC, holding voltage 8 V DC, maximum speed 5500 rpm.'),
+      limit:tr('核对过励磁时序与热态保持力矩，按配置图确认安装空间。','Check the release pulse, hot holding torque and installation drawing for the selected variant.'),
+      url:'https://www.mayr.com/en/service/product-configurator/safety-brakes/roba-servostop-cobot~40645'
+    },
+    {
+      part:'brake',cn:false,company:'Kendrion',model:'KS 10006A00-0001',
+      spec:tr('静态力矩 M4 为 3.3 N·m，额定电压 24 V。最高转速 8000 rpm，受急停制动功限制。','Static torque M4 is 3.3 N·m at a nominal voltage of 24 V. Maximum speed 8000 rpm, subject to emergency stopping work limits.'),
+      limit:tr('核对实际惯量下的制动功、气隙公差和寿命末期力矩。','Verify braking work at actual inertia, air gap tolerance and end-of-life torque.'),
+      url:'https://www.kendrion.com/en/productfinder/group/product/brakes/ks-10006a00-0001'
     }
   ];
 }
 function controlSourcingNotes(){
   return {
+    brake:[
+      tr('失电保持与急停边界','Power-off holding and stopping limits'),
+      tr('在同一安装轴、温度和磨损状态下比较最小保持力矩。','Compare minimum holding torque at the same shaft, temperature and wear state.'),
+      tr('分别索取接合与释放时间、单次制动功和允许次数。','Request engagement and release times, work per stop and permitted stop count.')],
     driver:[
       tr('功率级散热与电流采样','Power stage cooling and current sensing'),
       tr('统一母线电压、相电流定义、持续时间和散热条件。','Match bus voltage, phase current definition, duration and cooling.'),
@@ -10388,6 +10426,14 @@ function supplierFacts(id){
         'TBM2G-09413':[tr('持续堵转 2.05 N·m','Continuous stall 2.05 N·m'),'5,800 rpm',pending]
       },
       takeaway:tr('堵转时转速为零。请在相同转速和散热条件下比较连续扭矩。','Stall occurs at zero speed. Compare continuous torque at matching speed and cooling.')
+    },
+    brake:{
+      axes:[tr('力矩口径','Torque basis'),tr('线圈电压','Coil voltage'),tr('最高转速','Max speed')],
+      values:{
+        'ROBA servostop Cobot 80':[tr('标称 4 N·m','Rated 4 N·m'),tr('过励磁 24 V · 保持释放 8 V','24 V boost · 8 V hold'),'5500 rpm'],
+        'KS 10006A00-0001':[tr('静态 3.3 N·m','Static 3.3 N·m'),tr('额定 24 V','Nominal 24 V'),'8000 rpm']
+      },
+      takeaway:tr('先核对力矩定义与线圈供电方式。最高转速不能用来判断急停能力。','Match torque definitions and coil supply conditions. Maximum speed does not establish stopping capacity.')
     },
     driver:{
       axes:[tr('供电电压','Supply'),tr('电流口径','Current basis'),tr('短时能力','Short duty')],
@@ -10666,9 +10712,9 @@ function marketBoundary(id){
 
 /* [INPUT]: 320 × 240 逻辑画布、部件标识、tr 与 mechanisms.js 的 mechanismSpecs 与 transmissionFinish
 [OUTPUT]: supplyCaption 标识图中部位，drawSupplyArt 绘制执行器部件与测力传感器示意图
-[POS]: 产业链与部件实验室共用绘图层，展示关节驱动板、传动剖面和传感器弹性体
+[POS]: 产业链与部件实验室共用绘图层，展示制动器轴向剖面、关节驱动板、传动剖面和传感器弹性体
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
-function supplyCaption(id){
+function supplyCaption(id,released=false){
   return {
     planetary:tr('橙色太阳轮输入，青色行星架输出','Orange sun input · Teal carrier output'),
     harmonic:tr('橙色波发生器输入，青色柔轮输出','Orange wave generator input · Teal flexspline output'),
@@ -10677,12 +10723,14 @@ function supplyCaption(id){
     torque:tr('橙色应变片感知辐条形变，箭头表示扭转方向','Orange gauges sense spoke strain · arrow shows twist'),
     force:tr('十字弹性梁 · 蓝色区域为应变测量区','Cross flexure · blue areas indicate strain sensing'),
     encoder:tr('光学码盘示意 · 上方是读头','Optical disc example · read head at top'),
+    brake:released?tr('线圈吸回蓝色衔铁，摩擦盘两侧出现间隙','Coil retracts the blue armature · disc free'):
+      tr('弹簧推动蓝色衔铁，夹紧摩擦盘','Springs press the blue armature against the disc'),
     bearing:tr('深沟球轴承示意 · 钢球位于内外圈之间','Deep groove bearing · balls between the rings'),
     roller:tr('滚柱在橙色丝杠与青色螺母间传力','Rollers carry load between the orange screw and teal nut'),
     ball:tr('钢球沿青色螺母上的回流通道循环','Balls recirculate through the teal nut')
   }[id];
 }
-function drawSupplyArt(c,id){
+function drawSupplyArt(c,id,released=false){
   const {PI,sin,cos}=Math,turn=2*PI;
   const ink='#243950',edge='#526980',light='#f8fcff',blue='#32577b',voidColor='#14273b';
   function gradient(g,colors){
@@ -10933,8 +10981,53 @@ function drawSupplyArt(c,id){
       for(const x of [-35,45])for(let y=-51;y<=-41;y+=10)ball(x,y,4.6);
     }
   }
+  function brake(){
+    // Axial cutaway. Only the armature and the free length of the springs move.
+    const arm=released?38:18;
+    const copper=gradient(c.createLinearGradient(0,-20,0,20),['#aa5527','#ffb964','#bc5920']);
+    box(-135,-12,270,24,cylinder(0,12),ink);
+    box(-35,-25,32,50,cylinder(0,25),ink);
+    box(-21,-85,11,170,brushed(90),ink);
+    for(const sign of [1,-1]){
+      c.save();c.scale(1,sign);
+      box(-82,94,193,13,brushed(105),ink);
+      box(-82,30,22,64,enamel,ink);
+      box(-60,33,26,58,brushed(90),ink);
+      box(-34,33,6,58,'#62788e',ink);
+      // The floating rotor slides along the splined hub.
+      const float=released?5:0;
+      box(-28+float,32,46,61,ink,ink);
+      box(-22+float,30,34,63,cylinder(63,33),ink);
+      box(-21+float,25,11,12,brushed(30),ink);
+      for(let i=0;i<6;i++)line(-20+float,35+i*10,10+float,35+i*10,'#ffffff72',.8);
+      box(arm,29,19,65,released?'#5b9cbc':'#43839f',ink);
+      line(arm+3,32,arm+3,91,'#cde9ff',1.4);
+      box(64,21,47,73,enamel,ink);
+      box(64,34,36,31,voidColor,ink);
+      for(let j=0;j<7;j++)box(66+j*4.6,36,4,27,j%2?'#d78037':copper,ink);
+      box(64,71,34,16,voidColor,ink);
+      const start=arm+19,stop=97;
+      for(let j=0;j<12;j++){
+        const x=start+(stop-start)*j/12,y=j===0?79:j%2?73:85;
+        const end=j===11?79:j%2?85:73;
+        line(x,y,x+(stop-start)/12,end,ink,3.2);
+        line(x,y,x+(stop-start)/12,end,light,1.6);
+      }
+      for(const x of [-69,99]){c.save();c.translate(x,100);socket(4);c.restore();}
+      c.restore();
+    }
+    const direction=released?1:-1;
+    c.save();c.translate(31,0);c.scale(direction,1);
+    line(-16,0,14,0,ink,3);
+    line(7,-5,14,0,ink,3);line(7,5,14,0,ink,3);
+    c.restore();
+  }
   c.save();
   c.translate(160,116);
+  if(id==='brake'){
+    c.lineJoin='round';c.lineCap='round';
+    brake();c.restore();return;
+  }
   c.lineJoin='round';c.lineCap='round';
   const linear=id==='roller'||id==='ball';
   c.save();c.shadowColor='#132e5038';c.shadowBlur=18;c.shadowOffsetY=10;
@@ -11038,7 +11131,7 @@ function supplyReport(parts,full=false){
 [POS]: 执行器评审问题与分层导航，联动三维场景、工序来源和项目评审清单
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
 const supplyModels=['motor','harmonic','roller','encoder','force'];
-const supply={module:0,id:'planetary',stage:1,saved:new Set()};
+const supply={module:0,id:'planetary',stage:1,released:false,saved:new Set()};
 const supplyScope=()=>tr('插图与工艺为教学示例。G1 配置以标注的官方规格为准，候选企业与宇树的供应关系未核实。','Illustrative parts and processes. Refer to cited Unitree specifications for G1 features. Supplier relationships are unverified.');
 function supplyButton(id){
   const button=document.createElement('button');
@@ -11134,10 +11227,10 @@ function supplyPicker(parts,p,market=false){
     ['power',tr('动力与控制','Power & control'),['motor','driver']],
     ['drive',tr('机械传动','Transmission'),['planetary','harmonic','roller','ball']],
     ['sense',tr('感知反馈','Feedback'),['encoder','torque','force']],
-    ['support',tr('机械支承','Support'),['bearing']]
+    ['support',tr('支承与制动','Support & brakes'),['bearing','brake']]
   ];
   const current=groups.find(([, ,ids])=>ids.includes(p.id));
-  const compact={power:tr('动力','Power'),drive:tr('传动','Drives'),sense:tr('反馈','Sensing'),support:tr('支承','Support')};
+  const compact={power:tr('动力','Power'),drive:tr('传动','Drives'),sense:tr('反馈','Sensing'),support:tr('支承制动','Support & brakes')};
   const attribute=market?'data-market-part':'data-supply-part';
   return `<nav class="supply-picker" aria-label="${tr('选择执行器部件','Choose an actuator part')}">
     <div class="part-groups">${groups.map(([id,title,ids])=>
@@ -11184,6 +11277,7 @@ function supplyDetail(p,parts){
     torque:tr('电机电流能直接当作关节输出力矩吗？','Does motor current tell us the actual joint torque?'),
     force:tr('腕部推力没变，为什么力矩读数变了？','Why does the wrist moment change when the force stays the same?'),
     encoder:tr('电机转到位，关节也转到位了吗？','If the motor reaches its target, does the joint?'),
+    brake:tr('断电后能抱住，运动中也能刹停吗？','Can a brake that holds a load also stop it in motion?'),
     bearing:tr('关节输出端为什么要关注倾覆力矩？','Why does overturning moment matter at the joint output?'),
     roller:tr('磨削时如何保持空心轴薄壁端的尺寸稳定？','How does the thin shaft end stay in tolerance during grinding?'),
     ball:tr('滚道足够光滑，定位就一定准确吗？','Does a smooth raceway guarantee accurate positioning?')
@@ -11192,8 +11286,10 @@ function supplyDetail(p,parts){
     <div class="supply-lesson">
       <section class="supply-part">
         <div class="supply-plate"><canvas width="640" height="480" data-diagram="${p.id}" aria-hidden="true"></canvas></div>
-        <h3>${p.name}</h3><span>${supplyCaption(p.id)}</span>
+        <h3>${p.name}</h3><span>${supplyCaption(p.id,supply.released)}</span>
         <div class="supply-actions">
+          ${p.id==='brake'?[tr('失电抱紧','Power off'),tr('通电释放','Power on')].map((name,i)=>
+            `<button class="btn" data-brake="${i}" aria-pressed="${!!i===supply.released}">${name}</button>`).join(''):''}
           ${model?`<button class="btn" id="supply-model">${lineIcon('explode')}${tr('3D 拆解','3D model')}</button>`:''}
           ${family>=0?`<button class="btn" data-process="${family}">${lineIcon('factory')}${tr('加工案例','Process')}</button>`:''}
         </div>
@@ -11261,7 +11357,15 @@ function renderSupply(view='map'){
   if(diagram){
     const ctx=diagram.getContext('2d');
     ctx.scale(2,2);
-    drawSupplyArt(ctx,p.id);
+    drawSupplyArt(ctx,p.id,supply.released);
+    const controls=dialog.querySelectorAll('[data-brake]');
+    for(const button of controls)button.onclick=()=>{
+      supply.released=button.dataset.brake==='1';
+      for(const option of controls)option.setAttribute('aria-pressed',String(option===button));
+      ctx.clearRect(0,0,320,240);
+      drawSupplyArt(ctx,p.id,supply.released);
+      dialog.querySelector('.supply-part span').textContent=supplyCaption(p.id,supply.released);
+    };
   }
   function redraw(selector,next=view){
     const traceOpen=$('#supply-trace')?.open;
@@ -12543,7 +12647,7 @@ function riskReport(parts){
 }
 
 /* [INPUT]: sourcingStudy、supply.saved、会议纪要、BOM、任务谱与整机预算情景及浏览器本地存储
-[OUTPUT]: assembly、saveResearch、researchBook、captureResearch 与项目切换、版本恢复、七类部件备份迁移
+[OUTPUT]: assembly、saveResearch、researchBook、captureResearch 与项目切换、版本恢复、旧目录备份迁移
 [POS]: 产业研究的本地存储边界。按产品型号核对候选顺序，快照独立于工作副本
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
 const researchKey='robot-anatomy:actuator-projects:v1';
@@ -12614,8 +12718,9 @@ function validateResearchFile(data){
     for(const project of data.projects)for(const {draft} of [project,...project.versions])draft.minutes=newMinutes();
     data.schema=4;
   }
-  if(data?.schema===4){
+  if(data?.schema===4||data?.schema===5){
     const prior=['planetary','harmonic','motor','encoder','bearing','roller','ball'];
+    if(data.schema===5)prior.push('driver','torque','force');
     const oldCatalog=researchCatalog.filter(([id])=>prior.includes(id));
     if(JSON.stringify(data.catalog)!==JSON.stringify(oldCatalog))throw Error('Unknown catalog');
     for(const project of data.projects)for(const {draft} of [project,...project.versions]){
@@ -12626,16 +12731,16 @@ function validateResearchFile(data){
       }
     }
     data.catalog=researchCatalog;
-    data.schema=5;
+    data.schema=6;
   }
-  if(data?.schema!==5||JSON.stringify(data.catalog)!==JSON.stringify(researchCatalog)||
+  if(data?.schema!==6||JSON.stringify(data.catalog)!==JSON.stringify(researchCatalog)||
     !Array.isArray(data.projects)||!Number.isInteger(data.active)||!data.projects[data.active]||
     !data.projects.every(p=>title(p.name)&&validResearchDraft(p.draft)&&Array.isArray(p.versions)&&
       p.versions.every(v=>title(v.label)&&typeof v.time==='string'&&Number.isFinite(new Date(v.time).getTime())&&validResearchDraft(v.draft))))throw Error('Invalid project');
   return data;
 }
 function researchFile(projects=researchBook.projects,active=researchBook.active){
-  return {schema:5,catalog:researchCatalog,projects,active};
+  return {schema:6,catalog:researchCatalog,projects,active};
 }
 function startResearch(){
   try{

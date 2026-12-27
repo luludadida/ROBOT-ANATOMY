@@ -1,6 +1,6 @@
 /* [INPUT]: locale.js 的 tr、关节驱动参考设计与传感器厂商资料
-[OUTPUT]: controlSupply 返回驱动器、关节力矩和六维力传感器的双语条目
-[POS]: 执行器产业链的电流控制与力觉反馈分支
+[OUTPUT]: controlSupply 返回驱动器、力觉传感器与失电制动器的双语条目
+[POS]: 执行器产业链的电流控制、力觉反馈与失电保持分支
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
 function controlSupply(){
   const bonding={title:tr('Micro-Measurements · 应变片粘接与固化','Micro-Measurements · Gauge bonding and curing'),url:'https://docs.micro-measurements.com/?id=16721#page=3'};
@@ -60,6 +60,25 @@ function controlSupply(){
         bonding,
         {title:tr('ATI · 标定矩阵','ATI · Calibration matrix'),url:'https://www.ati-ia.com/app_content/documents/9610-05-1017%20DAQ.pdf#page=25'},
         {title:tr('ATI · 六轴测量与坐标变换','ATI · Six-axis sensing and tool transforms'),url:'https://www.ati-ia.com/products/ft/ft_productDesc.aspx'}
+      ]
+    },
+    {
+      id:'brake',
+      name:tr('电磁制动器','Electromagnetic brake'),
+      role:tr('以弹簧加压型为例。断电时，弹簧推动衔铁夹紧摩擦盘。通电后，电磁铁吸回衔铁，轴可转动。G1 是否装配未核实。','In a spring-applied brake, springs clamp the friction disc when power is off. Energizing the coil retracts the armature and frees the shaft. G1 installation is unverified.'),
+      risk:tr('静态保持力矩合格，仍需单独验证运动中制动的能量和温升。气隙偏差还会影响释放可靠性。','Static torque alone does not establish stopping energy or thermal limits. Air gap variation can also affect release.'),
+      ask:tr('能否提供热态最小保持力矩、断电到抱紧的时间，以及允许的单次制动功和累计制动功？','Can you document minimum hot holding torque, engagement time after power loss and allowable work per stop and over the service life?'),
+      stages:[
+        {name:tr('摩擦材料与对偶钢片','Friction lining and steel plate'),detail:tr('摩擦材料与对偶面配套选型。核对干式工况下的材料组合、磨损与污染敏感性。','Match the lining to the counterface. Check wear and contamination sensitivity under dry conditions.'),ref:0},
+        {name:tr('端面磨床','Face grinder'),detail:tr('圆盘端面磨削示例。核对磨后平面度与平行度，设备案例来自车辆压盘加工。','Check flatness and parallelism after face grinding. The equipment example covers vehicle pressure plates.'),ref:1},
+        {name:tr('磨削砂轮','Grinding wheel'),detail:tr('砂轮加工金属对偶面。按材料复核砂轮规格、表面粗糙度和热损伤。','For the metal counterface, verify wheel specification, surface roughness and thermal damage.'),ref:1},
+        {name:tr('静态保持与动态制动','Holding and stopping tests'),detail:tr('分别索取静态防滑移试验和指定转速、惯量下的制动记录。最高转速不等于允许急停转速。','Request a static slip test and stopping records for the specified speed and inertia. Maximum running speed is not an emergency-stop rating.'),ref:2}
+      ],
+      refs:[
+        {title:tr('Ortlinghaus · 摩擦副','Ortlinghaus · Friction pairs'),url:'https://www.ortlinghaus.com/english/products/plates/plates.html'},
+        {title:tr('COMEC · 压盘磨削','COMEC · Plate grinding'),url:'https://www.comecpn.com/en/brakeclutch-line/rtv612-flywheel-and-clutch-pressure-plate-grinder'},
+        {title:tr('mayr · 保持与动态制动','mayr · Holding and dynamic braking'),url:'https://www.mayr.com/en/products/more-products/product-glossary/brakes/brake-systems'},
+        {title:tr('Kendrion · 弹簧制动原理','Kendrion · Spring-applied brakes'),url:'https://www.kendrion.com/en/products-services/industrial-brakes/spring-applied-brakes/servo-line'}
       ]
     }
   ];

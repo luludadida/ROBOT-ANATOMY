@@ -31,7 +31,7 @@ members:
   risk.js: 国产替代进度、供应瓶颈与证据核对
   risk.css: 风险热力图、状态图例与窄屏布局
   supplier-facts.js: 供应商三维度规格、型号映射与可比条件
-  supply-art.js: 产业链部件示意图、部位提示与实验室缩图
+  supply-art.js: 产业链部件示意图、制动剖面、部位提示与实验室缩图
   supply-review.js: 部件会议记录、状态汇总和纪要导出
   market.js: 供应商对照、上游回查、报价、选型与报告导出
   market.css: 供应商三项对照、成本构成与评审布局
@@ -39,7 +39,7 @@ members:
   market-gear.js: 行星与谐波厂商型号及资料
   market-motor.js: 电机、编码器与轴承厂商型号及资料
   market-linear.js: 滚柱与滚珠丝杠厂商型号及资料
-  supply.js: 部件评审、工具分组、节点追溯、三维跳转和清单导出
+  supply.js: 部件评审、制动状态切换、工具分组、节点追溯、三维跳转和清单导出
   supply-map.js: 八个系统研究入口和模型定位索引
   supply-gear.js: 行星与谐波减速器的工艺和来源
   supply-motor.js: 电机、双编码器和轴承的工艺及 G1 规格来源
@@ -80,6 +80,6 @@ members:
   studio.js: 棚拍反射、足底接触阴影与整机投影标注
   scene.js: 构建关节树、图层与可还原的相机运动
   strings.js: 中文界面词条与动态字段的替换规则
-  market-control.js: controlMarket 和 controlSourcingNotes 提供驱动与测力型号及复核条件
-  supply-control.js: controlSupply 提供驱动器、力矩与六维力传感器的工艺和来源
+  market-control.js: controlMarket 和 controlSourcingNotes 提供驱动、制动与测力型号及复核条件
+  supply-control.js: controlSupply 提供驱动器、制动器、力矩与六维力传感器的工艺和来源
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md

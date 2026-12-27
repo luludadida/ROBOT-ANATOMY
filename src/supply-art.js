@@ -1,8 +1,8 @@
 /* [INPUT]: 320 × 240 逻辑画布、部件标识、tr 与 mechanisms.js 的 mechanismSpecs 与 transmissionFinish
 [OUTPUT]: supplyCaption 标识图中部位，drawSupplyArt 绘制执行器部件与测力传感器示意图
-[POS]: 产业链与部件实验室共用绘图层，展示关节驱动板、传动剖面和传感器弹性体
+[POS]: 产业链与部件实验室共用绘图层，展示制动器轴向剖面、关节驱动板、传动剖面和传感器弹性体
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
-function supplyCaption(id){
+function supplyCaption(id,released=false){
   return {
     planetary:tr('橙色太阳轮输入，青色行星架输出','Orange sun input · Teal carrier output'),
     harmonic:tr('橙色波发生器输入，青色柔轮输出','Orange wave generator input · Teal flexspline output'),
@@ -11,12 +11,14 @@ function supplyCaption(id){
     torque:tr('橙色应变片感知辐条形变，箭头表示扭转方向','Orange gauges sense spoke strain · arrow shows twist'),
     force:tr('十字弹性梁 · 蓝色区域为应变测量区','Cross flexure · blue areas indicate strain sensing'),
     encoder:tr('光学码盘示意 · 上方是读头','Optical disc example · read head at top'),
+    brake:released?tr('线圈吸回蓝色衔铁，摩擦盘两侧出现间隙','Coil retracts the blue armature · disc free'):
+      tr('弹簧推动蓝色衔铁，夹紧摩擦盘','Springs press the blue armature against the disc'),
     bearing:tr('深沟球轴承示意 · 钢球位于内外圈之间','Deep groove bearing · balls between the rings'),
     roller:tr('滚柱在橙色丝杠与青色螺母间传力','Rollers carry load between the orange screw and teal nut'),
     ball:tr('钢球沿青色螺母上的回流通道循环','Balls recirculate through the teal nut')
   }[id];
 }
-function drawSupplyArt(c,id){
+function drawSupplyArt(c,id,released=false){
   const {PI,sin,cos}=Math,turn=2*PI;
   const ink='#243950',edge='#526980',light='#f8fcff',blue='#32577b',voidColor='#14273b';
   function gradient(g,colors){
@@ -267,8 +269,53 @@ function drawSupplyArt(c,id){
       for(const x of [-35,45])for(let y=-51;y<=-41;y+=10)ball(x,y,4.6);
     }
   }
+  function brake(){
+    // Axial cutaway. Only the armature and the free length of the springs move.
+    const arm=released?38:18;
+    const copper=gradient(c.createLinearGradient(0,-20,0,20),['#aa5527','#ffb964','#bc5920']);
+    box(-135,-12,270,24,cylinder(0,12),ink);
+    box(-35,-25,32,50,cylinder(0,25),ink);
+    box(-21,-85,11,170,brushed(90),ink);
+    for(const sign of [1,-1]){
+      c.save();c.scale(1,sign);
+      box(-82,94,193,13,brushed(105),ink);
+      box(-82,30,22,64,enamel,ink);
+      box(-60,33,26,58,brushed(90),ink);
+      box(-34,33,6,58,'#62788e',ink);
+      // The floating rotor slides along the splined hub.
+      const float=released?5:0;
+      box(-28+float,32,46,61,ink,ink);
+      box(-22+float,30,34,63,cylinder(63,33),ink);
+      box(-21+float,25,11,12,brushed(30),ink);
+      for(let i=0;i<6;i++)line(-20+float,35+i*10,10+float,35+i*10,'#ffffff72',.8);
+      box(arm,29,19,65,released?'#5b9cbc':'#43839f',ink);
+      line(arm+3,32,arm+3,91,'#cde9ff',1.4);
+      box(64,21,47,73,enamel,ink);
+      box(64,34,36,31,voidColor,ink);
+      for(let j=0;j<7;j++)box(66+j*4.6,36,4,27,j%2?'#d78037':copper,ink);
+      box(64,71,34,16,voidColor,ink);
+      const start=arm+19,stop=97;
+      for(let j=0;j<12;j++){
+        const x=start+(stop-start)*j/12,y=j===0?79:j%2?73:85;
+        const end=j===11?79:j%2?85:73;
+        line(x,y,x+(stop-start)/12,end,ink,3.2);
+        line(x,y,x+(stop-start)/12,end,light,1.6);
+      }
+      for(const x of [-69,99]){c.save();c.translate(x,100);socket(4);c.restore();}
+      c.restore();
+    }
+    const direction=released?1:-1;
+    c.save();c.translate(31,0);c.scale(direction,1);
+    line(-16,0,14,0,ink,3);
+    line(7,-5,14,0,ink,3);line(7,5,14,0,ink,3);
+    c.restore();
+  }
   c.save();
   c.translate(160,116);
+  if(id==='brake'){
+    c.lineJoin='round';c.lineCap='round';
+    brake();c.restore();return;
+  }
   c.lineJoin='round';c.lineCap='round';
   const linear=id==='roller'||id==='ball';
   c.save();c.shadowColor='#132e5038';c.shadowBlur=18;c.shadowOffsetY=10;

@@ -1,6 +1,6 @@
-/* [INPUT]: locale.js 的 tr、驱动器与传感器厂商规格页
-[OUTPUT]: controlMarket 返回六条候选记录，controlSourcingNotes 返回工况与复核项
-[POS]: 执行器产业链的驱动与力觉供方数据
+/* [INPUT]: locale.js 的 tr、驱动器、制动器与传感器厂商规格页
+[OUTPUT]: controlMarket 返回八条候选记录，controlSourcingNotes 返回工况与复核项
+[POS]: 执行器产业链的驱动、制动与力觉供方数据
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
 function controlMarket(){
   return [
@@ -39,11 +39,27 @@ function controlMarket(){
       spec:tr('SI-290-10 标定下，Fx、Fy 各 290 N，Fz 为 580 N，三个力矩轴各 10 N·m。','With SI-290-10 calibration, Fx and Fy are each rated at 290 N, Fz at 580 N and each moment axis at 10 N·m.'),
       limit:tr('按传感器坐标系分解工具载荷，计入工具偏心产生的力矩，再核对组合载荷边界。','Resolve tool loads in the sensor frame, include the moment from the tool offset and check the combined-load envelope.'),
       url:'https://ati-ia.com/products/ft/ft_models.aspx?id=Mini45'
+    },
+    {
+      part:'brake',cn:false,company:'mayr',model:'ROBA servostop Cobot 80',
+      spec:tr('规格 80，标称制动力矩 4 N·m。过励磁 24 V DC，维持释放 8 V DC，最高转速 5500 rpm。','Size 80. Rated braking torque 4 N·m. Overexcitation 24 V DC, holding voltage 8 V DC, maximum speed 5500 rpm.'),
+      limit:tr('核对过励磁时序与热态保持力矩，按配置图确认安装空间。','Check the release pulse, hot holding torque and installation drawing for the selected variant.'),
+      url:'https://www.mayr.com/en/service/product-configurator/safety-brakes/roba-servostop-cobot~40645'
+    },
+    {
+      part:'brake',cn:false,company:'Kendrion',model:'KS 10006A00-0001',
+      spec:tr('静态力矩 M4 为 3.3 N·m，额定电压 24 V。最高转速 8000 rpm，受急停制动功限制。','Static torque M4 is 3.3 N·m at a nominal voltage of 24 V. Maximum speed 8000 rpm, subject to emergency stopping work limits.'),
+      limit:tr('核对实际惯量下的制动功、气隙公差和寿命末期力矩。','Verify braking work at actual inertia, air gap tolerance and end-of-life torque.'),
+      url:'https://www.kendrion.com/en/productfinder/group/product/brakes/ks-10006a00-0001'
     }
   ];
 }
 function controlSourcingNotes(){
   return {
+    brake:[
+      tr('失电保持与急停边界','Power-off holding and stopping limits'),
+      tr('在同一安装轴、温度和磨损状态下比较最小保持力矩。','Compare minimum holding torque at the same shaft, temperature and wear state.'),
+      tr('分别索取接合与释放时间、单次制动功和允许次数。','Request engagement and release times, work per stop and permitted stop count.')],
     driver:[
       tr('功率级散热与电流采样','Power stage cooling and current sensing'),
       tr('统一母线电压、相电流定义、持续时间和散热条件。','Match bus voltage, phase current definition, duration and cooling.'),

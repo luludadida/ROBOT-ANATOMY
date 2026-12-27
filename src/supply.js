@@ -3,7 +3,7 @@
 [POS]: 执行器评审问题与分层导航，联动三维场景、工序来源和项目评审清单
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
 const supplyModels=['motor','harmonic','roller','encoder','force'];
-const supply={module:0,id:'planetary',stage:1,saved:new Set()};
+const supply={module:0,id:'planetary',stage:1,released:false,saved:new Set()};
 const supplyScope=()=>tr('插图与工艺为教学示例。G1 配置以标注的官方规格为准，候选企业与宇树的供应关系未核实。','Illustrative parts and processes. Refer to cited Unitree specifications for G1 features. Supplier relationships are unverified.');
 function supplyButton(id){
   const button=document.createElement('button');
@@ -99,10 +99,10 @@ function supplyPicker(parts,p,market=false){
     ['power',tr('动力与控制','Power & control'),['motor','driver']],
     ['drive',tr('机械传动','Transmission'),['planetary','harmonic','roller','ball']],
     ['sense',tr('感知反馈','Feedback'),['encoder','torque','force']],
-    ['support',tr('机械支承','Support'),['bearing']]
+    ['support',tr('支承与制动','Support & brakes'),['bearing','brake']]
   ];
   const current=groups.find(([, ,ids])=>ids.includes(p.id));
-  const compact={power:tr('动力','Power'),drive:tr('传动','Drives'),sense:tr('反馈','Sensing'),support:tr('支承','Support')};
+  const compact={power:tr('动力','Power'),drive:tr('传动','Drives'),sense:tr('反馈','Sensing'),support:tr('支承制动','Support & brakes')};
   const attribute=market?'data-market-part':'data-supply-part';
   return `<nav class="supply-picker" aria-label="${tr('选择执行器部件','Choose an actuator part')}">
     <div class="part-groups">${groups.map(([id,title,ids])=>
@@ -149,6 +149,7 @@ function supplyDetail(p,parts){
     torque:tr('电机电流能直接当作关节输出力矩吗？','Does motor current tell us the actual joint torque?'),
     force:tr('腕部推力没变，为什么力矩读数变了？','Why does the wrist moment change when the force stays the same?'),
     encoder:tr('电机转到位，关节也转到位了吗？','If the motor reaches its target, does the joint?'),
+    brake:tr('断电后能抱住，运动中也能刹停吗？','Can a brake that holds a load also stop it in motion?'),
     bearing:tr('关节输出端为什么要关注倾覆力矩？','Why does overturning moment matter at the joint output?'),
     roller:tr('磨削时如何保持空心轴薄壁端的尺寸稳定？','How does the thin shaft end stay in tolerance during grinding?'),
     ball:tr('滚道足够光滑，定位就一定准确吗？','Does a smooth raceway guarantee accurate positioning?')
@@ -157,8 +158,10 @@ function supplyDetail(p,parts){
     <div class="supply-lesson">
       <section class="supply-part">
         <div class="supply-plate"><canvas width="640" height="480" data-diagram="${p.id}" aria-hidden="true"></canvas></div>
-        <h3>${p.name}</h3><span>${supplyCaption(p.id)}</span>
+        <h3>${p.name}</h3><span>${supplyCaption(p.id,supply.released)}</span>
         <div class="supply-actions">
+          ${p.id==='brake'?[tr('失电抱紧','Power off'),tr('通电释放','Power on')].map((name,i)=>
+            `<button class="btn" data-brake="${i}" aria-pressed="${!!i===supply.released}">${name}</button>`).join(''):''}
           ${model?`<button class="btn" id="supply-model">${lineIcon('explode')}${tr('3D 拆解','3D model')}</button>`:''}
           ${family>=0?`<button class="btn" data-process="${family}">${lineIcon('factory')}${tr('加工案例','Process')}</button>`:''}
         </div>
@@ -226,7 +229,15 @@ function renderSupply(view='map'){
   if(diagram){
     const ctx=diagram.getContext('2d');
     ctx.scale(2,2);
-    drawSupplyArt(ctx,p.id);
+    drawSupplyArt(ctx,p.id,supply.released);
+    const controls=dialog.querySelectorAll('[data-brake]');
+    for(const button of controls)button.onclick=()=>{
+      supply.released=button.dataset.brake==='1';
+      for(const option of controls)option.setAttribute('aria-pressed',String(option===button));
+      ctx.clearRect(0,0,320,240);
+      drawSupplyArt(ctx,p.id,supply.released);
+      dialog.querySelector('.supply-part span').textContent=supplyCaption(p.id,supply.released);
+    };
   }
   function redraw(selector,next=view){
     const traceOpen=$('#supply-trace')?.open;

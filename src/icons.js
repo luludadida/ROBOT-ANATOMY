@@ -55,7 +55,7 @@ function setPlayback(button,playing,replay=false){
 }
 function decorateDesk(){
   const tools=['fold-left','fold-right','focus-view','search-trigger','t-pose','t-labels',
-    't-spin','t-about','layers-toggle','reset-view','t-full','home','language','guide'];
+    't-spin','t-about','layers-toggle','reset-view','t-full','language','guide'];
   const nav={'catalog-toggle':'menu','spec-menu':'info',anatomy:'home','t-drive':'actuators',
     't-lab':'motion','factory-nav':'factory','chain-nav':'chain'};
   for(const id of [...tools,...Object.keys(nav)]){

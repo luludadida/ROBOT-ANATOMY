@@ -1,5 +1,5 @@
 // [INPUT]: readme-shots.cjs、check-supply.cjs、Playwright、Chromium、独立部件、传动模型与 docs/index.html
-// [OUTPUT]: 专注全屏边界、全幅取景、导览避让、双场景拆解演示与复位、关节投影、滑杆进度、自由度图配色、深色视图标题对比度、图形单选栏键盘导航、线性图标、折叠与专注还原、近景与连续拆解、检索、产业链来源、报价、准入评分与评审导出、离线、双语、四种传动与制造、低位起身评审、深蹲任务、部件导览、单件查看、动态剖切、路径播放、动作联动与闭环误差回归检查
+// [OUTPUT]: 姿态目录互斥、专注全屏边界、全幅取景、导览避让、双场景拆解演示与复位、关节投影、滑杆进度、自由度图配色、深色视图标题对比度、图形单选栏键盘导航、线性图标、折叠与专注还原、近景与连续拆解、检索、产业链来源、报价、准入评分与评审导出、离线、双语、四种传动与制造、低位起身评审、深蹲任务、部件导览、单件查看、动态剖切、路径播放、动作联动与闭环误差回归检查
 // [POS]: 浏览器验收与 README 截图入口
 // [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
 const { chromium } = require('playwright');
@@ -118,6 +118,10 @@ async function verify(){
       return !r.x && !r.y && r.bottom===innerHeight && r.right===innerWidth;
     });
     await shot('home');
+    await click('#t-pose');
+    assert(await page.isVisible('#pose') && !await page.isVisible('#catalog'));
+    await click('#t-pose');
+    assert(await page.isVisible('#catalog'));
     await click('#focus-view');
     await mode('skeleton');
     assert(await fillsViewport(),'the focused skeleton must cover the area behind the dock');

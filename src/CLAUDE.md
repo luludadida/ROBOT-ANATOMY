@@ -5,7 +5,7 @@ members:
   interaction.js: 三维关节预览、模式选中位置与滑杆进度同步
   cinema.js: 整机及传动拆解的时间轴、取景、浮起与装配复位
   cinema.css: 双语演示入口、进度与播放控制
-  lab-ui.css: 系统原理、部件与性能实验的浮窗和时间轴
+  lab-ui.css: 姿态面板与目录互斥，系统原理、部件与性能实验的浮窗和时间轴
   research-ui.css: 制造工艺和产业链导航、图表与评审卡片
   lumno.css: 玻璃材质、悬浮导航、取景框、部件浮窗与关节标注
   interaction.css: 操作反馈、关节比较图和控制闭环布局

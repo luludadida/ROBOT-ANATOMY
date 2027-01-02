@@ -1,5 +1,5 @@
 /* [INPUT]: lumno.css 的表面令牌、教学窗口、动作实验与路径读数
-[OUTPUT]: 悬浮教学导航、模型标记、传动控制与关节测量面板
+[OUTPUT]: 姿态面板与目录互斥、悬浮教学导航、模型标记、传动控制与关节测量面板
 [POS]: 系统原理和性能实验共享的展示层
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
 #bench,body.has-lab{
@@ -72,7 +72,7 @@
   #bench #bench-card .lesson-text b{font-size:18px;line-height:1.35}
   #bench #bench-card .lesson-note{padding:14px}
   #bench #bench-card .eyebrow,#app #lab .eyebrow{font-size:11px;letter-spacing:.065em}
-  body.has-lab:not(.catalog-open) #app #catalog{display:none}
+  body:is(.has-lab,.has-pose):not(.catalog-open) #app #catalog{display:none}
   body.has-lab{--left:clamp(314px,24vw,376px)}
   body.has-lab #app #lab{left:16px;width:calc(var(--left) - 16px);padding:18px}
   #app #lab .ins-head{align-items:flex-start}

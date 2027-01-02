@@ -1,10 +1,11 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- [INPUT]: 页面结构
-[OUTPUT]: 品牌标题、图鉴主题、棚拍背景、键盘焦点、列表选项与响应式布局
+[OUTPUT]: Robot 3A 标签图标、品牌标题、图鉴主题、棚拍背景、键盘焦点、列表选项与响应式布局
 [POS]: 基础样式
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md -->
 <title>ROBOT ANATOMY</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNTYgMjU2IiBmaWxsPSJub25lIj48cmVjdCB3aWR0aD0iMjU2IiBoZWlnaHQ9IjI1NiIgcng9IjcyIiBmaWxsPSIjMTY2MkNFIi8+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMzggMzMpIj48cGF0aCBkPSJNMTI1LjcxLDkuMjAgMTI1Ljk2LDEwLjgwIDEyNi42NCwxMi4wMCAxMjguMDAsMTMuMTggMTMwLjAwLDEzLjgwIDEzMS41NywxMy42MCAxMzMuNjAsMTIuNDggMTM0LjgwLDEwLjU5IDEzNS4wMCw5LjIwIDEzNC44NSw4LjAwIDEzMy42MCw2LjAyIDEzMi4wMCw0Ljk4IDEzMC40MCw0LjczIDEyOC40MCw1LjEyIDEyNi44MCw2LjI4IDEyNi4wMCw3LjcwWiBNMS4yMywxMTUuMjAgMS41MiwxMjAuMDAgMy4wMSwxMjIuODAgNS4yMCwxMjQuNTQgOC4wMCwxMjUuMzYgMTAuODAsMTI1LjUwIDExLjU4LDEyNi4wMCAxMS41MSwxMzYuODAgMTEuODYsMTQ0LjQwIDEzLjU5LDE1My4yMCAxNi40MCwxNjAuNTkgMTguODAsMTY0Ljc5IDIyLjczLDE3MC4wMCAyNi4wMCwxNzMuMjMgMzAuODgsMTc2LjgwIDMzLjYwLDE3OC40NCAzOS4yMSwxODAuODAgNDUuNjAsMTgyLjU4IDUwLjAwLDE4My4yNiA1Ni44MCwxODMuODggNzQuMDAsMTg0LjUyIDEwNC4wMCwxODQuNDcgMTIxLjA1LDE4My42MCAxMjguMDAsMTgyLjYzIDEzMi4wMCwxODEuNjMgMTM3LjIwLDE3OS42NyAxNDEuNjAsMTc3LjQxIDE0NS42MCwxNzQuNTggMTQ5LjYwLDE3MC45OSAxNTIuNTMsMTY3LjYwIDE1NS4yNCwxNjMuNjAgMTU3LjY0LDE1OC44MCAxNTkuNzUsMTUyLjgwIDE2MC40OCwxNTAuMDAgMTYxLjYwLDE0Mi4wMCAxNjEuNzIsMTI2LjAwIDE2Mi40MCwxMjUuNDUgMTY1LjYwLDEyNS4zMyAxNjguMDAsMTI0LjU1IDE2OS42MCwxMjMuMzggMTcwLjgwLDEyMS45NCAxNzEuODksMTE4LjgwIDE3MS45MywxMDkuNjAgMTcxLjc3LDEwOC4wMCAxNzEuMjAsMTA2LjQ1IDE2OS4yMCwxMDMuOTAgMTY2LjQwLDEwMi40OSAxNjIuNDAsMTAyLjEyIDE2MS43NiwxMDEuNjAgMTYxLjY0LDg2LjgwIDE2MC4zMyw3OC4wMCAxNTkuMjUsNzQuMDAgMTU2LjgzLDY4LjAwIDE1NC44MCw2NC4yOCAxNTEuMzMsNTkuNjAgMTQ3LjMyLDU1LjYwIDE0NC4yOSw1My4yMCAxNDEuNjAsNTEuNTAgMTM2LjAwLDQ4Ljc5IDEzMi4wMCw0Ny40OCAxMjYuODAsNDYuMzQgMTE1LjYwLDQ1LjQ0IDExNC44MCw0NS4yNyAxMTQuNDgsNDQuODAgMTEzLjM0LDQwLjQwIDExMy42MCwzNC43OCAxMjAuMDAsMzUuOTQgMTIzLjIwLDM1Ljg3IDEyNS42MCwzNS40MSAxMjguMDAsMzQuNDggMTMwLjQwLDMyLjk2IDEzMi4wMCwzMS4yNCAxMzIuMDgsMzAuMDAgMTMwLjgwLDI4LjA5IDExMi4wNiwxMC4wMCAxMTAuMDAsOC4zMyAxMDguNDAsOC4xMyAxMDYuODAsOC43OCAxMDUuMjAsMTAuODMgMTAzLjg5LDEzLjYwIDEwMy4zMywxNi4wMCAxMDMuMzMsMjAuODAgMTAzLjk3LDI0LjAwIDEwNC45NywyNi40MCAxMDcuNDgsMzAuNDAgMTA1LjA1LDM2LjQwIDEwMy42MCw0NC43OCA3OC4wMCw0NC41NiA2MS4yMCw0NS4yMSA0OC40MCw0Ni4zOSA0MS4yMiw0OC4wMCAzNS4yMCw1MC4zMyAzMC4wMSw1My4yMCAyNC40MCw1Ny43NiAyMC40MCw2Mi4zNCAxNy41NCw2Ni44MCAxNS40OCw3MS4yMCAxMy40OCw3Ni44MCAxMi40MCw4MS44NSAxMS43NSw4Ni44MCAxMS41OCwxMDEuNjAgMTAuODAsMTAyLjE3IDguMDAsMTAyLjI4IDUuNjAsMTAzLjAyIDQuNDAsMTAzLjc1IDIuODAsMTA1LjQxIDEuNzAsMTA3LjYwIDEuMjksMTA5LjYwWiBNNDMuNDUsMTE1LjIwIDQzLjY1LDEwNC44MCA0NC44NCwxMDEuMjAgNDYuNDAsOTguNzAgNDguMDAsOTYuOTggNTEuNjAsOTQuNTggNTMuNjAsOTMuODAgNTYuNDAsOTMuMjQgNTguODAsOTMuMjAgNjIuMDAsOTMuNzcgNjUuMDYsOTUuMjAgNjcuMjAsOTYuODYgNjkuNjAsOTkuNjMgNzEuMjAsMTAyLjg0IDcxLjg5LDEwNS42MCA3MS44OSwxMjYuMDAgNzEuMzEsMTI4LjQwIDY5LjYwLDEzMi4wOSA2Ny4zNiwxMzQuODAgNjUuMjAsMTM2LjQzIDYyLjgwLDEzNy43MiA2MC40MCwxMzguNDAgNTcuMjAsMTM4LjYxIDU1LjIwLDEzOC4zOSA1Mi44MCwxMzcuNzQgNTAuNDAsMTM2LjUyIDQ4LjE1LDEzNC44MCA0Ni40MCwxMzIuOTMgNDQuMTYsMTI4LjgwIDQzLjUxLDEyNi4wMFogTTEwMi4wMCwxMTUuNjAgMTAyLjEyLDEwNS42MCAxMDMuMzIsMTAxLjYwIDEwNi4wMCw5Ny41NyAxMDguMDAsOTUuODMgMTEwLjAwLDk0LjYyIDExMi4wMCw5My44MSAxMTQuNDAsOTMuMzIgMTE4LjQwLDkzLjMzIDEyMS4yMCw5My45OSAxMjMuNzQsOTUuMjAgMTI2LjQwLDk3LjM2IDEyOC4wMCw5OS4zNCAxMjkuMjYsMTAxLjYwIDEzMC4zOSwxMDUuNjAgMTMwLjM1LDEyNS42MCAxMjkuNzYsMTI4LjQwIDEyOC4xMSwxMzIuMDAgMTI2LjQwLDEzNC4xNSAxMjQuMjcsMTM2LjAwIDEyMi44MCwxMzYuOTggMTE5LjYwLDEzOC4xOSAxMTcuMjAsMTM4LjYxIDExNC40MCwxMzguNTIgMTExLjIwLDEzNy42OCAxMDguODAsMTM2LjQ4IDEwNS40NywxMzMuNjAgMTAzLjg2LDEzMS4yMCAxMDIuNjMsMTI4LjQwIDEwMi4wMiwxMjUuMjBaIiBmaWxsPSIjRkZGRkZGIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGNsaXAtcnVsZT0iZXZlbm9kZCIvPjwvZz48L3N2Zz4=">
 <style>
 /* Shared typography and viewer controls. The workspace layout lives in desk.css. */
 :root {
@@ -35,7 +36,7 @@
   --bp: #0f3e70;
   --bp-line: #d6e9ff;
   --display: system-ui, sans-serif;
-  --body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --body: -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
   --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
   --r: 10px;
   color-scheme: light;
@@ -1368,7 +1369,7 @@ body.has-lab #legend,body.has-lab #hint,body.has-lab #titleblock,body.has-pose #
 }
 
 /* [INPUT]: 工作台挂载点、部件树、主题与模型浮层
-[OUTPUT]: 三栏桌面工作区、线性图标、底部操作栏与移动端抽屉
+[OUTPUT]: Robot 3A 字标、三栏桌面工作区、线性图标、底部操作栏与移动端抽屉
 [POS]: 研究工作台的响应式布局
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
 body{--mast:60px;--tabs:47px;--roof:calc(var(--mast) + var(--tabs));--foot:60px;--left:clamp(204px,15.5vw,256px);--right:0px;--rail:var(--paper);--rule:1px solid var(--line)}
@@ -1505,10 +1506,10 @@ body:not(.has-lab) #anatomy,#sections #t-lab[aria-pressed=true]{color:var(--acce
 #app #catalog{background:#f7f8fa}
 #app .panel{box-shadow:none;backdrop-filter:none}
 #top #home,#top #search-trigger,#app #stage-tools button:not(#guide),#dock>button:not(#t-full),#dock #t-full{display:flex;align-items:center;gap:7px}
-#top #home{flex-direction:row}
-#home svg{width:28px;height:28px;color:var(--accent)}
-#top #home b{font-size:16px;letter-spacing:-.03em}
-#home em{color:var(--muted);font-weight:500}
+#top #home{flex-direction:row;gap:10px}
+#home svg{width:32px;height:32px;color:#1662ce}
+#top #home b{font:700 16px/1 Arial,"PingFang SC","Microsoft YaHei",sans-serif;letter-spacing:.055em;text-transform:uppercase}
+#home em{color:inherit;font-weight:inherit}
 #top #search-trigger{justify-content:flex-start;border-color:transparent}
 #top kbd{margin-left:auto}
 #top #spec-menu,#top #language{color:var(--fg)}

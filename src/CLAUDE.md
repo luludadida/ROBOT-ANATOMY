@@ -47,7 +47,7 @@ members:
   chain.js: 四种传动的加工、检验与应用案例
   chain.css: 产业链分层导航、图例、上游追溯与评审布局
   desk.js: 侧栏、选中部件近景、模型定位与快捷键
-  desk.css: 工作台分栏、图标尺寸、专注视图与手机抽屉
+  desk.css: Robot 3A 字标、工作台分栏、图标尺寸、专注视图与手机抽屉
   comparison.js: 四种传动同步输入、运动读数和零件选择
   comparison.css: 对比实验的绘图区和工艺侧栏
   manufacturing.js: 四类传动的双语工艺资料及来源
@@ -68,7 +68,7 @@ members:
   workbench.js: 共享教学画布、镜头、拾取与投影标注
   app.js: 启动渲染，绑定操作和资料弹窗
   body.html: 品牌标识、画布、观察模式和面板挂载点
-  head.html: 品牌标题、棚拍背景、基础排版、主题变量与响应式布局
+  head.html: 标签图标、品牌标题、棚拍背景、基础排版、主题变量与响应式布局
   info.js: 英文教材、型号、数据来源与模型授权
   info-zh.js: 中文教材，复用英文教材的数值与来源
   inspector.js: 关节分布图、部件详情、图层与学习导览

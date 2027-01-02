@@ -1,5 +1,5 @@
 /* [INPUT]: 工作台挂载点、部件树、主题与模型浮层
-[OUTPUT]: 三栏桌面工作区、线性图标、底部操作栏与移动端抽屉
+[OUTPUT]: Robot 3A 字标、三栏桌面工作区、线性图标、底部操作栏与移动端抽屉
 [POS]: 研究工作台的响应式布局
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
 body{--mast:60px;--tabs:47px;--roof:calc(var(--mast) + var(--tabs));--foot:60px;--left:clamp(204px,15.5vw,256px);--right:0px;--rail:var(--paper);--rule:1px solid var(--line)}
@@ -136,10 +136,10 @@ body:not(.has-lab) #anatomy,#sections #t-lab[aria-pressed=true]{color:var(--acce
 #app #catalog{background:#f7f8fa}
 #app .panel{box-shadow:none;backdrop-filter:none}
 #top #home,#top #search-trigger,#app #stage-tools button:not(#guide),#dock>button:not(#t-full),#dock #t-full{display:flex;align-items:center;gap:7px}
-#top #home{flex-direction:row}
-#home svg{width:28px;height:28px;color:var(--accent)}
-#top #home b{font-size:16px;letter-spacing:-.03em}
-#home em{color:var(--muted);font-weight:500}
+#top #home{flex-direction:row;gap:10px}
+#home svg{width:32px;height:32px;color:#1662ce}
+#top #home b{font:700 16px/1 Arial,"PingFang SC","Microsoft YaHei",sans-serif;letter-spacing:.055em;text-transform:uppercase}
+#home em{color:inherit;font-weight:inherit}
 #top #search-trigger{justify-content:flex-start;border-color:transparent}
 #top kbd{margin-left:auto}
 #top #spec-menu,#top #language{color:var(--fg)}

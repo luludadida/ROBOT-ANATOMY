@@ -1,4 +1,4 @@
-/* [INPUT]: icons.js 的线性图标、cinema.js 的分层运动、主画布、component-library.js、drive.js 的传动模型、routes.js 的站姿路径与 path-player.js 的投影播放与产业链入口
+/* [INPUT]: icons.js 的线性图标、drive-focus.js 的局部景深、cinema.js 的分层运动、主画布、component-library.js、drive.js 的传动模型、routes.js 的站姿路径与 path-player.js 的投影播放与产业链入口
 [OUTPUT]: 膝部锚点拆解、单件查看、传动角度、整机路径与部件库共用的拾取、剖切及渲染
 [POS]: 复用主渲染器的独立教学场景
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
@@ -311,7 +311,7 @@ function paintBench(now){
   if(!s.dirty)return;
   s.dirty=false;
   if(s.mode==='drive'){
-    drive.update(s.spread,s.turns*2*Math.PI,s.solo?-1:s.part,cinema?.gaps);
+    drive.update(s.spread,s.turns*2*Math.PI,(s.solo||cinema)?-1:s.part,cinema?.gaps);
     if(cinema?.gaps)frameDrivePart(cinema);
     const part=drive.parts[s.part];
     drive.root.position.x=s.solo?-(part.position.x+partBounds.get(part).offset):0;
@@ -322,7 +322,8 @@ function paintBench(now){
   try{
     renderer.toneMappingExposure=.84;
     if(s.mode==='library'&&section.active)renderer.clippingPlanes=section.planes;
-    renderer.render(lessonScene,lessonCam);
+    if(cinema?.gaps && cinema.lift>0)renderDriveFocus(drive.parts[s.part],cinema.lift);
+    else renderer.render(lessonScene,lessonCam);
   }finally{
     renderer.clippingPlanes=planes;
     renderer.toneMappingExposure=exposure;

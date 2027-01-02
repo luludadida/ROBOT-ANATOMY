@@ -25,7 +25,11 @@ members:
   knee-profile.png: 左膝选型档案、当前角度和证据入口
   knee-study.png: 低位起身与三关节角差研究视图
   home-en.png: 英文整机目录、关节标注与自由度分布图
-  home.png: 工业白三栏工作台与自由度分布图
+  home.png: 中文整机目录、关节标注与自由度分布图
+  robot-film.png: 中文整机分层演示
+  robot-film-en.png: 英文整机分层演示
+  drive-film.png: 中文行星传动太阳轮特写
+  drive-film-en.png: 英文行星传动太阳轮特写
   chain-en.png: 英文行星减速器部件与均载问题
   suppliers-en.png: 英文候选型号和三项扭矩口径对照
   chain.png: 行星减速器的作用、量产风险与索证问题

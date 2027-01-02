@@ -2,7 +2,7 @@
 
 # ROBOT-ANATOMY（机器人解剖图鉴）
 
-A 3D workbench for robotics product managers to explore how the Unitree G1 is built, analyze joint motion and evaluate actuator options.
+A 3D workbench for robotics product managers. Follow a knee bend on the Unitree G1 to explore joint anatomy, transmission design and actuator selection.
 
 [**Live demo ↗**](https://luludadida.github.io/ROBOT-ANATOMY/) · [Download ZIP ↓](https://github.com/luludadida/ROBOT-ANATOMY/archive/refs/heads/main.zip) · [**简体中文**](README.zh-CN.md) · [Field guide](GUIDE.md#english) · [Sources](SOURCES.md)
 
@@ -14,7 +14,11 @@ A 3D workbench for robotics product managers to explore how the Unitree G1 is bu
 
 ## 01　The five systems of a humanoid robot
 
-Select the left knee in **Anatomy** to see where the thigh meets the lower leg. Use the parts catalog to locate the battery that powers the joint, the computer that sends commands and the sensors that track body motion.
+In **Anatomy**, choose **Disassembly** from the full robot’s exterior view. The camera moves from the head and waist to the shoulders and hips, elbows and knees, then wrists and ankles. Scrub the timeline or rotate the model to pause. Use the inward arrows to reassemble it, or press Esc to restore the previous view.
+
+![The whole-body tour pauses at the elbows and knees, showing where the thigh and lower leg connect](docs/robot-film-en.png)
+
+A knee bend takes more than the actuator connecting the thigh and lower leg. The battery supplies power, the computer issues commands and the sensors track motion. The parts catalog groups these components by system.
 
 | System | Representative components | Role |
 | --- | --- | --- |
@@ -38,7 +42,11 @@ The arrows show functional relationships. Actual wiring, communication latency a
 
 ## 03　Inside a rotary joint actuator
 
-Open the knee assembly in **Systems**. Move the slider to separate the drive board, stator, rotor and planetary gears.
+Choose **Systems → Knee drive → Disassembly**. Seven groups separate along the drive axis, starting at the output carrier and ending at the drive board. Pause at the sun gear to see how it sits between the motor shaft and the three planet gears.
+
+![The sun gear lifted out of the teaching assembly between the motor and the planet gears](docs/drive-film-en.png)
+
+Use the inward arrows to reassemble the drive, then choose **Gears only**. Set the input to 360° and watch the carrier turn 90°. The **4:1** ratio is an example. The tour illustrates how parts fit together. Consult the hardware manual for service instructions.
 
 [![Illustrative rotary joint actuator with motor, reduction stage, output support and encoder feedback](docs/actuator-en.svg)](docs/actuator-en.svg)
 
@@ -52,13 +60,13 @@ Open the knee assembly in **Systems**. Move the slider to separate the drive boa
 | [![Longitudinal section of a frameless torque motor](docs/cut-en.png)](docs/cut-en.png) | [![Exploded strain wave reducer](docs/reducer-en.png)](docs/reducer-en.png) |
 | The windings stay fixed while the magnets rotate with the rotor. | With the circular spline fixed, the flexspline turns more slowly in the opposite direction to the wave generator. |
 
-The **Component lab** also covers a planetary roller screw, a quadrature encoder and a six-axis force/torque sensor. All five models support rotation, exploded views, part isolation and cross sections.
+**Systems → Parts** also covers a planetary roller screw, a quadrature encoder and a six-axis force/torque sensor. All five models support rotation, exploded views, part isolation and cross sections.
 
 </details>
 
 ## 04　What squat depth tells us about knee travel
 
-Select **Can the knee handle a low rise?** in the overview. At two seconds, the left knee flexes 65.9° in the half squat and 114.6° in the full squat. The **48.7°** difference exceeds the changes at the left hip and ankle in these preset motions.
+In **Motion**, select the squat and pause at two seconds. Switch between 50% and 100% depth, or open **Can the knee handle a low rise?** from the overview to compare both postures. At this point, the left knee flexes 65.9° in the half squat and 114.6° in the full squat. The **48.7°** difference exceeds the changes at the left hip and ankle in these preset motions.
 
 ![Unitree G1 in a full squat with a comparison of left hip, knee and ankle angles](docs/rise-en.png)
 
@@ -79,7 +87,7 @@ Use **Review** to record the payload, rise time and acceptance criteria, then ex
 
 ## 05　Manufacturing and supplier selection
 
-**Processes** compares planetary, strain wave, cycloidal and ball screw mechanisms. **Supply chain** covers 11 actuator component categories and 44 upstream inputs across materials, equipment, tooling and inspection.
+In **Processes**, turn the input shaft once and compare the outputs of planetary, strain wave, cycloidal and ball screw mechanisms. Select a part to see how it is machined and inspected. **Supply chain** covers 11 actuator component categories and 44 upstream inputs across materials, equipment, tooling and inspection.
 
 Individual planet gears can pass inspection yet share the load unevenly after assembly. Compare tooth thickness, runout and pin-hole positions with load-sharing tests for the same assembly.
 

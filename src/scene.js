@@ -1,5 +1,5 @@
 /* [INPUT]: Three.js、棚拍展示层、模型与双语资料
-[OUTPUT]: 取景框投影、光学窗外观、三维场景、关节树、分组取景与分层拆解、足底投影同步和轨道镜头
+[OUTPUT]: 取景框投影、原始网格配色、三维场景、关节树、分组取景与分层拆解、足底投影同步和轨道镜头
 [POS]: 场景与装配层
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
 const T = THREE, D = window.G1_DATA;
@@ -72,14 +72,14 @@ controls.target.set(0, 0.68, 0);
 controls.minDistance = 0.25; controls.maxDistance = 8;
 controls.autoRotateSpeed = 1.4;
 
-const hemi = new T.HemisphereLight(0xeaf0fa, 0x262d35, 0.55);
-const key = new T.DirectionalLight(0xfff7ec, 1.85);
-key.position.set(3.6, 5.4, -2.3); key.castShadow = true;
+const hemi = new T.HemisphereLight(0xe4ecf5, 0x1d2329, 0.55);
+const key = new T.DirectionalLight(0xfff6ed, 2.05);
+key.position.set(2.5, 5.4, -1.75); key.castShadow = true;
 key.shadow.mapSize.set(1024, 1024);
 Object.assign(key.shadow.camera, { left: -1, right: 1, top: 1.6, bottom: -0.8, near: 0.5, far: 10 });
 key.shadow.bias = -0.00035; key.shadow.normalBias = 0.006;
-const rim = new T.DirectionalLight(0xc8deff, 1.95); rim.position.set(-4, 2.6, 2);
-const fill = new T.DirectionalLight(0xe6efff, 0.43); fill.position.set(1, 1, 3);
+const rim = new T.DirectionalLight(0xb5d9ff, 1.92); rim.position.set(-3, 2.4, 2.6);
+const fill = new T.DirectionalLight(0xe0edff, 0.59); fill.position.set(1, 1, 3);
 [hemi, key, rim, fill].forEach((l) => { l.layers.enable(OVER); scene.add(l); });
 
 // backgrounds
@@ -118,12 +118,10 @@ const bpGrids = new T.Group(); scene.add(bpGrids);
 /* ---------------- materials ---------------- */
 const MAT = {
   real: {
-    dark: new T.MeshStandardMaterial({ color: lin(0x343c47), metalness: 0.72, roughness: 0.31, envMapIntensity: 0.72 }),
-    white: new T.MeshPhysicalMaterial({ color: lin(0xbfc5cb), metalness: 0.38, roughness: 0.38, clearcoat: 0.24, clearcoatRoughness: 0.24, envMapIntensity: 0.58 }),
-    visor: new T.MeshPhysicalMaterial({ color: lin(0x121a25), metalness: 0.33, roughness: 0.22, clearcoat: 0.84, clearcoatRoughness: 0.10, envMapIntensity: 0.58 }),
-    sole: new T.MeshStandardMaterial({ color: lin(0x252d36), metalness: 0.04, roughness: 0.74, envMapIntensity: 0.44 })
+    dark: new T.MeshPhysicalMaterial({ color: lin(0x202933), metalness: 0.42, roughness: 0.36, clearcoat: 0.32, clearcoatRoughness: 0.21, envMapIntensity: 0.83 }),
+    white: new T.MeshStandardMaterial({ color: lin(0xbcc3cc), metalness: 0.78, roughness: 0.34, envMapIntensity: 0.77 })
   },
-  realSel: new T.MeshStandardMaterial({ color: lin(0x1668c5), metalness: 0.38, roughness: 0.3, emissive: lin(0x071f42), envMapIntensity: 0.58 }),
+  realSel: new T.MeshStandardMaterial({ color: lin(0x1268bf), metalness: 0.55, roughness: 0.32, emissive: lin(0x101010) }),
   solid: {},
   solidSel: new T.MeshStandardMaterial({ color: lin(0xf0a63a), roughness: 0.55, metalness: 0.05, emissive: lin(0x2a1800) }),
   ghost: new T.MeshStandardMaterial({ color: lin(0x9cc0e4), transparent: true, opacity: 0.09, depthWrite: false, roughness: 0.5 }),
@@ -135,12 +133,6 @@ const MAT = {
   edgeSel: new T.LineBasicMaterial({ color: lin(0xffc56b), toneMapped: false })
 };
 for (const k in ASM) MAT.solid[k] = new T.MeshStandardMaterial({ color: lin(ASM[k].c), roughness: 0.62, metalness: 0.05, envMapIntensity: 0.6 });
-
-function shellMaterial(link, finish) {
-  if (link === 'head_link') return MAT.real.visor;
-  if (link.endsWith('_ankle_roll_link')) return MAT.real.sole;
-  return MAT.real[finish] || MAT.real.white;
-}
 
 /* ---------------- robot hierarchy ---------------- */
 const world = new T.Group(); scene.add(world);
@@ -164,7 +156,7 @@ function buildRobot(geoms) {
   D.links.forEach((L) => {
     const g = new T.Group(); g.name = L.name; linkObj[L.name] = g; linkData[L.name] = L; meshesByLink[L.name] = [];
     L.visuals.forEach((v) => {
-      const mesh = new T.Mesh(geoms[v.mesh], shellMaterial(L.name, v.mat));
+      const mesh = new T.Mesh(geoms[v.mesh], MAT.real[v.mat] || MAT.real.white);
       mesh.position.fromArray(v.xyz); mesh.rotation.set(v.rpy[0], v.rpy[1], v.rpy[2], 'ZYX');
       mesh.castShadow = true; mesh.receiveShadow = true;
       mesh.userData = { kind: 'link', id: L.name, mat: v.mat, asm: assemblyOf(L.name) };
@@ -430,21 +422,7 @@ function buildOverlay() {
     const cam = new T.Group(); const cb = new T.Mesh(new T.BoxGeometry(0.025, 0.09, 0.025), M.sens); cam.add(cb, outline(cb, M.sensL));
     [-0.03, 0, 0.03].forEach((y) => { const l = circle(0.006, 0, M.sensL, 20); l.rotation.z = Math.PI / 2; l.position.set(0.0126, y, 0); cam.add(l); });
     linkObj.d435_link.add(onTop(tagAll(cam, { kind: 'sensor', id: 'd435_link' }), 3)); O.boards.push(cam);
-    // The STL leaves an opening for the LiDAR. Reuse the diagram envelope,
-    // extending down from the inverted sensor frame, only for the exterior.
-    const housing=new T.CylinderGeometry(.0325,.0325,.065,48);
-    O.lidar=new T.Mesh(housing,MAT.real.visor);
-    O.lidar.rotation.x=Math.PI/2;
-    O.lidar.position.z=.0325;
-    // Smoked optical window approximates the inset inside the STL rim.
-    O.windowCover=new T.Mesh(new T.SphereGeometry(1,32,20),MAT.real.visor);
-    O.windowCover.scale.set(.057,.055,.055);
-    O.windowCover.position.set(.006,0,.428);
-    O.windowCover.userData={kind:'link',id:'head_link'};
-    headL.add(O.windowCover);
-    O.lidar.userData={kind:'sensor',id:'mid360_link'};
-    linkObj.mid360_link.add(O.lidar);
-    const lid = new T.Group(); const lb = new T.Mesh(housing, M.sens); lb.rotation.x = Math.PI / 2; lid.add(lb, outline(lb, M.sensL, 20));
+    const lid = new T.Group(); const lb = new T.Mesh(new T.CylinderGeometry(0.0325, 0.0325, 0.065, 32), M.sens); lb.rotation.x = Math.PI / 2; lid.add(lb, outline(lb, M.sensL, 20));
     const win = circle(0.0327, 0, M.sensL); win.rotation.x = Math.PI / 2; win.position.z = 0.012; lid.add(win);
     linkObj.mid360_link.add(onTop(tagAll(lid, { kind: 'sensor', id: 'mid360_link' }), 3)); O.boards.push(lid);
     const mic = new T.Group(); const md = new T.Mesh(new T.CylinderGeometry(0.03, 0.03, 0.0016, 32), M.pcb); md.rotation.x = Math.PI / 2; mic.add(md, outline(md, M.pcbL, 20));
@@ -613,11 +591,10 @@ function refreshMaterials() {
   const sk = state.mode === 'skeleton', bp = state.mode === 'blueprint';
   const selLinks = new Set();
   if (sel && sel.kind === 'link') selLinks.add(sel.id);
-  O.windowCover.visible=O.lidar.visible=state.mode==='real';
   MAT.bpEdge.opacity = BL.modules || BL.boards ? 0.42 : 0.92;
   allMeshes.forEach((m) => {
     const ud = m.userData, hi = selLinks.has(ud.id);
-    if (state.mode === 'real') m.material = hi ? MAT.realSel : shellMaterial(ud.id, ud.mat);
+    if (state.mode === 'real') m.material = hi ? MAT.realSel : MAT.real[ud.mat] || MAT.real.white;
     else if (state.mode === 'solid') m.material = hi ? MAT.solidSel : MAT.solid[ud.asm];
     else if (sk) m.material = hi ? MAT.ghostSel : MAT.ghost;
     else m.material = hi ? MAT.bpFillSel : MAT.bpFill;

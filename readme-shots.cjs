@@ -1,5 +1,5 @@
 // [INPUT]: check.cjs 离线浏览器、check-supply.cjs 场景和中英文 README
-// [OUTPUT]: captureReadme 生成整机首图与两份介绍页的案例截图
+// [OUTPUT]: captureReadme 生成双语整机首图、定帧拆解演示与案例截图
 // [POS]: 发布截图生成与完整性校验
 // [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
 const assert=require('node:assert/strict');
@@ -29,6 +29,17 @@ module.exports=async function captureReadme(page,click,faults){
     frames.set(path,png);
     process.stdout.write('Captured '+path+'\n');
   }
+  async function captureFilm(name,lang,position,chapter){
+    await click('#'+name);
+    await page.locator('.film-rail input').evaluate((el,value)=>{
+      el.value=value;
+      el.dispatchEvent(new Event('input'));
+    },position);
+    assert.match(await page.innerText('.film-rail b'),chapter);
+    await capture(name+(lang==='en'?'-en':''),lang);
+    await page.keyboard.press('Escape');
+    await page.waitForSelector('.film-rail',{state:'detached'});
+  }
   async function restart(){
     await page.reload();
     await page.waitForFunction(()=>window.__g1);
@@ -39,6 +50,11 @@ module.exports=async function captureReadme(page,click,faults){
     const en=lang==='en';
     if(en)await click('#language');
     await capture(en?'home-en':'home',lang);
+    await captureFilm('robot-film',lang,3.7,en?/Elbows and knees/:/肘部与膝部/);
+    await click('#t-drive');
+    await captureFilm('drive-film',lang,4.7,en?/Sun gear/:/太阳轮/);
+    await click('#bench-close');
+    await page.waitForSelector('#app > #stage');
     await click('#start-study');
     await click('[data-start-depth="1"]');
     assert.equal(await page.innerText('.study-finding b'),'48.7°');

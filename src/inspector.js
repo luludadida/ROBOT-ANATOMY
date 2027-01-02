@@ -345,7 +345,7 @@ function pickAt(cx, cy) {
   ray.params.Line.threshold = 0.006;
   const over = ray.intersectObjects(O.pick.filter(shown), false);
   if (over.length) return over[0].object.userData;
-  const hits = ray.intersectObjects([...allMeshes,O.lidar,O.windowCover].filter(shown), false);
+  const hits = ray.intersectObjects(allMeshes.filter(shown), false);
   return hits.length ? hits[0].object.userData : null;
 }
 function labelFor(ud) {

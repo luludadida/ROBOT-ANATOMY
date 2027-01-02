@@ -1369,7 +1369,7 @@ body.has-lab #legend,body.has-lab #hint,body.has-lab #titleblock,body.has-pose #
 }
 
 /* [INPUT]: 工作台挂载点、部件树、主题与模型浮层
-[OUTPUT]: Robot 3A 字标、三栏桌面工作区、线性图标、底部操作栏与移动端抽屉
+[OUTPUT]: Robot 3A 字标、桌面工作区、线性图标、底部操作栏与移动端抽屉
 [POS]: 研究工作台的响应式布局
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
 body{--mast:60px;--tabs:47px;--roof:calc(var(--mast) + var(--tabs));--foot:60px;--left:clamp(204px,15.5vw,256px);--right:0px;--rail:var(--paper);--rule:1px solid var(--line)}
@@ -1629,7 +1629,6 @@ body:is(.has-pose,.has-lab) #layout-tools,body.focused #layout-tools button:not(
 }
 body.focused:not(.has-lab,.has-pose){--left:0px;--right:0px;--tabs:0px}
 .focused #sections{display:none}
-body.focused.has-inspector #app,body.focused #app{height:calc(100% - var(--roof) - var(--foot))}
 .focused #app :is(#catalog,#inspector,#hint){display:none}
 
 /* Calibrated separation control */
@@ -2039,7 +2038,7 @@ body{font-variant-numeric:tabular-nums}
 }
 
 /* [INPUT]: desk.css 工作区尺寸、场景模式与面板状态
-[OUTPUT]: 跨模块玻璃材质、全幅取景框、悬浮导航、工具胶囊和动态标注
+[OUTPUT]: 跨模块玻璃材质、专注模式全幅取景框、悬浮导航、工具胶囊和动态标注
 [POS]: 结构解剖的响应式展示层
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
 :root{
@@ -2082,6 +2081,8 @@ body:not(.has-lab) #app #sections #anatomy,#app #sections #t-lab[aria-pressed=tr
 #app .catalog-tree button:before{background:#9eafc3;width:4px;height:4px}
 #app .catalog-tree button[aria-current=true]:before{background:currentColor}
 #app #inspector .overview #start-mission{border-radius:var(--pill)}
+body.focused:not(.has-lab,.has-pose) #app{inset:0;width:100%;height:100%}
+body.focused #safe-frame{inset:var(--roof) 0 var(--foot)}
 @media(min-width:761px) and (min-height:521px){
   body{--roof:84px;--foot:86px}
   body:not(.has-lab,.has-pose) #app{inset:0;width:100%;height:100%}
@@ -5822,14 +5823,13 @@ function studioLightMap(){
   const room=new T.RoomEnvironment();
   room.traverse(obj=>{
     if(obj.isMesh && obj.material.isMeshStandardMaterial){
-      obj.material.color.setRGB(.29,.31,.35);
+      obj.material.color.setRGB(.36,.39,.44);
     }
   });
-  // A broad softbox shapes the shell; strips outline the visor and joint edges.
+  // Long narrow reflections make the curvature of machined edges visible.
   for(const [x,y,z,width,height,intensity,tint] of [
-    [5,5,-4,5,7,3.6,0xfff9f1],[-5,1,4,.72,9,9,0xd0e3ff],
-    [4,6,3,7,1.3,6,0xfefeff],[1,0,-8,.52,8,6,0xe2eeff],
-    [6,2,4,.42,7,4.8,0xf5f9ff]
+    [6,2,-5,1.6,10,8,0xfafcff],[-5,1,4,.62,9,10,0xbcdcff],
+    [4,6,3,7,1.8,5,0xfff3e4],[1,0,-8,.45,8,7,0xe2eeff]
   ]){
     const light=new T.Mesh(new T.PlaneGeometry(width,height),new T.MeshBasicMaterial({
       color:lin(tint).multiplyScalar(intensity),side:T.DoubleSide
@@ -5839,7 +5839,7 @@ function studioLightMap(){
     room.add(light);
   }
   const generator=new T.PMREMGenerator(renderer);
-  const map=generator.fromScene(room,.015).texture;
+  const map=generator.fromScene(room,.025).texture;
   generator.dispose();
   room.dispose();
   return map;
@@ -5973,7 +5973,7 @@ function drawTour(){
 }
 
 /* [INPUT]: Three.js、棚拍展示层、模型与双语资料
-[OUTPUT]: 取景框投影、光学窗外观、三维场景、关节树、分组取景与分层拆解、足底投影同步和轨道镜头
+[OUTPUT]: 取景框投影、原始网格配色、三维场景、关节树、分组取景与分层拆解、足底投影同步和轨道镜头
 [POS]: 场景与装配层
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
 const T = THREE, D = window.G1_DATA;
@@ -6046,14 +6046,14 @@ controls.target.set(0, 0.68, 0);
 controls.minDistance = 0.25; controls.maxDistance = 8;
 controls.autoRotateSpeed = 1.4;
 
-const hemi = new T.HemisphereLight(0xeaf0fa, 0x262d35, 0.55);
-const key = new T.DirectionalLight(0xfff7ec, 1.85);
-key.position.set(3.6, 5.4, -2.3); key.castShadow = true;
+const hemi = new T.HemisphereLight(0xe4ecf5, 0x1d2329, 0.55);
+const key = new T.DirectionalLight(0xfff6ed, 2.05);
+key.position.set(2.5, 5.4, -1.75); key.castShadow = true;
 key.shadow.mapSize.set(1024, 1024);
 Object.assign(key.shadow.camera, { left: -1, right: 1, top: 1.6, bottom: -0.8, near: 0.5, far: 10 });
 key.shadow.bias = -0.00035; key.shadow.normalBias = 0.006;
-const rim = new T.DirectionalLight(0xc8deff, 1.95); rim.position.set(-4, 2.6, 2);
-const fill = new T.DirectionalLight(0xe6efff, 0.43); fill.position.set(1, 1, 3);
+const rim = new T.DirectionalLight(0xb5d9ff, 1.92); rim.position.set(-3, 2.4, 2.6);
+const fill = new T.DirectionalLight(0xe0edff, 0.59); fill.position.set(1, 1, 3);
 [hemi, key, rim, fill].forEach((l) => { l.layers.enable(OVER); scene.add(l); });
 
 // backgrounds
@@ -6092,12 +6092,10 @@ const bpGrids = new T.Group(); scene.add(bpGrids);
 /* ---------------- materials ---------------- */
 const MAT = {
   real: {
-    dark: new T.MeshStandardMaterial({ color: lin(0x343c47), metalness: 0.72, roughness: 0.31, envMapIntensity: 0.72 }),
-    white: new T.MeshPhysicalMaterial({ color: lin(0xbfc5cb), metalness: 0.38, roughness: 0.38, clearcoat: 0.24, clearcoatRoughness: 0.24, envMapIntensity: 0.58 }),
-    visor: new T.MeshPhysicalMaterial({ color: lin(0x121a25), metalness: 0.33, roughness: 0.22, clearcoat: 0.84, clearcoatRoughness: 0.10, envMapIntensity: 0.58 }),
-    sole: new T.MeshStandardMaterial({ color: lin(0x252d36), metalness: 0.04, roughness: 0.74, envMapIntensity: 0.44 })
+    dark: new T.MeshPhysicalMaterial({ color: lin(0x202933), metalness: 0.42, roughness: 0.36, clearcoat: 0.32, clearcoatRoughness: 0.21, envMapIntensity: 0.83 }),
+    white: new T.MeshStandardMaterial({ color: lin(0xbcc3cc), metalness: 0.78, roughness: 0.34, envMapIntensity: 0.77 })
   },
-  realSel: new T.MeshStandardMaterial({ color: lin(0x1668c5), metalness: 0.38, roughness: 0.3, emissive: lin(0x071f42), envMapIntensity: 0.58 }),
+  realSel: new T.MeshStandardMaterial({ color: lin(0x1268bf), metalness: 0.55, roughness: 0.32, emissive: lin(0x101010) }),
   solid: {},
   solidSel: new T.MeshStandardMaterial({ color: lin(0xf0a63a), roughness: 0.55, metalness: 0.05, emissive: lin(0x2a1800) }),
   ghost: new T.MeshStandardMaterial({ color: lin(0x9cc0e4), transparent: true, opacity: 0.09, depthWrite: false, roughness: 0.5 }),
@@ -6109,12 +6107,6 @@ const MAT = {
   edgeSel: new T.LineBasicMaterial({ color: lin(0xffc56b), toneMapped: false })
 };
 for (const k in ASM) MAT.solid[k] = new T.MeshStandardMaterial({ color: lin(ASM[k].c), roughness: 0.62, metalness: 0.05, envMapIntensity: 0.6 });
-
-function shellMaterial(link, finish) {
-  if (link === 'head_link') return MAT.real.visor;
-  if (link.endsWith('_ankle_roll_link')) return MAT.real.sole;
-  return MAT.real[finish] || MAT.real.white;
-}
 
 /* ---------------- robot hierarchy ---------------- */
 const world = new T.Group(); scene.add(world);
@@ -6138,7 +6130,7 @@ function buildRobot(geoms) {
   D.links.forEach((L) => {
     const g = new T.Group(); g.name = L.name; linkObj[L.name] = g; linkData[L.name] = L; meshesByLink[L.name] = [];
     L.visuals.forEach((v) => {
-      const mesh = new T.Mesh(geoms[v.mesh], shellMaterial(L.name, v.mat));
+      const mesh = new T.Mesh(geoms[v.mesh], MAT.real[v.mat] || MAT.real.white);
       mesh.position.fromArray(v.xyz); mesh.rotation.set(v.rpy[0], v.rpy[1], v.rpy[2], 'ZYX');
       mesh.castShadow = true; mesh.receiveShadow = true;
       mesh.userData = { kind: 'link', id: L.name, mat: v.mat, asm: assemblyOf(L.name) };
@@ -6404,21 +6396,7 @@ function buildOverlay() {
     const cam = new T.Group(); const cb = new T.Mesh(new T.BoxGeometry(0.025, 0.09, 0.025), M.sens); cam.add(cb, outline(cb, M.sensL));
     [-0.03, 0, 0.03].forEach((y) => { const l = circle(0.006, 0, M.sensL, 20); l.rotation.z = Math.PI / 2; l.position.set(0.0126, y, 0); cam.add(l); });
     linkObj.d435_link.add(onTop(tagAll(cam, { kind: 'sensor', id: 'd435_link' }), 3)); O.boards.push(cam);
-    // The STL leaves an opening for the LiDAR. Reuse the diagram envelope,
-    // extending down from the inverted sensor frame, only for the exterior.
-    const housing=new T.CylinderGeometry(.0325,.0325,.065,48);
-    O.lidar=new T.Mesh(housing,MAT.real.visor);
-    O.lidar.rotation.x=Math.PI/2;
-    O.lidar.position.z=.0325;
-    // Smoked optical window approximates the inset inside the STL rim.
-    O.windowCover=new T.Mesh(new T.SphereGeometry(1,32,20),MAT.real.visor);
-    O.windowCover.scale.set(.057,.055,.055);
-    O.windowCover.position.set(.006,0,.428);
-    O.windowCover.userData={kind:'link',id:'head_link'};
-    headL.add(O.windowCover);
-    O.lidar.userData={kind:'sensor',id:'mid360_link'};
-    linkObj.mid360_link.add(O.lidar);
-    const lid = new T.Group(); const lb = new T.Mesh(housing, M.sens); lb.rotation.x = Math.PI / 2; lid.add(lb, outline(lb, M.sensL, 20));
+    const lid = new T.Group(); const lb = new T.Mesh(new T.CylinderGeometry(0.0325, 0.0325, 0.065, 32), M.sens); lb.rotation.x = Math.PI / 2; lid.add(lb, outline(lb, M.sensL, 20));
     const win = circle(0.0327, 0, M.sensL); win.rotation.x = Math.PI / 2; win.position.z = 0.012; lid.add(win);
     linkObj.mid360_link.add(onTop(tagAll(lid, { kind: 'sensor', id: 'mid360_link' }), 3)); O.boards.push(lid);
     const mic = new T.Group(); const md = new T.Mesh(new T.CylinderGeometry(0.03, 0.03, 0.0016, 32), M.pcb); md.rotation.x = Math.PI / 2; mic.add(md, outline(md, M.pcbL, 20));
@@ -6587,11 +6565,10 @@ function refreshMaterials() {
   const sk = state.mode === 'skeleton', bp = state.mode === 'blueprint';
   const selLinks = new Set();
   if (sel && sel.kind === 'link') selLinks.add(sel.id);
-  O.windowCover.visible=O.lidar.visible=state.mode==='real';
   MAT.bpEdge.opacity = BL.modules || BL.boards ? 0.42 : 0.92;
   allMeshes.forEach((m) => {
     const ud = m.userData, hi = selLinks.has(ud.id);
-    if (state.mode === 'real') m.material = hi ? MAT.realSel : shellMaterial(ud.id, ud.mat);
+    if (state.mode === 'real') m.material = hi ? MAT.realSel : MAT.real[ud.mat] || MAT.real.white;
     else if (state.mode === 'solid') m.material = hi ? MAT.solidSel : MAT.solid[ud.asm];
     else if (sk) m.material = hi ? MAT.ghostSel : MAT.ghost;
     else m.material = hi ? MAT.bpFillSel : MAT.bpFill;
@@ -7236,7 +7213,7 @@ function pickAt(cx, cy) {
   ray.params.Line.threshold = 0.006;
   const over = ray.intersectObjects(O.pick.filter(shown), false);
   if (over.length) return over[0].object.userData;
-  const hits = ray.intersectObjects([...allMeshes,O.lidar,O.windowCover].filter(shown), false);
+  const hits = ray.intersectObjects(allMeshes.filter(shown), false);
   return hits.length ? hits[0].object.userData : null;
 }
 function labelFor(ud) {
@@ -7454,7 +7431,7 @@ function placePins(){
 }
 
 /* [INPUT]: scene.js 的 Three.js、线性色彩和外部输入轴角度
-[OUTPUT]: createDrive 提供七组传动零件、轴向分层间距、电机分组、减速比与运动控制
+[OUTPUT]: createDrive 提供七组传动零件、双层绕组、共享车削纹理、轴向分层间距与减速运动
 [POS]: 结构实验的单级行星传动几何、材质与实例批次
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
 function createDrive() {
@@ -7469,23 +7446,26 @@ function createDrive() {
   });
   const [board, stator, rotor, sun, planets, ring, carrier] = parts;
   const steel=0xa0afbe, bright=0xe7eff7, gunmetal=0x42536b, black=0x111b28;
-  const amber=0xfab047, mint=0x5dedd1, copper=0xce5725, pcb=0x06554a;
-  const brass=0xe09b48, enamel=0xf18c46, north=0x38749c, south=0xb94233;
+  const amber=0xfab047, mint=0x5dedd1, copper=0xb9461b, pcb=0x06554a;
+  const brass=0xe09b48, enamel=0xe37638, north=0x38749c, south=0xb94233;
   // Metalness and roughness are visual presets, not measured G1 finishes.
   const finishes=new Map([
     [steel,[.76,.39]], [bright,[.83,.23]], [gunmetal,[.68,.34]],
     [black,[.15,.47]], [pcb,[.11,.36]], [mint,[.08,.30]],
-    [copper,[.66,.23]], [enamel,[.60,.26]], [brass,[.75,.26]],
+    [copper,[.78,.28]], [enamel,[.72,.23]], [brass,[.75,.26]],
     [amber,[.60,.29]], [north,[.45,.34]], [south,[.45,.34]]
   ]);
   // Planar extrusion caps receive fine, concentric tool marks. Mipmaps suppress
-  // shimmer when zooming out. The texture only modulates surface roughness.
-  const resolution=256;
+  // shimmer when zooming out. Red stores tool depth, green stores roughness.
+  const resolution=512;
   const pixels=new Uint8Array(resolution*resolution*4);
   for(let i=0;i<pixels.length;i+=4){
     const x=i/4%resolution, y=Math.floor(i/4/resolution);
     const r=Math.hypot(x+.5-resolution/2,y+.5-resolution/2);
-    pixels[i+1]=209+25*Math.sin(2.38*r)+16*Math.sin(.67*r)+4*Math.sin(5*x+7*y);
+    const feed=1.91*r+.35*Math.sin(.21*r);
+    const grain=Math.sin(5*x+7*y)*Math.cos(2*y-x);
+    pixels[i]=128+67*Math.cos(feed)+16*grain;
+    pixels[i+1]=193+39*Math.sin(feed)+16*Math.sin(.22*r)+6*grain;
     pixels[i+3]=255;
   }
   const finishMap=new T.DataTexture(pixels,resolution,resolution,T.RGBAFormat);
@@ -7493,6 +7473,7 @@ function createDrive() {
   finishMap.minFilter=T.LinearMipmapLinearFilter;
   finishMap.magFilter=T.LinearFilter;
   finishMap.needsUpdate=true;
+  const turning={roughnessMap:finishMap,bumpMap:finishMap,bumpScale:.002};
   const materials = parts.map(()=>new Map());
   const boxes = new Map();
   const cylinders = new Map();
@@ -7501,10 +7482,10 @@ function createDrive() {
     for(let i=0; i<count; i++) fn(i*tau/count,i);
   };
   // All profiles live in the YZ plane. Positive X points toward the output.
-  function shapeGeometry(profile, depth, bevel=.005){
+  function shapeGeometry(profile, depth, bevel=.005, bevelSegments=2){
     const geo = new T.ExtrudeGeometry(profile,{
       depth:depth-2*bevel, curveSegments:40,
-      bevelEnabled:bevel>0, bevelSegments:2, bevelSize:bevel, bevelThickness:bevel
+      bevelEnabled:bevel>0, bevelSegments, bevelSize:bevel, bevelThickness:bevel
     });
     geo.translate(0,0,bevel-depth/2).rotateY(Math.PI/2).rotateX(Math.PI/2);
     const {position,uv}=geo.attributes;
@@ -7525,7 +7506,7 @@ function createDrive() {
       const [metalness,roughness]=finishes.get(color) || [.48,.35];
       palette.set(color,new T.MeshStandardMaterial({
         color:lin(color), metalness, roughness,
-        roughnessMap:metalness>.67?finishMap:null
+        ...([steel,bright,gunmetal,amber,brass].includes(color)?turning:{})
       }));
     }
     const m = new T.Mesh(geometry, palette.get(color));
@@ -7611,18 +7592,35 @@ function createDrive() {
   for(let i=-5;i<=5;i++) sleeve(stator,black,i*.083,1.483,1.475,.014,.001);
   sleeve(stator,bright,.585,1.485,1.455,.01,.002);
   bolts(stator,.598,1.365,12,.044);
-  const turnPath = new T.CurvePath();
-  const corners = [[-.465,-.177],[.465,-.177],[.555,-.085],[.555,.085],
-    [.465,.177],[-.465,.177],[-.555,.085],[-.555,-.085]].map(([x,z])=>new T.Vector3(x,0,z));
-  corners.forEach((p,i)=>turnPath.add(new T.LineCurve3(p,corners[(i+1)%corners.length])));
-  const turn = new T.TubeGeometry(turnPath,48,.029,8,true);
+  // Continuous rounded turns around each tooth. The return layer sits half
+  // a pitch lower, nested between the wires of the first layer.
+  const wireRadius=.021, pitchWire=.044;
+  function coilLayer(outer){
+    const span=outer?7:8;
+    const x=.535+(outer?pitchWire:0), z=.157+(outer?pitchWire:0);
+    const bend=outer ? .112 : .068;
+    const path=new T.Curve();
+    path.getPoint=(t,point=new T.Vector3())=>{
+      const quadrant=t*span*4, corner=Math.floor(quadrant);
+      const a=(corner+Math.min(1,(quadrant-corner)*2))*Math.PI/2;
+      const along=Math.max(0,2*(quadrant-corner)-1);
+      const center=axis=>T.MathUtils.lerp(Math.sign(axis((corner+.5)*Math.PI/2)),
+        Math.sign(axis((corner+1.5)*Math.PI/2)),along);
+      const radial=outer?7.5-t*span:t*span;
+      return point.set((x-bend)*center(Math.cos)+bend*Math.cos(a),
+        .883+radial*pitchWire,(z-bend)*center(Math.sin)+bend*Math.sin(a));
+    };
+    // Keep samples concentrated on the four bends instead of the straight runs.
+    path.getPointAt=path.getPoint;
+    path.getTangentAt=path.getTangent;
+    return new T.TubeGeometry(path,span*32,wireRadius,8,false);
+  }
+  const innerWire=coilLayer(false),outerWire=coilLayer(true);
   each(12,a=>{
     box(stator,steel,0,1.046,a,1.025,.457,.267);
     box(stator,gunmetal,0,.832,a,1.044,.073,.384);
-    for(let i=0;i<6;i++){
-      const r=.905+i*.061;
-      mount(windings,turn,i%2?copper:enamel,0,r*Math.cos(a),r*Math.sin(a),a);
-    }
+    mount(windings,innerWire,copper,0,0,0,a);
+    mount(windings,outerWire,enamel,0,0,0,a);
   });
   sleeve(rotor,gunmetal,0,.64,.195,1.005);
   sleeve(rotor,steel,.48,.578,.196,.084);
@@ -7638,6 +7636,9 @@ function createDrive() {
 
   // Involute sections share a module and a pressure angle; the tooth roots are simplified.
   const teeth=12, ringTeeth=36, modulePitch=.07, pressure=Math.PI/9;
+  // ExtrudeGeometry expands each flank by its bevel. Reserve this width in
+  // the involute so the two flanks still clear one another at pitch radius.
+  const toothBevel=.003, relief=.002+toothBevel/Math.cos(pressure);
   const orbit = teeth*modulePitch;
   const reduction=1+ringTeeth/teeth;
   function gearProfile(count,internal){
@@ -7648,10 +7649,10 @@ function createDrive() {
     const tip=pitch+sign*modulePitch;
     const foot=pitch-sign*1.25*modulePitch;
     const involute=phi=>Math.tan(phi)-phi;
-    const edge=r=>Math.PI/(2*count)-.002/pitch+
+    const edge=r=>Math.PI/(2*count)-relief/pitch+
       sign*(involute(pressure)-involute(Math.acos(Math.min(1,base/r))));
     const start=internal?foot:Math.max(base,foot);
-    const flank=Array.from({length:7},(_,j)=>start+(tip-start)*j/6);
+    const flank=Array.from({length:9},(_,j)=>start+(tip-start)*j/8);
     const step=(a,r)=>profile.lineTo(r*Math.cos(a),r*Math.sin(a));
     profile.moveTo(foot*Math.cos(-edge(foot)),foot*Math.sin(-edge(foot)));
     each(count,(center,i)=>{
@@ -7672,7 +7673,7 @@ function createDrive() {
       const phase=a+Math.PI/3;
       shape.holes.push(circle(.036,.255*Math.cos(phase),.255*Math.sin(phase)));
     });
-    return shapeGeometry(shape,.48,0);
+    return shapeGeometry(shape,.48,toothBevel,1);
   }
   mount(sun,pinion(.194),amber,0);
   sleeve(sun,gunmetal,.25,.271,.197,.025,.002);
@@ -7697,7 +7698,7 @@ function createDrive() {
   const internal=circle(1.627);
   internal.holes.push(gearProfile(ringTeeth,true));
   each(12,a=>internal.holes.push(circle(.055,1.494*Math.cos(a),1.494*Math.sin(a))));
-  mount(ring,shapeGeometry(internal,.575,0),steel,0);
+  mount(ring,shapeGeometry(internal,.575,toothBevel,1),steel,0);
   for(const x of [-.263,.263])sleeve(ring,steel,x,1.66,1.59,.059);
   for(const x of [-.15,0,.15])sleeve(ring,black,x,1.631,1.624,.029,.001);
   each(12,a=>{
@@ -7778,15 +7779,15 @@ function createDrive() {
     for(const wheel of wheels)wheel.rotation.x=Math.PI/teeth-(angle-output);
   }
   update(0,0);
-  return {root,parts,update,reduction,motor:{stator,windings,magnets,rotor}};
+  return {root,parts,update,reduction,turning,motor:{stator,windings,magnets,rotor}};
 }
 
-/* [INPUT]: Three.js、scene.js 的线性色彩和 drive.js 的电机分组
+/* [INPUT]: Three.js、scene.js 的线性色彩和 drive.js 的电机分组与车削纹理
 [OUTPUT]: createComponentKit、buildMotor
 [POS]: 独立部件共用的轴向几何、剖切材质及拾取层级
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
 function createComponentKit(){
-  const root=new T.Group(),parts=[],rings=new Map(),materials=new Map();
+  const root=new T.Group(),parts=[],rings=new Map(),materials=new Map(),turned=new Map();
   function part(name){
     const group=new T.Group();
     group.name=name;
@@ -7795,11 +7796,12 @@ function createComponentKit(){
     root.add(group);
     return group;
   }
-  function mesh(parent,geo,color,x=0,y=0,z=0){
-    if(!materials.has(color))materials.set(color,new T.MeshStandardMaterial({
-      color:lin(color),metalness:.61,roughness:.32,side:T.DoubleSide
+  function mesh(parent,geo,color,x=0,y=0,z=0,palette=materials){
+    if(!palette.has(color))palette.set(color,new T.MeshStandardMaterial({
+      color:lin(color),metalness:.61,roughness:.32,side:T.DoubleSide,
+      ...(palette===turned?drive.turning:{})
     }));
-    const object=new T.Mesh(geo,materials.get(color));
+    const object=new T.Mesh(geo,palette.get(color));
     object.position.set(x,y,z);
     parent.add(object);
     return object;
@@ -7812,11 +7814,17 @@ function createComponentKit(){
       hole.absarc(0,0,inner,0,2*Math.PI,true);
       section.holes.push(hole);
       const bevel=Math.min(.01,depth*.16,(outer-inner)*.2);
-      rings.set(key,new T.ExtrudeGeometry(section,{
+      const geo=new T.ExtrudeGeometry(section,{
         depth:depth-2*bevel,curveSegments:40,bevelSegments:2,bevelThickness:bevel,bevelSize:bevel
-      }).translate(0,0,bevel-depth/2).rotateY(Math.PI/2));
+      }).translate(0,0,bevel-depth/2).rotateY(Math.PI/2);
+      const {position,uv}=geo.attributes;
+      const diameter=2*(outer+bevel);
+      for(let i=0;i<position.count;i++){
+        uv.setXY(i,.5+position.getY(i)/diameter,.5+position.getZ(i)/diameter);
+      }
+      rings.set(key,geo);
     }
-    return mesh(parent,rings.get(key),color,x);
+    return mesh(parent,rings.get(key),color,x,0,0,turned);
   }
   function prepareSection(){
     const materials=new Set();
@@ -8941,7 +8949,83 @@ function drawMotionPath(){
   $('#live-note').textContent=airborne?tr('左脚离地，暂不显示支撑路径。落地后再观察载荷传递。','The left foot is off the ground. The support path returns at ground level.'):tr(stop[3],stop[4]);
 }
 
-/* [INPUT]: icons.js 的线性图标、cinema.js 的分层运动、主画布、component-library.js、drive.js 的传动模型、routes.js 的站姿路径与 path-player.js 的投影播放与产业链入口
+/* [INPUT]: Three.js 渲染器、正交教学相机、传动零件与悬停幅度
+[OUTPUT]: renderDriveFocus 按轴向深度合成特写，releaseDriveFocus 释放帧缓存
+[POS]: 膝部教学场景的局部景深通道
+[PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
+let driveFocus=null;
+function createDriveFocus(){
+  const target=new T.WebGLRenderTarget(1,1,{type:T.HalfFloatType,depthTexture:new T.DepthTexture(1,1)});
+  const uniforms={
+    image:{value:target.texture},depthMap:{value:target.depthTexture},
+    pitch:{value:new T.Vector2()},focus:{value:0},range:{value:0},aperture:{value:0}
+  };
+  const material=new T.ShaderMaterial({
+    depthTest:false,depthWrite:false,uniforms,
+    vertexShader:`varying vec2 coord;
+      void main(){coord=uv;gl_Position=vec4(position.xy,0.,1.);}`,
+    fragmentShader:`varying vec2 coord;
+      uniform sampler2D image,depthMap;
+      uniform vec2 pitch;
+      uniform float focus,range,aperture;
+      void main(){
+        float depth=texture2D(depthMap,coord).r;
+        if(depth>=1.){gl_FragColor=vec4(0.);return;}
+        // Orthographic depth is linear. Preserve the entire face of the selected gear.
+        float radius=aperture*smoothstep(.55,3.9,abs(depth-focus)*range);
+        vec4 color=texture2D(image,coord);
+        if(radius>.09){
+          float weight=1.;
+          vec2 v=vec2(1.,0.);
+          for(int i=0;i<12;i++){
+            v=mat2(-.73737,.67549,-.67549,-.73737)*v;
+            vec2 p=coord+pitch*v*radius*sqrt((float(i)+.5)/12.);
+            float d=texture2D(depthMap,p).r;
+            float w=1.-smoothstep(.6,1.6,abs(d-depth)*range);
+            color+=texture2D(image,p)*w;
+            weight+=w;
+          }
+          color/=weight;
+        }
+        gl_FragColor=color;
+        #include <tonemapping_fragment>
+        #include <encodings_fragment>
+      }`
+  });
+  const quad=new T.Mesh(new T.PlaneGeometry(2,2),material);
+  quad.frustumCulled=false;
+  return {target,quad,uniforms,view:new T.Camera(),point:new T.Vector3()};
+}
+function renderDriveFocus(part,lift){
+  if(!renderer.capabilities.isWebGL2||!renderer.extensions.has('EXT_color_buffer_float')){
+    renderer.render(lessonScene,lessonCam);
+    return;
+  }
+  driveFocus??=createDriveFocus();
+  const {target,quad,uniforms,view,point}=driveFocus;
+  const scale=Math.min(1.35,Math.sqrt(2400000/(canvas.width*canvas.height)));
+  target.setSize(Math.max(1,Math.round(canvas.width*scale)),Math.max(1,Math.round(canvas.height*scale)));
+  renderer.setRenderTarget(target);
+  try{
+    renderer.clear();
+    renderer.render(lessonScene,lessonCam);
+  }finally{renderer.setRenderTarget(null);}
+  part.getWorldPosition(point).project(lessonCam);
+  uniforms.focus.value=(point.z+1)/2;
+  uniforms.range.value=lessonCam.far-lessonCam.near;
+  uniforms.pitch.value.set(1/field.clientWidth,1/field.clientHeight);
+  uniforms.aperture.value=Math.min(3.2,field.clientWidth/260)*lift;
+  renderer.render(quad,view);
+}
+function releaseDriveFocus(){
+  if(!driveFocus)return;
+  driveFocus.target.dispose();
+  driveFocus.quad.geometry.dispose();
+  driveFocus.quad.material.dispose();
+  driveFocus=null;
+}
+
+/* [INPUT]: icons.js 的线性图标、drive-focus.js 的局部景深、cinema.js 的分层运动、主画布、component-library.js、drive.js 的传动模型、routes.js 的站姿路径与 path-player.js 的投影播放与产业链入口
 [OUTPUT]: 膝部锚点拆解、单件查看、传动角度、整机路径与部件库共用的拾取、剖切及渲染
 [POS]: 复用主渲染器的独立教学场景
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
@@ -9254,7 +9338,7 @@ function paintBench(now){
   if(!s.dirty)return;
   s.dirty=false;
   if(s.mode==='drive'){
-    drive.update(s.spread,s.turns*2*Math.PI,s.solo?-1:s.part,cinema?.gaps);
+    drive.update(s.spread,s.turns*2*Math.PI,(s.solo||cinema)?-1:s.part,cinema?.gaps);
     if(cinema?.gaps)frameDrivePart(cinema);
     const part=drive.parts[s.part];
     drive.root.position.x=s.solo?-(part.position.x+partBounds.get(part).offset):0;
@@ -9265,7 +9349,8 @@ function paintBench(now){
   try{
     renderer.toneMappingExposure=.84;
     if(s.mode==='library'&&section.active)renderer.clippingPlanes=section.planes;
-    renderer.render(lessonScene,lessonCam);
+    if(cinema?.gaps && cinema.lift>0)renderDriveFocus(drive.parts[s.part],cinema.lift);
+    else renderer.render(lessonScene,lessonCam);
   }finally{
     renderer.clippingPlanes=planes;
     renderer.toneMappingExposure=exposure;
@@ -14119,7 +14204,7 @@ function bindInteraction(){
   new MutationObserver(positionMode).observe(modes,{subtree:true,attributeFilter:['aria-pressed']});
 }
 
-/* [INPUT]: scene.js 关节树、workbench.js 教学镜头、drive.js 轴向间距及 icons.js
+/* [INPUT]: scene.js 关节树、workbench.js 教学镜头、drive-focus.js 景深缓存、drive.js 轴向间距及 icons.js
 [OUTPUT]: bindCinema、stepCinema、stopCinema、frameDrivePart
 [POS]: 共享主渲染循环的整机与行星传动演示
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
@@ -14306,6 +14391,7 @@ function stopCinema(assembled){
   rail.remove();
   launch.parentElement.classList.remove('filming');
   if(gaps){
+    releaseDriveFocus();
     for(const part of drive.parts)part.position.y=0;
     Object.assign(benchState,saved,{last:performance.now()});
     if(assembled)Object.assign(benchState,{solo:false,gearsOnly:false,spread:0,playing:false,oneTurn:false});

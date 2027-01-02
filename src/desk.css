@@ -1,5 +1,5 @@
 /* [INPUT]: 工作台挂载点、部件树、主题与模型浮层
-[OUTPUT]: Robot 3A 字标、三栏桌面工作区、线性图标、底部操作栏与移动端抽屉
+[OUTPUT]: Robot 3A 字标、桌面工作区、线性图标、底部操作栏与移动端抽屉
 [POS]: 研究工作台的响应式布局
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
 body{--mast:60px;--tabs:47px;--roof:calc(var(--mast) + var(--tabs));--foot:60px;--left:clamp(204px,15.5vw,256px);--right:0px;--rail:var(--paper);--rule:1px solid var(--line)}
@@ -259,7 +259,6 @@ body:is(.has-pose,.has-lab) #layout-tools,body.focused #layout-tools button:not(
 }
 body.focused:not(.has-lab,.has-pose){--left:0px;--right:0px;--tabs:0px}
 .focused #sections{display:none}
-body.focused.has-inspector #app,body.focused #app{height:calc(100% - var(--roof) - var(--foot))}
 .focused #app :is(#catalog,#inspector,#hint){display:none}
 
 /* Calibrated separation control */

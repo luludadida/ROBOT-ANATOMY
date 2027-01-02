@@ -6,14 +6,13 @@ function studioLightMap(){
   const room=new T.RoomEnvironment();
   room.traverse(obj=>{
     if(obj.isMesh && obj.material.isMeshStandardMaterial){
-      obj.material.color.setRGB(.29,.31,.35);
+      obj.material.color.setRGB(.36,.39,.44);
     }
   });
-  // A broad softbox shapes the shell; strips outline the visor and joint edges.
+  // Long narrow reflections make the curvature of machined edges visible.
   for(const [x,y,z,width,height,intensity,tint] of [
-    [5,5,-4,5,7,3.6,0xfff9f1],[-5,1,4,.72,9,9,0xd0e3ff],
-    [4,6,3,7,1.3,6,0xfefeff],[1,0,-8,.52,8,6,0xe2eeff],
-    [6,2,4,.42,7,4.8,0xf5f9ff]
+    [6,2,-5,1.6,10,8,0xfafcff],[-5,1,4,.62,9,10,0xbcdcff],
+    [4,6,3,7,1.8,5,0xfff3e4],[1,0,-8,.45,8,7,0xe2eeff]
   ]){
     const light=new T.Mesh(new T.PlaneGeometry(width,height),new T.MeshBasicMaterial({
       color:lin(tint).multiplyScalar(intensity),side:T.DoubleSide
@@ -23,7 +22,7 @@ function studioLightMap(){
     room.add(light);
   }
   const generator=new T.PMREMGenerator(renderer);
-  const map=generator.fromScene(room,.015).texture;
+  const map=generator.fromScene(room,.025).texture;
   generator.dispose();
   room.dispose();
   return map;

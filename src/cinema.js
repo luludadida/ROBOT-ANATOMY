@@ -1,4 +1,4 @@
-/* [INPUT]: scene.js 关节树、workbench.js 教学镜头、drive.js 轴向间距及 icons.js
+/* [INPUT]: scene.js 关节树、workbench.js 教学镜头、drive-focus.js 景深缓存、drive.js 轴向间距及 icons.js
 [OUTPUT]: bindCinema、stepCinema、stopCinema、frameDrivePart
 [POS]: 共享主渲染循环的整机与行星传动演示
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
@@ -185,6 +185,7 @@ function stopCinema(assembled){
   rail.remove();
   launch.parentElement.classList.remove('filming');
   if(gaps){
+    releaseDriveFocus();
     for(const part of drive.parts)part.position.y=0;
     Object.assign(benchState,saved,{last:performance.now()});
     if(assembled)Object.assign(benchState,{solo:false,gearsOnly:false,spread:0,playing:false,oneTurn:false});

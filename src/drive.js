@@ -1,5 +1,5 @@
 /* [INPUT]: scene.js 的 Three.js、线性色彩和外部输入轴角度
-[OUTPUT]: createDrive 提供七组传动零件、轴向分层间距、电机分组、减速比与运动控制
+[OUTPUT]: createDrive 提供七组传动零件、双层绕组、共享车削纹理、轴向分层间距与减速运动
 [POS]: 结构实验的单级行星传动几何、材质与实例批次
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
 function createDrive() {
@@ -14,23 +14,26 @@ function createDrive() {
   });
   const [board, stator, rotor, sun, planets, ring, carrier] = parts;
   const steel=0xa0afbe, bright=0xe7eff7, gunmetal=0x42536b, black=0x111b28;
-  const amber=0xfab047, mint=0x5dedd1, copper=0xce5725, pcb=0x06554a;
-  const brass=0xe09b48, enamel=0xf18c46, north=0x38749c, south=0xb94233;
+  const amber=0xfab047, mint=0x5dedd1, copper=0xb9461b, pcb=0x06554a;
+  const brass=0xe09b48, enamel=0xe37638, north=0x38749c, south=0xb94233;
   // Metalness and roughness are visual presets, not measured G1 finishes.
   const finishes=new Map([
     [steel,[.76,.39]], [bright,[.83,.23]], [gunmetal,[.68,.34]],
     [black,[.15,.47]], [pcb,[.11,.36]], [mint,[.08,.30]],
-    [copper,[.66,.23]], [enamel,[.60,.26]], [brass,[.75,.26]],
+    [copper,[.78,.28]], [enamel,[.72,.23]], [brass,[.75,.26]],
     [amber,[.60,.29]], [north,[.45,.34]], [south,[.45,.34]]
   ]);
   // Planar extrusion caps receive fine, concentric tool marks. Mipmaps suppress
-  // shimmer when zooming out. The texture only modulates surface roughness.
-  const resolution=256;
+  // shimmer when zooming out. Red stores tool depth, green stores roughness.
+  const resolution=512;
   const pixels=new Uint8Array(resolution*resolution*4);
   for(let i=0;i<pixels.length;i+=4){
     const x=i/4%resolution, y=Math.floor(i/4/resolution);
     const r=Math.hypot(x+.5-resolution/2,y+.5-resolution/2);
-    pixels[i+1]=209+25*Math.sin(2.38*r)+16*Math.sin(.67*r)+4*Math.sin(5*x+7*y);
+    const feed=1.91*r+.35*Math.sin(.21*r);
+    const grain=Math.sin(5*x+7*y)*Math.cos(2*y-x);
+    pixels[i]=128+67*Math.cos(feed)+16*grain;
+    pixels[i+1]=193+39*Math.sin(feed)+16*Math.sin(.22*r)+6*grain;
     pixels[i+3]=255;
   }
   const finishMap=new T.DataTexture(pixels,resolution,resolution,T.RGBAFormat);
@@ -38,6 +41,7 @@ function createDrive() {
   finishMap.minFilter=T.LinearMipmapLinearFilter;
   finishMap.magFilter=T.LinearFilter;
   finishMap.needsUpdate=true;
+  const turning={roughnessMap:finishMap,bumpMap:finishMap,bumpScale:.002};
   const materials = parts.map(()=>new Map());
   const boxes = new Map();
   const cylinders = new Map();
@@ -46,10 +50,10 @@ function createDrive() {
     for(let i=0; i<count; i++) fn(i*tau/count,i);
   };
   // All profiles live in the YZ plane. Positive X points toward the output.
-  function shapeGeometry(profile, depth, bevel=.005){
+  function shapeGeometry(profile, depth, bevel=.005, bevelSegments=2){
     const geo = new T.ExtrudeGeometry(profile,{
       depth:depth-2*bevel, curveSegments:40,
-      bevelEnabled:bevel>0, bevelSegments:2, bevelSize:bevel, bevelThickness:bevel
+      bevelEnabled:bevel>0, bevelSegments, bevelSize:bevel, bevelThickness:bevel
     });
     geo.translate(0,0,bevel-depth/2).rotateY(Math.PI/2).rotateX(Math.PI/2);
     const {position,uv}=geo.attributes;
@@ -70,7 +74,7 @@ function createDrive() {
       const [metalness,roughness]=finishes.get(color) || [.48,.35];
       palette.set(color,new T.MeshStandardMaterial({
         color:lin(color), metalness, roughness,
-        roughnessMap:metalness>.67?finishMap:null
+        ...([steel,bright,gunmetal,amber,brass].includes(color)?turning:{})
       }));
     }
     const m = new T.Mesh(geometry, palette.get(color));
@@ -156,18 +160,35 @@ function createDrive() {
   for(let i=-5;i<=5;i++) sleeve(stator,black,i*.083,1.483,1.475,.014,.001);
   sleeve(stator,bright,.585,1.485,1.455,.01,.002);
   bolts(stator,.598,1.365,12,.044);
-  const turnPath = new T.CurvePath();
-  const corners = [[-.465,-.177],[.465,-.177],[.555,-.085],[.555,.085],
-    [.465,.177],[-.465,.177],[-.555,.085],[-.555,-.085]].map(([x,z])=>new T.Vector3(x,0,z));
-  corners.forEach((p,i)=>turnPath.add(new T.LineCurve3(p,corners[(i+1)%corners.length])));
-  const turn = new T.TubeGeometry(turnPath,48,.029,8,true);
+  // Continuous rounded turns around each tooth. The return layer sits half
+  // a pitch lower, nested between the wires of the first layer.
+  const wireRadius=.021, pitchWire=.044;
+  function coilLayer(outer){
+    const span=outer?7:8;
+    const x=.535+(outer?pitchWire:0), z=.157+(outer?pitchWire:0);
+    const bend=outer ? .112 : .068;
+    const path=new T.Curve();
+    path.getPoint=(t,point=new T.Vector3())=>{
+      const quadrant=t*span*4, corner=Math.floor(quadrant);
+      const a=(corner+Math.min(1,(quadrant-corner)*2))*Math.PI/2;
+      const along=Math.max(0,2*(quadrant-corner)-1);
+      const center=axis=>T.MathUtils.lerp(Math.sign(axis((corner+.5)*Math.PI/2)),
+        Math.sign(axis((corner+1.5)*Math.PI/2)),along);
+      const radial=outer?7.5-t*span:t*span;
+      return point.set((x-bend)*center(Math.cos)+bend*Math.cos(a),
+        .883+radial*pitchWire,(z-bend)*center(Math.sin)+bend*Math.sin(a));
+    };
+    // Keep samples concentrated on the four bends instead of the straight runs.
+    path.getPointAt=path.getPoint;
+    path.getTangentAt=path.getTangent;
+    return new T.TubeGeometry(path,span*32,wireRadius,8,false);
+  }
+  const innerWire=coilLayer(false),outerWire=coilLayer(true);
   each(12,a=>{
     box(stator,steel,0,1.046,a,1.025,.457,.267);
     box(stator,gunmetal,0,.832,a,1.044,.073,.384);
-    for(let i=0;i<6;i++){
-      const r=.905+i*.061;
-      mount(windings,turn,i%2?copper:enamel,0,r*Math.cos(a),r*Math.sin(a),a);
-    }
+    mount(windings,innerWire,copper,0,0,0,a);
+    mount(windings,outerWire,enamel,0,0,0,a);
   });
   sleeve(rotor,gunmetal,0,.64,.195,1.005);
   sleeve(rotor,steel,.48,.578,.196,.084);
@@ -183,6 +204,9 @@ function createDrive() {
 
   // Involute sections share a module and a pressure angle; the tooth roots are simplified.
   const teeth=12, ringTeeth=36, modulePitch=.07, pressure=Math.PI/9;
+  // ExtrudeGeometry expands each flank by its bevel. Reserve this width in
+  // the involute so the two flanks still clear one another at pitch radius.
+  const toothBevel=.003, relief=.002+toothBevel/Math.cos(pressure);
   const orbit = teeth*modulePitch;
   const reduction=1+ringTeeth/teeth;
   function gearProfile(count,internal){
@@ -193,10 +217,10 @@ function createDrive() {
     const tip=pitch+sign*modulePitch;
     const foot=pitch-sign*1.25*modulePitch;
     const involute=phi=>Math.tan(phi)-phi;
-    const edge=r=>Math.PI/(2*count)-.002/pitch+
+    const edge=r=>Math.PI/(2*count)-relief/pitch+
       sign*(involute(pressure)-involute(Math.acos(Math.min(1,base/r))));
     const start=internal?foot:Math.max(base,foot);
-    const flank=Array.from({length:7},(_,j)=>start+(tip-start)*j/6);
+    const flank=Array.from({length:9},(_,j)=>start+(tip-start)*j/8);
     const step=(a,r)=>profile.lineTo(r*Math.cos(a),r*Math.sin(a));
     profile.moveTo(foot*Math.cos(-edge(foot)),foot*Math.sin(-edge(foot)));
     each(count,(center,i)=>{
@@ -217,7 +241,7 @@ function createDrive() {
       const phase=a+Math.PI/3;
       shape.holes.push(circle(.036,.255*Math.cos(phase),.255*Math.sin(phase)));
     });
-    return shapeGeometry(shape,.48,0);
+    return shapeGeometry(shape,.48,toothBevel,1);
   }
   mount(sun,pinion(.194),amber,0);
   sleeve(sun,gunmetal,.25,.271,.197,.025,.002);
@@ -242,7 +266,7 @@ function createDrive() {
   const internal=circle(1.627);
   internal.holes.push(gearProfile(ringTeeth,true));
   each(12,a=>internal.holes.push(circle(.055,1.494*Math.cos(a),1.494*Math.sin(a))));
-  mount(ring,shapeGeometry(internal,.575,0),steel,0);
+  mount(ring,shapeGeometry(internal,.575,toothBevel,1),steel,0);
   for(const x of [-.263,.263])sleeve(ring,steel,x,1.66,1.59,.059);
   for(const x of [-.15,0,.15])sleeve(ring,black,x,1.631,1.624,.029,.001);
   each(12,a=>{
@@ -323,5 +347,5 @@ function createDrive() {
     for(const wheel of wheels)wheel.rotation.x=Math.PI/teeth-(angle-output);
   }
   update(0,0);
-  return {root,parts,update,reduction,motor:{stator,windings,magnets,rotor}};
+  return {root,parts,update,reduction,turning,motor:{stator,windings,magnets,rotor}};
 }

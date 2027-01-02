@@ -1,5 +1,5 @@
 /* [INPUT]: desk.css 工作区尺寸、场景模式与面板状态
-[OUTPUT]: 跨模块玻璃材质、全幅取景框、悬浮导航、工具胶囊和动态标注
+[OUTPUT]: 跨模块玻璃材质、专注模式全幅取景框、悬浮导航、工具胶囊和动态标注
 [POS]: 结构解剖的响应式展示层
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
 :root{
@@ -42,6 +42,8 @@ body:not(.has-lab) #app #sections #anatomy,#app #sections #t-lab[aria-pressed=tr
 #app .catalog-tree button:before{background:#9eafc3;width:4px;height:4px}
 #app .catalog-tree button[aria-current=true]:before{background:currentColor}
 #app #inspector .overview #start-mission{border-radius:var(--pill)}
+body.focused:not(.has-lab,.has-pose) #app{inset:0;width:100%;height:100%}
+body.focused #safe-frame{inset:var(--roof) 0 var(--foot)}
 @media(min-width:761px) and (min-height:521px){
   body{--roof:84px;--foot:86px}
   body:not(.has-lab,.has-pose) #app{inset:0;width:100%;height:100%}

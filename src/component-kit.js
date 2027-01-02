@@ -1,9 +1,9 @@
-/* [INPUT]: Three.js、scene.js 的线性色彩和 drive.js 的电机分组
+/* [INPUT]: Three.js、scene.js 的线性色彩和 drive.js 的电机分组与车削纹理
 [OUTPUT]: createComponentKit、buildMotor
 [POS]: 独立部件共用的轴向几何、剖切材质及拾取层级
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
 function createComponentKit(){
-  const root=new T.Group(),parts=[],rings=new Map(),materials=new Map();
+  const root=new T.Group(),parts=[],rings=new Map(),materials=new Map(),turned=new Map();
   function part(name){
     const group=new T.Group();
     group.name=name;
@@ -12,11 +12,12 @@ function createComponentKit(){
     root.add(group);
     return group;
   }
-  function mesh(parent,geo,color,x=0,y=0,z=0){
-    if(!materials.has(color))materials.set(color,new T.MeshStandardMaterial({
-      color:lin(color),metalness:.61,roughness:.32,side:T.DoubleSide
+  function mesh(parent,geo,color,x=0,y=0,z=0,palette=materials){
+    if(!palette.has(color))palette.set(color,new T.MeshStandardMaterial({
+      color:lin(color),metalness:.61,roughness:.32,side:T.DoubleSide,
+      ...(palette===turned?drive.turning:{})
     }));
-    const object=new T.Mesh(geo,materials.get(color));
+    const object=new T.Mesh(geo,palette.get(color));
     object.position.set(x,y,z);
     parent.add(object);
     return object;
@@ -29,11 +30,17 @@ function createComponentKit(){
       hole.absarc(0,0,inner,0,2*Math.PI,true);
       section.holes.push(hole);
       const bevel=Math.min(.01,depth*.16,(outer-inner)*.2);
-      rings.set(key,new T.ExtrudeGeometry(section,{
+      const geo=new T.ExtrudeGeometry(section,{
         depth:depth-2*bevel,curveSegments:40,bevelSegments:2,bevelThickness:bevel,bevelSize:bevel
-      }).translate(0,0,bevel-depth/2).rotateY(Math.PI/2));
+      }).translate(0,0,bevel-depth/2).rotateY(Math.PI/2);
+      const {position,uv}=geo.attributes;
+      const diameter=2*(outer+bevel);
+      for(let i=0;i<position.count;i++){
+        uv.setXY(i,.5+position.getY(i)/diameter,.5+position.getZ(i)/diameter);
+      }
+      rings.set(key,geo);
     }
-    return mesh(parent,rings.get(key),color,x);
+    return mesh(parent,rings.get(key),color,x,0,0,turned);
   }
   function prepareSection(){
     const materials=new Set();

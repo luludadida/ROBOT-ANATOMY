@@ -57,8 +57,8 @@ members:
   comparison.css: 对比实验的绘图区和工艺侧栏
   manufacturing.js: 四类传动的双语工艺资料及来源
   mechanisms.js: 四种传动参数、运动图和产业链插图共用配色
-  drive.js: 分层间距、行星传动与共享电机几何、材质和减速比
-  component-kit.js: 部件组、剖切边缘材质、环体几何及无框电机
+  drive.js: 传动分层、金属车削纹理、双层绕组与行星轮运动
+  component-kit.js: 部件组、剖切材质、环体几何与无框电机绕组
   strain-wave.js: 波发生器、柔轮形变与刚轮啮合示意
   roller-screw.js: 行星滚柱丝杠、保持架与螺母运动
   transducers.js: 光电编码器与六维力传感器的几何和读数
@@ -70,7 +70,8 @@ members:
   path-player.js: 系统路径播放、逐站解读与投影标注
   path-player.css: 系统路径的时间轴、站点与响应式标注
   workbench.css: 传动窗口布局与投影标注
-  workbench.js: 分层取景、共享教学画布、镜头、拾取与投影标注
+  drive-focus.js: 正交深度采样、传动件焦平面与镜头缓存释放
+  workbench.js: 景深合成、分层取景、共享教学画布、镜头、拾取与投影标注
   app.js: 驱动演示时钟、监听取景框、启动渲染，绑定操作和资料弹窗
   body.html: 演示入口、品牌标识、取景框、画布、观察模式和面板挂载点
   head.html: 标签图标、品牌标题、棚拍背景、基础排版、主题变量与响应式布局
@@ -83,7 +84,7 @@ members:
   mission.js: 共享深蹲对照采样、传动问答和真机证据判断
   motion.js: 预设姿态、步态函数、关节滑杆和标尺同步
   studio.js: 棚拍反射、接触阴影与避让控件的动态标注
-  scene.js: 关节树、光学窗示意、材质、分段拆解与偏轴相机投影
+  scene.js: 关节树、原始模型材质、分段拆解与偏轴相机投影
   strings.js: 中文界面词条与动态字段的替换规则
   market-control.js: controlMarket 和 controlSourcingNotes 提供驱动、制动与测力型号及复核条件
   supply-control.js: controlSupply 提供驱动器、制动器、力矩与六维力传感器的工艺和来源

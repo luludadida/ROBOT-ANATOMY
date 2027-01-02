@@ -1,5 +1,5 @@
 // [INPUT]: readme-shots.cjs、check-supply.cjs、Playwright、Chromium、独立部件、传动模型与 docs/index.html
-// [OUTPUT]: 三栏工作台、关节投影、滑杆进度、自由度图配色、深色视图标题对比度、图形单选栏键盘导航、线性图标、折叠与专注还原、近景与连续拆解、检索、产业链来源、报价、准入评分与评审导出、离线、双语、四种传动与制造、低位起身评审、深蹲任务、部件导览、单件查看、动态剖切、路径播放、动作联动与闭环误差回归检查
+// [OUTPUT]: 全幅取景、导览避让、拆解复位、关节投影、滑杆进度、自由度图配色、深色视图标题对比度、图形单选栏键盘导航、线性图标、折叠与专注还原、近景与连续拆解、检索、产业链来源、报价、准入评分与评审导出、离线、双语、四种传动与制造、低位起身评审、深蹲任务、部件导览、单件查看、动态剖切、路径播放、动作联动与闭环误差回归检查
 // [POS]: 浏览器验收与 README 截图入口
 // [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
 const { chromium } = require('playwright');
@@ -69,7 +69,7 @@ function verifyDrive(){
 }
 verifyDrive();
 async function verify(){
-  const browser = await chromium.launch({args:['--enable-unsafe-swiftshader']});
+  const browser = await chromium.launch({channel:process.env.G1_CHANNEL,args:['--enable-unsafe-swiftshader']});
   try{
     const publishing=process.argv.includes('--readme');
     const page=await browser.newPage({deviceScaleFactor:publishing?1.5:1,viewport:{width:1440,height:920},offline:true,reducedMotion:'reduce'});
@@ -106,6 +106,33 @@ async function verify(){
       return;
     }
     await shot('home');
+    await page.waitForSelector('#tour button:visible');
+    const withinFrame=()=>page.evaluate(()=>{
+      const frame=document.querySelector('#safe-frame').getBoundingClientRect();
+      const stops=[...document.querySelectorAll('#tour button:not([hidden])')].map(el=>el.getBoundingClientRect());
+      return stops.length===5 && stops.every((r,i)=>r.left>=frame.left && r.right<=frame.right &&
+        r.top>=frame.top && r.bottom<=frame.bottom && (!i || stops[i-1].bottom<=r.top));
+    });
+    assert(await withinFrame(),'initial tour labels must clear panels and each other');
+    await page.emulateMedia({reducedMotion:'no-preference'});
+    const motion=await page.evaluate(async()=>{
+      const g=window.__g1;
+      const knee=g.RJ.find(j=>j.name==='right_knee_joint').frame;
+      const rest=knee.position.clone();
+      const slider=document.querySelector('#explode');
+      const set=value=>{slider.value=value;slider.dispatchEvent(new Event('input'));};
+      set(1);
+      const initial=knee.position.distanceTo(rest);
+      const wait=()=>new Promise(resolve=>requestAnimationFrame(resolve));
+      const start=performance.now();
+      while(performance.now()-start<550)await wait();
+      const expanded=knee.position.distanceTo(rest);
+      set(0);
+      while(knee.position.distanceTo(rest)>1e-8 && performance.now()-start<3500)await wait();
+      return [initial,expanded,knee.position.distanceTo(rest)];
+    });
+    assert(motion[0]===0 && motion[1]>.01 && motion[2]<1e-8,'explode must animate and restore joint placement');
+    await page.emulateMedia({reducedMotion:'reduce'});
     const regions=page.locator('.dist-row');
     await regions.first().hover();
     await page.waitForSelector('#joint-marks i:visible');
@@ -282,8 +309,10 @@ async function verify(){
     assert.equal(await page.evaluate(()=>getComputedStyle(document.querySelector('#inspector')).backgroundColor),'rgb(255, 255, 255)');
     assert.equal(await page.locator('#catalog [data-kind=module]').count(),29);
     assert(await page.evaluate(()=>{
-      const [left,stage,right]=['catalog','stage','inspector'].map(id=>document.getElementById(id).getBoundingClientRect());
-      return left.right<=stage.left+1 && stage.right<=right.left+1 && stage.width>600;
+      const [left,stage,right,safe,top,dock]=['catalog','stage','inspector','safe-frame','top','dock'].map(id=>document.getElementById(id).getBoundingClientRect());
+      return !stage.left && !stage.top && stage.width===innerWidth && stage.height===innerHeight &&
+        left.right<=safe.left+1 && safe.right<=right.left+1 && safe.width>600 &&
+        top.bottom<=safe.top && safe.bottom<=dock.top;
     }));
     await click('#catalog [data-id=left_knee_joint]');
     await page.waitForSelector('#angle-now');
@@ -621,6 +650,11 @@ async function verify(){
       await page.setViewportSize({width,height:844});
       await click('#language');
       assert(await page.evaluate(()=>document.querySelector('.tools').getBoundingClientRect().right<=innerWidth));
+      assert(await page.evaluate(()=>{
+        const buttons=[...document.querySelectorAll('#top button')].filter(b=>b.offsetWidth)
+          .map(b=>b.getBoundingClientRect());
+        return buttons.every((b,i)=>b.right<=innerWidth && (!i || buttons[i-1].right<=b.left));
+      }),'mobile navigation buttons overlap');
       await shot('mobile'+width);
       await click('#catalog-toggle');
       await shot('catalog'+width);

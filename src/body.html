@@ -1,17 +1,38 @@
 <!-- [INPUT]: 界面控制器
-[OUTPUT]: Robot Atlas 同源品牌标识、研究工作台、教学窗口和模型画布
+[OUTPUT]: Robot Atlas 同源品牌标识、悬浮工作区与取景框、教学窗口和模型画布
 [POS]: 浏览器视图
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md -->
 <div id="app">
   <canvas id="stage" aria-label="3D model of the Unitree G1 humanoid robot"></canvas>
   <div id="labels"></div>
   <div id="locator" hidden aria-hidden="true"><span></span></div>
+  <div id="tour" hidden></div>
+
+  <div id="safe-frame">
+  <div id="model-caption" aria-hidden="true"><span>UNITREE</span><strong>G1</strong><small>29 DOF　/　MODE 15</small></div>
+  <div id="stage-tools">
+    <button id="guide" data-zh="导览" data-en="Guide"></button>
+    <button id="t-pose" aria-pressed="false" data-zh="姿态" data-en="Pose"></button>
+    <button id="t-labels" aria-pressed="false" data-zh="标注" data-en="Labels"></button>
+    <button id="t-spin" aria-pressed="false" data-zh="旋转" data-en="Spin"></button>
+    <button id="t-about" data-zh="资料" data-en="Sources"></button>
+  </div>
+  <div id="views" class="panel" aria-label="Camera">
+    <button data-view="persp">3/4<span class="wide"> view</span></button>
+    <button data-view="front">Front</button>
+    <button data-view="side">Side</button>
+    <button data-view="back">Back</button>
+    <button data-view="top">Top</button>
+    <hr>
+    <button id="v-ortho" aria-pressed="false">Ortho</button>
+  </div>
   <div id="part-tools" hidden>
     <button id="inspect-near"></button>
     <button id="inspect-drive" data-zh="拆开膝关节 →" data-en="Inside the knee →"></button>
   </div>
-  <div id="tour" hidden></div>
-
+  <div id="legend" hidden class="panel"></div>
+  <div id="hint">Drag to rotate · scroll to zoom · right-drag to pan · click any part</div>
+  </div>
   <header id="top">
     <button id="catalog-toggle" aria-controls="catalog" aria-expanded="false"></button>
     <button class="brand" id="home" aria-label="ROBOT ANATOMY">
@@ -51,23 +72,6 @@
     <button id="reset-view" data-zh="复位" data-en="Reset"></button>
     <button id="t-full" data-zh="全屏" data-en="Full screen"></button>
   </footer>
-  <div id="model-caption" aria-hidden="true"><span>UNITREE</span><strong>G1</strong><small>29 DOF　/　MODE 15</small></div>
-  <div id="stage-tools">
-    <button id="guide" data-zh="导览" data-en="Guide"></button>
-    <button id="t-pose" aria-pressed="false" data-zh="姿态" data-en="Pose"></button>
-    <button id="t-labels" aria-pressed="false" data-zh="标注" data-en="Labels"></button>
-    <button id="t-spin" aria-pressed="false" data-zh="旋转" data-en="Spin"></button>
-    <button id="t-about" data-zh="资料" data-en="Sources"></button>
-  </div>
-  <div id="views" class="panel" aria-label="Camera">
-    <button data-view="persp">3/4<span class="wide"> view</span></button>
-    <button data-view="front">Front</button>
-    <button data-view="side">Side</button>
-    <button data-view="back">Back</button>
-    <button data-view="top">Top</button>
-    <hr>
-    <button id="v-ortho" aria-pressed="false">Ortho</button>
-  </div>
 
   <aside id="lab" hidden class="panel"></aside>
   <aside id="pose" class="panel" hidden>
@@ -78,9 +82,7 @@
 
   <aside id="inspector" class="panel" aria-live="polite"></aside>
 
-  <div id="legend" hidden class="panel"></div>
   <div id="credit">ROBOT ANATOMY · <b>29 DOF</b><br>Based on Muhammad Haseeb’s Explorer</div>
-  <div id="hint">Drag to rotate · scroll to zoom · right-drag to pan · click any part</div>
   <div id="titleblock" hidden>
     <div class="tb-name">UNITREE G1 · 29-DOF MODE 15</div>
     <div>UNITS mm</div><div>ORIGIN pelvis</div>

@@ -3,6 +3,7 @@ level: L2
 parent: ../CLAUDE.md
 members:
   interaction.js: 三维关节预览、模式选中位置与滑杆进度同步
+  lumno.css: 悬浮导航、取景框、部件浮窗与关节标注
   interaction.css: 操作反馈、关节比较图和控制闭环布局
   knee-study.js: 低位起身研究、关节定位、选型与产业链入口
   knee-study.css: 研究面板、角差图、证据与评审表单
@@ -46,7 +47,7 @@ members:
   supply-linear.js: 滚柱和滚珠丝杠的工艺和来源
   chain.js: 四种传动的加工、检验与应用案例
   chain.css: 产业链分层导航、图例、上游追溯与评审布局
-  desk.js: 侧栏、选中部件近景、模型定位与快捷键
+  desk.js: 侧栏、部件聚焦与近景、模型定位与快捷键
   desk.css: Robot 3A 字标、工作台分栏、图标尺寸、专注视图与手机抽屉
   comparison.js: 四种传动同步输入、运动读数和零件选择
   comparison.css: 对比实验的绘图区和工艺侧栏
@@ -66,19 +67,19 @@ members:
   path-player.css: 系统路径的时间轴、站点与响应式标注
   workbench.css: 传动窗口布局与投影标注
   workbench.js: 共享教学画布、镜头、拾取与投影标注
-  app.js: 启动渲染，绑定操作和资料弹窗
-  body.html: 品牌标识、画布、观察模式和面板挂载点
+  app.js: 监听取景框、启动渲染，绑定操作和资料弹窗
+  body.html: 品牌标识、取景框、画布、观察模式和面板挂载点
   head.html: 标签图标、品牌标题、棚拍背景、基础排版、主题变量与响应式布局
   info.js: 英文教材、型号、数据来源与模型授权
   info-zh.js: 中文教材，复用英文教材的数值与来源
-  inspector.js: 关节分布图、部件详情、图层与学习导览
+  inspector.js: 拆解进度、关节分布图、部件详情、图层与学习导览
   lab.css: 双语界面、曲线和测点布局
   lab.js: 采样动作，同步关节曲线、质心和路径
   locale.js: 切换语言并重建当前视图的文本
   mission.js: 共享深蹲对照采样、传动问答和真机证据判断
   motion.js: 预设姿态、步态函数、关节滑杆和标尺同步
-  studio.js: 棚拍反射、足底接触阴影与整机投影标注
-  scene.js: 构建关节树、图层与可还原的相机运动
+  studio.js: 棚拍反射、接触阴影与避让控件的动态标注
+  scene.js: 关节树、光学窗示意、材质、分段拆解与偏轴相机投影
   strings.js: 中文界面词条与动态字段的替换规则
   market-control.js: controlMarket 和 controlSourcingNotes 提供驱动、制动与测力型号及复核条件
   supply-control.js: controlSupply 提供驱动器、制动器、力矩与六维力传感器的工艺和来源

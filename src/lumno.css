@@ -1,0 +1,97 @@
+/* [INPUT]: desk.css 工作区尺寸、场景模式与面板状态
+[OUTPUT]: 全幅取景框、悬浮导航、工具胶囊和动态标注
+[POS]: 结构解剖的响应式展示层
+[PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
+#app{
+  --glass:linear-gradient(145deg,#ffffffed,#ffffffba);
+  --rim:1px solid #ffffffdb;
+  --lift:0 0 0 1px #2536550c,0 3px 7px #25365506,0 12px 36px #2536550d;
+  --pill:999px;
+}
+#safe-frame{position:absolute;inset:0;pointer-events:none}
+#safe-frame :is(#stage-tools,#views,#legend,#part-tools){pointer-events:auto}
+#app :is(#top,#dock,#stage-tools,#views,#part-tools),#app #tour button,#app #locator span{
+  background:var(--glass);border:var(--rim);box-shadow:var(--lift);border-radius:var(--pill);
+  -webkit-backdrop-filter:blur(18px) saturate(135%);backdrop-filter:blur(18px) saturate(135%);
+}
+#app :is(#stage-tools,#views,#sections,#layout-tools,#dock,#part-tools) button,
+#app #dock #modes,#app #dock #modes:before{border-radius:var(--pill)}
+#app #views{border-radius:21px;padding:4px}
+#app #part-tools{bottom:6px}
+#app #tour button{min-width:0;gap:8px;padding:8px 14px;white-space:nowrap}
+#app #tour.compact-tour button{padding:9px 11px;gap:0;font-size:12px;min-height:36px}
+#app #tour.compact-tour small{display:none}
+html[lang=en] #app #tour.compact-tour button{font-size:11px;padding-inline:6px}
+@media(max-width:360px){
+  html[lang=en] #app #tour.compact-tour button{white-space:normal;max-width:73px}
+}
+#app #tour small{font:500 11px var(--mono);letter-spacing:.05em}
+#app #tour .halo{fill:#2074ec29;stroke:#3989ff70;stroke-width:1}
+#app #tour button:is(:hover,:focus-visible){background:white;color:var(--accent);box-shadow:0 0 0 1px var(--accent),var(--lift)}
+#app #locator span{background:#fffffff5}
+#app #sections button{border:0;letter-spacing:0}
+#app #sections button:hover{background:var(--wash)}
+body:not(.has-lab) #app #sections #anatomy,#app #sections #t-lab[aria-pressed=true]{
+  background:var(--select);color:var(--accent);font-weight:650
+}
+#app #layout-tools{border:0;background:transparent}
+#app #layout-tools #focus-view{background:linear-gradient(#394356,#192130);color:white;box-shadow:0 2px 5px #17233926}
+#app #top #search-trigger{border-radius:var(--pill)}
+#app #catalog :is(summary,button),#app #inspector .btn{border-radius:10px}
+#app .catalog-tree>details{border-color:#15233e0d}
+#app .catalog-tree button:before{background:#9eafc3;width:4px;height:4px}
+#app .catalog-tree button[aria-current=true]:before{background:currentColor}
+#app #inspector .overview #start-mission{border-radius:var(--pill)}
+@media(min-width:761px) and (min-height:521px){
+  body{--roof:84px;--foot:86px}
+  body:not(.has-lab,.has-pose) #app{inset:0;width:100%;height:100%}
+  body:not(.has-lab,.has-pose) #safe-frame{inset:var(--roof) calc(var(--right) + 16px) var(--foot) calc(var(--left) + 16px)}
+  #app #inspector,#app #catalog{border:0;box-shadow:var(--lift);border-radius:21px}
+  #app #inspector{right:16px}
+  #app #catalog{background:var(--glass);backdrop-filter:blur(20px)}
+  #app #dock{bottom:14px;width:fit-content;max-width:calc(100% - 24px);margin:auto;height:58px;padding:0 14px}
+  #app #stage-tools{top:0;right:12px}
+  #app #views{top:52px;right:12px}
+  #app #model-caption{top:9px}
+  #app #hint{bottom:0;color:#384f68}
+}
+@media(min-width:961px) and (min-height:521px){
+  #app #catalog{left:16px}
+  #app #top{margin:auto;width:calc(100% - 32px);max-width:1220px;top:14px;height:54px;gap:8px;padding:0 14px 0 18px}
+  #app #top #home b{font-size:14px;letter-spacing:.032em}
+  #app #top #spec-menu{border:0;padding:6px;font-size:12px}
+  #app #top #search-trigger{width:auto;gap:6px;padding:8px;background:transparent}
+  #app #top #search-trigger span,#app #top kbd{display:none}
+  #app #top #language{padding:6px}
+  #app #sections{top:22px;margin:auto;width:fit-content;height:38px;background:transparent;border:none;gap:2px;z-index:11}
+  #app #sections button{padding:0 clamp(10px,1.28vw,21px);font-size:14px}
+  #app #sections svg{display:none}
+  #app #layout-tools #focus-view{padding:9px 14px}
+}
+@media(min-width:961px) and (max-width:1160px){
+  #app #focus-view span{display:none}
+  #app #top #spec-menu{font-size:0;gap:0}
+  #app #sections button{padding:0 10px;font-size:13px}
+}
+@media(max-width:960px),(max-height:520px){
+  #app #top{border-radius:0;box-shadow:none;border:none}
+  #app #sections{left:6px;right:6px;border-radius:var(--pill);width:auto}
+  #app #sections{padding:3px;background:var(--glass);border:0;box-shadow:0 5px 16px #19233908}
+  #app #dock{border-radius:18px 18px 0 0}
+  #app #stage-tools{max-width:100%}
+  #app #catalog{border-radius:0 20px 20px 0}
+}
+@media(min-width:761px) and (max-width:960px) and (min-height:521px){
+  body{--roof:calc(var(--mast) + var(--tabs) + 12px)}
+  #app #stage-tools button{padding-inline:6px}
+}
+@media(max-width:760px),(max-height:520px){
+  #app #inspector{border-radius:20px 20px 0 0;box-shadow:var(--lift)}
+  #app #layout-tools #focus-view{padding:7px}
+}
+@media(max-width:380px){
+  #app #top #search-trigger span{display:none}
+  #app #top #search-trigger svg{display:block}
+  #app #top #search-trigger{flex:none;background:transparent}
+  #app #layout-tools{padding:0}
+}

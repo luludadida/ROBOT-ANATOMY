@@ -1,5 +1,5 @@
 /* [INPUT]: interaction.js 的关节投影和控件进度、icons.js 的线性图标、工作台、场景、部件目录与教学实验
-[OUTPUT]: 界面事件、部件导览和逐帧渲染
+[OUTPUT]: 取景框同步、界面事件、部件导览、拆解动效和逐帧渲染
 [POS]: 浏览器启动入口
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
 /* ---------------- UI wiring ---------------- */
@@ -74,7 +74,11 @@ function bindUI() {
     e.preventDefault();
   });
   window.addEventListener('resize', resize);
-  if (window.ResizeObserver) new ResizeObserver(resize).observe(canvas);
+  if (window.ResizeObserver) {
+    const observer=new ResizeObserver(resize);
+    observer.observe(canvas);
+    observer.observe($('#safe-frame'));
+  }
 }
 function togglePose() {
   if(document.body.classList.contains('focused'))setFocusMode(false);
@@ -135,6 +139,7 @@ function frame(now) {
   if(comparison.open){paintComparison(now);return;}
   if(bench.open){paintBench(now);syncBenchRanges();return;}
   if(lab.active) stepLab(now); else stepAnim(now);
+  stepExplosion(now);
   stepCam(now);
   if(bench.open)return;
   if (controls.autoRotate) renderer.shadowMap.needsUpdate = true;

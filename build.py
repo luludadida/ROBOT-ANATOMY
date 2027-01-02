@@ -40,7 +40,7 @@ def assemble():
         '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">',
         read('src/head.html'), '<style>', read('src/lab.css'), read('src/workbench.css'), read('src/component-library.css'), read('src/path-player.css'),
         read('src/comparison.css'), read('src/chain.css'), read('src/market.css'), read('src/bom.css'), read('src/risk.css'), read('src/history.css'), read('src/selection.css'), read('src/robot-cost.css'), read('src/budget.css'), read('src/tradeoffs.css'), read('src/desk.css'),
-        read('src/sheet.css'), read('src/knee-study.css'), read('src/motion-chart.css'), read('src/motion-path.css'), read('src/interaction.css'), '</style></head><body>',
+        read('src/sheet.css'), read('src/knee-study.css'), read('src/motion-chart.css'), read('src/motion-path.css'), read('src/interaction.css'), read('src/lumno.css'), '</style></head><body>',
         read('src/body.html'), *scripts, '<!--', notices, '-->', '</body></html>\n'
     ])
 

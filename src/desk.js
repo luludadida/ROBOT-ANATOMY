@@ -1,5 +1,5 @@
 /* [INPUT]: icons.js 的线性图标、部件目录、视图控制、动作实验、传动对比与产业链
-[OUTPUT]: 工作台布局切换、导航绑定、双语文案与部件近景
+[OUTPUT]: 工作台布局切换、导航绑定、双语文案、部件聚焦与近景
 [POS]: 研究工作台的导航、快捷键与跨面板操作
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
 function closeCatalog(){
@@ -87,9 +87,11 @@ function locatePart(){
   if(!part)return;
   const p=part.getWorldPosition(_v).project(camera);
   if(Math.max(Math.abs(p.x),Math.abs(p.y),Math.abs(p.z))>1)return;
+  const area=stageBounds(),x=(1+p.x)*canvas.clientWidth/2,y=(1-p.y)*canvas.clientHeight/2;
+  if(x<area.left||x>area.right||y<area.top||y>area.bottom)return;
   pin.hidden=false;
-  pin.style.transform=`translate(${(1+p.x)*canvas.clientWidth/2}px,${(1-p.y)*canvas.clientHeight/2}px)`;
-  pin.classList.toggle('flip',p.x>.38);
+  pin.style.transform=`translate(${x}px,${y}px)`;
+  pin.classList.toggle('flip',area.right-x<175 && x-area.left>area.right-x);
 }
 
 function buildRail(groups){
@@ -189,8 +191,37 @@ function selectedAnchor(sel){
   if(!sel||sel.kind==='path')return null;
   return jointByName[sel.id]?.frame||linkObj[sel.id]||O.boards.find(o=>o.userData.id===sel.id);
 }
+let partOrbit=null, focusId=null;
+function captureOrbit(){
+  return camTween
+    ? {end:camTween.end.clone(),tgt:camTween.tgt.clone(),zoom:camTween.zoom}
+    : {end:camera.position.clone(),tgt:controls.target.clone(),zoom:camera.zoom};
+}
+function restorePartOrbit(immediate=false){
+  if(!partOrbit)return;
+  const {end,tgt,zoom}=partOrbit;
+  partOrbit=null;
+  moveCamera(end,tgt,zoom);
+  if(immediate){stepCam(Infinity);controls.update();}
+}
+function focusSelection(sel){
+  const anchor=selectedAnchor(sel);
+  const id=anchor&&!sel.study?sel.id:null;
+  if(focusId===id)return;
+  focusId=id;
+  if(!id||lab.active||explode||controls.autoRotate||anim.loop||!$('#pose').hidden){
+    restorePartOrbit();
+    return;
+  }
+  // Switch parts against one saved orbit so magnification never compounds.
+  partOrbit??=captureOrbit();
+  const tgt=partOrbit.tgt.clone().lerp(anchor.getWorldPosition(new T.Vector3()),.72);
+  const end=tgt.clone().add(partOrbit.end).sub(partOrbit.tgt);
+  moveCamera(end,tgt,partOrbit.zoom*(compact()?1.23:1.5));
+}
 function updatePartTools(){
   const sel=state.sel;
+  focusSelection(sel);
   $('#part-tools').hidden=!selectedAnchor(sel);
   $('#inspect-near').textContent=nearView?tr('← 返回原视角','← Previous view'):tr('近看部件','Zoom to part');
   $('#inspect-drive').hidden=!sel?.id.includes('knee');
@@ -201,15 +232,16 @@ function approachPart(done){
   if(controls.autoRotate)toggleSpin();
   if(lab.active)pauseLab();
   anim.loop=anim.tween=anim.sweep=null;
-  nearView={end:camera.position.clone(),tgt:controls.target.clone(),zoom:camera.zoom};
+  nearView=captureOrbit();
   const tgt=anchor.getWorldPosition(new T.Vector3());
   const dir=camera.position.clone().sub(controls.target).normalize();
   // A lateral view keeps the far leg from covering the selected knee.
   const knee=state.sel.id.includes('knee');
   if(knee)dir.set(.55,.12,state.sel.id.startsWith('left')?-1:1).normalize();
-  const halfHeight=(knee ? .21 : .28)*Math.max(1,canvas.clientHeight/canvas.clientWidth);
+  const area=stageBounds();
+  const halfHeight=(knee ? .21 : .28)*Math.max(1,area.height/area.width);
   const distance=camera.isOrthographicCamera?5:halfHeight/Math.tan(camera.fov/(2*DEG));
-  moveCamera(tgt.clone().addScaledVector(dir,distance),tgt,ortho.top/halfHeight,done);
+  moveCamera(tgt.clone().addScaledVector(dir,distance),tgt,camera.isOrthographicCamera?ortho.top/halfHeight:1,done);
   updatePartTools();
 }
 function leaveNear(immediate=false){

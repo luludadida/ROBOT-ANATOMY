@@ -1,5 +1,5 @@
 /* [INPUT]: icons.js 的线性图标、knee-study 的场景研究、场景拾取、执行器档案、部件目录和教学资料
-[OUTPUT]: jointRegions、部件卡片、实验入口、图层开关和标注
+[OUTPUT]: jointRegions、部件卡片、拆解目标、实验入口、图层开关和标注
 [POS]: 部件交互层
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
 /* ---------------- inspector ---------------- */
@@ -303,7 +303,7 @@ function renderLegend() {
   localize(lg);
   const ex = $('#explode', dock);
   ex.disabled=motionPath.active;
-  ex.addEventListener('input', () => { setExplode(+ex.value); dock.style.setProperty('--progress',explode*100+'%'); ex.nextElementSibling.textContent = Math.round(explode * 100) + '%'; });
+  ex.addEventListener('input', () => { setExplode(+ex.value,true); dock.style.setProperty('--progress',ex.value*100+'%'); ex.nextElementSibling.textContent = Math.round(ex.value * 100) + '%'; });
   lg.querySelectorAll('[data-layer]').forEach((c) => c.addEventListener('change', () => { L[c.dataset.layer] = c.checked; refreshMaterials(); }));
 }
 
@@ -345,7 +345,7 @@ function pickAt(cx, cy) {
   ray.params.Line.threshold = 0.006;
   const over = ray.intersectObjects(O.pick.filter(shown), false);
   if (over.length) return over[0].object.userData;
-  const hits = ray.intersectObjects(allMeshes.filter(shown), false);
+  const hits = ray.intersectObjects([...allMeshes,O.lidar,O.windowCover].filter(shown), false);
   return hits.length ? hits[0].object.userData : null;
 }
 function labelFor(ud) {

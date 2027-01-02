@@ -1,5 +1,5 @@
 /* [INPUT]: Three.js、棚拍展示层、模型与双语资料
-[OUTPUT]: 三维场景、关节树、足底投影同步和视角切换
+[OUTPUT]: 取景框投影、光学窗外观、三维场景、关节树、分层拆解、足底投影同步和轨道镜头
 [POS]: 场景与装配层
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
 const T = THREE, D = window.G1_DATA;
@@ -72,14 +72,14 @@ controls.target.set(0, 0.68, 0);
 controls.minDistance = 0.25; controls.maxDistance = 8;
 controls.autoRotateSpeed = 1.4;
 
-const hemi = new T.HemisphereLight(0xe4ecf5, 0x1d2329, 0.55);
-const key = new T.DirectionalLight(0xfff6ed, 2.05);
-key.position.set(2.5, 5.4, -1.75); key.castShadow = true;
+const hemi = new T.HemisphereLight(0xeaf0fa, 0x262d35, 0.55);
+const key = new T.DirectionalLight(0xfff7ec, 1.85);
+key.position.set(3.6, 5.4, -2.3); key.castShadow = true;
 key.shadow.mapSize.set(1024, 1024);
 Object.assign(key.shadow.camera, { left: -1, right: 1, top: 1.6, bottom: -0.8, near: 0.5, far: 10 });
 key.shadow.bias = -0.00035; key.shadow.normalBias = 0.006;
-const rim = new T.DirectionalLight(0xb5d9ff, 1.92); rim.position.set(-3, 2.4, 2.6);
-const fill = new T.DirectionalLight(0xe0edff, 0.59); fill.position.set(1, 1, 3);
+const rim = new T.DirectionalLight(0xc8deff, 1.95); rim.position.set(-4, 2.6, 2);
+const fill = new T.DirectionalLight(0xe6efff, 0.43); fill.position.set(1, 1, 3);
 [hemi, key, rim, fill].forEach((l) => { l.layers.enable(OVER); scene.add(l); });
 
 // backgrounds
@@ -118,10 +118,12 @@ const bpGrids = new T.Group(); scene.add(bpGrids);
 /* ---------------- materials ---------------- */
 const MAT = {
   real: {
-    dark: new T.MeshPhysicalMaterial({ color: lin(0x202933), metalness: 0.42, roughness: 0.36, clearcoat: 0.32, clearcoatRoughness: 0.21, envMapIntensity: 0.83 }),
-    white: new T.MeshStandardMaterial({ color: lin(0xbcc3cc), metalness: 0.78, roughness: 0.34, envMapIntensity: 0.77 })
+    dark: new T.MeshStandardMaterial({ color: lin(0x343c47), metalness: 0.72, roughness: 0.31, envMapIntensity: 0.72 }),
+    white: new T.MeshPhysicalMaterial({ color: lin(0xbfc5cb), metalness: 0.38, roughness: 0.38, clearcoat: 0.24, clearcoatRoughness: 0.24, envMapIntensity: 0.58 }),
+    visor: new T.MeshPhysicalMaterial({ color: lin(0x121a25), metalness: 0.33, roughness: 0.22, clearcoat: 0.84, clearcoatRoughness: 0.10, envMapIntensity: 0.58 }),
+    sole: new T.MeshStandardMaterial({ color: lin(0x252d36), metalness: 0.04, roughness: 0.74, envMapIntensity: 0.44 })
   },
-  realSel: new T.MeshStandardMaterial({ color: lin(0x1268bf), metalness: 0.55, roughness: 0.32, emissive: lin(0x101010) }),
+  realSel: new T.MeshStandardMaterial({ color: lin(0x1668c5), metalness: 0.38, roughness: 0.3, emissive: lin(0x071f42), envMapIntensity: 0.58 }),
   solid: {},
   solidSel: new T.MeshStandardMaterial({ color: lin(0xf0a63a), roughness: 0.55, metalness: 0.05, emissive: lin(0x2a1800) }),
   ghost: new T.MeshStandardMaterial({ color: lin(0x9cc0e4), transparent: true, opacity: 0.09, depthWrite: false, roughness: 0.5 }),
@@ -133,6 +135,12 @@ const MAT = {
   edgeSel: new T.LineBasicMaterial({ color: lin(0xffc56b), toneMapped: false })
 };
 for (const k in ASM) MAT.solid[k] = new T.MeshStandardMaterial({ color: lin(ASM[k].c), roughness: 0.62, metalness: 0.05, envMapIntensity: 0.6 });
+
+function shellMaterial(link, finish) {
+  if (link === 'head_link') return MAT.real.visor;
+  if (link.endsWith('_ankle_roll_link')) return MAT.real.sole;
+  return MAT.real[finish] || MAT.real.white;
+}
 
 /* ---------------- robot hierarchy ---------------- */
 const world = new T.Group(); scene.add(world);
@@ -156,7 +164,7 @@ function buildRobot(geoms) {
   D.links.forEach((L) => {
     const g = new T.Group(); g.name = L.name; linkObj[L.name] = g; linkData[L.name] = L; meshesByLink[L.name] = [];
     L.visuals.forEach((v) => {
-      const mesh = new T.Mesh(geoms[v.mesh], MAT.real[v.mat] || MAT.real.white);
+      const mesh = new T.Mesh(geoms[v.mesh], shellMaterial(L.name, v.mat));
       mesh.position.fromArray(v.xyz); mesh.rotation.set(v.rpy[0], v.rpy[1], v.rpy[2], 'ZYX');
       mesh.castShadow = true; mesh.receiveShadow = true;
       mesh.userData = { kind: 'link', id: L.name, mat: v.mat, asm: assemblyOf(L.name) };
@@ -176,18 +184,46 @@ function buildRobot(geoms) {
   });
   robot.add(linkObj.pelvis);
 }
-let explode = 0;
-function setExplode(k) {
-  explode = k;
-  // The feet stay on the floor while separation raises the head above the original center.
-  persp.fov = 2 * DEG * Math.atan(Math.tan(baseFov/(2*DEG)) * framingScale());
+let explode=0, spreadAmount=0, spreadTween=null;
+const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
+const jointGaps=D.joints.map(joint=>{
+  const key=shortKey(joint.name), rest=new T.Vector3().fromArray(joint.xyz);
+  const offset=rest.clone().multiplyScalar(.5);
+  if(rest.lengthSq()<1e-8)offset.set(0,0,.025);
+  if(key==='head')offset.set(0,0,.08);
+  if(key==='shoulder_pitch'||key==='hip_pitch')offset.y+=joint.name.startsWith('left') ? .078 : -.078;
+  const delay=/wrist|ankle|hand/.test(key) ? .22
+    : /elbow|knee/.test(key) ? .15
+    : /shoulder|hip/.test(key) ? .07 : 0;
+  return {joint,rest,offset,delay};
+});
+function setExplode(k,animate=false){
+  explode=clamp(k,0,1);
+  if(animate && explode && (nearView||partOrbit)){
+    if(nearView)leaveNear();
+    restorePartOrbit();
+  }
+  spreadTween=null;
+  if(animate&&!reducedMotion.matches&&spreadAmount!==explode){
+    spreadTween={start:performance.now(),from:spreadAmount,duration:110+360*Math.abs(explode-spreadAmount)};
+  }else applyExplosion(explode);
+}
+function stepExplosion(now){
+  if(!spreadTween)return;
+  const {start,from,duration}=spreadTween;
+  const t=reducedMotion.matches?1:clamp((now-start)/duration,0,1);
+  if(t===1)spreadTween=null;
+  applyExplosion(explode+(from-explode)*(1-t)**3);
+}
+function applyExplosion(k){
+  spreadAmount=k;
+  persp.fov=2*DEG*Math.atan(Math.tan(baseFov/(2*DEG))*framingScale());
   updateProjection(canvas.clientWidth,canvas.clientHeight);
-  D.joints.forEach((J) => {
-    const base = new T.Vector3().fromArray(J.xyz);
-    // spread every part away from its parent; joints with no offset get a small fixed gap outward
-    const dir = base.lengthSq() > 1e-8 ? base.clone() : new T.Vector3(0, 0, 0.05);
-    J.frame.position.copy(base).addScaledVector(dir, k * 0.5);
-  });
+  // A shared progress curve keeps every slider position reversible across the joint tree.
+  for(const {joint,rest,offset,delay} of jointGaps){
+    const phase=.25*k+.75*T.MathUtils.smoothstep(k,delay,1);
+    joint.frame.position.copy(rest).addScaledVector(offset,phase);
+  }
   ground();
 }
 function setQ(J, q) { J.q = clamp(q, J.lower, J.upper); J.pivot.quaternion.setFromAxisAngle(J.axisV, J.q); }
@@ -396,7 +432,21 @@ function buildOverlay() {
     const cam = new T.Group(); const cb = new T.Mesh(new T.BoxGeometry(0.025, 0.09, 0.025), M.sens); cam.add(cb, outline(cb, M.sensL));
     [-0.03, 0, 0.03].forEach((y) => { const l = circle(0.006, 0, M.sensL, 20); l.rotation.z = Math.PI / 2; l.position.set(0.0126, y, 0); cam.add(l); });
     linkObj.d435_link.add(onTop(tagAll(cam, { kind: 'sensor', id: 'd435_link' }), 3)); O.boards.push(cam);
-    const lid = new T.Group(); const lb = new T.Mesh(new T.CylinderGeometry(0.0325, 0.0325, 0.065, 32), M.sens); lb.rotation.x = Math.PI / 2; lid.add(lb, outline(lb, M.sensL, 20));
+    // The STL leaves an opening for the LiDAR. Reuse the diagram envelope,
+    // extending down from the inverted sensor frame, only for the exterior.
+    const housing=new T.CylinderGeometry(.0325,.0325,.065,48);
+    O.lidar=new T.Mesh(housing,MAT.real.visor);
+    O.lidar.rotation.x=Math.PI/2;
+    O.lidar.position.z=.0325;
+    // Smoked optical window approximates the inset inside the STL rim.
+    O.windowCover=new T.Mesh(new T.SphereGeometry(1,32,20),MAT.real.visor);
+    O.windowCover.scale.set(.057,.055,.055);
+    O.windowCover.position.set(.006,0,.428);
+    O.windowCover.userData={kind:'link',id:'head_link'};
+    headL.add(O.windowCover);
+    O.lidar.userData={kind:'sensor',id:'mid360_link'};
+    linkObj.mid360_link.add(O.lidar);
+    const lid = new T.Group(); const lb = new T.Mesh(housing, M.sens); lb.rotation.x = Math.PI / 2; lid.add(lb, outline(lb, M.sensL, 20));
     const win = circle(0.0327, 0, M.sensL); win.rotation.x = Math.PI / 2; win.position.z = 0.012; lid.add(win);
     linkObj.mid360_link.add(onTop(tagAll(lid, { kind: 'sensor', id: 'mid360_link' }), 3)); O.boards.push(lid);
     const mic = new T.Group(); const md = new T.Mesh(new T.CylinderGeometry(0.03, 0.03, 0.0016, 32), M.pcb); md.rotation.x = Math.PI / 2; mic.add(md, outline(md, M.pcbL, 20));
@@ -565,10 +615,11 @@ function refreshMaterials() {
   const sk = state.mode === 'skeleton', bp = state.mode === 'blueprint';
   const selLinks = new Set();
   if (sel && sel.kind === 'link') selLinks.add(sel.id);
+  O.windowCover.visible=O.lidar.visible=state.mode==='real';
   MAT.bpEdge.opacity = BL.modules || BL.boards ? 0.42 : 0.92;
   allMeshes.forEach((m) => {
     const ud = m.userData, hi = selLinks.has(ud.id);
-    if (state.mode === 'real') m.material = hi ? MAT.realSel : MAT.real[ud.mat] || MAT.real.white;
+    if (state.mode === 'real') m.material = hi ? MAT.realSel : shellMaterial(ud.id, ud.mat);
     else if (state.mode === 'solid') m.material = hi ? MAT.solidSel : MAT.solid[ud.asm];
     else if (sk) m.material = hi ? MAT.ghostSel : MAT.ghost;
     else m.material = hi ? MAT.bpFillSel : MAT.bpFill;
@@ -635,13 +686,15 @@ async function setMode(mode) {
 
 /* ---------------- camera views ---------------- */
 let camTween = null;
-function framingScale(){return 1+explode*1.1;}
+function framingScale(){return 1+spreadAmount*1.1;}
 function updateProjection(w,h){
-  persp.aspect=w/h;
-  persp.updateProjectionMatrix();
+  const b=stageBounds();
+  const vh=Math.min(h,b.height*(b.width<650?1.03:1.10)), vw=vh*w/h;
+  const x=(vw-b.width)/2-b.left, y=(vh-b.height)/2-b.top;
+  persp.setViewOffset(vw,vh,x,y,w,h);
   const hh=fit().hh*framingScale(), halfWidth=hh*w/h;
   Object.assign(ortho,{left:-halfWidth, right:halfWidth, top:hh, bottom:-hh});
-  ortho.updateProjectionMatrix();
+  ortho.setViewOffset(vw,vh,x,y,w,h);
 }
 function resize() {
   if(bench.open)return;
@@ -653,12 +706,14 @@ function resize() {
 
   // phone rotated or window resized into another size class: reframe the robot
   const cls = JSON.stringify(fit());
-  if (!nearView && state.fitCls && state.fitCls !== cls && RJ.length) goView(state.view || 'persp');
+  if (!nearView && !partOrbit && state.fitCls && state.fitCls !== cls && RJ.length) goView(state.view || 'persp');
   state.fitCls = cls;
 
 }
 function setOrtho(on, auto = true) {
   if(nearView)leaveNear(true);
+  restorePartOrbit(true);
+  camTween=null;
   needsFrame = true;
   state.ortho = on; state.autoOrtho = auto;
   const from = camera, to = on ? ortho : persp;
@@ -666,25 +721,33 @@ function setOrtho(on, auto = true) {
   controls.target.y = fit().ty;
   to.position.copy(controls.target).addScaledVector(dir, on ? 5 : 2.6 * fit().k);
   to.up.set(0, 1, 0); to.lookAt(controls.target);
-  if (on) { ortho.zoom = 1; ortho.updateProjectionMatrix(); }
+  to.zoom=1; to.updateProjectionMatrix();
   camera = to; controls.object = to; controls.update();
   $('#v-ortho').setAttribute('aria-pressed', String(on));
 }
 const VIEWS = { persp: [2.28, 1.18, 1.24], front: [1, 0, 0], side: [0, 0, -1], back: [-1, 0, 0], top: [0, 1, 0.0001] };
 const compact = () => window.innerWidth <= 760 || window.innerHeight <= 520;
 // phones: panels cover the top and bottom of the screen, so pull the camera back and aim a bit lower
+function stageBounds(){
+  const frame=$('#safe-frame');
+  const left=frame.offsetLeft, top=frame.offsetTop;
+  const width=Math.max(1,frame.clientWidth), height=Math.max(1,frame.clientHeight);
+  return {left,top,width,height,right:left+width,bottom:top+height};
+}
 function fit(){
-  const aspect = canvas.clientWidth/Math.max(1,canvas.clientHeight);
+  const b=stageBounds();
+  const aspect=b.width/b.height;
   if(window.innerWidth<=760 && (!ins.hidden||lab.active))return {k:Math.max(1.23,.85/aspect),ty:.73,hh:Math.max(1.03,.72/aspect)};
   if(window.innerWidth<=760 && aspect<1){
     // Allow space for outstretched arms in a side view on narrow phones.
-    const k=Math.max(1.5, .82/aspect);
-    return {k,ty:.57,hh:Math.max(1.14,.67/aspect)};
+    const k=Math.max(1.37, .73/aspect);
+    return {k,ty:.62,hh:Math.max(1.14,.67/aspect)};
   }
   if(window.innerHeight<=520) return {k:1.25,ty:.64,hh:1};
   return {k:Math.max(1.12,.62/aspect),ty:.68,hh:Math.max(.91,.5/aspect)};
 }
 function goView(name) {
+  partOrbit=null;
   if(nearView)leaveNear(true);
   const F = fit(), tgt = new T.Vector3(0, F.ty, 0);
   let end;
@@ -696,22 +759,28 @@ function goView(name) {
   document.querySelectorAll('#views [data-view]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === name)));
 }
 function moveCamera(end,tgt,zoom,done){
-  const start = camera.position.clone(), st = controls.target.clone();
-  const z0 = camera.zoom || 1;
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  camTween = { t0: performance.now(), dur: reduce ? 1 : 650, start, end, st, tgt, z0, zoom, done };
+  const st=controls.target.clone();
+  // Follow the shortest orbit, including when the destination is behind the model.
+  const a=new T.Spherical().setFromVector3(camera.position.clone().sub(st));
+  const b=new T.Spherical().setFromVector3(end.clone().sub(tgt));
+  const turn=b.theta-a.theta;
+  b.theta=a.theta+Math.atan2(Math.sin(turn),Math.cos(turn));
+  camTween={t0:performance.now(),dur:520,a,b,end,st,tgt,z0:camera.zoom,zoom,done};
 }
 function stepCam(now) {
-  if(camTween) needsFrame = true;
-  if (!camTween) return;
-  const k = clamp((now - camTween.t0) / camTween.dur, 0, 1), e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
-  camera.position.lerpVectors(camTween.start, camTween.end, e);
-  controls.target.lerpVectors(camTween.st, camTween.tgt, e);
-  if (camera.isOrthographicCamera) { camera.zoom = camTween.z0 + (camTween.zoom - camTween.z0) * e; camera.updateProjectionMatrix(); }
+  if(!camTween)return;
+  needsFrame=true;
+  const {t0,dur,a,b,st,tgt,z0,zoom}=camTween;
+  const k=reducedMotion.matches?1:clamp((now-t0)/dur,0,1);
+  const e=k*k*k*(10+k*(6*k-15));
+  const mix=(from,to)=>from+(to-from)*e;
+  controls.target.lerpVectors(st,tgt,e);
+  camera.position.setFromSphericalCoords(mix(a.radius,b.radius),mix(a.phi,b.phi),mix(a.theta,b.theta)).add(controls.target);
+  camera.zoom=k===1?zoom:mix(z0,zoom);
+  camera.updateProjectionMatrix();
   if (k >= 1) {
     camera.position.copy(camTween.end);
     controls.target.copy(camTween.tgt);
-    if(camera.isOrthographicCamera){camera.zoom=camTween.zoom;camera.updateProjectionMatrix();}
     const done=camTween.done;
     camTween=null;
     if(done){controls.update(); camera.updateMatrixWorld(); done();}

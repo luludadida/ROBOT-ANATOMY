@@ -4,7 +4,7 @@
 
 观察宇树 G1 的机械结构、传感器和内部线路。暂停一次深蹲，拖动时间轴，看左髋、膝、踝如何协同运动。
 
-本项目改编自 Muhammad Haseeb 的 [Unitree G1 Anatomy Explorer](https://github.com/haseeb-engr/unitree-g1-anatomy-explorer)。本项目提供问题导览、动作时间轴、质心标记、五个独立部件模型、膝关节传动实验和五条系统路径。项目独立维护，与宇树及上游作者无官方隶属关系。
+本项目改编自 Muhammad Haseeb 的 [Unitree G1 Anatomy Explorer](https://github.com/haseeb-engr/unitree-g1-anatomy-explorer)。本项目提供问题导览、动作时间轴、质心标记、六个独立部件模型、膝关节传动实验和五条系统路径。项目独立维护，与宇树及上游作者无官方隶属关系。
 
 ![整机与部件导览 / G1 overview](docs/home.png)
 
@@ -71,7 +71,7 @@
 
 在「感知反馈」中比较关节力矩和六维力传感器，前者测关节轴的力矩，后者同时测三个方向的力和三个轴的力矩。展开编码器和精密轴承的「G1 规格」查看测角、承载原理和宇树资料。
 
-「3D 拆解」对应行星、谐波、电机、编码器、滚柱丝杠和六维力传感器。滚珠丝杠可查看二维加工案例，轴承提供截面示意。「进阶工具 → 工艺案例」保留四类传动、八个零件的原有分析。展开「在 G1 上定位关节」，通过「左膝选型与证据」核对 G1 资料。G1 定位只提供空间参照。
+「3D 拆解」对应行星、谐波、电机、编码器、滚柱丝杠、六维力传感器和深沟球轴承。滚珠丝杠可查看二维加工案例。「进阶工具 → 工艺案例」保留四类传动、八个零件的原有分析。展开「在 G1 上定位关节」，通过「左膝选型与证据」核对 G1 资料。G1 定位只提供空间参照。
 
 十一幅图是识别结构的教学示意。切换电磁制动器的「失电抱紧」与「通电释放」，观察弹簧和衔铁如何改变摩擦片间隙。该示例不代表 G1 实装配置。精密轴承用深沟球轴承示范，编码器用光学码盘示范。对照页中的交叉滚子轴承和磁编码器采用不同结构。各工艺样本不构成同一条生产线。
 
@@ -166,11 +166,11 @@
 
 [产品取舍与学习效果验证方案](PRODUCT.md)
 
-## 拆开五个核心部件
+## 拆开六个核心部件
 
-从「整机导览 → 动手实验 → 01 核心部件拆解」进入。点选缩略图切换部件，或按 Tab 聚焦后用方向键切换。拖动模型旋转，点编号查看零件，选「单件查看」观察细节。点「合拢」再播放，比较输入与输出。
+从「系统原理 → 部件拆解」进入。点选缩略图切换部件，或按 Tab 聚焦后用方向键切换。拖动模型旋转，点编号查看零件，选「单件查看」观察细节。点「合拢」再播放，比较输入与输出。
 
-![五种部件与电机拆解 / Component picker and exploded motor](docs/component-guide.png)
+![部件选择与电机拆解 / Component picker and exploded motor](docs/component-guide.png)
 
 ![谐波减速器拆解 / Strain wave reducer](docs/strain-wave.png)
 
@@ -181,8 +181,11 @@
 | 行星滚柱丝杠 | 透过螺母剖面观察滚柱。输入一圈，螺母前进 5 mm。 |
 | 增量式编码器 | 慢拖输入角，观察 A、B 交替切换。24 槽码盘每圈计数 96 次。 |
 | 六维力传感器 | 拖到 0.25 周期，比较 Fx 和 Mx 的形变，再切换其他四个方向。 |
+| 深沟球轴承 | 拆开内圈、保持架、钢球和外圈。合拢后固定外圈，内圈转 360°，保持架转 144°。 |
 
 ![行星滚柱丝杠 / Planetary roller screw](docs/roller-screw.png)
+
+也可从「产业链 → 支承与制动 → 精密轴承 → 3D 拆解」进入。示例中外圈固定，接触角为零，钢球与滚道之间无滑动。保持架的转角取决于示例尺寸。G1 关节输出端使用的交叉滚子轴承结构不同。
 
 以上为通用教学模型，参数和尺寸不代表 G1 实装配置。滚柱运动为近似示意，传感器形变已放大。二维对照实验中的滚珠丝杠采用滚珠，三维模型采用螺纹滚柱。
 
@@ -288,8 +291,10 @@ Choose **Disassembly** from the real exterior overview or **Systems → Knee dri
 Choose **Can the knee handle a low rise?** from the overview. Compare the three left pitch joints at 2 s, scrub the rising motion, then inspect the knee and compare transmissions. **Evidence** separates official model limits, calculated angles, illustrative assumptions and missing hardware data. In **Review**, define the payload, rise time and acceptance criteria. These targets document requirements only. Save the discussion as Markdown before changing devices or if local storage is unavailable.
 
 
-Open **Guide → Experiments → Component lab**. Click a thumbnail or press Tab and use the arrow keys to switch models. Choose a frameless motor, strain wave reducer, planetary roller screw, incremental encoder or six-axis force/torque sensor. Rotate the model, select a numbered group, then **Isolate** or **Assemble**. Scrub one turn to see −18° at the flexspline, 5 mm of nut travel or 96 counts. Compare force and moment at a quarter cycle. These generic models use illustrative dimensions, approximate roller motion and exaggerated flexure. They do not establish the installed G1 hardware.
+Open **Systems → Parts**. Click a thumbnail or press Tab and use the arrow keys to switch models. Choose a frameless motor, strain wave reducer, planetary roller screw, incremental encoder, six-axis force/torque sensor or deep groove ball bearing. Rotate the model, select a numbered group, then **Isolate** or **Assemble**. Scrub one turn to see −18° at the flexspline, 5 mm of nut travel or 96 counts. Compare force and moment at a quarter cycle. These generic models use illustrative dimensions, approximate roller motion and exaggerated flexure. They do not establish the installed G1 hardware.
 
+
+The bearing model also opens from **Supply chain → Parts → Support & brakes**. Separate the inner ring, cage, balls and outer ring. Assemble the model and turn the inner ring 360°. With the outer ring fixed, the cage turns 144° for this geometry, assuming zero contact angle and no slip. The G1 joint output uses a different design with crossed rollers.
 
 The workspace uses the two buttons flanking **Focus** to fold the catalog and hide the inspector. Select the left knee and choose **Summary**. Double-click the canvas or press **Focus** for a wider view. Escape restores the layout. On mobile use the target icon. Arrow keys move the separation slider by 1% per step.
 

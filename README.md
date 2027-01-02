@@ -10,7 +10,7 @@ A 3D workbench for robotics product managers. Follow a knee bend on the Unitree 
 
 ![Unitree G1 with the parts catalog, camera and joint labels, and a breakdown of degrees of freedom](docs/home-en.png)
 
-[![Five systems, 29 degrees of freedom, five component models, 11 actuator component categories and 26 product records](docs/coverage-en.svg)](docs/coverage-en.svg)
+[![Five systems, 29 degrees of freedom, six component models, 11 actuator component categories and 26 product records](docs/coverage-en.svg)](docs/coverage-en.svg)
 
 ## 01　The five systems of a humanoid robot
 
@@ -60,7 +60,7 @@ Use the inward arrows to reassemble the drive, then choose **Gears only**. Set t
 | [![Longitudinal section of a frameless torque motor](docs/cut-en.png)](docs/cut-en.png) | [![Exploded strain wave reducer](docs/reducer-en.png)](docs/reducer-en.png) |
 | The windings stay fixed while the magnets rotate with the rotor. | With the circular spline fixed, the flexspline turns more slowly in the opposite direction to the wave generator. |
 
-**Systems → Parts** also covers a planetary roller screw, a quadrature encoder and a six-axis force/torque sensor. All five models support rotation, exploded views, part isolation and cross sections.
+**Systems → Parts** also covers a planetary roller screw, a quadrature encoder, a six-axis force/torque sensor and a deep groove ball bearing. All six models support rotation, exploded views, part isolation and cross sections.
 
 </details>
 

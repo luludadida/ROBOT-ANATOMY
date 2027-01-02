@@ -4,7 +4,7 @@
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md -->
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="154" viewBox="0 0 960 154" role="img" aria-labelledby="title desc" lang="zh-CN" font-family="Arial, PingFang SC, Microsoft YaHei, sans-serif" fill="#162c45">
   <title id="title">图鉴覆盖范围</title>
-  <desc id="desc">五个系统、29 个自由度、五个部件模型、11 类执行器部件、26 条产品资料。</desc>
+  <desc id="desc">五个系统、29 个自由度、六个部件模型、11 类执行器部件、26 条产品资料。</desc>
   <rect width="960" height="154" fill="#fff"/>
   <path d="M0 1H960M0 153H960M192 28V126M384 28V126M576 28V126M768 28V126" stroke="#dae3ed" stroke-width="2"/>
   <g text-anchor="middle">
@@ -17,7 +17,7 @@
       <text y="118" font-size="24" font-weight="500">模型自由度</text>
     </g>
     <g transform="translate(480 0)">
-      <text y="77" fill="#1661cc" font-size="54" font-weight="700">5</text>
+      <text y="77" fill="#1661cc" font-size="54" font-weight="700">6</text>
       <text y="118" font-size="24" font-weight="500">部件模型</text>
     </g>
     <g transform="translate(672 0)">

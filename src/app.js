@@ -1,4 +1,4 @@
-/* [INPUT]: interaction.js 的关节投影和控件进度、icons.js 的线性图标、cinema.js 的拆解播放、工作台、场景、部件目录与教学实验
+/* [INPUT]: interaction.js 的关节投影和控件进度、icons.js 的线性图标、cinema.js 的拆解播放、工作台、scene.js 的 meshBuffer、部件目录与教学实验
 [OUTPUT]: 取景框同步、界面事件、部件导览、拆解动效和逐帧渲染
 [POS]: 浏览器启动入口
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
@@ -155,9 +155,8 @@ function frame(now) {
 
 async function boot() {
   try {
-    const buf = await decodeBlob();
+    const buf = await meshBuffer;
     $('#loadmsg').textContent = translate('Building the robot…');
-    await new Promise((r) => setTimeout(r, 0));
     const geoms = buildGeometries(buf);
     buildRobot(geoms);
     // zero-pose reference numbers in the pelvis frame

@@ -500,7 +500,7 @@ body.has-lab #legend,body.has-lab #hint,body.has-lab #titleblock,body.has-pose #
 }
 
 /* [INPUT]: workbench 的教学窗口与主题变量
-[OUTPUT]: 部件缩图单选栏、实时读数、剖切控制、载荷方向与窄屏导航
+[OUTPUT]: 六列部件缩图单选栏、实时读数、剖切控制、载荷方向与窄屏导航
 [POS]: 部件库的视图样式
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
 .load-axes{display:grid;grid-template-columns:repeat(6,1fr);gap:3px}
@@ -521,7 +521,7 @@ body.has-lab #legend,body.has-lab #hint,body.has-lab #titleblock,body.has-pose #
 .bench-choices{display:grid;gap:4px;min-width:0}
 .bench-choices label{position:relative;border-radius:9px;cursor:pointer;border:1px solid transparent;min-width:0}
 .bench-choices input[type=radio]{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;margin:0}
-#component-model{grid-template-columns:repeat(5,minmax(0,1fr));margin:16px 0 18px}
+#component-model{grid-template-columns:repeat(6,minmax(0,1fr));margin:16px 0 18px}
 #component-model label{display:grid;justify-items:center;align-content:center;gap:4px;padding:7px 0;color:var(--muted);font:500 12px/1.4 var(--body);background:var(--ink)}
 #component-model canvas{width:100%;max-width:58px;height:auto}
 #component-model input:focus-visible,#section-axis input:focus-visible{outline:0}
@@ -2138,7 +2138,7 @@ body.focused #safe-frame{inset:var(--roof) 0 var(--foot)}
 }
 
 /* [INPUT]: lumno.css 的表面令牌、教学窗口、动作实验与路径读数
-[OUTPUT]: 悬浮教学导航、模型标记、传动控制与关节测量面板
+[OUTPUT]: 姿态面板与目录互斥、悬浮教学导航、模型标记、传动控制与关节测量面板
 [POS]: 系统原理和性能实验共享的展示层
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
 #bench,body.has-lab{
@@ -2211,7 +2211,7 @@ body.focused #safe-frame{inset:var(--roof) 0 var(--foot)}
   #bench #bench-card .lesson-text b{font-size:18px;line-height:1.35}
   #bench #bench-card .lesson-note{padding:14px}
   #bench #bench-card .eyebrow,#app #lab .eyebrow{font-size:11px;letter-spacing:.065em}
-  body.has-lab:not(.catalog-open) #app #catalog{display:none}
+  body:is(.has-lab,.has-pose):not(.catalog-open) #app #catalog{display:none}
   body.has-lab{--left:clamp(314px,24vw,376px)}
   body.has-lab #app #lab{left:16px;width:calc(var(--left) - 16px);padding:18px}
   #app #lab .ins-head{align-items:flex-start}
@@ -5973,7 +5973,7 @@ function drawTour(){
 }
 
 /* [INPUT]: Three.js、棚拍展示层、模型与双语资料
-[OUTPUT]: 取景框投影、原始网格配色、三维场景、关节树、分组取景与分层拆解、足底投影同步和轨道镜头
+[OUTPUT]: meshBuffer 并行解压、取景框投影、原始网格配色、三维场景、关节树、分组取景与分层拆解、足底投影同步和轨道镜头
 [POS]: 场景与装配层
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
 const T = THREE, D = window.G1_DATA;
@@ -5998,12 +5998,17 @@ const MOTOR_SIZE = { '7519': [0.048, 0.046], '6010': [0.040, 0.036], '5019': [0.
 /* ---------------- decode packed meshes ---------------- */
 async function decodeBlob() {
   if (!('DecompressionStream' in window)) throw new Error('This browser cannot unpack the model. Open the file in a current version of Chrome, Edge, Firefox or Safari.');
-  const bin = atob(D.blob);
-  const bytes = new Uint8Array(bin.length);
-  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  const bytes = Uint8Array.fromBase64 ? Uint8Array.fromBase64(D.blob) : decodeLegacy(D.blob);
   const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
   return new Response(stream).arrayBuffer();
 }
+function decodeLegacy(blob) {
+  const bin = atob(blob);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return bytes;
+}
+const meshBuffer = decodeBlob();
 function buildGeometries(buf) {
   const S = D.sections;
   return D.meshes.map((m) => {
@@ -7784,10 +7789,19 @@ function createDrive() {
 
 /* [INPUT]: Three.js、scene.js 的线性色彩和 drive.js 的电机分组与车削纹理
 [OUTPUT]: createComponentKit、buildMotor
-[POS]: 独立部件共用的轴向几何、剖切材质及拾取层级
+[POS]: 独立部件共用的轴向几何、车削面投影、分材质反射与剖切材质及拾取层级
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
 function createComponentKit(){
   const root=new T.Group(),parts=[],rings=new Map(),materials=new Map(),turned=new Map();
+  const projected=new WeakSet(),finishes=new Map();
+  function finish(colors,metalness,roughness,envMapIntensity=1){
+    for(const color of colors)finishes.set(color,{metalness,roughness,envMapIntensity});
+  }
+  finish([0xa0afbe,0x8296ac],.81,.29,1.12);
+  finish([0xe7eff7,0xe1eaf3],.91,.17,1.15);
+  finish([0x42536b,0x273b54,0x348991],.65,.38);
+  finish([0xc78e49,0xfab047,0xffde94],.77,.25,1.08);
+  finish([0x06554a,0x111b28,0xd57329],.1,.54);
   function part(name){
     const group=new T.Group();
     group.name=name;
@@ -7799,12 +7813,25 @@ function createComponentKit(){
   function mesh(parent,geo,color,x=0,y=0,z=0,palette=materials){
     if(!palette.has(color))palette.set(color,new T.MeshStandardMaterial({
       color:lin(color),metalness:.61,roughness:.32,side:T.DoubleSide,
-      ...(palette===turned?drive.turning:{})
+      ...finishes.get(color),...(palette===turned?drive.turning:{})
     }));
     const object=new T.Mesh(geo,palette.get(color));
     object.position.set(x,y,z);
     parent.add(object);
     return object;
+  }
+  function turnedMesh(parent,geo,color,x=0,y=0,z=0){
+    if(!projected.has(geo)){
+      geo.computeBoundingBox();
+      const {min,max}=geo.boundingBox;
+      const diameter=2*Math.max(-min.y,max.y,-min.z,max.z);
+      const {position,uv}=geo.attributes;
+      for(let i=0;i<position.count;i++){
+        uv.setXY(i,.5+position.getY(i)/diameter,.5+position.getZ(i)/diameter);
+      }
+      projected.add(geo);
+    }
+    return mesh(parent,geo,color,x,y,z,turned);
   }
   function ring(parent,outer,inner,depth,color,x=0){
     const key=[outer,inner,depth].join();
@@ -7817,14 +7844,9 @@ function createComponentKit(){
       const geo=new T.ExtrudeGeometry(section,{
         depth:depth-2*bevel,curveSegments:40,bevelSegments:2,bevelThickness:bevel,bevelSize:bevel
       }).translate(0,0,bevel-depth/2).rotateY(Math.PI/2);
-      const {position,uv}=geo.attributes;
-      const diameter=2*(outer+bevel);
-      for(let i=0;i<position.count;i++){
-        uv.setXY(i,.5+position.getY(i)/diameter,.5+position.getZ(i)/diameter);
-      }
       rings.set(key,geo);
     }
-    return mesh(parent,rings.get(key),color,x,0,0,turned);
+    return turnedMesh(parent,rings.get(key),color,x);
   }
   function prepareSection(){
     const materials=new Set();
@@ -7834,7 +7856,7 @@ function createComponentKit(){
       material.onBeforeCompile=markSectionEdge;
     }
   }
-  return {root,parts,part,mesh,ring,prepareSection};
+  return {root,parts,part,mesh,turnedMesh,ring,prepareSection};
 }
 
 // r147 computes vClipPosition after instancing and deformation. Mark only
@@ -7871,8 +7893,8 @@ function buildMotor(kit){
   return {update,readout:t=>tr('转子 ','Rotor ')+(t*360).toFixed(0)+'°'};
 }
 
-/* [INPUT]: 零件工坊的 kit、Three.js、双语文案和输入圈数
-[OUTPUT]: buildStrainWave 提供三组谐波传动几何、形变和输出角
+/* [INPUT]: component-kit 的车削端面与环体、Three.js、双语文案和输入圈数
+[OUTPUT]: buildStrainWave 提供三组谐波传动、柔性轴承滚动、杯口形变和输出角
 [POS]: 固定刚轮、波发生器输入和柔轮输出的教学模型
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
 function buildStrainWave(kit){
@@ -7915,7 +7937,7 @@ function buildStrainWave(kit){
   }
   bore.closePath();
   housing.holes.push(bore);
-  kit.mesh(fixed,solid(housing,.46),steel);
+  kit.turnedMesh(fixed,solid(housing,.46),steel);
   for(const x of [-.235,.235]){
     kit.ring(fixed,1.583,1.562,.01,polish,x);
     kit.ring(fixed,1.354,1.333,.01,dark,x);
@@ -7923,20 +7945,45 @@ function buildStrainWave(kit){
 
   // The cam and two bearing races share the major axis of the input.
   const cam=annulus(.818,.247,6,.57,.122);
-  const camMesh=kit.mesh(wave,solid(cam,.45),input);
+  const camMesh=kit.turnedMesh(wave,solid(cam,.45),input);
   camMesh.scale.set(1,1+lift/.818,1-lift/.818);
   kit.ring(wave,.356,.232,.53,dark);
   kit.ring(wave,.316,.245,.55,polish);
-  function race(outer,inner){
-    const mesh=kit.ring(wave,outer,inner,.325,steel);
+  function race(outer,inner,depth,color,x=0){
+    const mesh=kit.ring(wave,outer,inner,depth,color,x);
     mesh.scale.set(1,1+lift/outer,1-lift/outer);
   }
-  race(.86,.827);
-  race(1.021,.983);
-  const ball=new T.SphereGeometry(.059,14,10);
-  for(let i=0;i<32;i++){
-    const a=tau*i/32;
-    kit.mesh(wave,ball,polish,-.086,(.921+lift)*Math.cos(a),(.921-lift)*Math.sin(a));
+  race(.86,.827,.325,steel);
+  race(1.021,.983,.325,steel);
+  for(const side of [-1,1]){
+    race(.854,.839,.007,polish,side*.166);
+    race(1.014,.993,.007,polish,side*.166);
+  }
+  // Instances stay round as their centers follow the elliptical pitch path.
+  const ballCount=32,ballRadius=.059,pitch=.921,brass=0xc78e49;
+  function row(geometry,color){
+    const sample=kit.mesh(wave,geometry,color);
+    wave.remove(sample);
+    const batch=new T.InstancedMesh(geometry,sample.material,ballCount);
+    batch.instanceMatrix.setUsage(T.DynamicDrawUsage);
+    wave.add(batch);
+    return batch;
+  }
+  const balls=row(new T.SphereGeometry(ballRadius,16,12),polish);
+  const separators=row(new T.BoxGeometry(.126,.083,.029),brass);
+  race(.957,.884,.026,brass,.003);
+  const transform=new T.Matrix4();
+  function rollBearing(angle){
+    // First-order cage speed from the two race surface speeds, in cam coordinates.
+    const phase=.5*(ratio-1)*(1+ballRadius/pitch)*angle;
+    for(let i=0;i<ballCount;i++){
+      const a=tau*i/ballCount+phase,b=a+Math.PI/ballCount;
+      transform.makeTranslation(-.072,(pitch+lift)*Math.cos(a),(pitch-lift)*Math.sin(a));
+      balls.setMatrixAt(i,transform);
+      transform.makeRotationX(b).setPosition(-.072,(pitch+lift)*Math.cos(b),(pitch-lift)*Math.sin(b));
+      separators.setMatrixAt(i,transform);
+    }
+    balls.instanceMatrix.needsUpdate=separators.instanceMatrix.needsUpdate=true;
   }
   const pointer=new T.BoxGeometry(.024,.31,.06);
   kit.mesh(wave,pointer,dark,-.237,...radial(.592,tau/12)).rotation.x=tau/12;
@@ -7964,7 +8011,9 @@ function buildStrainWave(kit){
   shell.setAttribute('position',positions);
   shell.setIndex(indices);
   kit.mesh(cup,shell,0x348991);
-  kit.mesh(cup,solid(annulus(1.1,.277,10,.805,.069),.145),steel,1.069);
+  kit.turnedMesh(cup,solid(annulus(1.1,.277,10,.805,.069),.145),steel,1.069);
+  kit.ring(cup,1.024,.978,.018,polish,.988);
+  kit.ring(cup,.378,.279,.018,dark,.988);
   kit.ring(cup,.613,.275,.132,output,1.203);
   kit.ring(cup,1.061,1.017,.016,polish,1.15);
   kit.mesh(cup,new T.BoxGeometry(.018,.32,.076),output,1.154,...radial(.84,tau/20)).rotation.x=tau/20;
@@ -7978,18 +8027,22 @@ function buildStrainWave(kit){
     lastTurns=turns;
     const angle=tau*turns,relative=angle*(1-ratio);
     wave.rotation.x=angle;
+    rollBearing(angle);
     cup.rotation.x=angle*ratio;
     const u=Math.cos(2*relative),v=Math.sin(2*relative);
     for(let i=0;i<count;i++){
       const [y,z]=directions[i];
-      const delta=lift*((y*y-z*z)*u+2*y*z*v);
+      // Match the race ellipse at the cup mouth and fade into the rigid flange.
+      const cos2=(y*y-z*z)*u+2*y*z*v;
+      const rim=sections[0][1];
+      const delta=(rim*rim-lift*lift)/Math.sqrt(rim*rim+lift*lift-2*rim*lift*cos2)-rim;
       for(let row=0;row<sections.length;row++){
         const [x,base,weight,tooth]=sections[row];
         const r=base+weight*delta+tooth*profile[i%profile.length];
         positions.setXYZ(row*count+i,x,r*y,r*z);
       }
     }
-    witness.position.y=1.11+lift*u;
+    witness.position.y=positions.getY(0)+.075;
     positions.needsUpdate=true;
     shell.computeVertexNormals();
     shell.computeBoundingSphere();
@@ -8118,8 +8171,8 @@ function buildRollerScrew(kit){
   return {update,readout};
 }
 
-/* [INPUT]: 零件工作台的分组、材质与拾取工厂，Three.js 和 tr
-[OUTPUT]: buildEncoder 与 buildForceSensor 的装配、动态演示与读数
+/* [INPUT]: component-kit.js 的分组、车削面与材质工厂，Three.js 和 tr
+[OUTPUT]: buildEncoder 与 buildForceSensor 的光栅、应变箔栅、装配与读数
 [POS]: X 轴光电增量编码器与十字梁六维力传感器的教学几何
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
 function sensorGeometry(kit,names,centers){
@@ -8130,45 +8183,65 @@ function sensorGeometry(kit,names,centers){
     path.absarc(y,z,r,0,tau,false);
     return path;
   };
-  function face(part,shape,depth,color,x=0){
-    const geo=new T.ExtrudeGeometry(shape,{depth,curveSegments:48,bevelEnabled:false});
-    geo.translate(0,0,-depth/2).rotateY(Math.PI/2).rotateX(Math.PI/2);
-    return kit.mesh(part,geo,color,x);
+  function face(part,shape,depth,color,x=0,diameter=0){
+    const bevel=diameter ? .005 : 0;
+    const geo=new T.ExtrudeGeometry(shape,{
+      depth:depth-2*bevel,curveSegments:18,bevelEnabled:!!bevel,bevelSize:bevel,bevelThickness:bevel,bevelSegments:1
+    });
+    geo.translate(0,0,bevel-depth/2).rotateY(Math.PI/2).rotateX(Math.PI/2);
+    if(!diameter)return kit.mesh(part,geo,color,x);
+    return kit.turnedMesh(part,geo,color,x);
   }
   function pad(part,x,r,a,depth,length,width,color){
     const geo=new T.BoxGeometry(depth,length,width).rotateX(a);
     return kit.mesh(part,geo,color,x,r*Math.cos(a),r*Math.sin(a));
   }
-  function flange(part,outer,inner,pitch,bore,count,thick,color){
+  // One batch per repeated feature. The parent owns sectioning and picking.
+  function radial(seed,count,phase=0){
+    const part=seed.parent;
+    seed.updateMatrix();
+    const repeated=new T.InstancedMesh(seed.geometry,seed.material,count);
+    const transform=new T.Matrix4();
+    for(let i=0;i<count;i++){
+      transform.makeRotationX(tau*i/count+phase);
+      repeated.setMatrixAt(i,transform.multiply(seed.matrix));
+    }
+    part.remove(seed);
+    part.add(repeated);
+  }
+  function flange(part,outer,inner,pitch,bore,count,thick,color,pcb=false){
     const plate=circle(outer);
     plate.holes.push(circle(inner));
     for(let i=0;i<count;i++){
       const a=tau*(i+.5)/count;
       plate.holes.push(circle(bore,pitch*Math.cos(a),pitch*Math.sin(a)));
     }
-    return face(part,plate,thick,color);
+    face(part,plate,thick,color,0,pcb?0:outer*2);
+    const seat=new T.TorusGeometry(bore+.012,.009,6,24).rotateY(Math.PI/2);
+    radial(kit.mesh(part,seat,pcb?0xfab047:0x42536b,thick/2,pitch),count,Math.PI/count);
   }
   function spreadParts(spread){
     parts.forEach((p,i)=>p.position.x=centers[i]*(1-spread)+(i-1.5)*2.4*spread);
   }
-  return {parts,tau,circle,face,pad,flange,spreadParts};
+  return {parts,tau,circle,face,pad,radial,flange,spreadParts};
 }
 
 function buildEncoder(kit){
-  const {parts,tau,circle,face,pad,flange,spreadParts}=sensorGeometry(kit,
+  const {parts,tau,circle,face,pad,radial,flange,spreadParts}=sensorGeometry(kit,
     ['emitter','codewheel','receiver','hub'],[-.37,0,.37,.69]);
   const [emitter,disk,receiver,hub]=parts;
   const slots=24,pitch=tau/slots,track=1.22;
   const pcb=0x06554a,gold=0xfab047,ink=0x111b28;
-  flange(emitter,1.5,.35,1.38,.065,8,.09,pcb);
-  flange(receiver,.83,.35,.694,.048,6,.09,pcb);
+  flange(emitter,1.5,.35,1.38,.065,8,.09,pcb,true);
+  flange(receiver,.83,.35,.694,.048,6,.09,pcb,true);
   for(const board of [emitter,receiver]){
-    for(let i=0;i<6;i++){
-      const a=i*tau/6;
-      pad(board,.076,.546,a,.064,.19,.24,ink);
-      for(let j=-1;j<=1;j++)pad(board,.053,.70,a+.05*j,.016,.1,.018,gold);
+    radial(pad(board,.076,.546,0,.064,.19,.24,ink),6);
+    for(const r of [.417,.689]){
+      for(let j=-1;j<=1;j++)radial(pad(board,.055,r,.058*j,.019,.103,.018,gold),6);
     }
   }
+  radial(pad(emitter,.05,.935,0,.009,.45,.014,gold),6,.18);
+  radial(pad(emitter,.066,1.15,0,.036,.062,.09,ink),6,.18);
   // Two stationary optical channels share the same track, a quarter pitch apart.
   pad(receiver,0,1.04,pitch/8,.09,.66,.34,pcb);
   const indicators=[];
@@ -8188,7 +8261,9 @@ function buildEncoder(kit){
     hole.closePath();
     wheel.holes.push(hole);
   }
-  face(disk,wheel,.064,0x42536b);
+  face(disk,wheel,.064,0x42536b,0,2.9);
+  radial(pad(disk,.034,.956,0,.006,.052,.012,0xe7eff7),slots,.625*pitch);
+  kit.ring(disk,.376,.29,.132,0xa0afbe);
   kit.ring(disk,1.035,.994,.072,0xe7eff7);
   pad(disk,.041,.87,0,.015,.32,.051,gold);
   kit.ring(hub,.28,.17,1.42,0xa0afbe,-.66);
@@ -8226,12 +8301,20 @@ function buildForceSensor(kit){
   kit.ring(load,.437,.195,.36,steel,-.12);
   flange(load,.70,.195,.565,.063,8,.19,bright);
   kit.ring(load,.384,.27,.02,dark,.1);
+  kit.ring(load,.689,.668,.014,steel,.098);
+  kit.ring(flexure,1.24,1.207,.014,bright,.212);
   pad(load,.105,.476,0,.02,.38,.045,0xfab047);
   for(let i=0;i<4;i++){
     const a=i*tau/4;
     const beam=new T.BoxGeometry(.25,.73,.235,1,16,1).rotateX(a);
     kit.mesh(flexure,beam,steel,0,.79*Math.cos(a),.79*Math.sin(a));
     pad(gauges,0,.812,a,.024,.46,.204,0xd57329);
+    // Two termination pads connect the ends of the foil meander to the bridge.
+    for(const sign of [-1,1]){
+      const terminal=pad(gauges,.018,.815-sign*.186,a,.012,.042,.052,0xfab047);
+      terminal.position.y-=sign*.056*Math.sin(a);
+      terminal.position.z+=sign*.056*Math.cos(a);
+    }
     for(let k=-2;k<=2;k++){
       const foil=pad(gauges,.016,.815,a,.008,.345,.013,0xffde94);
       foil.position.y-=.028*k*Math.sin(a);
@@ -8290,7 +8373,51 @@ function buildForceSensor(kit){
   return {update,readout};
 }
 
-/* [INPUT]: supplyModels 的索引、supply-art.js 的部件缩图、icons.js 的线性图标、component-kit、四个传动与传感模型、workbench 共用场景
+/* [INPUT]: component-kit 的车削面与分组、Three.js、输入圈数与拆解量
+[OUTPUT]: buildBearing 提供滚道、保持架、钢球与公转角
+[POS]: 部件库的固定外圈深沟球轴承教学模型
+[PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
+function buildBearing(kit){
+  const groups=['inner','cage','balls','outer'].map(kit.part);
+  const [inner,cage,balls,outer]=groups;
+  const pitch=1,radius=.2,count=10,tau=2*Math.PI,brass=0xc78e49;
+  // Revolve a circular groove with clearance at the shoulders.
+  function race(parent,sign,back){
+    const lip=pitch+sign*.1;
+    const profile=[[lip+sign*.02,-.31],[lip,-.29]];
+    for(let i=-8;i<=8;i++){
+      const x=i*.0225;
+      profile.push([pitch+sign*(radius-.21+Math.sqrt(.21**2-x*x)),x]);
+    }
+    profile.push([lip,.29],[lip+sign*.02,.31],[back-sign*.03,.31],
+      [back,.28],[back,-.28],[back-sign*.03,-.31],profile[0]);
+    if(sign<0)profile.reverse();
+    const geo=new T.LatheGeometry(profile.map(p=>new T.Vector2(...p)),96).rotateZ(-Math.PI/2);
+    kit.turnedMesh(parent,geo,0xa0afbe);
+  }
+  race(inner,-1,.58);
+  race(outer,1,1.47);
+  kit.ring(outer,1.39,1.37,.009,0x42536b,.314);
+  kit.mesh(inner,new T.BoxGeometry(.012,.19,.045),0x30cbbd,.315,.74);
+  for(const x of [-.22,.22])kit.ring(cage,1.067,.933,.03,brass,x);
+  const sphere=new T.SphereGeometry(radius,28,18),bridge=new T.BoxGeometry(.42,.117,.12);
+  for(let i=0;i<count;i++){
+    const a=tau*i/count,b=a+Math.PI/count;
+    kit.mesh(balls,sphere,0xe7eff7,0,pitch*Math.cos(a),pitch*Math.sin(a));
+    kit.mesh(cage,bridge,brass,0,pitch*Math.cos(b),pitch*Math.sin(b)).rotation.x=b;
+  }
+  // Fixed outer race, zero contact angle and pure rolling at both contacts.
+  const ratio=(1-radius/pitch)/2;
+  function update(turns,spread){
+    groups.forEach((p,i)=>p.position.x=(i-1.5)*2.1*spread);
+    inner.rotation.x=tau*turns;
+    cage.rotation.x=balls.rotation.x=inner.rotation.x*ratio;
+    for(const ball of balls.children)ball.rotation.x=-balls.rotation.x*(1+pitch/radius);
+  }
+  return {update,readout:t=>tr('保持架 ','Cage ')+(t*360*ratio).toFixed(0)+'°'};
+}
+
+/* [INPUT]: supplyModels 的索引、supply-art.js 的部件缩图、icons.js 的线性图标、component-kit、传动、传感与轴承模型、workbench 共用场景
 [OUTPUT]: 图形单选栏、部件切换、拾取、拆解、单件视角、动态剖切与原理播放
 [POS]: 通用教学模型与 G1 整机之间的界面边界
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
@@ -8340,6 +8467,15 @@ const componentLessons=[
       ['十字弹性体','Flexure','载荷通过弹性梁传递，不同方向产生不同形变。','The beams deflect differently for each loading direction.'],
       ['应变片组','Strain gauges','应变改变电阻，标定后可从多路信号求出六个分量。','Strain changes resistance. Calibration maps the signals to six components.'],
       ['加载法兰','Load flange','外力或力矩从这里传入弹性体。','This flange transfers loads into the flexure.']]
+  },{
+    build:buildBearing,short:['轴承','Ball'],name:['深沟球轴承','Deep groove ball bearing'],
+    source:['NTN','https://www.ntn.co.jp/english/products/catalog/pdf/9012E.pdf#page=9'],
+    principle:['外圈固定，内圈每转一圈，保持架转 144°。本例按零接触角、无滑动计算，区别于 G1 输出端的交叉滚子轴承。','With the outer ring fixed, the cage travels 144° per turn at zero contact angle without slip. G1 uses crossed rollers at its output.'],
+    pieces:[
+      ['内圈','Inner ring','内圈随轴转动。青色刻线标记输入角。','The inner ring turns with the shaft. The teal mark tracks the input.'],
+      ['保持架','Cage','保持架隔开钢球，随球心一起公转。','The cage separates the balls and follows their centers.'],
+      ['钢球','Balls','钢球沿两条滚道滚动，传递载荷。','The balls roll between the races and carry the load.'],
+      ['外圈','Outer ring','外圈固定在座孔内。剖切可见弧形滚道。','The outer ring sits in the housing. Section it to see the curved raceway.']]
   }
 ];
 const library={index:0,selected:0,spread:1,turns:0,axis:0,cache:new Map()};
@@ -8388,7 +8524,13 @@ function mountComponent(active){
   Object.assign(section,{active:false,axis:2,offset:0,flip:false});
   const c=library;
   if(c.model)c.model.root.visible=false;
+  if(c.rim)c.rim.visible=active;
   if(!active)return;
+  if(!c.rim){
+    c.rim=new T.DirectionalLight(0xdceaff,.45);
+    c.rim.position.set(-3,4,-2);
+    lessonScene.add(c.rim);
+  }
   const lesson=componentLessons[c.index];
   if(!c.cache.has(lesson)){
     const kit=createComponentKit();
@@ -11781,11 +11923,11 @@ function supplyReport(parts,full=false){
   return lines;
 }
 
-/* [INPUT]: supplyMap、supply-art.js 的部件图、supply-review.js 的会议记录、market.js 的企业评审、工艺案例、模型目录、教学场景、负载谱、多目标预算与前沿、性能选型、总成、整机成本、供应风险与本地项目
+/* [INPUT]: supplyMap、supply-art.js 的部件图、supply-review.js 的会议记录、market.js 的企业评审、工艺案例、含轴承的模型目录、教学场景、负载谱、多目标预算与前沿、性能选型、总成、整机成本、供应风险与本地项目
 [OUTPUT]: openChain、supplyButton、supplyNav、supplyPicker、visitMarket
 [POS]: 执行器评审问题、图例与分层导航，联动三维场景、工序来源和项目评审清单
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
-const supplyModels=['motor','harmonic','roller','encoder','force'];
+const supplyModels=['motor','harmonic','roller','encoder','force','bearing'];
 const supply={module:0,id:'planetary',stage:1,released:false,saved:new Set()};
 const supplyScope=()=>tr('插图与工艺为教学示例。G1 配置以标注的官方规格为准，候选企业与宇树的供应关系未核实。','Illustrative parts and processes. Refer to cited Unitree specifications for G1 features. Supplier relationships are unverified.');
 function supplyButton(id){
@@ -14417,7 +14559,7 @@ function stopCinema(assembled){
   if(launch.isConnected&&assembled)launch.focus({preventScroll:true});
 }
 
-/* [INPUT]: interaction.js 的关节投影和控件进度、icons.js 的线性图标、cinema.js 的拆解播放、工作台、场景、部件目录与教学实验
+/* [INPUT]: interaction.js 的关节投影和控件进度、icons.js 的线性图标、cinema.js 的拆解播放、工作台、scene.js 的 meshBuffer、部件目录与教学实验
 [OUTPUT]: 取景框同步、界面事件、部件导览、拆解动效和逐帧渲染
 [POS]: 浏览器启动入口
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
@@ -14574,9 +14716,8 @@ function frame(now) {
 
 async function boot() {
   try {
-    const buf = await decodeBlob();
+    const buf = await meshBuffer;
     $('#loadmsg').textContent = translate('Building the robot…');
-    await new Promise((r) => setTimeout(r, 0));
     const geoms = buildGeometries(buf);
     buildRobot(geoms);
     // zero-pose reference numbers in the pelvis frame

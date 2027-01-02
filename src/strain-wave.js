@@ -1,5 +1,5 @@
-/* [INPUT]: 零件工坊的 kit、Three.js、双语文案和输入圈数
-[OUTPUT]: buildStrainWave 提供三组谐波传动几何、形变和输出角
+/* [INPUT]: component-kit 的车削端面与环体、Three.js、双语文案和输入圈数
+[OUTPUT]: buildStrainWave 提供三组谐波传动、柔性轴承滚动、杯口形变和输出角
 [POS]: 固定刚轮、波发生器输入和柔轮输出的教学模型
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
 function buildStrainWave(kit){
@@ -42,7 +42,7 @@ function buildStrainWave(kit){
   }
   bore.closePath();
   housing.holes.push(bore);
-  kit.mesh(fixed,solid(housing,.46),steel);
+  kit.turnedMesh(fixed,solid(housing,.46),steel);
   for(const x of [-.235,.235]){
     kit.ring(fixed,1.583,1.562,.01,polish,x);
     kit.ring(fixed,1.354,1.333,.01,dark,x);
@@ -50,20 +50,45 @@ function buildStrainWave(kit){
 
   // The cam and two bearing races share the major axis of the input.
   const cam=annulus(.818,.247,6,.57,.122);
-  const camMesh=kit.mesh(wave,solid(cam,.45),input);
+  const camMesh=kit.turnedMesh(wave,solid(cam,.45),input);
   camMesh.scale.set(1,1+lift/.818,1-lift/.818);
   kit.ring(wave,.356,.232,.53,dark);
   kit.ring(wave,.316,.245,.55,polish);
-  function race(outer,inner){
-    const mesh=kit.ring(wave,outer,inner,.325,steel);
+  function race(outer,inner,depth,color,x=0){
+    const mesh=kit.ring(wave,outer,inner,depth,color,x);
     mesh.scale.set(1,1+lift/outer,1-lift/outer);
   }
-  race(.86,.827);
-  race(1.021,.983);
-  const ball=new T.SphereGeometry(.059,14,10);
-  for(let i=0;i<32;i++){
-    const a=tau*i/32;
-    kit.mesh(wave,ball,polish,-.086,(.921+lift)*Math.cos(a),(.921-lift)*Math.sin(a));
+  race(.86,.827,.325,steel);
+  race(1.021,.983,.325,steel);
+  for(const side of [-1,1]){
+    race(.854,.839,.007,polish,side*.166);
+    race(1.014,.993,.007,polish,side*.166);
+  }
+  // Instances stay round as their centers follow the elliptical pitch path.
+  const ballCount=32,ballRadius=.059,pitch=.921,brass=0xc78e49;
+  function row(geometry,color){
+    const sample=kit.mesh(wave,geometry,color);
+    wave.remove(sample);
+    const batch=new T.InstancedMesh(geometry,sample.material,ballCount);
+    batch.instanceMatrix.setUsage(T.DynamicDrawUsage);
+    wave.add(batch);
+    return batch;
+  }
+  const balls=row(new T.SphereGeometry(ballRadius,16,12),polish);
+  const separators=row(new T.BoxGeometry(.126,.083,.029),brass);
+  race(.957,.884,.026,brass,.003);
+  const transform=new T.Matrix4();
+  function rollBearing(angle){
+    // First-order cage speed from the two race surface speeds, in cam coordinates.
+    const phase=.5*(ratio-1)*(1+ballRadius/pitch)*angle;
+    for(let i=0;i<ballCount;i++){
+      const a=tau*i/ballCount+phase,b=a+Math.PI/ballCount;
+      transform.makeTranslation(-.072,(pitch+lift)*Math.cos(a),(pitch-lift)*Math.sin(a));
+      balls.setMatrixAt(i,transform);
+      transform.makeRotationX(b).setPosition(-.072,(pitch+lift)*Math.cos(b),(pitch-lift)*Math.sin(b));
+      separators.setMatrixAt(i,transform);
+    }
+    balls.instanceMatrix.needsUpdate=separators.instanceMatrix.needsUpdate=true;
   }
   const pointer=new T.BoxGeometry(.024,.31,.06);
   kit.mesh(wave,pointer,dark,-.237,...radial(.592,tau/12)).rotation.x=tau/12;
@@ -91,7 +116,9 @@ function buildStrainWave(kit){
   shell.setAttribute('position',positions);
   shell.setIndex(indices);
   kit.mesh(cup,shell,0x348991);
-  kit.mesh(cup,solid(annulus(1.1,.277,10,.805,.069),.145),steel,1.069);
+  kit.turnedMesh(cup,solid(annulus(1.1,.277,10,.805,.069),.145),steel,1.069);
+  kit.ring(cup,1.024,.978,.018,polish,.988);
+  kit.ring(cup,.378,.279,.018,dark,.988);
   kit.ring(cup,.613,.275,.132,output,1.203);
   kit.ring(cup,1.061,1.017,.016,polish,1.15);
   kit.mesh(cup,new T.BoxGeometry(.018,.32,.076),output,1.154,...radial(.84,tau/20)).rotation.x=tau/20;
@@ -105,18 +132,22 @@ function buildStrainWave(kit){
     lastTurns=turns;
     const angle=tau*turns,relative=angle*(1-ratio);
     wave.rotation.x=angle;
+    rollBearing(angle);
     cup.rotation.x=angle*ratio;
     const u=Math.cos(2*relative),v=Math.sin(2*relative);
     for(let i=0;i<count;i++){
       const [y,z]=directions[i];
-      const delta=lift*((y*y-z*z)*u+2*y*z*v);
+      // Match the race ellipse at the cup mouth and fade into the rigid flange.
+      const cos2=(y*y-z*z)*u+2*y*z*v;
+      const rim=sections[0][1];
+      const delta=(rim*rim-lift*lift)/Math.sqrt(rim*rim+lift*lift-2*rim*lift*cos2)-rim;
       for(let row=0;row<sections.length;row++){
         const [x,base,weight,tooth]=sections[row];
         const r=base+weight*delta+tooth*profile[i%profile.length];
         positions.setXYZ(row*count+i,x,r*y,r*z);
       }
     }
-    witness.position.y=1.11+lift*u;
+    witness.position.y=positions.getY(0)+.075;
     positions.needsUpdate=true;
     shell.computeVertexNormals();
     shell.computeBoundingSphere();

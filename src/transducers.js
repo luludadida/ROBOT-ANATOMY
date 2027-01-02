@@ -1,5 +1,5 @@
-/* [INPUT]: 零件工作台的分组、材质与拾取工厂，Three.js 和 tr
-[OUTPUT]: buildEncoder 与 buildForceSensor 的装配、动态演示与读数
+/* [INPUT]: component-kit.js 的分组、车削面与材质工厂，Three.js 和 tr
+[OUTPUT]: buildEncoder 与 buildForceSensor 的光栅、应变箔栅、装配与读数
 [POS]: X 轴光电增量编码器与十字梁六维力传感器的教学几何
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
 function sensorGeometry(kit,names,centers){
@@ -10,45 +10,65 @@ function sensorGeometry(kit,names,centers){
     path.absarc(y,z,r,0,tau,false);
     return path;
   };
-  function face(part,shape,depth,color,x=0){
-    const geo=new T.ExtrudeGeometry(shape,{depth,curveSegments:48,bevelEnabled:false});
-    geo.translate(0,0,-depth/2).rotateY(Math.PI/2).rotateX(Math.PI/2);
-    return kit.mesh(part,geo,color,x);
+  function face(part,shape,depth,color,x=0,diameter=0){
+    const bevel=diameter ? .005 : 0;
+    const geo=new T.ExtrudeGeometry(shape,{
+      depth:depth-2*bevel,curveSegments:18,bevelEnabled:!!bevel,bevelSize:bevel,bevelThickness:bevel,bevelSegments:1
+    });
+    geo.translate(0,0,bevel-depth/2).rotateY(Math.PI/2).rotateX(Math.PI/2);
+    if(!diameter)return kit.mesh(part,geo,color,x);
+    return kit.turnedMesh(part,geo,color,x);
   }
   function pad(part,x,r,a,depth,length,width,color){
     const geo=new T.BoxGeometry(depth,length,width).rotateX(a);
     return kit.mesh(part,geo,color,x,r*Math.cos(a),r*Math.sin(a));
   }
-  function flange(part,outer,inner,pitch,bore,count,thick,color){
+  // One batch per repeated feature. The parent owns sectioning and picking.
+  function radial(seed,count,phase=0){
+    const part=seed.parent;
+    seed.updateMatrix();
+    const repeated=new T.InstancedMesh(seed.geometry,seed.material,count);
+    const transform=new T.Matrix4();
+    for(let i=0;i<count;i++){
+      transform.makeRotationX(tau*i/count+phase);
+      repeated.setMatrixAt(i,transform.multiply(seed.matrix));
+    }
+    part.remove(seed);
+    part.add(repeated);
+  }
+  function flange(part,outer,inner,pitch,bore,count,thick,color,pcb=false){
     const plate=circle(outer);
     plate.holes.push(circle(inner));
     for(let i=0;i<count;i++){
       const a=tau*(i+.5)/count;
       plate.holes.push(circle(bore,pitch*Math.cos(a),pitch*Math.sin(a)));
     }
-    return face(part,plate,thick,color);
+    face(part,plate,thick,color,0,pcb?0:outer*2);
+    const seat=new T.TorusGeometry(bore+.012,.009,6,24).rotateY(Math.PI/2);
+    radial(kit.mesh(part,seat,pcb?0xfab047:0x42536b,thick/2,pitch),count,Math.PI/count);
   }
   function spreadParts(spread){
     parts.forEach((p,i)=>p.position.x=centers[i]*(1-spread)+(i-1.5)*2.4*spread);
   }
-  return {parts,tau,circle,face,pad,flange,spreadParts};
+  return {parts,tau,circle,face,pad,radial,flange,spreadParts};
 }
 
 function buildEncoder(kit){
-  const {parts,tau,circle,face,pad,flange,spreadParts}=sensorGeometry(kit,
+  const {parts,tau,circle,face,pad,radial,flange,spreadParts}=sensorGeometry(kit,
     ['emitter','codewheel','receiver','hub'],[-.37,0,.37,.69]);
   const [emitter,disk,receiver,hub]=parts;
   const slots=24,pitch=tau/slots,track=1.22;
   const pcb=0x06554a,gold=0xfab047,ink=0x111b28;
-  flange(emitter,1.5,.35,1.38,.065,8,.09,pcb);
-  flange(receiver,.83,.35,.694,.048,6,.09,pcb);
+  flange(emitter,1.5,.35,1.38,.065,8,.09,pcb,true);
+  flange(receiver,.83,.35,.694,.048,6,.09,pcb,true);
   for(const board of [emitter,receiver]){
-    for(let i=0;i<6;i++){
-      const a=i*tau/6;
-      pad(board,.076,.546,a,.064,.19,.24,ink);
-      for(let j=-1;j<=1;j++)pad(board,.053,.70,a+.05*j,.016,.1,.018,gold);
+    radial(pad(board,.076,.546,0,.064,.19,.24,ink),6);
+    for(const r of [.417,.689]){
+      for(let j=-1;j<=1;j++)radial(pad(board,.055,r,.058*j,.019,.103,.018,gold),6);
     }
   }
+  radial(pad(emitter,.05,.935,0,.009,.45,.014,gold),6,.18);
+  radial(pad(emitter,.066,1.15,0,.036,.062,.09,ink),6,.18);
   // Two stationary optical channels share the same track, a quarter pitch apart.
   pad(receiver,0,1.04,pitch/8,.09,.66,.34,pcb);
   const indicators=[];
@@ -68,7 +88,9 @@ function buildEncoder(kit){
     hole.closePath();
     wheel.holes.push(hole);
   }
-  face(disk,wheel,.064,0x42536b);
+  face(disk,wheel,.064,0x42536b,0,2.9);
+  radial(pad(disk,.034,.956,0,.006,.052,.012,0xe7eff7),slots,.625*pitch);
+  kit.ring(disk,.376,.29,.132,0xa0afbe);
   kit.ring(disk,1.035,.994,.072,0xe7eff7);
   pad(disk,.041,.87,0,.015,.32,.051,gold);
   kit.ring(hub,.28,.17,1.42,0xa0afbe,-.66);
@@ -106,12 +128,20 @@ function buildForceSensor(kit){
   kit.ring(load,.437,.195,.36,steel,-.12);
   flange(load,.70,.195,.565,.063,8,.19,bright);
   kit.ring(load,.384,.27,.02,dark,.1);
+  kit.ring(load,.689,.668,.014,steel,.098);
+  kit.ring(flexure,1.24,1.207,.014,bright,.212);
   pad(load,.105,.476,0,.02,.38,.045,0xfab047);
   for(let i=0;i<4;i++){
     const a=i*tau/4;
     const beam=new T.BoxGeometry(.25,.73,.235,1,16,1).rotateX(a);
     kit.mesh(flexure,beam,steel,0,.79*Math.cos(a),.79*Math.sin(a));
     pad(gauges,0,.812,a,.024,.46,.204,0xd57329);
+    // Two termination pads connect the ends of the foil meander to the bridge.
+    for(const sign of [-1,1]){
+      const terminal=pad(gauges,.018,.815-sign*.186,a,.012,.042,.052,0xfab047);
+      terminal.position.y-=sign*.056*Math.sin(a);
+      terminal.position.z+=sign*.056*Math.cos(a);
+    }
     for(let k=-2;k<=2;k++){
       const foil=pad(gauges,.016,.815,a,.008,.345,.013,0xffde94);
       foil.position.y-=.028*k*Math.sin(a);

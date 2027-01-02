@@ -36,14 +36,14 @@ function verifyDrive(){
       for(const planet of planets.children)near(planet.rotation.x+planets.rotation.x-start,-angle/2);
     }
   }
-  const source=['component-kit','strain-wave','roller-screw','transducers'].map(name=>
+  const source=['component-kit','strain-wave','roller-screw','transducers','bearing'].map(name=>
     require('node:fs').readFileSync(path.join(__dirname,'src',name+'.js'),'utf8')).join('\n');
   const models=require('node:vm').runInNewContext(source+`
-    [buildMotor,buildStrainWave,buildRollerScrew,buildEncoder,buildForceSensor].map(build=>{
+    [buildMotor,buildStrainWave,buildRollerScrew,buildEncoder,buildForceSensor,buildBearing].map(build=>{
       const kit=createComponentKit();
       return {...kit,...build(kit)};
     })`,{T,drive,tr:(_,en)=>en,lin:hex=>new T.Color(hex).convertSRGBToLinear()});
-  const [motor,wave,screw,encoder,sensor]=models;
+  const [motor,wave,screw,encoder,sensor,bearing]=models;
   for(const m of models)m.update(0,0,0);
   const origin=screw.parts[4].position.x;
   const flange=sensor.parts[3],rest=flange.position.clone();
@@ -54,6 +54,7 @@ function verifyDrive(){
     near(wave.parts[1].rotation.x,-angle/20);
     near(wave.parts[2].rotation.x,0);
     near(screw.parts[4].position.x-origin,.6*t);
+    bearing.parts.forEach((p,i)=>near(p.rotation.x,angle*[1,.4,.4,0][i]));
     near(encoder.parts[1].rotation.x,angle);
   }
   let previous,edges=0;
@@ -72,7 +73,7 @@ function verifyDrive(){
     near(flange.position.distanceTo(rest),0);
     near(flange.quaternion.w,1);
   }
-  process.stdout.write('Five component models passed.\n');
+  process.stdout.write('Six component models passed.\n');
   process.stdout.write('Drive geometry checks passed.\n');
 }
 verifyDrive();
@@ -260,7 +261,7 @@ async function verify(){
     await click('#reset-view');
     await click('#into-library');
     const selectModel=i=>click('#component-model label:has(input[value="'+i+'"])');
-    assert.equal(await page.locator('#component-model canvas').count(),5);
+    assert.equal(await page.locator('#component-model canvas').count(),6);
     assert.equal(await page.locator('#bench select').count(),0);
     await page.locator('#component-model input:checked').press('ArrowRight');
     assert.equal(await page.inputValue('#component-model input:checked'),'1');
@@ -273,7 +274,7 @@ async function verify(){
         el.dispatchEvent(new Event('input'));
       },degrees);
     };
-    for(const [i,count] of [4,3,5,4,4].entries()){
+    for(const [i,count] of [4,3,5,4,4,4].entries()){
       await selectModel(i);
       assert.equal(await page.locator('#bench-art [data-piece]').count(),count);
       assert.equal(await page.locator('#bench-art .part-leader circle').count(),count);
@@ -282,7 +283,7 @@ async function verify(){
       const initialWidth=await sliderWidth();
       await setAngle(i===4?90:360);
       await page.waitForFunction(s=>document.querySelector('#component-result').textContent.includes(s),
-        ['360°','-18.0°','5.0 mm','96','+100%'][i]);
+        ['360°','-18.0°','5.0 mm','96','+100%','144°'][i]);
       assert.equal(await sliderWidth(),initialWidth);
       assert.equal(await page.locator('#bench-art .part-leader.selected').count(),1);
       await shot('component'+i);
@@ -325,6 +326,7 @@ async function verify(){
       await page.waitForFunction(n=>+document.querySelector('#component-angle').value>n,i===4?90:360);
       await click('#component-play');
     }
+    await selectModel(4);
     await click('[data-axis="5"]');
     await click('#bench-language');
     await page.waitForFunction(()=>document.querySelector('#component-result').textContent.includes('Mz demo'));

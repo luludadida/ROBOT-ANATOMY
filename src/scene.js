@@ -1,5 +1,5 @@
 /* [INPUT]: Three.js、棚拍展示层、模型与双语资料
-[OUTPUT]: 取景框投影、原始网格配色、三维场景、关节树、分组取景与分层拆解、足底投影同步和轨道镜头
+[OUTPUT]: meshBuffer 并行解压、取景框投影、原始网格配色、三维场景、关节树、分组取景与分层拆解、足底投影同步和轨道镜头
 [POS]: 场景与装配层
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
 const T = THREE, D = window.G1_DATA;
@@ -24,12 +24,17 @@ const MOTOR_SIZE = { '7519': [0.048, 0.046], '6010': [0.040, 0.036], '5019': [0.
 /* ---------------- decode packed meshes ---------------- */
 async function decodeBlob() {
   if (!('DecompressionStream' in window)) throw new Error('This browser cannot unpack the model. Open the file in a current version of Chrome, Edge, Firefox or Safari.');
-  const bin = atob(D.blob);
-  const bytes = new Uint8Array(bin.length);
-  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  const bytes = Uint8Array.fromBase64 ? Uint8Array.fromBase64(D.blob) : decodeLegacy(D.blob);
   const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
   return new Response(stream).arrayBuffer();
 }
+function decodeLegacy(blob) {
+  const bin = atob(blob);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return bytes;
+}
+const meshBuffer = decodeBlob();
 function buildGeometries(buf) {
   const S = D.sections;
   return D.meshes.map((m) => {

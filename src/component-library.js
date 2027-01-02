@@ -1,4 +1,4 @@
-/* [INPUT]: supplyModels 的索引、supply-art.js 的部件缩图、icons.js 的线性图标、component-kit、四个传动与传感模型、workbench 共用场景
+/* [INPUT]: supplyModels 的索引、supply-art.js 的部件缩图、icons.js 的线性图标、component-kit、传动、传感与轴承模型、workbench 共用场景
 [OUTPUT]: 图形单选栏、部件切换、拾取、拆解、单件视角、动态剖切与原理播放
 [POS]: 通用教学模型与 G1 整机之间的界面边界
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
@@ -48,6 +48,15 @@ const componentLessons=[
       ['十字弹性体','Flexure','载荷通过弹性梁传递，不同方向产生不同形变。','The beams deflect differently for each loading direction.'],
       ['应变片组','Strain gauges','应变改变电阻，标定后可从多路信号求出六个分量。','Strain changes resistance. Calibration maps the signals to six components.'],
       ['加载法兰','Load flange','外力或力矩从这里传入弹性体。','This flange transfers loads into the flexure.']]
+  },{
+    build:buildBearing,short:['轴承','Ball'],name:['深沟球轴承','Deep groove ball bearing'],
+    source:['NTN','https://www.ntn.co.jp/english/products/catalog/pdf/9012E.pdf#page=9'],
+    principle:['外圈固定，内圈每转一圈，保持架转 144°。本例按零接触角、无滑动计算，区别于 G1 输出端的交叉滚子轴承。','With the outer ring fixed, the cage travels 144° per turn at zero contact angle without slip. G1 uses crossed rollers at its output.'],
+    pieces:[
+      ['内圈','Inner ring','内圈随轴转动。青色刻线标记输入角。','The inner ring turns with the shaft. The teal mark tracks the input.'],
+      ['保持架','Cage','保持架隔开钢球，随球心一起公转。','The cage separates the balls and follows their centers.'],
+      ['钢球','Balls','钢球沿两条滚道滚动，传递载荷。','The balls roll between the races and carry the load.'],
+      ['外圈','Outer ring','外圈固定在座孔内。剖切可见弧形滚道。','The outer ring sits in the housing. Section it to see the curved raceway.']]
   }
 ];
 const library={index:0,selected:0,spread:1,turns:0,axis:0,cache:new Map()};
@@ -96,7 +105,13 @@ function mountComponent(active){
   Object.assign(section,{active:false,axis:2,offset:0,flip:false});
   const c=library;
   if(c.model)c.model.root.visible=false;
+  if(c.rim)c.rim.visible=active;
   if(!active)return;
+  if(!c.rim){
+    c.rim=new T.DirectionalLight(0xdceaff,.45);
+    c.rim.position.set(-3,4,-2);
+    lessonScene.add(c.rim);
+  }
   const lesson=componentLessons[c.index];
   if(!c.cache.has(lesson)){
     const kit=createComponentKit();

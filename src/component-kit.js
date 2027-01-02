@@ -1,9 +1,18 @@
 /* [INPUT]: Three.js、scene.js 的线性色彩和 drive.js 的电机分组与车削纹理
 [OUTPUT]: createComponentKit、buildMotor
-[POS]: 独立部件共用的轴向几何、剖切材质及拾取层级
+[POS]: 独立部件共用的轴向几何、车削面投影、分材质反射与剖切材质及拾取层级
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
 function createComponentKit(){
   const root=new T.Group(),parts=[],rings=new Map(),materials=new Map(),turned=new Map();
+  const projected=new WeakSet(),finishes=new Map();
+  function finish(colors,metalness,roughness,envMapIntensity=1){
+    for(const color of colors)finishes.set(color,{metalness,roughness,envMapIntensity});
+  }
+  finish([0xa0afbe,0x8296ac],.81,.29,1.12);
+  finish([0xe7eff7,0xe1eaf3],.91,.17,1.15);
+  finish([0x42536b,0x273b54,0x348991],.65,.38);
+  finish([0xc78e49,0xfab047,0xffde94],.77,.25,1.08);
+  finish([0x06554a,0x111b28,0xd57329],.1,.54);
   function part(name){
     const group=new T.Group();
     group.name=name;
@@ -15,12 +24,25 @@ function createComponentKit(){
   function mesh(parent,geo,color,x=0,y=0,z=0,palette=materials){
     if(!palette.has(color))palette.set(color,new T.MeshStandardMaterial({
       color:lin(color),metalness:.61,roughness:.32,side:T.DoubleSide,
-      ...(palette===turned?drive.turning:{})
+      ...finishes.get(color),...(palette===turned?drive.turning:{})
     }));
     const object=new T.Mesh(geo,palette.get(color));
     object.position.set(x,y,z);
     parent.add(object);
     return object;
+  }
+  function turnedMesh(parent,geo,color,x=0,y=0,z=0){
+    if(!projected.has(geo)){
+      geo.computeBoundingBox();
+      const {min,max}=geo.boundingBox;
+      const diameter=2*Math.max(-min.y,max.y,-min.z,max.z);
+      const {position,uv}=geo.attributes;
+      for(let i=0;i<position.count;i++){
+        uv.setXY(i,.5+position.getY(i)/diameter,.5+position.getZ(i)/diameter);
+      }
+      projected.add(geo);
+    }
+    return mesh(parent,geo,color,x,y,z,turned);
   }
   function ring(parent,outer,inner,depth,color,x=0){
     const key=[outer,inner,depth].join();
@@ -33,14 +55,9 @@ function createComponentKit(){
       const geo=new T.ExtrudeGeometry(section,{
         depth:depth-2*bevel,curveSegments:40,bevelSegments:2,bevelThickness:bevel,bevelSize:bevel
       }).translate(0,0,bevel-depth/2).rotateY(Math.PI/2);
-      const {position,uv}=geo.attributes;
-      const diameter=2*(outer+bevel);
-      for(let i=0;i<position.count;i++){
-        uv.setXY(i,.5+position.getY(i)/diameter,.5+position.getZ(i)/diameter);
-      }
       rings.set(key,geo);
     }
-    return mesh(parent,rings.get(key),color,x,0,0,turned);
+    return turnedMesh(parent,rings.get(key),color,x);
   }
   function prepareSection(){
     const materials=new Set();
@@ -50,7 +67,7 @@ function createComponentKit(){
       material.onBeforeCompile=markSectionEdge;
     }
   }
-  return {root,parts,part,mesh,ring,prepareSection};
+  return {root,parts,part,mesh,turnedMesh,ring,prepareSection};
 }
 
 // r147 computes vClipPosition after instancing and deformation. Mark only

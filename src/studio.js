@@ -1,5 +1,5 @@
-/* [INPUT]: Three.js、主渲染器、足底边界与关节世界坐标
-[OUTPUT]: 棚拍反射、分层足底接触阴影、双语动态关节导览
+/* [INPUT]: Three.js、主渲染器、足底边界、站姿与实时关节世界坐标、行走状态
+[OUTPUT]: 棚拍反射、分层足底接触阴影、行走时固定文字并跟踪关节的双语导览
 [POS]: 整机和拆解视图共用的展示层
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
 function studioLightMap(){
@@ -99,7 +99,10 @@ function buildTour(){
     const highlight=()=>mark.classList.toggle('highlight',button.matches(':hover,:focus-visible'));
     for(const event of ['pointerenter','pointerleave','focus','blur'])button.addEventListener(event,highlight);
     host.appendChild(button);
-    return {kind,id,button,mark,line:mark.firstElementChild,dots:mark.querySelectorAll('circle')};
+    const anchor=kind==='sensor'?linkObj[id]:jointByName[id].frame;
+    // First built after grounding the standing pose. Language switches reuse it.
+    const standing=tourItems[i]?.standing ?? anchor.getWorldPosition(new T.Vector3());
+    return {anchor,standing,kind,id,button,mark,line:mark.firstElementChild,dots:mark.querySelectorAll('circle')};
   });
   needsFrame=true;
 }
@@ -122,9 +125,11 @@ function drawTour(){
   const rail=tourOnRight?area.right-inset:area.left+inset;
   const visible=[];
   for(const item of tourItems){
-    const {kind,id}=item;
-    const obj=kind==='sensor'?linkObj[id]:jointByName[id].frame;
-    const v=obj.getWorldPosition(_v).project(camera);
+    const {kind,anchor,standing}=item;
+    const v=anchor.getWorldPosition(_v).project(camera);
+    // Project a stable rail through the current camera, keeping the live tip.
+    item.tipX=w*(1+v.x)/2;item.tipY=h*(1-v.y)/2;
+    if(anim.loop==='walk')v.copy(standing).project(camera);
     const x=w*(1+v.x)/2,y=h*(1-v.y)/2;
     const farSide=kind==='sensor'?forward>.18:lateral>.82;
     const hide=farSide||Math.abs(v.z)>1||sign*(x-rail)<(narrow?18:30)||
@@ -143,14 +148,14 @@ function drawTour(){
   const bottom=area.bottom-28;
   let next=area.top+(narrow?76:126);
   const gap=Math.min(68,(bottom-next)/Math.max(1,visible.length-1));
-  visible.forEach(({x,y,button,line,dots},i)=>{
+  visible.forEach(({x,y,tipX,tipY,button,line,dots},i)=>{
     const row=clamp(y,next,bottom-(visible.length-1-i)*gap);
     next=row+gap;
     button.style.transform=`translate(${rail}px,${row}px) translate(${tourOnRight?'0':'-100%'},-50%)`;
     const elbow=rail+(x-rail)*.48;
-    line.setAttribute('d',`M${rail+sign*6} ${row}H${elbow}L${x} ${y}`);
+    line.setAttribute('d',`M${rail+sign*6} ${row}H${elbow}L${tipX} ${tipY}`);
     for(const dot of dots){
-      dot.setAttribute('cx',x);dot.setAttribute('cy',y);
+      dot.setAttribute('cx',tipX);dot.setAttribute('cy',tipY);
     }
   });
 }

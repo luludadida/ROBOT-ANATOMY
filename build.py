@@ -55,7 +55,7 @@ def check_maps():
         parent = '../' * len(Path(name).parts)
         if mapped != expected or marker not in index or f'parent: {parent}CLAUDE.md' not in index:
             raise ValueError(f'{name}/CLAUDE.md mismatch: {mapped ^ expected}')
-    for path in [ROOT/'.github/workflows/readme.yml', ROOT/'readme-shots.cjs', ROOT/'check.cjs', ROOT/'check-supply.cjs', ROOT/'build.py', *(ROOT/'src').iterdir()]:
+    for path in [ROOT/'.github/workflows/readme.yml', ROOT/'readme-shots.cjs', ROOT/'check.cjs', ROOT/'check-tour.cjs', ROOT/'check-supply.cjs', ROOT/'build.py', *(ROOT/'src').iterdir()]:
         if path.suffix not in {'.js','.py','.cjs','.css','.html','.yml'}:
             continue
         header = path.read_text(encoding='utf-8')[:400]

@@ -73,7 +73,7 @@ members:
   workbench.css: 传动窗口布局与投影标注
   drive-focus.js: 正交深度采样、传动件焦平面与镜头缓存释放
   workbench.js: 景深合成、分层取景、共享教学画布、镜头、拾取与投影标注
-  app.js: 读取 meshBuffer，驱动演示时钟、监听取景框、启动渲染，绑定操作和资料弹窗
+  app.js: 读取 meshBuffer，初始化站姿标注，驱动演示时钟、监听取景框、启动渲染，绑定操作和资料弹窗
   body.html: 演示入口、品牌标识、取景框、画布、观察模式和面板挂载点
   head.html: 标签图标、品牌标题、棚拍背景、基础排版、主题变量与响应式布局
   info.js: 英文教材、型号、数据来源与模型授权
@@ -84,7 +84,7 @@ members:
   locale.js: 切换语言并重建当前视图的文本
   mission.js: 共享深蹲对照采样、传动问答和真机证据判断
   motion.js: 预设姿态、步态函数、关节滑杆和标尺同步
-  studio.js: 棚拍反射、接触阴影与避让控件的动态标注
+  studio.js: 棚拍反射、接触阴影与站姿排版的行走标注
   scene.js: 并行解压、关节树、原始模型材质、分段拆解与偏轴相机投影
   strings.js: 中文界面词条与动态字段的替换规则
   market-control.js: controlMarket 和 controlSourcingNotes 提供驱动、制动与测力型号及复核条件

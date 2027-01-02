@@ -1,5 +1,5 @@
 /* [INPUT]: interaction.js 的关节投影和控件进度、icons.js 的线性图标、cinema.js 的拆解播放、工作台、scene.js 的 meshBuffer、部件目录与教学实验
-[OUTPUT]: 取景框同步、界面事件、部件导览、拆解动效和逐帧渲染
+[OUTPUT]: 取景框同步、界面事件、站姿导览初始化、拆解动效和逐帧渲染
 [POS]: 浏览器启动入口
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
 /* ---------------- UI wiring ---------------- */
@@ -167,10 +167,10 @@ async function boot() {
     allMeshes.forEach((m) => { const b = m.geometry.boundingBox.clone().applyMatrix4(new T.Matrix4().multiplyMatrices(inv, m.matrixWorld)); box.union(b); });
     ZERO.sole = box.min.z; ZERO.top = box.max.z; ZERO.height = (box.max.z - box.min.z) * 1000;
     totalMass = D.links.reduce((s, L) => s + (L.mass || 0), 0);
-    initGround(); buildOverlay(); buildDims(ZERO); localize($("#labels")); buildLabels(); buildTour(); buildPosePanel(); bindUI();
+    initGround(); buildOverlay(); buildDims(ZERO); localize($("#labels")); buildLabels(); buildPosePanel(); bindUI();
     resize();
     RJ.forEach((J) => setQ(J, sym(STAND)[J.name] || 0));
-    ground(); syncSliders(); initBench();
+    ground(); buildTour(); syncSliders(); initBench();
     document.querySelectorAll('#presets .btn')[1].classList.add('primary');
     if (compact()) { state.introClosed = true; closeInspector(); }
     { const F = fit(); controls.target.set(0, F.ty, 0); persp.position.set(VIEWS.persp[0] * F.k, F.ty + (VIEWS.persp[1] - 0.68) * F.k, VIEWS.persp[2] * F.k); controls.update(); }

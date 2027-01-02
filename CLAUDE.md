@@ -12,6 +12,7 @@ config:
   model.json: G1 29 自由度模式 15 的网格和运动学数据
   build.py: 拼装内嵌资源并核对发布页
   check-supply.cjs: 产业链、预算和本地项目交互验收
+  check-tour.cjs: 首页姿态切换、行走标注与关节追踪验收
   check.cjs: Playwright 取景框、拆解演示与离线交互验收
   readme-shots.cjs: 双语介绍页与拆解特写、图片引用与截图完整性校验
   PRODUCT.md: 用户假设、产品取舍和学习效果验证方案

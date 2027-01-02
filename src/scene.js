@@ -1,5 +1,5 @@
 /* [INPUT]: Three.js、棚拍展示层、模型与双语资料
-[OUTPUT]: 取景框投影、光学窗外观、三维场景、关节树、分层拆解、足底投影同步和轨道镜头
+[OUTPUT]: 取景框投影、光学窗外观、三维场景、关节树、分组取景与分层拆解、足底投影同步和轨道镜头
 [POS]: 场景与装配层
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
 const T = THREE, D = window.G1_DATA;
@@ -192,10 +192,8 @@ const jointGaps=D.joints.map(joint=>{
   if(rest.lengthSq()<1e-8)offset.set(0,0,.025);
   if(key==='head')offset.set(0,0,.08);
   if(key==='shoulder_pitch'||key==='hip_pitch')offset.y+=joint.name.startsWith('left') ? .078 : -.078;
-  const delay=/wrist|ankle|hand/.test(key) ? .22
-    : /elbow|knee/.test(key) ? .15
-    : /shoulder|hip/.test(key) ? .07 : 0;
-  return {joint,rest,offset,delay};
+  const layer=/wrist|ankle|hand/.test(key)?3:/elbow|knee/.test(key)?2:/shoulder|hip/.test(key)?1:0;
+  return {joint,rest,offset,layer,delay:[0,.07,.15,.22][layer]};
 });
 function setExplode(k,animate=false){
   explode=clamp(k,0,1);
@@ -215,13 +213,13 @@ function stepExplosion(now){
   if(t===1)spreadTween=null;
   applyExplosion(explode+(from-explode)*(1-t)**3);
 }
-function applyExplosion(k){
+function applyExplosion(k,peel=null){
   spreadAmount=k;
   persp.fov=2*DEG*Math.atan(Math.tan(baseFov/(2*DEG))*framingScale());
   updateProjection(canvas.clientWidth,canvas.clientHeight);
   // A shared progress curve keeps every slider position reversible across the joint tree.
-  for(const {joint,rest,offset,delay} of jointGaps){
-    const phase=.25*k+.75*T.MathUtils.smoothstep(k,delay,1);
+  for(const {joint,rest,offset,delay,layer} of jointGaps){
+    const phase=peel!==null?clamp(peel-layer,0,1):.25*k+.75*T.MathUtils.smoothstep(k,delay,1);
     joint.frame.position.copy(rest).addScaledVector(offset,phase);
   }
   ground();

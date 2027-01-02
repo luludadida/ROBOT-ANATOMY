@@ -1,4 +1,4 @@
-/* [INPUT]: icons.js 的线性图标、主画布、component-library.js、drive.js 的传动模型、routes.js 的站姿路径与 path-player.js 的投影播放与产业链入口
+/* [INPUT]: icons.js 的线性图标、cinema.js 的分层运动、主画布、component-library.js、drive.js 的传动模型、routes.js 的站姿路径与 path-player.js 的投影播放与产业链入口
 [OUTPUT]: 膝部锚点拆解、单件查看、传动角度、整机路径与部件库共用的拾取、剖切及渲染
 [POS]: 复用主渲染器的独立教学场景
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
@@ -33,6 +33,7 @@ function initBench(){
   orbit.addEventListener('change',()=>benchState.dirty=true);
   new ResizeObserver(()=>{if(bench.open)sizeBench();}).observe(field);
   bench.onclose=()=>{
+    stopCinema(false);
     finishUnfold();
     if(mission)mission.inDrive=false;
     benchState.playing=false;
@@ -54,7 +55,7 @@ function initBench(){
   let press;
   canvas.addEventListener('pointerdown',e=>{if(bench.open)press=[e.clientX,e.clientY];});
   canvas.addEventListener('pointerup',e=>{
-    if(!bench.open||!press||benchState.mode==='flow'||Math.hypot(e.clientX-press[0],e.clientY-press[1])>5)return;
+    if(cinema||!bench.open||!press||benchState.mode==='flow'||Math.hypot(e.clientX-press[0],e.clientY-press[1])>5)return;
     const box=canvas.getBoundingClientRect();
     const pointer={x:(e.clientX-box.left)*2/box.width-1,y:1-(e.clientY-box.top)*2/box.height};
     const picker=new T.Raycaster();
@@ -116,7 +117,7 @@ function focusRadius(part=drive.parts[benchState.part]){
 function sizeBench(){
   const w=field.clientWidth,h=field.clientHeight;
   if(!w||!h)return;
-  renderer.setSize(w,h,false);
+  if(canvas.width!==Math.floor(w*renderer.getPixelRatio())||canvas.height!==Math.floor(h*renderer.getPixelRatio()))renderer.setSize(w,h,false);
   const ratio=w/h;
   const half=benchState.mode==='library'?componentFraming(ratio):
     benchState.mode==='flow'?Math.max(.79,.49/ratio):
@@ -310,7 +311,8 @@ function paintBench(now){
   if(!s.dirty)return;
   s.dirty=false;
   if(s.mode==='drive'){
-    drive.update(s.spread,s.turns*2*Math.PI,s.solo?-1:s.part);
+    drive.update(s.spread,s.turns*2*Math.PI,s.solo?-1:s.part,cinema?.gaps);
+    if(cinema?.gaps)frameDrivePart(cinema);
     const part=drive.parts[s.part];
     drive.root.position.x=s.solo?-(part.position.x+partBounds.get(part).offset):0;
   }
@@ -327,6 +329,7 @@ function paintBench(now){
   }
   if(s.mode==='library')projectComponent();
   else if(s.mode==='flow')projectRoute();
+  else if(cinema)$('#bench-art').hidden=true;
   else projectParts();
 }
 

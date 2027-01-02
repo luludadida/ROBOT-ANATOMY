@@ -1,0 +1,169 @@
+/* [INPUT]: lumno.css 的玻璃与阴影变量、comparison.js 的传动图、supply.js 与 chain.js 的评审视图
+[OUTPUT]: 制造工艺悬浮控制台、传动图选态、产业链导航与部件评审排版
+[POS]: 制造工艺与产业链对话框的响应式展示层
+[PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
+:is(#chain,#comparison){
+  --surface-radius:21px;
+  --surface-gap:clamp(12px,1.3vw,22px);
+  --surface-inset:clamp(16px,1.6vw,26px);
+  background:radial-gradient(ellipse at 50% 10%,var(--paper),#f3f6fa 65%,#e9eef5);
+  padding:14px clamp(14px,2vw,36px) 18px;
+  font-variant-numeric:tabular-nums;
+  scrollbar-width:thin;
+}
+:is(#chain,#comparison) :is(.compare-head,.chain-head,.compare-controls,.supply-nav){
+  background:var(--glass);box-shadow:var(--lift);border:var(--rim);
+  border-radius:var(--pill);
+  -webkit-backdrop-filter:blur(20px) saturate(135%);
+  backdrop-filter:blur(20px) saturate(135%);
+}
+:is(#chain,#comparison) :is(.compare-head,.chain-head){
+  padding:10px 14px 10px 26px;gap:8px;
+}
+:is(#chain,#comparison) :is(.compare-head,.chain-head)>div{min-width:0}
+:is(#chain,#comparison) .eyebrow{letter-spacing:.065em;font-size:11px;margin:0 0 2px}
+:is(#chain,#comparison) :is(.compare-head,.chain-head) h2{
+  font:670 clamp(18px,1.54vw,24px)/1.35 var(--body);
+  letter-spacing:-.02em;margin:0;text-wrap:balance;
+}
+:is(#chain,#comparison) :is(.compare-head,.chain-head) .btn{
+  border:0;border-radius:var(--pill);flex:none;
+  padding:10px 15px;white-space:nowrap;font:550 13px/1.35 var(--body);
+}
+:is(#chain,#comparison) :is(#cmp-language,#chain-language):hover{background:var(--wash)}
+:is(#chain,#comparison) :is(#cmp-exit,#chain-exit){
+  color:var(--accent-ink);background:linear-gradient(#394356,#192130);box-shadow:var(--soft-shadow);
+}
+:is(#chain,#comparison) :is(#cmp-exit,#chain-exit):hover{background:var(--fg)}
+
+/* Keep all four drive ratios and outputs aligned while the input spins. */
+#comparison .compare-body{gap:var(--surface-gap)}
+#comparison .compare-stage>.compare-key{padding-inline:10px;gap:6px 18px}
+#comparison .compare-grid button{
+  background:var(--paper);border:1px solid transparent;border-radius:var(--surface-radius);
+  box-shadow:var(--soft-shadow);text-align:left;
+}
+#comparison .compare-grid button:hover{box-shadow:var(--lift);border-color:#bad1f0}
+#comparison .compare-grid button[aria-pressed=true]{
+  background:linear-gradient(150deg,#fff 12%,#f2f7ff);
+  border-color:var(--accent);box-shadow:0 0 0 2px #1662ce10,var(--soft-shadow);
+}
+#comparison [aria-pressed=true] .mechanism-title b{color:var(--accent)}
+#comparison .mechanism-title span{
+  background:var(--wash);border-radius:var(--pill);font-size:12px;padding:3px 9px;
+}
+#comparison .mechanism-result output{letter-spacing:-.025em}
+#comparison .compare-controls{padding:9px 12px;gap:10px}
+#comparison .compare-controls button{border-radius:var(--pill);min-height:35px}
+#comparison #cmp-play{min-width:80px}
+#comparison #cmp-input{accent-color:var(--accent)}
+#comparison #cmp-value{color:var(--accent);font-weight:600}
+#comparison #factory{
+  background:var(--paper);border:0;border-radius:var(--surface-radius);
+  padding:var(--surface-inset);box-shadow:var(--lift);scrollbar-width:thin;
+}
+#factory h2{font-weight:680;letter-spacing:-.025em}
+#factory .equation{padding:12px 14px;border-radius:13px;overflow-wrap:anywhere}
+#factory .factory-parts{padding:4px;background:var(--wash);border-radius:14px;gap:4px}
+#factory .factory-parts .btn{
+  border:none;min-height:36px;padding:7px 8px;border-radius:11px;overflow-wrap:anywhere;
+}
+#factory .factory-parts .btn[aria-pressed=true]{
+  background:var(--paper);color:var(--accent);box-shadow:var(--soft-shadow);font-weight:650;
+}
+#factory dl div{line-height:1.65;padding-block:11px}
+#factory dl div:last-child{border-bottom:0}
+#factory dt{font-size:13px}
+
+/* Supply views retain a wide area for the matrix and a shorter reading measure for lessons. */
+#chain .chain-wrap{max-width:1500px}
+#chain .chain-wrap.supply-basic{max-width:1240px}
+#chain .supply-nav{
+  margin:14px auto 18px;padding:5px;gap:4px;
+  width:fit-content;max-width:100%;
+}
+#chain .supply-nav>button{
+  margin:0;min-height:36px;padding:7px 21px;border:none;border-radius:var(--pill);
+}
+#chain .supply-nav>button:hover{background:var(--wash)}
+#chain .supply-nav>button[aria-pressed=true],
+#chain .supply-nav:has(.supply-tools [aria-pressed=true]) #supply-more,
+#chain #supply-more[aria-expanded=true]{background:var(--select);color:var(--accent);font-weight:650}
+#chain .supply-nav:has(.supply-tools:not([hidden])){
+  width:100%;border-radius:var(--surface-radius);justify-content:center;
+}
+#chain .supply-tools{border-radius:16px;margin:4px 0 0}
+#chain .supply-picker{margin-block:16px 22px;row-gap:8px}
+#chain .part-groups,#chain .part-groups button,#chain .supply-picker .supply-parts button{border-radius:var(--pill)}
+#chain .part-groups{background:#e9eef5}
+#chain .supply-picker .supply-parts button[aria-pressed=true]{background:var(--paper);box-shadow:var(--soft-shadow)}
+#chain .supply-lesson{
+  background:var(--paper);box-shadow:var(--lift);border-radius:var(--surface-radius);
+  padding:10px;gap:clamp(20px,3vw,50px);
+}
+#chain .supply-part{
+  background:radial-gradient(ellipse at 50% 38%,#fff,#edf2f8);
+  border:none;border-radius:15px;
+}
+#chain .supply-brief{padding:var(--surface-inset) var(--surface-inset) var(--surface-inset) 0}
+#chain .supply-brief h3{font-size:clamp(22px,2vw,30px);line-height:1.36;letter-spacing:-.025em}
+#chain .supply-brief dl{margin:22px 0}
+#chain .supply-brief dd{margin:6px 0 18px}
+#chain .supply-lesson .supply-actions .btn,#chain .minutes-top .btn{border-radius:var(--pill)}
+#chain .supply-deeper{
+  padding-inline:var(--surface-inset);background:var(--paper);border:0;
+  border-radius:16px;box-shadow:var(--soft-shadow);margin-bottom:12px;
+}
+#chain .supply-inputs button{border:0;border-radius:12px;background:var(--wash)}
+#chain .supply-inputs button:is(:hover,[aria-pressed=true]){background:var(--select)}
+#chain :is(.supply-evidence,.chain-question,.market-config){border:0;border-radius:14px;background:var(--select)}
+#chain :is(.minutes-row,.market-cards article,.chain-route section,.chain-families .btn){
+  padding:var(--surface-inset);border:0;border-radius:var(--surface-radius);
+  background:var(--paper);box-shadow:var(--soft-shadow);
+}
+#chain .chain-families .btn[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--accent);background:var(--select)}
+#chain .minutes-row{margin-bottom:14px}
+#chain .market-cards{gap:var(--surface-gap)}
+@media(min-width:921px) and (min-height:611px){
+  #chain{scroll-padding-top:84px}
+  #chain .supply-nav{position:sticky;top:12px;z-index:4;max-height:calc(100vh - 36px);overflow:auto}
+}
+@media(max-width:920px),(max-height:610px){
+  :is(#chain,#comparison){--surface-radius:17px;--surface-inset:14px;padding:12px}
+  #comparison .compare-controls{gap:6px;padding:8px}
+  #comparison .compare-controls button{min-height:34px}
+  #comparison .compare-grid button{padding:10px}
+  #chain .supply-nav>button{padding-inline:12px}
+}
+@media(max-width:800px){
+  #chain .supply-lesson{gap:0}
+  #chain .supply-brief{padding:16px 6px 8px}
+  #chain .supply-brief h3{font-size:20px}
+  #chain .supply-brief dd{font-size:15px;margin-bottom:14px}
+  #chain .supply-brief dl{margin:14px 0}
+  :is(#chain,#comparison) :is(.compare-head,.chain-head){padding:12px 8px 12px 14px;border-radius:18px;gap:4px}
+  :is(#chain,#comparison) :is(.compare-head,.chain-head) h2{font-size:17px;text-wrap:pretty}
+  :is(#chain,#comparison) :is(.compare-head,.chain-head) .btn{font-size:12px;padding:8px}
+  :is(#chain,#comparison) .eyebrow{font-size:10px;letter-spacing:.02em}
+}
+@media(max-width:540px){
+  :is(#comparison,#chain) :is(.compare-head,.chain-head){display:grid;grid-template-columns:1fr auto auto}
+  :is(#comparison,#chain) :is(.compare-head,.chain-head)>div{display:contents}
+  :is(#comparison,#chain) :is(.compare-head,.chain-head) h2{grid-column:1/-1;grid-row:2}
+  #comparison .compare-stage>.compare-key{padding:0;gap:4px 9px}
+  #comparison .mechanism-title span{padding:1px 4px;font-size:10px}
+  #comparison .compare-grid button{padding:7px}
+  #comparison .compare-controls{border-radius:17px}
+  #comparison #cmp-play{min-width:0}
+  #chain .supply-nav{gap:2px;width:100%;margin:10px 0 14px}
+  #chain .supply-nav>button{padding:5px 1px;font-size:12px}
+  #chain .supply-picker{margin:10px 0 14px}
+  #chain .supply-lesson{padding:6px}
+  #chain .supply-brief{padding:14px 7px 8px}
+  #chain .chain-families .btn{padding:8px}
+}
+@media(prefers-reduced-motion:no-preference){
+  #comparison .compare-grid button,#chain .supply-nav button{
+    transition:box-shadow var(--feedback),border-color var(--feedback),background-color var(--feedback),color var(--feedback);
+  }
+}

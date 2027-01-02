@@ -2039,10 +2039,10 @@ body{font-variant-numeric:tabular-nums}
 }
 
 /* [INPUT]: desk.css 工作区尺寸、场景模式与面板状态
-[OUTPUT]: 全幅取景框、悬浮导航、工具胶囊和动态标注
+[OUTPUT]: 跨模块玻璃材质、全幅取景框、悬浮导航、工具胶囊和动态标注
 [POS]: 结构解剖的响应式展示层
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
-#app{
+:root{
   --glass:linear-gradient(145deg,#ffffffed,#ffffffba);
   --rim:1px solid #ffffffdb;
   --lift:0 0 0 1px #2536550c,0 3px 7px #25365506,0 12px 36px #2536550d;
@@ -2136,9 +2136,330 @@ body:not(.has-lab) #app #sections #anatomy,#app #sections #t-lab[aria-pressed=tr
   #app #layout-tools{padding:0}
 }
 
+/* [INPUT]: lumno.css 的表面令牌、教学窗口、动作实验与路径读数
+[OUTPUT]: 悬浮教学导航、模型标记、传动控制与关节测量面板
+[POS]: 系统原理和性能实验共享的展示层
+[PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
+#bench,body.has-lab{
+  background:radial-gradient(ellipse at 44% 38%,var(--paper) 5%,var(--ink) 58%,#e5ebf3);
+  font-variant-numeric:tabular-nums;
+}
+#bench #stage,body.has-lab #app #stage{background:transparent}
+#bench #bench-field{border:none;background:transparent;border-radius:20px}
+#bench .bench-top,#bench #bench-controls,#bench #bench-card,#app #lab{
+  border:var(--rim);background:var(--glass);box-shadow:var(--lift);
+  border-radius:21px;
+}
+#bench .bench-top,#bench #bench-controls{
+  -webkit-backdrop-filter:blur(18px) saturate(135%);
+  backdrop-filter:blur(18px) saturate(135%);
+}
+#bench .bench-top{justify-self:center;border-radius:var(--pill);padding:5px;gap:3px}
+#bench .bench-top .btn{
+  border:1px solid transparent;border-radius:var(--pill);box-shadow:none;
+  font-weight:550;color:var(--muted);background:transparent
+}
+#bench .bench-top .btn[aria-pressed=true]{background:var(--select);color:var(--accent);border-color:transparent}
+#bench .bench-top #bench-close{
+  background:linear-gradient(#394356,#192130);box-shadow:var(--soft-shadow);color:var(--paper)
+}
+#bench .bench-top #bench-close:hover{background:var(--fg);color:var(--paper)}
+#bench #bench-controls .btn,#bench #section-axis,#bench #section-axis label,
+#bench #bench-field>.btn,#bench #bench-art button,#app #motion-art button,
+#app #lab .btn,#app #motion-route,#app #com-point span{border-radius:var(--pill)}
+#bench #bench-field>.btn:not([aria-pressed=true]):not(.primary),
+#bench #bench-art button:not([aria-pressed=true]),#app #motion-art button:not([aria-pressed=true]),
+#app #com-point span{
+  background:var(--glass);box-shadow:var(--soft-shadow);
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)
+}
+#bench #bench-art .part-tag[aria-pressed=true]{box-shadow:0 0 0 4px #1662ce1c}
+#bench #solo-part:active{transform:translate(-50%,1px)}
+#bench #bench-card,#app #lab{scrollbar-width:thin;overscroll-behavior:contain}
+#bench #bench-card .btn,#bench.library-view .bench-grid .btn,
+#bench #bench-card .lesson-note,#bench #path-info,#bench #component-model,
+#app #lab .mission,#bench #bench-card .mission{border-radius:12px}
+#bench #bench-card .bench-grid .btn[aria-pressed=true]{
+  background:var(--select);border-color:transparent;
+  box-shadow:inset 0 0 0 1px #1662ce29;color:var(--accent)
+}
+#bench #bench-card #sync-motion,#bench #bench-card #bench-compare{border-radius:var(--pill)}
+#bench #bench-card #bench-compare{width:100%;margin-top:12px;text-align:center;color:var(--accent)}
+#bench #bench-card .lesson-note{background:var(--wash)}
+#bench #path-info{
+  background:color-mix(in srgb,var(--trace) 7%,var(--paper));
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--trace) 12%,transparent)
+}
+#bench #error-example{border-radius:17px;box-shadow:var(--lift)}
+#bench.path-view #bench-controls{border-radius:var(--pill)}
+#bench #path-scrub{background-image:linear-gradient(90deg,var(--signal) var(--progress,0%),var(--line) var(--progress,0%))}
+#app #lab #motion-finding,#bench #bench-card h2{letter-spacing:-.018em;text-wrap:balance}
+#app #lab button.btn[aria-pressed=true]{background:var(--select);border-color:transparent;color:var(--accent)}
+#app #lab #plot polyline{stroke-linejoin:round}
+#app #lab #plot #cursor circle{filter:drop-shadow(0 1px 2px #162a4333)}
+#app #lab :is(#time,#phase,#com-height){font-variant-numeric:tabular-nums;font-weight:600}
+#app #lab #motion-reader .live-stations button{border-radius:12px}
+#app #pins button{box-shadow:0 0 0 4px color-mix(in srgb,var(--trace) 15%,transparent),var(--soft-shadow)}
+@media(min-width:761px) and (min-height:521px){
+  #bench{padding:14px 16px 16px;gap:16px}
+  #bench .bench-top{width:min(100%,960px);min-height:54px;padding:6px 7px}
+  #bench .bench-top .btn{padding:10px clamp(10px,1.25vw,20px);font-size:14px}
+  #bench #bench-controls{padding:12px 16px;border-radius:24px}
+  #bench.path-view #bench-controls{padding:9px 12px}
+  #bench #bench-card h2{margin:8px 0 16px;font-weight:650}
+  #bench #bench-card .lesson-text b{font-size:18px;line-height:1.35}
+  #bench #bench-card .lesson-note{padding:14px}
+  #bench #bench-card .eyebrow,#app #lab .eyebrow{font-size:11px;letter-spacing:.065em}
+  body.has-lab:not(.catalog-open) #app #catalog{display:none}
+  body.has-lab{--left:clamp(314px,24vw,376px)}
+  body.has-lab #app #lab{left:16px;width:calc(var(--left) - 16px);padding:18px}
+  #app #lab .ins-head{align-items:flex-start}
+  #app #lab #motion-finding{margin:8px 0 0;font-size:20px;line-height:1.37}
+  #app #lab .lab-row:has(#squat),#app #lab .lab-row:has(#play){flex-wrap:wrap;gap:4px}
+  #app #lab .lab-row .btn{padding:8px 9px;font-size:12px}
+  #app #lab .motion-series{padding:14px 10px 8px;background:var(--wash);border-radius:15px;margin-top:15px}
+  #app #lab .chart-caption{margin:0 0 10px}
+  #app #lab .metric{padding:8px 2px 12px}
+  #app #lab .metric b{font-size:clamp(16px,1.25vw,19px);letter-spacing:-.015em}
+  #app #lab .com-row{padding:11px 12px;border-radius:12px;background:var(--wash)}
+  #app #lab #com-height{font-size:15px}
+  #app #lab p{line-height:1.7}
+}
+@media(min-width:1150px) and (min-height:521px){
+  body.sync-path:not(.has-inspector) #app #motion-reader{
+    right:16px;width:calc(var(--right) - 16px);padding:18px;
+    border:var(--rim);box-shadow:var(--lift);border-radius:21px;background:var(--glass)
+  }
+  #app #motion-reader .live-data{border:0;background:var(--wash);padding:10px;border-radius:12px}
+}
+@media(min-width:761px) and (max-width:960px) and (min-height:521px){
+  body.has-lab #app #lab{padding:12px;left:10px;width:calc(var(--left) - 10px)}
+  body.has-lab,body.has-lab.sync-path{--left:280px}
+  #bench #bench-controls{padding-inline:10px}
+  #bench #bench-controls>div{gap:6px}
+}
+@media(max-width:760px),(max-height:520px){
+  #bench .bench-top{width:100%;padding:3px;gap:1px}
+  #bench #bench-card,#bench #bench-controls{border-radius:16px}
+  #bench .bench-top .btn{padding-inline:4px;overflow-wrap:anywhere}
+  #bench #bench-controls{border:0}
+  #bench #bench-field{border-radius:12px}
+  #app #lab{border-radius:18px 18px 0 0;border:0}
+}
+
+/* [INPUT]: lumno.css 的玻璃与阴影变量、comparison.js 的传动图、supply.js 与 chain.js 的评审视图
+[OUTPUT]: 制造工艺悬浮控制台、传动图选态、产业链导航与部件评审排版
+[POS]: 制造工艺与产业链对话框的响应式展示层
+[PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
+:is(#chain,#comparison){
+  --surface-radius:21px;
+  --surface-gap:clamp(12px,1.3vw,22px);
+  --surface-inset:clamp(16px,1.6vw,26px);
+  background:radial-gradient(ellipse at 50% 10%,var(--paper),#f3f6fa 65%,#e9eef5);
+  padding:14px clamp(14px,2vw,36px) 18px;
+  font-variant-numeric:tabular-nums;
+  scrollbar-width:thin;
+}
+:is(#chain,#comparison) :is(.compare-head,.chain-head,.compare-controls,.supply-nav){
+  background:var(--glass);box-shadow:var(--lift);border:var(--rim);
+  border-radius:var(--pill);
+  -webkit-backdrop-filter:blur(20px) saturate(135%);
+  backdrop-filter:blur(20px) saturate(135%);
+}
+:is(#chain,#comparison) :is(.compare-head,.chain-head){
+  padding:10px 14px 10px 26px;gap:8px;
+}
+:is(#chain,#comparison) :is(.compare-head,.chain-head)>div{min-width:0}
+:is(#chain,#comparison) .eyebrow{letter-spacing:.065em;font-size:11px;margin:0 0 2px}
+:is(#chain,#comparison) :is(.compare-head,.chain-head) h2{
+  font:670 clamp(18px,1.54vw,24px)/1.35 var(--body);
+  letter-spacing:-.02em;margin:0;text-wrap:balance;
+}
+:is(#chain,#comparison) :is(.compare-head,.chain-head) .btn{
+  border:0;border-radius:var(--pill);flex:none;
+  padding:10px 15px;white-space:nowrap;font:550 13px/1.35 var(--body);
+}
+:is(#chain,#comparison) :is(#cmp-language,#chain-language):hover{background:var(--wash)}
+:is(#chain,#comparison) :is(#cmp-exit,#chain-exit){
+  color:var(--accent-ink);background:linear-gradient(#394356,#192130);box-shadow:var(--soft-shadow);
+}
+:is(#chain,#comparison) :is(#cmp-exit,#chain-exit):hover{background:var(--fg)}
+
+/* Keep all four drive ratios and outputs aligned while the input spins. */
+#comparison .compare-body{gap:var(--surface-gap)}
+#comparison .compare-stage>.compare-key{padding-inline:10px;gap:6px 18px}
+#comparison .compare-grid button{
+  background:var(--paper);border:1px solid transparent;border-radius:var(--surface-radius);
+  box-shadow:var(--soft-shadow);text-align:left;
+}
+#comparison .compare-grid button:hover{box-shadow:var(--lift);border-color:#bad1f0}
+#comparison .compare-grid button[aria-pressed=true]{
+  background:linear-gradient(150deg,#fff 12%,#f2f7ff);
+  border-color:var(--accent);box-shadow:0 0 0 2px #1662ce10,var(--soft-shadow);
+}
+#comparison [aria-pressed=true] .mechanism-title b{color:var(--accent)}
+#comparison .mechanism-title span{
+  background:var(--wash);border-radius:var(--pill);font-size:12px;padding:3px 9px;
+}
+#comparison .mechanism-result output{letter-spacing:-.025em}
+#comparison .compare-controls{padding:9px 12px;gap:10px}
+#comparison .compare-controls button{border-radius:var(--pill);min-height:35px}
+#comparison #cmp-play{min-width:80px}
+#comparison #cmp-input{accent-color:var(--accent)}
+#comparison #cmp-value{color:var(--accent);font-weight:600}
+#comparison #factory{
+  background:var(--paper);border:0;border-radius:var(--surface-radius);
+  padding:var(--surface-inset);box-shadow:var(--lift);scrollbar-width:thin;
+}
+#factory h2{font-weight:680;letter-spacing:-.025em}
+#factory .equation{padding:12px 14px;border-radius:13px;overflow-wrap:anywhere}
+#factory .factory-parts{padding:4px;background:var(--wash);border-radius:14px;gap:4px}
+#factory .factory-parts .btn{
+  border:none;min-height:36px;padding:7px 8px;border-radius:11px;overflow-wrap:anywhere;
+}
+#factory .factory-parts .btn[aria-pressed=true]{
+  background:var(--paper);color:var(--accent);box-shadow:var(--soft-shadow);font-weight:650;
+}
+#factory dl div{line-height:1.65;padding-block:11px}
+#factory dl div:last-child{border-bottom:0}
+#factory dt{font-size:13px}
+
+/* Supply views retain a wide area for the matrix and a shorter reading measure for lessons. */
+#chain .chain-wrap{max-width:1500px}
+#chain .chain-wrap.supply-basic{max-width:1240px}
+#chain .supply-nav{
+  margin:14px auto 18px;padding:5px;gap:4px;
+  width:fit-content;max-width:100%;
+}
+#chain .supply-nav>button{
+  margin:0;min-height:36px;padding:7px 21px;border:none;border-radius:var(--pill);
+}
+#chain .supply-nav>button:hover{background:var(--wash)}
+#chain .supply-nav>button[aria-pressed=true],
+#chain .supply-nav:has(.supply-tools [aria-pressed=true]) #supply-more,
+#chain #supply-more[aria-expanded=true]{background:var(--select);color:var(--accent);font-weight:650}
+#chain .supply-nav:has(.supply-tools:not([hidden])){
+  width:100%;border-radius:var(--surface-radius);justify-content:center;
+}
+#chain .supply-tools{border-radius:16px;margin:4px 0 0}
+#chain .supply-picker{margin-block:16px 22px;row-gap:8px}
+#chain .part-groups,#chain .part-groups button,#chain .supply-picker .supply-parts button{border-radius:var(--pill)}
+#chain .part-groups{background:#e9eef5}
+#chain .supply-picker .supply-parts button[aria-pressed=true]{background:var(--paper);box-shadow:var(--soft-shadow)}
+#chain .supply-lesson{
+  background:var(--paper);box-shadow:var(--lift);border-radius:var(--surface-radius);
+  padding:10px;gap:clamp(20px,3vw,50px);
+}
+#chain .supply-part{
+  background:radial-gradient(ellipse at 50% 38%,#fff,#edf2f8);
+  border:none;border-radius:15px;
+}
+#chain .supply-brief{padding:var(--surface-inset) var(--surface-inset) var(--surface-inset) 0}
+#chain .supply-brief h3{font-size:clamp(22px,2vw,30px);line-height:1.36;letter-spacing:-.025em}
+#chain .supply-brief dl{margin:22px 0}
+#chain .supply-brief dd{margin:6px 0 18px}
+#chain .supply-lesson .supply-actions .btn,#chain .minutes-top .btn{border-radius:var(--pill)}
+#chain .supply-deeper{
+  padding-inline:var(--surface-inset);background:var(--paper);border:0;
+  border-radius:16px;box-shadow:var(--soft-shadow);margin-bottom:12px;
+}
+#chain .supply-inputs button{border:0;border-radius:12px;background:var(--wash)}
+#chain .supply-inputs button:is(:hover,[aria-pressed=true]){background:var(--select)}
+#chain :is(.supply-evidence,.chain-question,.market-config){border:0;border-radius:14px;background:var(--select)}
+#chain :is(.minutes-row,.market-cards article,.chain-route section,.chain-families .btn){
+  padding:var(--surface-inset);border:0;border-radius:var(--surface-radius);
+  background:var(--paper);box-shadow:var(--soft-shadow);
+}
+#chain .chain-families .btn[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--accent);background:var(--select)}
+#chain .minutes-row{margin-bottom:14px}
+#chain .market-cards{gap:var(--surface-gap)}
+@media(min-width:921px) and (min-height:611px){
+  #chain{scroll-padding-top:84px}
+  #chain .supply-nav{position:sticky;top:12px;z-index:4;max-height:calc(100vh - 36px);overflow:auto}
+}
+@media(max-width:920px),(max-height:610px){
+  :is(#chain,#comparison){--surface-radius:17px;--surface-inset:14px;padding:12px}
+  #comparison .compare-controls{gap:6px;padding:8px}
+  #comparison .compare-controls button{min-height:34px}
+  #comparison .compare-grid button{padding:10px}
+  #chain .supply-nav>button{padding-inline:12px}
+}
+@media(max-width:800px){
+  #chain .supply-lesson{gap:0}
+  #chain .supply-brief{padding:16px 6px 8px}
+  #chain .supply-brief h3{font-size:20px}
+  #chain .supply-brief dd{font-size:15px;margin-bottom:14px}
+  #chain .supply-brief dl{margin:14px 0}
+  :is(#chain,#comparison) :is(.compare-head,.chain-head){padding:12px 8px 12px 14px;border-radius:18px;gap:4px}
+  :is(#chain,#comparison) :is(.compare-head,.chain-head) h2{font-size:17px;text-wrap:pretty}
+  :is(#chain,#comparison) :is(.compare-head,.chain-head) .btn{font-size:12px;padding:8px}
+  :is(#chain,#comparison) .eyebrow{font-size:10px;letter-spacing:.02em}
+}
+@media(max-width:540px){
+  :is(#comparison,#chain) :is(.compare-head,.chain-head){display:grid;grid-template-columns:1fr auto auto}
+  :is(#comparison,#chain) :is(.compare-head,.chain-head)>div{display:contents}
+  :is(#comparison,#chain) :is(.compare-head,.chain-head) h2{grid-column:1/-1;grid-row:2}
+  #comparison .compare-stage>.compare-key{padding:0;gap:4px 9px}
+  #comparison .mechanism-title span{padding:1px 4px;font-size:10px}
+  #comparison .compare-grid button{padding:7px}
+  #comparison .compare-controls{border-radius:17px}
+  #comparison #cmp-play{min-width:0}
+  #chain .supply-nav{gap:2px;width:100%;margin:10px 0 14px}
+  #chain .supply-nav>button{padding:5px 1px;font-size:12px}
+  #chain .supply-picker{margin:10px 0 14px}
+  #chain .supply-lesson{padding:6px}
+  #chain .supply-brief{padding:14px 7px 8px}
+  #chain .chain-families .btn{padding:8px}
+}
+@media(prefers-reduced-motion:no-preference){
+  #comparison .compare-grid button,#chain .supply-nav button{
+    transition:box-shadow var(--feedback),border-color var(--feedback),background-color var(--feedback),color var(--feedback);
+  }
+}
+
+/* [INPUT]: lumno.css 材质变量、场景模式和演示状态
+[OUTPUT]: 拆解入口、悬浮播放控制器与窄屏触控布局
+[POS]: 整机和膝关节共用的播放界面
+[PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
+.film-start,.film-rail{
+  position:absolute;bottom:9px;left:50%;transform:translateX(-50%);z-index:5;
+  display:flex;align-items:center;gap:8px;pointer-events:auto;
+  border-radius:var(--pill);border:1px solid #ffffff48;
+  background:linear-gradient(145deg,#354155ee,#101927f2);color:white;
+  box-shadow:0 3px 8px #18233820,0 10px 32px #18233812;
+  backdrop-filter:blur(16px);font:550 13px/1.3 var(--body);white-space:nowrap
+}
+.film-start{padding:9px 17px;cursor:pointer}
+.film-start svg{fill:currentColor;width:13px}
+#app #robot-film{bottom:0;left:18px;transform:none}
+#app #safe-frame:has(#part-tools:not([hidden])) #robot-film,
+#app:has(#legend:not([hidden])) #robot-film,body:is(.has-lab,.has-pose,.focused) #robot-film,
+html:not([data-mode=real]) #robot-film,#bench:is(.path-view,.library-view) #drive-film,
+.filming .film-start,#app .filming #hint,#app:has(.filming) :is(#tour,#locator){display:none}
+.film-rail{width:min(366px,96%);padding:5px 9px;bottom:3px;gap:5px}
+.film-rail button{display:grid;place-items:center;flex:none;color:white;cursor:pointer;background:transparent;border:none;width:36px;height:36px;border-radius:50%}
+.film-rail button:first-child{background:white;color:#172231;margin-right:6px}
+.film-rail button:hover,.film-start:hover{background:#1662ce;color:white}
+.film-rail div{display:grid;flex:1;min-width:0;gap:0}
+.film-rail b{font-size:12px;font-weight:550;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.film-rail input{width:100%;margin:0;height:17px;accent-color:#aecfff;cursor:pointer}
+@media(max-width:1250px),(max-height:670px){
+  #app #robot-film{left:50%;transform:translateX(-50%)}
+  #app #safe-frame:has(#robot-film) #hint{display:none}
+}
+@media(max-width:760px),(max-height:520px){
+  .film-start{padding:7px 12px;font-size:12px}
+  #app #robot-film{bottom:8px}
+  .film-rail{gap:2px;padding:3px 5px}
+  body.has-inspector #app #robot-film{display:none}
+}
+#bench #bench-field :is(.film-rail button,.film-start) svg{display:block}
+#app #safe-frame.filming #stage-tools,#app #safe-frame.filming #views{opacity:.65}
+#app #safe-frame.filming :is(#stage-tools,#views):is(:hover,:focus-within){opacity:1}
+
 </style></head><body>
 <!-- [INPUT]: 界面控制器
-[OUTPUT]: Robot Atlas 同源品牌标识、悬浮工作区与取景框、教学窗口和模型画布
+[OUTPUT]: Robot Atlas 同源品牌标识、演示入口、悬浮工作区与取景框、教学窗口和模型画布
 [POS]: 浏览器视图
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md -->
 <div id="app">
@@ -2149,6 +2470,7 @@ body:not(.has-lab) #app #sections #anatomy,#app #sections #t-lab[aria-pressed=tr
 
   <div id="safe-frame">
   <div id="model-caption" aria-hidden="true"><span>UNITREE</span><strong>G1</strong><small>29 DOF　/　MODE 15</small></div>
+  <button id="robot-film" class="film-start"><span data-zh="拆解演示" data-en="Disassembly"></span></button>
   <div id="stage-tools">
     <button id="guide" data-zh="导览" data-en="Guide"></button>
     <button id="t-pose" aria-pressed="false" data-zh="姿态" data-en="Pose"></button>
@@ -2249,6 +2571,7 @@ body:not(.has-lab) #app #sections #anatomy,#app #sections #t-lab[aria-pressed=tr
     <button class="btn" id="bench-close"></button>
   </div>
   <div id="bench-field">
+  <button id="drive-film" class="film-start"><span data-zh="拆解演示" data-en="Disassembly"></span></button>
     <div id="bench-art"></div>
     <button class="btn" id="solo-part"></button>
     <button class="btn" id="section-toggle" hidden></button>
@@ -5650,7 +5973,7 @@ function drawTour(){
 }
 
 /* [INPUT]: Three.js、棚拍展示层、模型与双语资料
-[OUTPUT]: 取景框投影、光学窗外观、三维场景、关节树、分层拆解、足底投影同步和轨道镜头
+[OUTPUT]: 取景框投影、光学窗外观、三维场景、关节树、分组取景与分层拆解、足底投影同步和轨道镜头
 [POS]: 场景与装配层
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
 const T = THREE, D = window.G1_DATA;
@@ -5843,10 +6166,8 @@ const jointGaps=D.joints.map(joint=>{
   if(rest.lengthSq()<1e-8)offset.set(0,0,.025);
   if(key==='head')offset.set(0,0,.08);
   if(key==='shoulder_pitch'||key==='hip_pitch')offset.y+=joint.name.startsWith('left') ? .078 : -.078;
-  const delay=/wrist|ankle|hand/.test(key) ? .22
-    : /elbow|knee/.test(key) ? .15
-    : /shoulder|hip/.test(key) ? .07 : 0;
-  return {joint,rest,offset,delay};
+  const layer=/wrist|ankle|hand/.test(key)?3:/elbow|knee/.test(key)?2:/shoulder|hip/.test(key)?1:0;
+  return {joint,rest,offset,layer,delay:[0,.07,.15,.22][layer]};
 });
 function setExplode(k,animate=false){
   explode=clamp(k,0,1);
@@ -5866,13 +6187,13 @@ function stepExplosion(now){
   if(t===1)spreadTween=null;
   applyExplosion(explode+(from-explode)*(1-t)**3);
 }
-function applyExplosion(k){
+function applyExplosion(k,peel=null){
   spreadAmount=k;
   persp.fov=2*DEG*Math.atan(Math.tan(baseFov/(2*DEG))*framingScale());
   updateProjection(canvas.clientWidth,canvas.clientHeight);
   // A shared progress curve keeps every slider position reversible across the joint tree.
-  for(const {joint,rest,offset,delay} of jointGaps){
-    const phase=.25*k+.75*T.MathUtils.smoothstep(k,delay,1);
+  for(const {joint,rest,offset,delay,layer} of jointGaps){
+    const phase=peel!==null?clamp(peel-layer,0,1):.25*k+.75*T.MathUtils.smoothstep(k,delay,1);
     joint.frame.position.copy(rest).addScaledVector(offset,phase);
   }
   ground();
@@ -7133,7 +7454,7 @@ function placePins(){
 }
 
 /* [INPUT]: scene.js 的 Three.js、线性色彩和外部输入轴角度
-[OUTPUT]: createDrive 提供七组传动零件、电机分组、减速比与运动控制
+[OUTPUT]: createDrive 提供七组传动零件、轴向分层间距、电机分组、减速比与运动控制
 [POS]: 结构实验的单级行星传动几何、材质与实例批次
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
 function createDrive() {
@@ -7436,11 +7757,16 @@ function createDrive() {
 
   const assembled=[-1.39,-.534,-.534,.7,.7,.7,1.123];
   const exploded=[-5.25,-3.48,-1.48,.27,1.66,3.3,5.08];
+  const clearance=assembled.slice(1).map((x,i)=>exploded[i+1]-exploded[i]-(x-assembled[i]));
   let lastSelection=-1;
-  function update(spread,angle,selected=-1){
+  function update(spread,angle,selected=-1,gaps=null){
     const output=angle/reduction;
+    // Open each interface independently while preserving axial order.
+    let travel=0;
+    const center=gaps?gaps.reduce((sum,t,i)=>sum+t*clearance[i],0)/2:0;
     parts.forEach((part,i)=>{
-      part.position.x=assembled[i]+spread*(exploded[i]-assembled[i]);
+      if(gaps&&i)travel+=gaps[i-1]*clearance[i-1];
+      part.position.x=assembled[i]+(gaps?travel-center:spread*(exploded[i]-assembled[i]));
       if(lastSelection!==selected){
         for(const mat of materials[i].values())mat.emissive.copy(lin(i===selected?0x007f75:0));
       }
@@ -8615,7 +8941,7 @@ function drawMotionPath(){
   $('#live-note').textContent=airborne?tr('左脚离地，暂不显示支撑路径。落地后再观察载荷传递。','The left foot is off the ground. The support path returns at ground level.'):tr(stop[3],stop[4]);
 }
 
-/* [INPUT]: icons.js 的线性图标、主画布、component-library.js、drive.js 的传动模型、routes.js 的站姿路径与 path-player.js 的投影播放与产业链入口
+/* [INPUT]: icons.js 的线性图标、cinema.js 的分层运动、主画布、component-library.js、drive.js 的传动模型、routes.js 的站姿路径与 path-player.js 的投影播放与产业链入口
 [OUTPUT]: 膝部锚点拆解、单件查看、传动角度、整机路径与部件库共用的拾取、剖切及渲染
 [POS]: 复用主渲染器的独立教学场景
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
@@ -8650,6 +8976,7 @@ function initBench(){
   orbit.addEventListener('change',()=>benchState.dirty=true);
   new ResizeObserver(()=>{if(bench.open)sizeBench();}).observe(field);
   bench.onclose=()=>{
+    stopCinema(false);
     finishUnfold();
     if(mission)mission.inDrive=false;
     benchState.playing=false;
@@ -8671,7 +8998,7 @@ function initBench(){
   let press;
   canvas.addEventListener('pointerdown',e=>{if(bench.open)press=[e.clientX,e.clientY];});
   canvas.addEventListener('pointerup',e=>{
-    if(!bench.open||!press||benchState.mode==='flow'||Math.hypot(e.clientX-press[0],e.clientY-press[1])>5)return;
+    if(cinema||!bench.open||!press||benchState.mode==='flow'||Math.hypot(e.clientX-press[0],e.clientY-press[1])>5)return;
     const box=canvas.getBoundingClientRect();
     const pointer={x:(e.clientX-box.left)*2/box.width-1,y:1-(e.clientY-box.top)*2/box.height};
     const picker=new T.Raycaster();
@@ -8733,7 +9060,7 @@ function focusRadius(part=drive.parts[benchState.part]){
 function sizeBench(){
   const w=field.clientWidth,h=field.clientHeight;
   if(!w||!h)return;
-  renderer.setSize(w,h,false);
+  if(canvas.width!==Math.floor(w*renderer.getPixelRatio())||canvas.height!==Math.floor(h*renderer.getPixelRatio()))renderer.setSize(w,h,false);
   const ratio=w/h;
   const half=benchState.mode==='library'?componentFraming(ratio):
     benchState.mode==='flow'?Math.max(.79,.49/ratio):
@@ -8927,7 +9254,8 @@ function paintBench(now){
   if(!s.dirty)return;
   s.dirty=false;
   if(s.mode==='drive'){
-    drive.update(s.spread,s.turns*2*Math.PI,s.solo?-1:s.part);
+    drive.update(s.spread,s.turns*2*Math.PI,s.solo?-1:s.part,cinema?.gaps);
+    if(cinema?.gaps)frameDrivePart(cinema);
     const part=drive.parts[s.part];
     drive.root.position.x=s.solo?-(part.position.x+partBounds.get(part).offset):0;
   }
@@ -8944,6 +9272,7 @@ function paintBench(now){
   }
   if(s.mode==='library')projectComponent();
   else if(s.mode==='flow')projectRoute();
+  else if(cinema)$('#bench-art').hidden=true;
   else projectParts();
 }
 
@@ -13790,13 +14119,226 @@ function bindInteraction(){
   new MutationObserver(positionMode).observe(modes,{subtree:true,attributeFilter:['aria-pressed']});
 }
 
-/* [INPUT]: interaction.js 的关节投影和控件进度、icons.js 的线性图标、工作台、场景、部件目录与教学实验
+/* [INPUT]: scene.js 关节树、workbench.js 教学镜头、drive.js 轴向间距及 icons.js
+[OUTPUT]: bindCinema、stepCinema、stopCinema、frameDrivePart
+[POS]: 共享主渲染循环的整机与行星传动演示
+[PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
+let cinema=null;
+const bodyShots=[
+  ['整机结构','Assembly',.48,.19],
+  ['头部与腰部','Head and waist',-.32,.12],
+  ['肩部与髋部','Shoulders and hips',.41,.24],
+  ['肘部与膝部','Elbows and knees',.87,.13],
+  ['手腕与脚踝','Wrists and ankles',.26,.08],
+  ['装配复原','Reassembly',.48,.19]
+];
+const shotMs=3200;
+const rail=document.createElement('div');
+rail.className='film-rail';
+rail.innerHTML='<button data-film="toggle"></button><div><b aria-live="polite"></b><input type="range" min="0" step="0.01"></div><button data-film="next"></button><button data-film="restore"></button>';
+const scrub=rail.querySelector('input');
+function bindCinema(){
+  for(const launch of document.querySelectorAll('.film-start')){
+    launch.insertAdjacentHTML('afterbegin',lineIcon('play'));
+    launch.onclick=()=>startCinema(launch);
+  }
+  rail.querySelector('[data-film=toggle]').onclick=()=>{
+    cinema.playing=!cinema.playing;
+    cinema.last=performance.now();
+    filmControls();
+  };
+  rail.querySelector('[data-film=next]').onclick=()=>{
+    cinema.playing=false;
+    seekFilm(Math.min(Math.floor(cinema.time)+1.78,cinema.count));
+  };
+  rail.querySelector('[data-film=restore]').onclick=()=>stopCinema(true);
+  scrub.oninput=()=>{cinema.playing=false;seekFilm(+scrub.value);};
+  const interrupt=e=>{
+    if(!cinema||rail.contains(e.target))return;
+    if(e.target===canvas){
+      cinema.playing=false;
+      filmControls();
+    }else stopCinema(false);
+  };
+  document.addEventListener('pointerdown',interrupt,true);
+  document.addEventListener('click',interrupt,true);
+  canvas.addEventListener('wheel',interrupt,{passive:true});
+  window.addEventListener('keydown',e=>{
+    if(!cinema)return;
+    if(e.key==='Escape'){
+      e.preventDefault();e.stopImmediatePropagation();
+      const button=cinema.launch;
+      stopCinema(false);
+      button.focus({preventScroll:true});
+    }else if(e.key!=='Tab'&&!rail.contains(e.target))stopCinema(false);
+    else if(rail.contains(e.target))e.stopPropagation();
+  },true);
+  document.addEventListener('visibilitychange',()=>{
+    if(cinema&&document.hidden){cinema.playing=false;filmControls();}
+  });
+}
+function startCinema(launch){
+  if(cinema)return;
+  const isDrive=launch.id==='drive-film';
+  if(isDrive)finishUnfold();
+  const lens=isDrive?lessonCam:camera, control=isDrive?orbit:controls;
+  const s=benchState;
+  const saved=isDrive?{spread:s.spread,turns:s.turns,part:s.part,solo:s.solo,gearsOnly:s.gearsOnly,endOn:s.endOn,playing:s.playing,oneTurn:s.oneTurn}:
+    {spread:explode,spin:controls.autoRotate,pose:{loop:anim.loop,tween:anim.tween,sweep:anim.sweep}};
+  cinema={launch,saved,lens,control,position:lens.position.clone(),target:control.target.clone(),zoom:lens.zoom,
+    count:isDrive?9:bodyShots.length,gaps:isDrive?Array(6).fill(0):null,playing:!reducedMotion.matches,
+    time:0,last:performance.now(),index:-1};
+  if(isDrive){
+    Object.assign(s,{playing:false,solo:false,gearsOnly:false,oneTurn:false,endOn:false});
+    updateDriveReadout();
+  }else{
+    camTween=spreadTween=null;
+    if(controls.autoRotate)toggleSpin();
+    anim.loop=anim.tween=anim.sweep=null;
+  }
+  launch.parentElement.append(rail);
+  launch.parentElement.classList.add('filming');
+  scrub.max=cinema.count;
+  scrub.setAttribute('aria-label',tr('演示进度','Presentation progress'));
+  for(const [name,icon,text] of [['next','next',tr('下一步','Next step')],['restore','assemble',tr('装配复原','Reassemble')]]){
+    const b=rail.querySelector('[data-film='+name+']');
+    b.innerHTML=lineIcon(icon);b.title=text;b.setAttribute('aria-label',text);
+  }
+  seekFilm(0);
+  rail.querySelector('button').focus({preventScroll:true});
+}
+function filmControls(){
+  const b=rail.querySelector('button');
+  const glyph=cinema.playing?'pause':'play';
+  if(b.firstElementChild?.dataset.glyph!==glyph)b.innerHTML=lineIcon(glyph);
+  b.title=cinema.playing?tr('暂停','Pause'):tr('播放','Play');
+  b.setAttribute('aria-label',b.title);
+}
+function stepCinema(now){
+  if(!cinema?.playing)return;
+  const t=cinema;
+  t.time+=clamp(now-t.last,0,120)/shotMs;
+  t.last=now;
+  seekFilm(t.time);
+}
+function seekFilm(time){
+  const t=cinema;
+  if(time>=t.count)return stopCinema(true);
+  t.time=time;
+  const index=Math.floor(time),u=time-index;
+  const smooth=T.MathUtils.smootherstep;
+  const phase=smooth(u,0,.65);
+  const linger=Math.sin(Math.PI*smooth(u,.42,1));
+  const end=index===t.count-1;
+  const part=7-index;
+  if(t.index!==index){
+    t.index=index;
+    const title=t.gaps?(index===0?tr('传动总成','Drive assembly'):end?tr('装配复原','Reassembly'):tr(...partLessons[part])):tr(...bodyShots[index]);
+    rail.querySelector('b').textContent=String(index+1).padStart(2,'0')+'  /  '+title;
+    if(t.gaps)choosePart(index===0||end?4:part);
+  }
+  filmControls();
+  scrub.value=time;
+  if(t.gaps){
+    for(let i=0;i<t.gaps.length;i++){
+      t.gaps[i]=index===0?t.saved.spread*(1-phase):
+        end?1-smooth(phase,i*.08,i*.08+.6):clamp(index-6+i+phase,0,1);
+    }
+    t.lift=end||index===0?0:linger;
+    benchState.spread=t.gaps.reduce((a,b)=>a+b,0)/6;
+    $('#separation').value=benchState.spread*100;
+    $('#spread-val').value=Math.round(benchState.spread*100)+'%';
+    sizeBench();
+    const yaw=.51+.28*Math.cos(time*.88);
+    lessonCam.position.set(20*Math.sin(yaw),4+2*Math.sin(time*.82),20*Math.cos(yaw));
+    const ratio=field.clientWidth/field.clientHeight;
+    lessonCam.zoom=(ratio<1.35?.86:.96)+Math.min(.16,ratio*.08)*t.lift;
+    if(index===0){
+      lessonCam.position.lerp(t.position,1-phase);
+      lessonCam.zoom=T.MathUtils.lerp(lessonCam.zoom,t.zoom,1-phase);
+    }else if(end){
+      lessonCam.position.lerp(new T.Vector3(10,4,18),phase);
+      lessonCam.zoom=T.MathUtils.lerp(lessonCam.zoom,1,phase);
+    }
+    t.reframe=true;
+    orbit.target.set(0,0,0);
+    orbit.update();
+    lessonCam.updateProjectionMatrix();
+  }else{
+    const layer=end?4*(1-phase):Math.max(0,index-1+phase);
+    explode=index===0?t.saved.spread*(1-phase):layer/4;
+    applyExplosion(explode,index===0?null:layer);
+    const input=$('#explode');
+    input.value=explode;
+    input.nextElementSibling.textContent=Math.round(explode*100)+'%';
+    $('#separate').style.setProperty('--progress',explode*100+'%');
+    const a=bodyShots[Math.max(0,index-1)],b=bodyShots[index];
+    const yaw=T.MathUtils.lerp(a[2],b[2],smooth(u,0,1));
+    const pitch=T.MathUtils.lerp(a[3],b[3],smooth(u,0,1));
+    const f=fit();
+    controls.target.set(0,f.ty+.20*explode,0);
+    camera.position.setFromSphericalCoords(camera===ortho?5:2.65*f.k,Math.PI/2-pitch,Math.PI/2-yaw).add(controls.target);
+    camera.zoom=.90+.06*linger;
+    if(index===0||end){
+      const blend=end?phase:1-phase;
+      controls.target.lerp(t.target,blend);
+      camera.position.lerp(t.position,blend);
+      camera.zoom=T.MathUtils.lerp(camera.zoom,t.zoom,blend);
+    }
+    camera.updateProjectionMatrix();
+    controls.update();
+    needsFrame=true;
+  }
+}
+function frameDrivePart(t){
+  if(!t.reframe)return;
+  t.reframe=false;
+  const active=drive.parts[benchState.part];
+  for(const part of drive.parts)part.position.y=part===active ? .84*t.lift : 0;
+  orbit.target.set(active.position.x*.24*t.lift,.28*t.lift,0);
+  lessonCam.position.add(orbit.target);
+  orbit.update();
+}
+function stopCinema(assembled){
+  if(!cinema)return;
+  const {launch,saved,lens,control,position,target,zoom,gaps}=cinema;
+  cinema=null;
+  rail.remove();
+  launch.parentElement.classList.remove('filming');
+  if(gaps){
+    for(const part of drive.parts)part.position.y=0;
+    Object.assign(benchState,saved,{last:performance.now()});
+    if(assembled)Object.assign(benchState,{solo:false,gearsOnly:false,spread:0,playing:false,oneTurn:false});
+    $('#separation').value=benchState.spread*100;
+    choosePart(saved.part);
+    updateDriveReadout();
+    sizeBench();
+  }else{
+    setExplode(assembled?0:saved.spread);
+    const slider=$('#explode');
+    slider.value=explode;
+    slider.nextElementSibling.textContent=Math.round(explode*100)+'%';
+    $('#separate').style.setProperty('--progress',explode*100+'%');
+    if(saved.spin!==controls.autoRotate)toggleSpin();
+    Object.assign(anim,saved.pose);
+  }
+  control.target.copy(target);
+  lens.position.copy(position);
+  lens.zoom=zoom;
+  lens.updateProjectionMatrix();
+  control.update();
+  if(assembled&&gaps){orbit.target.set(0,0,0);resetBench(false);}
+  if(launch.isConnected&&assembled)launch.focus({preventScroll:true});
+}
+
+/* [INPUT]: interaction.js 的关节投影和控件进度、icons.js 的线性图标、cinema.js 的拆解播放、工作台、场景、部件目录与教学实验
 [OUTPUT]: 取景框同步、界面事件、部件导览、拆解动效和逐帧渲染
 [POS]: 浏览器启动入口
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
 /* ---------------- UI wiring ---------------- */
 function bindUI() {
   bindInteraction();
+  bindCinema();
   bindDesk(); localizeShell();
   $('#home').onclick = $('#guide').onclick = ()=>{
     if (lab.active) closeLab();
@@ -13824,7 +14366,7 @@ function bindUI() {
   let pendingPick, down = null; const tip = $('#tip');
   canvas.addEventListener('pointerdown', (e) => { down = [e.clientX, e.clientY]; });
   canvas.addEventListener('pointerup', (e) => {
-    if (bench.open || !down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5) return;
+    if (cinema || bench.open || !down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5) return;
     const ud = pickAt(e.clientX, e.clientY);
     const pick=()=>{
       if (ud) { anim.loop = anim.loop === 'walk' ? anim.loop : null; select({ kind: ud.kind, id: ud.id }); }
@@ -13836,7 +14378,7 @@ function bindUI() {
   });
   canvas.addEventListener('dblclick',()=>{
     clearTimeout(pendingPick);
-    if(!bench.open)toggleFocusMode();
+    if(!bench.open&&!cinema)toggleFocusMode();
   });
   let hoverQ = 0;
   canvas.addEventListener('pointermove', (e) => {
@@ -13929,6 +14471,7 @@ function frame(now) {
   requestAnimationFrame(frame);
   if($('#chain').open)return;
   if(comparison.open){paintComparison(now);return;}
+  stepCinema(now);
   if(bench.open){paintBench(now);syncBenchRanges();return;}
   if(lab.active) stepLab(now); else stepAnim(now);
   stepExplosion(now);
@@ -13968,7 +14511,7 @@ async function boot() {
     const HASH = { real: 'real', '3d': 'solid', skeleton: 'skeleton', blueprint: 'blueprint' };
     const fromHash = () => HASH[location.hash.slice(1).toLowerCase()];
     await setMode(fromHash() || 'real');
-    window.addEventListener('hashchange', () => { const m = fromHash(); if (m) setMode(m); });
+    window.addEventListener('hashchange', () => { stopCinema(false); const m = fromHash(); if (m) setMode(m); });
     window.__g1 = { RJ, state, select, setMode, setExplode, runPreset, goView, controls, cam: () => camera }; // test hook
     $('#loading').hidden = true;
     requestAnimationFrame(frame);

@@ -1,0 +1,110 @@
+/* [INPUT]: lumno.css 的表面令牌、教学窗口、动作实验与路径读数
+[OUTPUT]: 悬浮教学导航、模型标记、传动控制与关节测量面板
+[POS]: 系统原理和性能实验共享的展示层
+[PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
+#bench,body.has-lab{
+  background:radial-gradient(ellipse at 44% 38%,var(--paper) 5%,var(--ink) 58%,#e5ebf3);
+  font-variant-numeric:tabular-nums;
+}
+#bench #stage,body.has-lab #app #stage{background:transparent}
+#bench #bench-field{border:none;background:transparent;border-radius:20px}
+#bench .bench-top,#bench #bench-controls,#bench #bench-card,#app #lab{
+  border:var(--rim);background:var(--glass);box-shadow:var(--lift);
+  border-radius:21px;
+}
+#bench .bench-top,#bench #bench-controls{
+  -webkit-backdrop-filter:blur(18px) saturate(135%);
+  backdrop-filter:blur(18px) saturate(135%);
+}
+#bench .bench-top{justify-self:center;border-radius:var(--pill);padding:5px;gap:3px}
+#bench .bench-top .btn{
+  border:1px solid transparent;border-radius:var(--pill);box-shadow:none;
+  font-weight:550;color:var(--muted);background:transparent
+}
+#bench .bench-top .btn[aria-pressed=true]{background:var(--select);color:var(--accent);border-color:transparent}
+#bench .bench-top #bench-close{
+  background:linear-gradient(#394356,#192130);box-shadow:var(--soft-shadow);color:var(--paper)
+}
+#bench .bench-top #bench-close:hover{background:var(--fg);color:var(--paper)}
+#bench #bench-controls .btn,#bench #section-axis,#bench #section-axis label,
+#bench #bench-field>.btn,#bench #bench-art button,#app #motion-art button,
+#app #lab .btn,#app #motion-route,#app #com-point span{border-radius:var(--pill)}
+#bench #bench-field>.btn:not([aria-pressed=true]):not(.primary),
+#bench #bench-art button:not([aria-pressed=true]),#app #motion-art button:not([aria-pressed=true]),
+#app #com-point span{
+  background:var(--glass);box-shadow:var(--soft-shadow);
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)
+}
+#bench #bench-art .part-tag[aria-pressed=true]{box-shadow:0 0 0 4px #1662ce1c}
+#bench #solo-part:active{transform:translate(-50%,1px)}
+#bench #bench-card,#app #lab{scrollbar-width:thin;overscroll-behavior:contain}
+#bench #bench-card .btn,#bench.library-view .bench-grid .btn,
+#bench #bench-card .lesson-note,#bench #path-info,#bench #component-model,
+#app #lab .mission,#bench #bench-card .mission{border-radius:12px}
+#bench #bench-card .bench-grid .btn[aria-pressed=true]{
+  background:var(--select);border-color:transparent;
+  box-shadow:inset 0 0 0 1px #1662ce29;color:var(--accent)
+}
+#bench #bench-card #sync-motion,#bench #bench-card #bench-compare{border-radius:var(--pill)}
+#bench #bench-card #bench-compare{width:100%;margin-top:12px;text-align:center;color:var(--accent)}
+#bench #bench-card .lesson-note{background:var(--wash)}
+#bench #path-info{
+  background:color-mix(in srgb,var(--trace) 7%,var(--paper));
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--trace) 12%,transparent)
+}
+#bench #error-example{border-radius:17px;box-shadow:var(--lift)}
+#bench.path-view #bench-controls{border-radius:var(--pill)}
+#bench #path-scrub{background-image:linear-gradient(90deg,var(--signal) var(--progress,0%),var(--line) var(--progress,0%))}
+#app #lab #motion-finding,#bench #bench-card h2{letter-spacing:-.018em;text-wrap:balance}
+#app #lab button.btn[aria-pressed=true]{background:var(--select);border-color:transparent;color:var(--accent)}
+#app #lab #plot polyline{stroke-linejoin:round}
+#app #lab #plot #cursor circle{filter:drop-shadow(0 1px 2px #162a4333)}
+#app #lab :is(#time,#phase,#com-height){font-variant-numeric:tabular-nums;font-weight:600}
+#app #lab #motion-reader .live-stations button{border-radius:12px}
+#app #pins button{box-shadow:0 0 0 4px color-mix(in srgb,var(--trace) 15%,transparent),var(--soft-shadow)}
+@media(min-width:761px) and (min-height:521px){
+  #bench{padding:14px 16px 16px;gap:16px}
+  #bench .bench-top{width:min(100%,960px);min-height:54px;padding:6px 7px}
+  #bench .bench-top .btn{padding:10px clamp(10px,1.25vw,20px);font-size:14px}
+  #bench #bench-controls{padding:12px 16px;border-radius:24px}
+  #bench.path-view #bench-controls{padding:9px 12px}
+  #bench #bench-card h2{margin:8px 0 16px;font-weight:650}
+  #bench #bench-card .lesson-text b{font-size:18px;line-height:1.35}
+  #bench #bench-card .lesson-note{padding:14px}
+  #bench #bench-card .eyebrow,#app #lab .eyebrow{font-size:11px;letter-spacing:.065em}
+  body.has-lab:not(.catalog-open) #app #catalog{display:none}
+  body.has-lab{--left:clamp(314px,24vw,376px)}
+  body.has-lab #app #lab{left:16px;width:calc(var(--left) - 16px);padding:18px}
+  #app #lab .ins-head{align-items:flex-start}
+  #app #lab #motion-finding{margin:8px 0 0;font-size:20px;line-height:1.37}
+  #app #lab .lab-row:has(#squat),#app #lab .lab-row:has(#play){flex-wrap:wrap;gap:4px}
+  #app #lab .lab-row .btn{padding:8px 9px;font-size:12px}
+  #app #lab .motion-series{padding:14px 10px 8px;background:var(--wash);border-radius:15px;margin-top:15px}
+  #app #lab .chart-caption{margin:0 0 10px}
+  #app #lab .metric{padding:8px 2px 12px}
+  #app #lab .metric b{font-size:clamp(16px,1.25vw,19px);letter-spacing:-.015em}
+  #app #lab .com-row{padding:11px 12px;border-radius:12px;background:var(--wash)}
+  #app #lab #com-height{font-size:15px}
+  #app #lab p{line-height:1.7}
+}
+@media(min-width:1150px) and (min-height:521px){
+  body.sync-path:not(.has-inspector) #app #motion-reader{
+    right:16px;width:calc(var(--right) - 16px);padding:18px;
+    border:var(--rim);box-shadow:var(--lift);border-radius:21px;background:var(--glass)
+  }
+  #app #motion-reader .live-data{border:0;background:var(--wash);padding:10px;border-radius:12px}
+}
+@media(min-width:761px) and (max-width:960px) and (min-height:521px){
+  body.has-lab #app #lab{padding:12px;left:10px;width:calc(var(--left) - 10px)}
+  body.has-lab,body.has-lab.sync-path{--left:280px}
+  #bench #bench-controls{padding-inline:10px}
+  #bench #bench-controls>div{gap:6px}
+}
+@media(max-width:760px),(max-height:520px){
+  #bench .bench-top{width:100%;padding:3px;gap:1px}
+  #bench #bench-card,#bench #bench-controls{border-radius:16px}
+  #bench .bench-top .btn{padding-inline:4px;overflow-wrap:anywhere}
+  #bench #bench-controls{border:0}
+  #bench #bench-field{border-radius:12px}
+  #app #lab{border-radius:18px 18px 0 0;border:0}
+}

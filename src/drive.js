@@ -1,5 +1,5 @@
 /* [INPUT]: scene.js 的 Three.js、线性色彩和外部输入轴角度
-[OUTPUT]: createDrive 提供七组传动零件、电机分组、减速比与运动控制
+[OUTPUT]: createDrive 提供七组传动零件、轴向分层间距、电机分组、减速比与运动控制
 [POS]: 结构实验的单级行星传动几何、材质与实例批次
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
 function createDrive() {
@@ -302,11 +302,16 @@ function createDrive() {
 
   const assembled=[-1.39,-.534,-.534,.7,.7,.7,1.123];
   const exploded=[-5.25,-3.48,-1.48,.27,1.66,3.3,5.08];
+  const clearance=assembled.slice(1).map((x,i)=>exploded[i+1]-exploded[i]-(x-assembled[i]));
   let lastSelection=-1;
-  function update(spread,angle,selected=-1){
+  function update(spread,angle,selected=-1,gaps=null){
     const output=angle/reduction;
+    // Open each interface independently while preserving axial order.
+    let travel=0;
+    const center=gaps?gaps.reduce((sum,t,i)=>sum+t*clearance[i],0)/2:0;
     parts.forEach((part,i)=>{
-      part.position.x=assembled[i]+spread*(exploded[i]-assembled[i]);
+      if(gaps&&i)travel+=gaps[i-1]*clearance[i-1];
+      part.position.x=assembled[i]+(gaps?travel-center:spread*(exploded[i]-assembled[i]));
       if(lastSelection!==selected){
         for(const mat of materials[i].values())mat.emissive.copy(lin(i===selected?0x007f75:0));
       }

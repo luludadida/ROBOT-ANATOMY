@@ -1,5 +1,5 @@
 // [INPUT]: readme-shots.cjs、check-supply.cjs、Playwright、Chromium、独立部件、传动模型与 docs/index.html
-// [OUTPUT]: 全幅取景、导览避让、拆解复位、关节投影、滑杆进度、自由度图配色、深色视图标题对比度、图形单选栏键盘导航、线性图标、折叠与专注还原、近景与连续拆解、检索、产业链来源、报价、准入评分与评审导出、离线、双语、四种传动与制造、低位起身评审、深蹲任务、部件导览、单件查看、动态剖切、路径播放、动作联动与闭环误差回归检查
+// [OUTPUT]: 全幅取景、导览避让、双场景拆解演示与复位、关节投影、滑杆进度、自由度图配色、深色视图标题对比度、图形单选栏键盘导航、线性图标、折叠与专注还原、近景与连续拆解、检索、产业链来源、报价、准入评分与评审导出、离线、双语、四种传动与制造、低位起身评审、深蹲任务、部件导览、单件查看、动态剖切、路径播放、动作联动与闭环误差回归检查
 // [POS]: 浏览器验收与 README 截图入口
 // [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
 const { chromium } = require('playwright');
@@ -16,6 +16,14 @@ function verifyDrive(){
   const [board,stator,rotor,sun,planets,ring,carrier]=drive.parts;
   const near=(a,b)=>assert(Math.abs(a-b)<1e-9, a+' != '+b);
   assert.equal(planets.children.length,3);
+  const axialRest=drive.parts.map(p=>p.position.x);
+  for(let step=1;step<=6;step++){
+    drive.update(0,0,-1,Array.from({length:6},(_,i)=>+(i>=6-step)));
+    const x=drive.parts.map(p=>p.position.x);
+    for(let i=0;i<6;i++)assert.equal(x[i+1]-x[i]>axialRest[i+1]-axialRest[i]+.001,i>=6-step);
+  }
+  drive.update(0,0,-1,Array(6).fill(0));
+  drive.parts.forEach((p,i)=>near(p.position.x,axialRest[i]));
   const start=planets.children[0].rotation.x;
   for(const spread of [0,.5,1]){
     for(const angle of [0,.9,2*Math.PI,8*Math.PI]){
@@ -133,6 +141,18 @@ async function verify(){
     });
     assert(motion[0]===0 && motion[1]>.01 && motion[2]<1e-8,'explode must animate and restore joint placement');
     await page.emulateMedia({reducedMotion:'reduce'});
+    const filmSeek=value=>page.locator('.film-rail input').evaluate((el,v)=>{
+      el.value=v;el.dispatchEvent(new Event('input'));
+    },value);
+    const jointPositions=()=>page.evaluate(()=>window.__g1.RJ.flatMap(j=>j.frame.position.toArray()));
+    const assembled=await jointPositions();
+    await click('#robot-film');
+    assert.equal(await page.locator('.film-rail input').inputValue(),'0');
+    await click('[data-film=next]');
+    await filmSeek(3.72);
+    assert.notDeepEqual(await jointPositions(),assembled);
+    await click('[data-film=restore]');
+    assert.deepEqual(await jointPositions(),assembled);
     const regions=page.locator('.dist-row');
     await regions.first().hover();
     await page.waitForSelector('#joint-marks i:visible');
@@ -442,6 +462,23 @@ async function verify(){
     await click('#home');
     await click('#into-drive');
     await shot('drive');
+    const savedSpread=await page.inputValue('#separation');
+    await page.emulateMedia({reducedMotion:'no-preference'});
+    await click('#drive-film');
+    await page.waitForFunction(()=>+document.querySelector('.film-rail input').value>0);
+    await click('[data-film=toggle]');
+    await filmSeek(4.7);
+    assert.match(await page.innerText('.film-rail b'),/太阳轮/);
+    assert.equal(await page.inputValue('#separation'),'67');
+    await page.keyboard.press('Escape');
+    assert.equal(await page.inputValue('#separation'),savedSpread);
+    await click('#drive-film');
+    await filmSeek(8.94);
+    await click('[data-film=toggle]');
+    await page.waitForSelector('.film-rail',{state:'detached'});
+    assert.equal(await page.inputValue('#separation'),'0');
+    await click('#assemble');
+    await page.emulateMedia({reducedMotion:'reduce'});
     await click('#bench-compare');
     await click('#cmp-play');
     await page.waitForFunction(()=>Number(document.querySelector('#cmp-input').value)<4);

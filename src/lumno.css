@@ -1,8 +1,8 @@
 /* [INPUT]: desk.css 工作区尺寸、场景模式与面板状态
-[OUTPUT]: 全幅取景框、悬浮导航、工具胶囊和动态标注
+[OUTPUT]: 跨模块玻璃材质、全幅取景框、悬浮导航、工具胶囊和动态标注
 [POS]: 结构解剖的响应式展示层
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
-#app{
+:root{
   --glass:linear-gradient(145deg,#ffffffed,#ffffffba);
   --rim:1px solid #ffffffdb;
   --lift:0 0 0 1px #2536550c,0 3px 7px #25365506,0 12px 36px #2536550d;

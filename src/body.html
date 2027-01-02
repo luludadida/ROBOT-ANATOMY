@@ -1,5 +1,5 @@
 <!-- [INPUT]: 界面控制器
-[OUTPUT]: Robot Atlas 同源品牌标识、悬浮工作区与取景框、教学窗口和模型画布
+[OUTPUT]: Robot Atlas 同源品牌标识、演示入口、悬浮工作区与取景框、教学窗口和模型画布
 [POS]: 浏览器视图
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md -->
 <div id="app">
@@ -10,6 +10,7 @@
 
   <div id="safe-frame">
   <div id="model-caption" aria-hidden="true"><span>UNITREE</span><strong>G1</strong><small>29 DOF　/　MODE 15</small></div>
+  <button id="robot-film" class="film-start"><span data-zh="拆解演示" data-en="Disassembly"></span></button>
   <div id="stage-tools">
     <button id="guide" data-zh="导览" data-en="Guide"></button>
     <button id="t-pose" aria-pressed="false" data-zh="姿态" data-en="Pose"></button>
@@ -110,6 +111,7 @@
     <button class="btn" id="bench-close"></button>
   </div>
   <div id="bench-field">
+  <button id="drive-film" class="film-start"><span data-zh="拆解演示" data-en="Disassembly"></span></button>
     <div id="bench-art"></div>
     <button class="btn" id="solo-part"></button>
     <button class="btn" id="section-toggle" hidden></button>

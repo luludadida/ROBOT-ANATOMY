@@ -1,10 +1,11 @@
-/* [INPUT]: interaction.js 的关节投影和控件进度、icons.js 的线性图标、工作台、场景、部件目录与教学实验
+/* [INPUT]: interaction.js 的关节投影和控件进度、icons.js 的线性图标、cinema.js 的拆解播放、工作台、场景、部件目录与教学实验
 [OUTPUT]: 取景框同步、界面事件、部件导览、拆解动效和逐帧渲染
 [POS]: 浏览器启动入口
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
 /* ---------------- UI wiring ---------------- */
 function bindUI() {
   bindInteraction();
+  bindCinema();
   bindDesk(); localizeShell();
   $('#home').onclick = $('#guide').onclick = ()=>{
     if (lab.active) closeLab();
@@ -32,7 +33,7 @@ function bindUI() {
   let pendingPick, down = null; const tip = $('#tip');
   canvas.addEventListener('pointerdown', (e) => { down = [e.clientX, e.clientY]; });
   canvas.addEventListener('pointerup', (e) => {
-    if (bench.open || !down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5) return;
+    if (cinema || bench.open || !down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5) return;
     const ud = pickAt(e.clientX, e.clientY);
     const pick=()=>{
       if (ud) { anim.loop = anim.loop === 'walk' ? anim.loop : null; select({ kind: ud.kind, id: ud.id }); }
@@ -44,7 +45,7 @@ function bindUI() {
   });
   canvas.addEventListener('dblclick',()=>{
     clearTimeout(pendingPick);
-    if(!bench.open)toggleFocusMode();
+    if(!bench.open&&!cinema)toggleFocusMode();
   });
   let hoverQ = 0;
   canvas.addEventListener('pointermove', (e) => {
@@ -137,6 +138,7 @@ function frame(now) {
   requestAnimationFrame(frame);
   if($('#chain').open)return;
   if(comparison.open){paintComparison(now);return;}
+  stepCinema(now);
   if(bench.open){paintBench(now);syncBenchRanges();return;}
   if(lab.active) stepLab(now); else stepAnim(now);
   stepExplosion(now);
@@ -176,7 +178,7 @@ async function boot() {
     const HASH = { real: 'real', '3d': 'solid', skeleton: 'skeleton', blueprint: 'blueprint' };
     const fromHash = () => HASH[location.hash.slice(1).toLowerCase()];
     await setMode(fromHash() || 'real');
-    window.addEventListener('hashchange', () => { const m = fromHash(); if (m) setMode(m); });
+    window.addEventListener('hashchange', () => { stopCinema(false); const m = fromHash(); if (m) setMode(m); });
     window.__g1 = { RJ, state, select, setMode, setExplode, runPreset, goView, controls, cam: () => camera }; // test hook
     $('#loading').hidden = true;
     requestAnimationFrame(frame);

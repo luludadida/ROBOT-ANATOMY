@@ -3,7 +3,11 @@ level: L2
 parent: ../CLAUDE.md
 members:
   interaction.js: 三维关节预览、模式选中位置与滑杆进度同步
-  lumno.css: 悬浮导航、取景框、部件浮窗与关节标注
+  cinema.js: 整机及传动拆解的时间轴、取景、浮起与装配复位
+  cinema.css: 双语演示入口、进度与播放控制
+  lab-ui.css: 系统原理、部件与性能实验的浮窗和时间轴
+  research-ui.css: 制造工艺和产业链导航、图表与评审卡片
+  lumno.css: 玻璃材质、悬浮导航、取景框、部件浮窗与关节标注
   interaction.css: 操作反馈、关节比较图和控制闭环布局
   knee-study.js: 低位起身研究、关节定位、选型与产业链入口
   knee-study.css: 研究面板、角差图、证据与评审表单
@@ -53,7 +57,7 @@ members:
   comparison.css: 对比实验的绘图区和工艺侧栏
   manufacturing.js: 四类传动的双语工艺资料及来源
   mechanisms.js: 四种传动参数、运动图和产业链插图共用配色
-  drive.js: 行星传动与共享电机几何、材质和减速比
+  drive.js: 分层间距、行星传动与共享电机几何、材质和减速比
   component-kit.js: 部件组、剖切边缘材质、环体几何及无框电机
   strain-wave.js: 波发生器、柔轮形变与刚轮啮合示意
   roller-screw.js: 行星滚柱丝杠、保持架与螺母运动
@@ -66,9 +70,9 @@ members:
   path-player.js: 系统路径播放、逐站解读与投影标注
   path-player.css: 系统路径的时间轴、站点与响应式标注
   workbench.css: 传动窗口布局与投影标注
-  workbench.js: 共享教学画布、镜头、拾取与投影标注
-  app.js: 监听取景框、启动渲染，绑定操作和资料弹窗
-  body.html: 品牌标识、取景框、画布、观察模式和面板挂载点
+  workbench.js: 分层取景、共享教学画布、镜头、拾取与投影标注
+  app.js: 驱动演示时钟、监听取景框、启动渲染，绑定操作和资料弹窗
+  body.html: 演示入口、品牌标识、取景框、画布、观察模式和面板挂载点
   head.html: 标签图标、品牌标题、棚拍背景、基础排版、主题变量与响应式布局
   info.js: 英文教材、型号、数据来源与模型授权
   info-zh.js: 中文教材，复用英文教材的数值与来源

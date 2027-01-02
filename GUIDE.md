@@ -33,6 +33,12 @@
 
 ![专注模式](docs/focus.png)
 
+## 拆解演示
+
+在「结构解剖」的外观视图中，先返回整机概览，再点「拆解演示」。镜头依次展示头腰、肩髋、肘膝和腕踝。进入「系统原理 → 拆开膝关节」可逐件观察七组传动零件。轴向间距和悬停位置仅用于讲解，实际维修顺序和运动轨迹需另行核实。
+
+拖动进度条或旋转模型会暂停播放。点右箭头逐步查看，点合拢图标立即装配，按 Esc 返回演示前的视图。开启系统减少动态效果后，演示从暂停状态开始。
+
 ## 从整机到膝部传动
 
 选中左膝后，点击「近看部件」查看侧面，或点击「拆开膝关节」直接进入装配演示。七组零件沿轴向展开。拖动拆解滑轨可接管进度。「返回整机」回到膝部近景，再按 Esc 或点击「返回原视角」还原镜头。
@@ -274,6 +280,10 @@
 **适用范围**　外形和运动学来自 G1 的 `g1_29dof_mode_15` 描述。拆机资料、推测接线和示意几何在界面中分别标注。动作由预设轨迹驱动，角度由模型计算，质心按连杆质量加权，地面高度由脚部包围盒近似。没有真实遥测、接触力求解或平衡验证。数值仅用于教学。详见 [资料与计算方法](SOURCES.md)。
 
 ## English
+
+### Disassembly
+
+Choose **Disassembly** from the real exterior overview or **Systems → Knee drive**. The first tour separates the body in four stages. The second lifts seven drive groups in sequence. Offsets illustrate relationships and do not specify a service procedure. Scrub or orbit to pause, step forward with the arrow, reassemble with the inward arrows, or press Escape to restore the previous view. Reduced motion starts paused.
 
 Choose **Can the knee handle a low rise?** from the overview. Compare the three left pitch joints at 2 s, scrub the rising motion, then inspect the knee and compare transmissions. **Evidence** separates official model limits, calculated angles, illustrative assumptions and missing hardware data. In **Review**, define the payload, rise time and acceptance criteria. These targets document requirements only. Save the discussion as Markdown before changing devices or if local storage is unavailable.
 

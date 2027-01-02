@@ -1,0 +1,39 @@
+/* [INPUT]: lumno.css 材质变量、场景模式和演示状态
+[OUTPUT]: 拆解入口、悬浮播放控制器与窄屏触控布局
+[POS]: 整机和膝关节共用的播放界面
+[PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md */
+.film-start,.film-rail{
+  position:absolute;bottom:9px;left:50%;transform:translateX(-50%);z-index:5;
+  display:flex;align-items:center;gap:8px;pointer-events:auto;
+  border-radius:var(--pill);border:1px solid #ffffff48;
+  background:linear-gradient(145deg,#354155ee,#101927f2);color:white;
+  box-shadow:0 3px 8px #18233820,0 10px 32px #18233812;
+  backdrop-filter:blur(16px);font:550 13px/1.3 var(--body);white-space:nowrap
+}
+.film-start{padding:9px 17px;cursor:pointer}
+.film-start svg{fill:currentColor;width:13px}
+#app #robot-film{bottom:0;left:18px;transform:none}
+#app #safe-frame:has(#part-tools:not([hidden])) #robot-film,
+#app:has(#legend:not([hidden])) #robot-film,body:is(.has-lab,.has-pose,.focused) #robot-film,
+html:not([data-mode=real]) #robot-film,#bench:is(.path-view,.library-view) #drive-film,
+.filming .film-start,#app .filming #hint,#app:has(.filming) :is(#tour,#locator){display:none}
+.film-rail{width:min(366px,96%);padding:5px 9px;bottom:3px;gap:5px}
+.film-rail button{display:grid;place-items:center;flex:none;color:white;cursor:pointer;background:transparent;border:none;width:36px;height:36px;border-radius:50%}
+.film-rail button:first-child{background:white;color:#172231;margin-right:6px}
+.film-rail button:hover,.film-start:hover{background:#1662ce;color:white}
+.film-rail div{display:grid;flex:1;min-width:0;gap:0}
+.film-rail b{font-size:12px;font-weight:550;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.film-rail input{width:100%;margin:0;height:17px;accent-color:#aecfff;cursor:pointer}
+@media(max-width:1250px),(max-height:670px){
+  #app #robot-film{left:50%;transform:translateX(-50%)}
+  #app #safe-frame:has(#robot-film) #hint{display:none}
+}
+@media(max-width:760px),(max-height:520px){
+  .film-start{padding:7px 12px;font-size:12px}
+  #app #robot-film{bottom:8px}
+  .film-rail{gap:2px;padding:3px 5px}
+  body.has-inspector #app #robot-film{display:none}
+}
+#bench #bench-field :is(.film-rail button,.film-start) svg{display:block}
+#app #safe-frame.filming #stage-tools,#app #safe-frame.filming #views{opacity:.65}
+#app #safe-frame.filming :is(#stage-tools,#views):is(:hover,:focus-within){opacity:1}
